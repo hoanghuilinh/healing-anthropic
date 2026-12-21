@@ -191,7 +191,7 @@ Khung do `src/components/AppShell.tsx` dựng (shadcn `Sidebar`, `collapsible="i
   - Không có huy hiệu đến hạn cho Flashcard ở thanh bên, Trang chủ hay thẻ Hôm nay.
 - Không có footer và không có dòng miễn trừ trên giao diện (đã bỏ ở chân thanh bên).
 - **Thuật ngữ** (`Glossary`):
-  - Thanh công cụ `sm:grid-cols-3`: ô tìm (`Input`), `Select` lọc (Tất cả, Chưa nắm, từng domain), `ToggleGroup` cách hiển thị "Gọn / Chi tiết" (lưu `terms:view`, mặc định Gọn). Đang lọc thì có dòng đếm "N/67 thuật ngữ".
+  - Thanh công cụ `sm:grid-cols-3`: ô tìm (`Input`), `Select` lọc (Tất cả, Chưa nắm, từng domain), `ToggleGroup` cách hiển thị "Gọn / Chi tiết" (lưu `terms:view`, mặc định Gọn). Đang lọc thì có dòng đếm "N/68 thuật ngữ".
   - Chỉ mục A–Z (`nav`, `sticky top-14 z-20 bg-background`) khi danh sách từ 10 thẻ: mỗi chữ cái một `Button ghost size="icon-sm"`, chữ không có thẻ thì `disabled`; bấm thì cuộn tới thẻ đầu tiên của chữ đó (thẻ có `scroll-mt-28` để không bị thanh trên và chỉ mục che).
   - Thẻ: tên tiếng Anh, Badge domain, nút `ghost` `size="sm"` "Chưa nắm" (icon `Bookmark`, đã đánh dấu thì `BookmarkCheck` và `aria-pressed` nền `muted`) ở góc phải; định nghĩa; dòng "Đừng nhầm với <thuật ngữ>: <điểm khác>" (dữ liệu `CONFUSABLE_PAIRS` trong `src/data/glossary.ts`, hiện ở cả hai thẻ của cặp, tên thuật ngữ là link tới thẻ đó, thẻ vừa tới có `ring-2 ring-primary/40`).
   - Ví dụ song ngữ và link tài liệu chính thức (trên một dòng, tự xuống dòng khi hẹp): chế độ Chi tiết hiện sẵn; chế độ Gọn thu trong `Collapsible` với nút `ghost` `size="xs"` "Ví dụ và nguồn" (icon `ChevronDown`, xoay khi mở); đang tìm mà chữ khớp nằm trong ví dụ thì mở sẵn.

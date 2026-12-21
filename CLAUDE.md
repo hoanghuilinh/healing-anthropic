@@ -50,7 +50,7 @@ npm run audit:vi                  # đo bản tiếng Việt có làm lộ đáp
 - `src/data/questionSets.ts`: bộ đề (mỗi chứng chỉ chỉ còn "Bộ đề chính"), bộ lọc ở Luyện tập, Thi thử, Ôn câu sai và Thống kê (`SetPicker`, lựa chọn dùng chung; lịch sử thi ghi lại bộ đề). Thêm bộ mới: khai báo ở đây, thêm id vào `QuestionSetId`, gắn `set` cho từng câu. Bộ đề con CCAO-F theo đề gốc Udemy (Maarek 1–6, Kane 1–3, mỗi đề 70 câu, mỗi câu thuộc đúng một đề) đọc từ `src/data/examSets.json`, tạo bằng `npm run udemy:exam-sets-ccao-f`.
 - `src/data/questions/ccao-f/udemy/`: CCAO-F bộ Udemy (630 câu, `ccao-f-0001`…`0630`), theo lô `0001-0025.json`…, liệt kê trong `udemy/index.ts`, đã làm giàu đủ. Kế hoạch và bảng lô: `docs/CCAO-F-UDEMY-PLAN.md`; nguồn `data/source/ccao-f-udemy.json`.
 - `src/data/questions/<mã>/team/`: Bộ đề chính của 4 chứng chỉ còn lại (nguồn NxSkillUp).
-- `src/data/glossary.ts`: 67 thuật ngữ (5 thuật ngữ có cờ `extended`, nhãn "Ngoài trọng tâm thi"). `src/data/lessons/`: 34 bài học (+ `depth/`).
+- `src/data/glossary.ts`: 68 thuật ngữ (5 thuật ngữ có cờ `extended`, nhãn "Ngoài trọng tâm thi"). `src/data/lessons/`: 34 bài học (+ `depth/`).
 - `data/source/ccao-f-810.json`, `data/source/ccao-f-extra-118.json`, `data/source/nxskillup-exams.json`, `data/source/nxskillup-exam-sets.json`: dữ liệu thô của bộ CCAO-F cũ (đã xoá khỏi app ngày 2026-12-21), giữ để tra cứu (xem `data/source/README.md`).
 - `data/drafts/`: nháp lô đang làm giàu (không vào app).
 - `scripts/validate-questions.ts`, `scripts/enrich/`, `scripts/audit-vi-length.mjs`, `scripts/nxskillup/` (lấy đề NxSkillUp, so khớp với 810 câu).

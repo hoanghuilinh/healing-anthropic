@@ -16,9 +16,13 @@ import lot0276 from "./0276-0300.json";
 import lot0301 from "./0301-0325.json";
 import lot0326 from "./0326-0350.json";
 import lot0351 from "./0351-0375.json";
+import lot0376 from "./0376-0400.json";
+import lot0401 from "./0401-0425.json";
 import lot0426 from "./0426-0450.json";
 import lot0451 from "./0451-0475.json";
+import lot0476 from "./0476-0500.json";
 import lot0501 from "./0501-0525.json";
+import lot0526 from "./0526-0550.json";
 
 export const CCAO_F_UDEMY: Question[] = [
   lot0001,
@@ -36,7 +40,11 @@ export const CCAO_F_UDEMY: Question[] = [
   lot0301,
   lot0326,
   lot0351,
+  lot0376,
+  lot0401,
   lot0426,
   lot0451,
+  lot0476,
   lot0501,
+  lot0526,
 ].flat() as Question[];

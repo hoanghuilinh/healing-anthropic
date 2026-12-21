@@ -92,11 +92,11 @@ Bộ đề CCAO-F mới lấy từ 2 khoá Udemy Linh đã mua; Linh cho phép �
 
 | File | Khoá | Cập nhật trên Udemy | Đề | Câu |
 |---|---|---|---|---|
-| `udemy-practice-exams-claude-certified-associate-foundations-ccao-f.json` | Practice Exams Claude Certified Associate Foundations CCAO-F | 2026-12-04 | 6 | 420 (402 câu khác nhau: 18 câu bị lấy lặp do lỗi phân trang, xem dưới), 340 chọn 1 (4 đáp án), 80 chọn 2 (5 đáp án) |
+| `udemy-practice-exams-claude-certified-associate-foundations-ccao-f.json` | Practice Exams Claude Certified Associate Foundations CCAO-F | 2026-12-04 | 6 | 420 (đủ 420 câu khác nhau sau khi lấy lại bằng script bản 6), 338 chọn 1 (4 đáp án), 82 chọn 2 (5 đáp án). Tác giả: Abhishek Singh, Stephane Maarek |
 | `udemy-claude-certified-associate-foundations-practice-exam-pack.json` | Claude Certified Associate - Foundations Practice Exam Pack ("CCAO-F version 1.1") | 2026-12-19 | 3 | 210, đều chọn 1 (4 đáp án) |
 
 Cấu trúc: `{ harvestedAt, course, tests: [ { quiz, apiCount, questions: [ { id, assessment_type, prompt: { question, answers[], feedbacks[], explanation, links, relatedLectureIds }, correct_response, section } ] } ] }`. `question`, `answers`, `explanation` là HTML; `explanation` gồm đáp án đúng, lý do từng đáp án sai và link tài liệu. `correct_response` là chữ cái a, b, c… theo thứ tự `answers`. `section` là domain, ghi đúng tên 6 domain của exam guide v1.1 (trùng `src/data/certs.ts`); khớp domain app đã gán cho câu cũ ở 254/341 câu, nên vẫn rà lại khi làm giàu.
 
 Lưu ý khi lấy lại: gọi `assessments/` **không** kèm `version=1`; có tham số đó API chỉ trả 60/70 câu mỗi đề (bản cũ của đề).
 
-**Lỗi của lần lấy 2026-12-21:** "18 câu lặp" ở khoá Practice Exams không phải câu lặp thật mà là lỗi phân trang: cùng Udemy id xuất hiện hai lần trong Practice Exam 5 (11 câu) và 6 (7 câu), nên hai đề này chỉ có 59 và 63 câu khác nhau, thiếu 18 câu. Cần lấy lại hai đề này (kiểm số id khác nhau bằng `num_assessments`). So khớp với bộ cũ: `npm run udemy:match-ccao-f` ghi `udemy/ccao-f-match.json`, báo cáo ở `docs/udemy-ccao-f-compare.md`.
+**Lỗi của lần lấy 2026-12-21:** "18 câu lặp" ở khoá Practice Exams không phải câu lặp thật mà là lỗi phân trang: cùng Udemy id xuất hiện hai lần trong Practice Exam 5 (11 câu) và 6 (7 câu), nên hai đề này chỉ có 59 và 63 câu khác nhau, thiếu 18 câu. Đã lấy lại cả khoá cùng ngày bằng script bản 6 (trang 100 câu, gộp theo id, lấy lại tới khi đủ): đủ 70/70 câu mỗi đề; 18 câu bù vào đều là câu cũ của Maarek 5 và 6. So khớp với bộ cũ: `npm run udemy:match-ccao-f` ghi `udemy/ccao-f-match.json`, báo cáo ở `docs/udemy-ccao-f-compare.md`.

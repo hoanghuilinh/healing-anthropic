@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ComingSoon } from "@/components/ComingSoon.tsx";
 import { notFound } from "next/navigation";
 import { Exam } from "@/components/Exam.tsx";
@@ -20,5 +21,9 @@ export default async function ExamPage({ params }: { params: Promise<{ cert: str
   if (cert.status === "soon" || QUESTION_META[cert.code].length === 0) {
     return <ComingSoon code={cert.code} text={`Chưa có đề thi thử cho ${cert.name}. Hiện bạn có thể thi thử CCAO-F.`} href="/exam/ccao-f" />;
   }
-  return <Exam cert={cert} questions={QUESTION_META[cert.code]} />;
+  return (
+    <Suspense fallback={<p className="m-0 py-12 text-center text-sm text-muted-foreground">Đang tải…</p>}>
+      <Exam cert={cert} questions={QUESTION_META[cert.code]} />
+    </Suspense>
+  );
 }

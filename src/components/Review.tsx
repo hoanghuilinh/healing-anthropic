@@ -257,7 +257,7 @@ export function Review({ cert, questions }: { cert: Cert; questions: QuestionMet
           <li>Câu sai hoặc bỏ trống ở Luyện tập, Thi thử hay Ôn câu sai được hẹn ôn lại sau 1 ngày.</li>
           <li>Ôn đúng thì lên mốc tiếp theo: 1, 3 rồi 7 ngày. Đúng ở mốc 7 ngày là đã thuộc.</li>
           <li>Ôn sai thì về lại mốc 1 ngày.</li>
-          <li>Ôn sớm cũng tính như ôn đúng hạn. Lịch lưu trên máy này.</li>
+          <li>Ôn sớm cũng tính như ôn đúng hạn. Đăng nhập thì lịch ôn đồng bộ giữa các máy.</li>
         </ul>
       </HowItWorks>
 

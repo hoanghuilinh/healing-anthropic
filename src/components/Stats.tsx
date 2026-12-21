@@ -10,7 +10,7 @@ import { readJSON } from "@/lib/kv.ts";
 import { useNow } from "@/lib/storage.ts";
 import { STAGES, backfillFromAttempts, getItems, onReviewChange, type ReviewItem } from "@/lib/review.ts";
 import { MIN_DOMAIN_ANSWERS, RECENT_EXAMS, computeStats, type AttemptLike, type Stats as StatsData } from "@/lib/stats.ts";
-import { TRAP_TAGS, type Cert, type QuestionMeta } from "@/lib/types.ts";
+import { trapName, type Cert, type QuestionMeta } from "@/lib/types.ts";
 import { filterBySet } from "@/data/questionSets.ts";
 import { cn } from "@/lib/utils.ts";
 import { Badge } from "@/components/ui/badge.tsx";
@@ -134,7 +134,7 @@ export function Stats({ cert, questions }: { cert: Cert; questions: QuestionMeta
 
   const accuracy = s.answered ? s.domains.reduce((n, d) => n + d.correct, 0) / s.answered : 0;
   const domainData = s.domains.map((d) => ({ name: d.name, percent: d.percent ?? 0, answered: d.answered }));
-  const trapData = s.traps.slice(0, 5).map((t) => ({ name: TRAP_TAGS[t.tag], count: t.count }));
+  const trapData = s.traps.slice(0, 5).map((t) => ({ name: trapName(t.tag), count: t.count }));
   const examData = s.exams.map((e, i) => ({ n: `Lần ${i + 1}`, percent: e.percent, detail: `${e.correct}/${e.total} câu, ${fmtDate(e.at)}` }));
 
   return (
@@ -451,7 +451,7 @@ function Suggestions({ s, slug }: { s: StatsData; slug: string }) {
       href: `/exam/${slug}`,
       cta: "Làm đề thi thử",
     });
-  if (s.traps[0]) items.push({ text: `Bẫy hay mắc nhất: ${TRAP_TAGS[s.traps[0].tag]}. Đọc lại mẹo nhớ ở các câu này khi ôn.`, href: `/review/${slug}`, cta: "Xem câu sai" });
+  if (s.traps[0]) items.push({ text: `Bẫy hay mắc nhất: ${trapName(s.traps[0].tag)}. Đọc lại mẹo nhớ ở các câu này khi ôn.`, href: `/review/${slug}`, cta: "Xem câu sai" });
 
   if (!items.length) return null;
   return (

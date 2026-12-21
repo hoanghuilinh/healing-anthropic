@@ -66,9 +66,10 @@
     --muted-foreground: oklch(0.53 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    /* Ngoài preset: trạng thái đáp án đúng (xem docs/ui-rules.md). */
-    --success: oklch(0.527 0.154 150.069);
+    /* Preset để 0.577 (red-600): chữ đỏ trên nền bg-destructive/10 chỉ 4:1, dưới AA. red-700 đạt từ 4.5:1. */
+    --destructive: oklch(0.505 0.213 27.518);
+    /* Ngoài preset: trạng thái đáp án đúng (xem docs/ui-rules.md). green-800: green-700 trên nền bg-success/10 chỉ 4.3:1. */
+    --success: oklch(0.448 0.119 151.328);
     --success-foreground: oklch(0.982 0.018 155.826);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);

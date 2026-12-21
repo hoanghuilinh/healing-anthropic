@@ -29,7 +29,7 @@ import {
 import { removeKey } from "@/lib/kv.ts";
 import { readJSON, recordAttempt, useHydrated, useNow, useStoredState, useStoredValue, writeJSON, type Attempt, type LangMode } from "@/lib/storage.ts";
 import { loadQuestions, useQuestions } from "@/lib/questionLoader.ts";
-import { TRAP_TAGS, type Cert, type OptionKey, type Question, type QuestionMeta } from "@/lib/types.ts";
+import { TRAP_SHORT, TRAP_TAGS, trapName, type Cert, type OptionKey, type Question, type QuestionMeta } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { certSlug } from "@/data/certs.ts";
 import { EXAM_INFO } from "@/data/examInfo.ts";
@@ -929,11 +929,12 @@ function Result({
           <SectionTitle>Kiểu bẫy bạn hay mắc</SectionTitle>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {r.traps.slice(0, 4).map((t) => (
-              <li key={t.tag} className="flex items-start justify-between gap-3 text-sm sm:justify-start">
-                <Badge variant="outline" className="h-auto min-h-5 shrink whitespace-normal py-0.5 text-left">
-                  {TRAP_TAGS[t.tag]}
-                </Badge>
-                <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{t.count} câu sai</span>
+              <li key={t.tag} className="flex flex-col gap-1 text-sm">
+                <div className="flex items-center justify-between gap-3 sm:justify-start">
+                  <Badge variant="outline">{trapName(t.tag)}</Badge>
+                  <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{t.count} câu sai</span>
+                </div>
+                {TRAP_SHORT[t.tag] && <span className="text-xs text-muted-foreground">{TRAP_TAGS[t.tag]}</span>}
               </li>
             ))}
           </ul>

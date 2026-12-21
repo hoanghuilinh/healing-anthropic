@@ -120,7 +120,7 @@ export function Practice({
     <div className="flex flex-col gap-6">
       <PageHeader
         title={`Luyện tập ${cert.code}`}
-        description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này."
+        description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này, đăng nhập để đồng bộ giữa các máy."
         when="mỗi ngày, theo chặng trong Lộ trình; lọc theo domain để luyện chỗ còn yếu."
       />
 

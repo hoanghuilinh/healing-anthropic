@@ -1,0 +1,385 @@
+[
+  {
+    "id": "ccao-f-0626",
+    "source": "team",
+    "original": {
+      "n": 626,
+      "udemy": {
+        "course": "kane",
+        "test": 3,
+        "pos": 66,
+        "id": 225546531
+      },
+      "explanationEn": "Claude's memory and a user's chat history are two separate things. As a person chats, Claude saves useful context as individual memory topics. In the current memory experience, those topics are not removed when the conversation that created them is deleted. The consultant deleted the chat, but the topic about the store closures stayed in her memory, so Claude continued to use it.\n\nThe same memory explains why the detail appeared in two places. Memory from chats outside Projects is available to new chats outside Projects, such as her timesheet notes. It is also used inside a Project, together with that Project's own memory. So a retailer detail saved from one early chat can reach a draft for the bank client. That breaks the firm's rule that client information must never appear in another client's work.\n\nThe fix is to correct the memory itself. In Settings > Your Claude, she can open the list of topics, read them, and delete the ones that mention the store closures. She can also tell Claude in a chat to forget the information. A change to a topic applies to every conversation from then on, and her other memories and each Project's memory stay as they are. See Use Claude's chat search and memory to build on previous context.\n\nEach of the other actions misses part of the problem. Deleting more chats repeats a step that has already failed, because the memory topic does not depend on the chat still existing. Turning off `Use account memory` on the bank client's Project protects that one Project. However, the detail is still saved, and it can still reach her general chats and her other clients' Projects; see How can I create and manage projects. Resetting memory does remove the detail, but it permanently deletes all memories, including Project memories, and it cannot be undone. That is too large a loss for a consultant who runs several long engagements.\n\nTwo habits help prevent this in the future. Client work should be done inside that engagement's Project from the start. Memory should also be reviewed from time to time, because what Claude saved in one area of work can appear in another.\n\nOption A: This option deletes conversations, but the problem is in the saved memory topics. She already deleted the original chat two weeks ago, and the store closures still appeared. Deleting more chats would therefore leave the memory in place, and the firm's rule on client information would still be broken.\n\nOption B: Resetting memory would remove the retailer's details. However, it permanently deletes every memory, including the memory of each engagement Project she runs, and it cannot be undone. Only a few topics are wrong, so this removes far more than the problem requires. She would lose useful context for engagements that last three to nine months.\n\nOption C: This setting stops memory from her chats outside Projects from being used in the bank client's Project, so it lowers the risk in that one place. However, the retailer's details would still be saved in her memory. They could still appear in her timesheet chats and in the Projects of her other clients.\n\nOption D: Claude saves memory as separate topics. In the current memory experience, those topics are not removed when the chat that created them is deleted. Deleting the topics that mention the store closures removes the retailer's information from every later chat, including chats in other clients' Projects. Her other memories stay in place.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "context-memory",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brennan Hale Consulting has 60 consultants who each run several client engagements at once. The firm gives every engagement its own Claude Project, holding the proposal, meeting notes and client documents. Client information must never appear in another client's work. Engagements last three to nine months, and documents are updated weekly. Consultants also use Claude for quick internal tasks such as drafting timesheet notes. The firm's guidance says consultants should choose model tiers that fit how much depends on each task and what it costs.\n\nQUESTION: During a retail client's first week, before its Project was set up, a consultant discussed the client's planned store closures in a chat outside any Project. She deleted that chat two weeks ago. This week, a timesheet notes chat and a draft in a bank client's Project both mentioned the store closures. Which action should the consultant take?",
+      "vi": "TÌNH HUỐNG: Brennan Hale Consulting có 60 tư vấn viên, mỗi người cùng lúc phụ trách nhiều hợp đồng tư vấn với khách hàng. Công ty cấp cho mỗi hợp đồng một Claude Project riêng, chứa đề xuất, biên bản họp và tài liệu của khách hàng. Thông tin của khách hàng tuyệt đối không được xuất hiện trong công việc của khách hàng khác. Mỗi hợp đồng kéo dài từ ba đến chín tháng, và tài liệu được cập nhật hằng tuần. Tư vấn viên cũng dùng Claude cho các việc nội bộ nhanh, như soạn ghi chú bảng chấm công. Hướng dẫn của công ty yêu cầu tư vấn viên chọn tầng model phù hợp với mức độ quan trọng của từng việc và chi phí của nó.\n\nCÂU HỎI: Trong tuần đầu làm với một khách hàng bán lẻ, trước khi Project của khách được tạo, một tư vấn viên đã bàn về kế hoạch đóng cửa hàng của khách trong một chat nằm ngoài mọi Project. Chị đã xoá chat đó hai tuần trước. Tuần này, một chat soạn ghi chú bảng chấm công và một bản nháp trong Project của một khách hàng ngân hàng đều nhắc tới việc đóng cửa hàng. Tư vấn viên nên làm gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Find her other chats outside Projects that mention the store closures and delete them, because memories are removed once their source chats are deleted.",
+        "vi": "Tìm các chat khác ngoài Project có nhắc tới việc đóng cửa hàng và xoá chúng, vì memory sẽ bị xoá khi chat nguồn của nó bị xoá.",
+        "why": "Sai. Chị đã xoá chat gốc mà chi tiết vẫn xuất hiện, vì memory topic không phụ thuộc vào việc chat nguồn còn hay không; xoá thêm chat chỉ lặp lại bước đã thất bại."
+      },
+      {
+        "key": "B",
+        "en": "Choose \"Reset memory\" in Settings, so that everything Claude has saved is cleared and no detail about the retailer can reach other clients' work.",
+        "vi": "Chọn \"Reset memory\" trong Settings, để mọi thứ Claude đã lưu bị xoá sạch và không chi tiết nào về khách bán lẻ có thể lọt vào công việc của khách khác.",
+        "why": "Sai. Reset xoá được chi tiết nhưng xoá vĩnh viễn mọi memory, kể cả memory của từng Project hợp đồng, và không hoàn tác được; chỉ vài topic sai nên cách này mất quá nhiều."
+      },
+      {
+        "key": "C",
+        "en": "Turn off \"Use account memory\" on the bank client's Project page, so that drafts in that Project draw only on the Project's own memory and files.",
+        "vi": "Tắt \"Use account memory\" trên trang Project của khách hàng ngân hàng, để bản nháp trong Project đó chỉ dựa vào memory và tệp riêng của Project.",
+        "why": "Sai. Cài đặt này chỉ bảo vệ một Project; chi tiết về khách bán lẻ vẫn nằm trong memory của chị và vẫn có thể hiện ra trong chat chấm công hay Project của các khách khác."
+      },
+      {
+        "key": "D",
+        "en": "Open her memory in Settings and delete the topics that mention the store closures, because deleting a chat does not remove memories saved from it.",
+        "vi": "Mở memory của chị trong Settings và xoá các topic nhắc tới việc đóng cửa hàng, vì xoá một chat không xoá các memory đã lưu từ chat đó.",
+        "why": "Đúng. Memory được lưu thành từng topic và không mất khi chat tạo ra nó bị xoá; xoá đúng các topic đó gỡ thông tin khỏi mọi chat về sau mà vẫn giữ các memory khác."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "She deleted that chat two weeks ago",
+        "option": "deleting a chat does not remove memories saved from it"
+      }
+    ],
+    "tip": "Đề có \"đã xoá chat mà chi tiết vẫn hiện ra ở nơi khác\" thì chọn \"xoá đúng memory topic trong Settings\", không xoá thêm chat, không reset toàn bộ memory.",
+    "asks": "Cách gỡ chi tiết của một khách hàng còn sót trong memory sau khi đã xoá chat nguồn.",
+    "lessonRef": "projects-skills/memory-and-incognito",
+    "trapTags": [
+      "partial-fix",
+      "overengineering",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Use Claude's chat search and memory to build on previous context",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      },
+      {
+        "title": "How can I create and manage projects",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0627",
+    "source": "team",
+    "original": {
+      "n": 627,
+      "udemy": {
+        "course": "kane",
+        "test": 3,
+        "pos": 67,
+        "id": 225546533
+      },
+      "explanationEn": "The model tier and the effort level control how Claude works on a request. The tier sets how much reasoning and judgment is available, and it also affects speed and how much of the plan's usage a response takes. The effort level sets how thoroughly Claude works on each response: higher effort takes longer and uses more. Neither setting changes which documents or memories Claude can use in a chat. The help article on model, effort, and thinking settings describes what each setting does.\n\nKeeping one client's information out of another client's work is a different kind of control. It depends on where the chat takes place and what is stored there. Brennan Hale gives every engagement its own Project, so each client's proposal, notes and documents are stored in that engagement's Project. Memory settings decide what Claude carries from one area of work to another, and a consultant can review and delete memories. A consultant who is worried about mixing clients should check those things. A stronger model that has the same Project and the same memories can use the same material, so it is no safer on this point.\n\nOnce that concern is answered, the tier choice goes back to the firm's guidance: match each task's stakes and cost. A short action list from one week's meeting notes is a routine task. A good result is easy to recognize, the list is for her own team, and she can read it in a minute before she shares it. The fastest, lowest-cost tier is the right fit for this kind of short, narrow task. The guide to choosing the right Claude model recommends matching the model to the scope and complexity of the task, and not choosing the top option by default.\n\nThe other choices use the wrong reason to pick a setting. The most capable tier at the highest effort level makes her wait longer and use more of her plan, with no gain in client separation. A balanced tier at the highest effort level has the same problem, because effort changes how thoroughly Claude works, not what it can see; the guide to effort settings explains this difference. A rule that puts every task in a client Project on the most capable tier judges the location of the work, not the task. Some client tasks are routine, and the guidance asks for a decision about each task.\n\nOption A: This rule chooses the tier based on where the work is done. The firm's guidance, however, asks consultants to judge each task's stakes (how much depends on the result) and cost. Many tasks inside a client Project are routine, such as this action list for her own team, and they do not need the most capable tier. The rule would spend time and usage on simple work in every engagement.\n\nOption B: A higher effort level makes Claude work more thoroughly on the material it has. This takes longer and uses more of the plan's usage. It does not change which documents or memories are available in the chat, so it is not a control for keeping clients separate. The task is also simple enough that the extra effort gives no benefit.\n\nOption C: The model tier affects the quality, speed and cost of Claude's reasoning. It does not affect which client's material Claude can use in a chat. That material is set by the Project the chat is in and by the memory settings. A short action list for her own team is a routine task with low consequences, so the fastest tier fits the firm's guidance.\n\nOption D: A more capable tier reasons better about hard problems, but it works with the same Project knowledge and memory as any other tier. So it adds no protection against mixing clients. For a short, routine list, this choice only adds waiting time and usage, so it does not fit the task's stakes or cost.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "model-effort",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brennan Hale Consulting has 60 consultants who each run several client engagements at once. The firm gives every engagement its own Claude Project, holding the proposal, meeting notes and client documents. Client information must never appear in another client's work. Engagements last three to nine months, and documents are updated weekly. Consultants also use Claude for quick internal tasks such as drafting timesheet notes. The firm's guidance says consultants should choose model tiers that fit how much depends on each task and what it costs.\n\nQUESTION: A consultant wants to turn this week's meeting notes in one engagement's Project into a short action list for her own team. A colleague tells her to use the most capable tier at the highest effort level, because he thinks a stronger model is less likely to mix clients' information. Which choice should she make?",
+      "vi": "TÌNH HUỐNG: Brennan Hale Consulting có 60 tư vấn viên, mỗi người cùng lúc phụ trách nhiều hợp đồng tư vấn với khách hàng. Công ty cấp cho mỗi hợp đồng một Claude Project riêng, chứa đề xuất, biên bản họp và tài liệu của khách hàng. Thông tin của khách hàng tuyệt đối không được xuất hiện trong công việc của khách hàng khác. Mỗi hợp đồng kéo dài từ ba đến chín tháng, và tài liệu được cập nhật hằng tuần. Tư vấn viên cũng dùng Claude cho các việc nội bộ nhanh, như soạn ghi chú bảng chấm công. Hướng dẫn của công ty yêu cầu tư vấn viên chọn tầng model phù hợp với mức độ quan trọng của từng việc và chi phí của nó.\n\nCÂU HỎI: Một tư vấn viên muốn biến biên bản họp tuần này trong Project của một hợp đồng thành một danh sách việc cần làm ngắn cho nhóm của chị. Một đồng nghiệp bảo chị dùng tầng mạnh nhất với mức effort cao nhất, vì anh nghĩ model mạnh hơn ít có khả năng trộn lẫn thông tin giữa các khách hàng. Chị nên chọn thế nào?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Use the most capable tier for every task inside a client Project, and keep the fastest tier only for internal tasks such as drafting timesheet notes.",
+        "vi": "Dùng tầng mạnh nhất cho mọi việc bên trong Project của khách hàng, và chỉ giữ tầng nhanh nhất cho việc nội bộ như soạn ghi chú bảng chấm công.",
+        "why": "Sai. Quy tắc này chọn tầng theo nơi làm việc, trong khi hướng dẫn yêu cầu xét mức quan trọng và chi phí của từng việc; nhiều việc trong Project là việc thường, không cần tầng mạnh nhất."
+      },
+      {
+        "key": "B",
+        "en": "Use a balanced tier at the highest effort level for the action list, because higher effort makes Claude check which client each detail belongs to.",
+        "vi": "Dùng tầng cân bằng với mức effort cao nhất cho danh sách việc, vì effort cao hơn khiến Claude kiểm tra xem từng chi tiết thuộc về khách hàng nào.",
+        "why": "Sai. Effort cao chỉ làm Claude xử lý kỹ hơn trên tài liệu đang có, tốn thời gian và hạn mức hơn; nó không đổi tài liệu hay memory nào có trong chat nên không giúp tách khách hàng."
+      },
+      {
+        "key": "C",
+        "en": "Use the fastest, lowest-cost tier for the action list, because client separation depends on Project and memory setup, and the list is routine.",
+        "vi": "Dùng tầng nhanh nhất, rẻ nhất cho danh sách việc, vì tách khách hàng phụ thuộc vào thiết lập Project và memory, còn danh sách là việc thường.",
+        "why": "Đúng. Tầng model chỉ ảnh hưởng chất lượng, tốc độ, chi phí suy luận, không đổi tài liệu Claude dùng được; danh sách ngắn cho nhóm mình là việc ít rủi ro nên tầng nhanh nhất hợp hướng dẫn."
+      },
+      {
+        "key": "D",
+        "en": "Use the most capable tier at the highest effort level for the action list, because a stronger model is less likely to mix up clients' information.",
+        "vi": "Dùng tầng mạnh nhất với mức effort cao nhất cho danh sách việc, vì một model mạnh hơn sẽ ít có khả năng nhầm lẫn thông tin giữa các khách hàng.",
+        "why": "Sai. Model mạnh hơn vẫn dùng cùng knowledge của Project và cùng memory nên không bảo vệ thêm việc tách khách hàng; với danh sách ngắn, nó chỉ tăng thời gian chờ và hạn mức sử dụng."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "a short action list for her own team",
+        "option": "the list is routine"
+      }
+    ],
+    "tip": "Đề có \"việc ngắn, thường ngày, kèm lo ngại trộn thông tin khách hàng\" thì chọn \"tầng nhanh, rẻ; tách khách hàng là việc của Project và memory\", không nâng tầng hay effort để bảo mật.",
+    "asks": "Tầng model và mức effort hợp lý cho một danh sách việc ngắn, cùng lý do đúng để chọn.",
+    "lessonRef": "models-context/choosing-a-model",
+    "trapTags": [
+      "model-mismatch",
+      "wrong-layer"
+    ],
+    "sources": [
+      {
+        "title": "help article on model, effort, and thinking settings",
+        "url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+      },
+      {
+        "title": "guide to choosing the right Claude model",
+        "url": "https://academy.claude.com/tutorials/choosing-the-right-claude-model"
+      },
+      {
+        "title": "guide to effort settings",
+        "url": "https://academy.claude.com/tutorials/how-to-select-the-right-effort-setting-for-claude-cowork-and-chat"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0628",
+    "source": "team",
+    "original": {
+      "n": 628,
+      "udemy": {
+        "course": "kane",
+        "test": 3,
+        "pos": 68,
+        "id": 225546535
+      },
+      "explanationEn": "Each Project has its own memory, and Claude does not use one Project's memory inside another Project. Many users think that this separation is complete, but it is not. While working in a Project, Claude also uses memory from chats outside Projects, unless a setting is changed. The consultant prepared the hospital pitch in general chats, so details about the hospital were saved to her account memory. From there, they were available in her retail client's Project, and one of them appeared in a draft.\n\nThe Project page has a Memory setting named `Use account memory`. Turning it off keeps that Project's memory fully separate. Chats in the Project still use and add to the Project's own memory, so the record of the engagement keeps growing over its three to nine months. This meets both needs: no other client's information reaches the work, and the Project keeps what it has remembered.\n\nTurning off Memory in the plus menu for a single chat is a real control, but it does more than this situation needs. A Project chat started that way does not use or add to the Project's memory, and the consultant would have to repeat the step for every chat. A rule in the Project instructions leaves the hospital details available to the chat, and it depends on Claude following the rule in every draft. That is weaker than removing the source, because the firm's rule is that client information must never appear in another client's work. Leaving the settings unchanged fails because the hospital details did not come from another Project.\n\nTwo habits support the setting. The consultant should review her memory and delete the entries about the hospital. She should also do each client's work inside that client's Project from the first day, and use general chats only for internal tasks such as timesheet notes. The help articles How can I create and manage projects? and Use Claude's chat search and memory to build on previous context describe how Project memory and account memory work together.\n\nOption A: A rule in the instructions lowers the risk but does not remove it. The hospital details are still available to every chat in the Project, and the result depends on Claude following the rule in each draft. The firm's rule is that client information must never appear in another client's work, so the source of the details should be removed.\n\nOption B: This control does keep outside memory away from a chat. However, a Project chat started this way also does not use or add to the Project's own memory. The consultant would lose the engagement's record, which she wants to keep over an engagement of three to nine months. She would also have to repeat the step in every new chat.\n\nOption C: It is true that one Project's memory is not used inside another Project. However, the hospital details did not come from another Project. They came from general chats outside Projects, and that memory is used inside a Project unless the setting is changed. So the same problem can happen again.\n\nOption D: Inside a Project, Claude uses the Project's memory together with memory from chats outside Projects. That is how the hospital details reached the retail work. Turning off this setting on the Project page keeps the Project's memory fully separate. The Project still uses and adds to its own memory, so the engagement keeps its record.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "project-configuration",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brennan Hale Consulting has 60 consultants who each run several client engagements at once. The firm gives every engagement its own Claude Project, holding the proposal, meeting notes and client documents. Client information must never appear in another client's work. Engagements last three to nine months, and documents are updated weekly. Consultants also use Claude for quick internal tasks such as drafting timesheet notes. The firm's guidance says consultants should choose model tiers that fit how much depends on each task and what it costs.\n\nQUESTION: Before a hospital client's engagement had its own Project, a consultant prepared its pitch in general chats outside any Project. This week, a draft in her retail client's Project mentioned the hospital's staffing plan. She wants to stop this without losing what each Project has remembered about its own engagement. Which setup should she choose?",
+      "vi": "TÌNH HUỐNG: Brennan Hale Consulting có 60 tư vấn viên, mỗi người cùng lúc phụ trách nhiều hợp đồng tư vấn với khách hàng. Công ty cấp cho mỗi hợp đồng một Claude Project riêng, chứa đề xuất, biên bản họp và tài liệu của khách hàng. Thông tin của khách hàng tuyệt đối không được xuất hiện trong công việc của khách hàng khác. Mỗi hợp đồng kéo dài từ ba đến chín tháng, và tài liệu được cập nhật hằng tuần. Tư vấn viên cũng dùng Claude cho các việc nội bộ nhanh, như soạn ghi chú bảng chấm công. Hướng dẫn của công ty yêu cầu tư vấn viên chọn tầng model phù hợp với mức độ quan trọng của từng việc và chi phí của nó.\n\nCÂU HỎI: Trước khi hợp đồng với một khách hàng bệnh viện có Project riêng, một tư vấn viên đã soạn bài chào hàng cho khách này trong các chat chung nằm ngoài mọi Project. Tuần này, một bản nháp trong Project của khách hàng bán lẻ của chị nhắc tới kế hoạch nhân sự của bệnh viện. Chị muốn chặn việc này mà không mất những gì mỗi Project đã ghi nhớ về hợp đồng của chính nó. Chị nên chọn thiết lập nào?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Add a rule to each engagement Project's instructions that tells Claude to ignore any detail about a client other than that Project's client.",
+        "vi": "Thêm vào instructions của từng Project hợp đồng một quy tắc bảo Claude bỏ qua mọi chi tiết về khách hàng khác ngoài khách hàng của Project đó.",
+        "why": "Sai. Quy tắc chỉ giảm rủi ro chứ không gỡ nguồn: chi tiết về bệnh viện vẫn có trong mọi chat của Project, và kết quả phụ thuộc vào việc Claude tuân thủ trong từng bản nháp."
+      },
+      {
+        "key": "B",
+        "en": "Turn off \"Memory\" in the plus menu at the start of every chat in an engagement Project, so that nothing remembered from other work reaches those chats.",
+        "vi": "Tắt \"Memory\" trong menu dấu cộng ở đầu mỗi chat mở trong Project hợp đồng, để không điều gì được ghi nhớ từ công việc khác lọt vào các chat đó.",
+        "why": "Sai. Chat mở theo cách này cũng không dùng và không thêm vào memory riêng của Project, nên chị mất hồ sơ của hợp đồng, lại phải lặp bước này ở mọi chat mới."
+      },
+      {
+        "key": "C",
+        "en": "Leave the settings as they are and correct the draft by hand, since each Project already has its own memory that other Projects cannot use.",
+        "vi": "Giữ nguyên thiết lập và sửa bản nháp bằng tay, vì mỗi Project đã có memory riêng mà các Project khác không dùng được.",
+        "why": "Sai. Đúng là memory của Project này không dùng trong Project khác, nhưng chi tiết bệnh viện đến từ chat chung ngoài Project, loại memory vẫn được dùng trong Project nên lỗi sẽ lặp lại."
+      },
+      {
+        "key": "D",
+        "en": "Turn off \"Use account memory\" on each engagement Project's page, so chats there use that Project's own memory and nothing from chats outside Projects.",
+        "vi": "Tắt \"Use account memory\" trên trang từng Project hợp đồng, để chat ở đó dùng memory riêng của Project, không dùng gì từ chat ngoài Project.",
+        "why": "Đúng. Trong Project, Claude dùng memory của Project cùng memory từ chat ngoài Project; tắt cài đặt này tách hẳn memory của Project mà Project vẫn dùng và bổ sung hồ sơ của chính nó."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "without losing what each Project has remembered about its own engagement",
+        "option": "Turn off \"Use account memory\" on each engagement Project's page"
+      }
+    ],
+    "tip": "Đề có \"chi tiết từ chat chung lọt vào Project, muốn giữ memory của Project\" thì chọn \"tắt Use account memory trên trang Project\", không tắt Memory từng chat, không dựa vào quy tắc trong instructions.",
+    "asks": "Thiết lập chặn memory từ chat chung lọt vào Project mà vẫn giữ memory riêng của Project.",
+    "lessonRef": "projects-skills/memory-and-incognito",
+    "trapTags": [
+      "prompt-not-enforcement",
+      "overengineering",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Use Claude's chat search and memory to build on previous context",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0629",
+    "source": "team",
+    "original": {
+      "n": 629,
+      "udemy": {
+        "course": "kane",
+        "test": 3,
+        "pos": 69,
+        "id": 225546537
+      },
+      "explanationEn": "When a setup that worked starts to produce worse output, two questions find the cause quickly: who is affected, and when did it start? A Project has several layers, and each layer applies to a different set of chats. Project instructions and Project knowledge belong to one Project, so a problem in either of them appears only in that Project. A Skill is a packaged procedure that Claude loads when a request matches it, and it works across all of a person's chats and Projects. Each person turns a Skill on or off in their own Skills list. The organization manages the version of an organization Skill: when a new version is approved, everyone who uses that Skill receives the update automatically.\n\nThe consultant's reports changed in all four of her Projects at the same time, so the cause is not inside any single Project. Her colleagues' reports did not change, so the approved Skill has not changed for the firm. The remaining layer is her own account, and the timing matches the day she turned off several Skills. Claude does not load a Skill that is turned off, so it writes the report in a plain layout. Turning the status-report Skill back on fixes all four Projects with one change. She then needs to confirm that the layout is back, and the firm's rule on client separation decides how she does that. Each engagement has its own Project, and each Project has earlier reports written while the Skill was on. Comparing a new report with an earlier report from the same engagement confirms the layout and keeps every client's information inside its own Project. If Claude still does not apply the Skill, she can name the Skill in her request. See What are skills? for how Skills differ from Project knowledge and instructions.\n\nPasting one engagement's best-formatted report into all four Projects starts with the same correct fix, but the check breaks the firm's rule. A status report contains one client's progress and issues, and three of the four Projects belong to other clients. The firm says that client information must never appear in another client's work, so one report cannot be the shared example for several engagements. Asking the Skill's owner to restore an earlier version treats this as a version problem. That would be the right step if the reports of everyone who uses the Skill had changed after an update, as described in Provision and manage skills for your organization, but only one person is affected. Writing the layout steps into each Project's instructions can produce the layout again, but it puts a procedure in the place meant for standing rules. It also creates four copies that somebody must keep the same as the approved Skill, and each new engagement Project would need another copy.\n\nA fix lasts only if it is made in the layer that changed. Before you change anything, compare who has the problem (one Project, one person, or the whole team) with the set of chats that each layer affects. Also make sure that the way you check the fix follows the same data rules as the work itself.\n\nOption A: This could bring the layout back in those four Projects, but it does not fix the cause. The cause is the Skill that is turned off in her account. This option also creates four hand-written copies of a procedure that the firm already maintains in the approved Skill. Those copies will not receive later approved versions, and any new engagement Project she opens will still not have the layout.\n\nOption B: Turning the Skill back on is the right fix, but the check is done the wrong way. A status report contains that client's information. Pasting it into all four Projects puts it into the work of three other clients. The firm's rule is that client information must never appear in another client's work, so each Project needs an example from its own engagement.\n\nOption C: A new approved version of an organization Skill is delivered automatically to everyone who uses that Skill. A faulty version would therefore also change the reports of her colleagues, who still have the Skill turned on. Their reports still use the firm's layout, which shows that the Skill is working as approved. The problem is that the Skill is not active for this one consultant, so asking the owner to change the version would not help her.\n\nOption D: The layout was lost in all four of her Projects at the same time, and only for her. So the cause is the Skill that she turned off in her own account. Turning it back on restores the firm's layout in every Project with one change. Comparing each new report with an earlier report from the same engagement confirms the fix. It also keeps every client's information inside its own Project, as the firm requires.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "config-lifecycle",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brennan Hale Consulting has 60 consultants who each run several client engagements at once. The firm gives every engagement its own Claude Project, holding the proposal, meeting notes and client documents. Client information must never appear in another client's work. Engagements last three to nine months, and documents are updated weekly. Consultants also use Claude for quick internal tasks such as drafting timesheet notes. The firm's guidance says consultants should choose model tiers that fit how much depends on each task and what it costs.\n\nQUESTION: Brennan Hale provides an approved Skill that sets the layout of weekly status reports. Two weeks ago, a consultant turned off several Skills while tidying her Skills list. Since then, reports from all four of her engagement Projects use a plain layout, but her colleagues' reports still use the firm's layout. Which action should the consultant take?",
+      "vi": "TÌNH HUỐNG: Brennan Hale Consulting có 60 tư vấn viên, mỗi người cùng lúc phụ trách nhiều hợp đồng tư vấn với khách hàng. Công ty cấp cho mỗi hợp đồng một Claude Project riêng, chứa đề xuất, biên bản họp và tài liệu của khách hàng. Thông tin của khách hàng tuyệt đối không được xuất hiện trong công việc của khách hàng khác. Mỗi hợp đồng kéo dài từ ba đến chín tháng, và tài liệu được cập nhật hằng tuần. Tư vấn viên cũng dùng Claude cho các việc nội bộ nhanh, như soạn ghi chú bảng chấm công. Hướng dẫn của công ty yêu cầu tư vấn viên chọn tầng model phù hợp với mức độ quan trọng của từng việc và chi phí của nó.\n\nCÂU HỎI: Brennan Hale cung cấp một Skill đã được duyệt để định dạng báo cáo tình hình hằng tuần. Hai tuần trước, một tư vấn viên đã tắt một số Skill khi dọn danh sách Skill của mình. Từ đó, báo cáo trong cả bốn Project hợp đồng của chị đều dùng định dạng đơn giản, trong khi báo cáo của đồng nghiệp vẫn dùng định dạng của công ty. Tư vấn viên nên làm gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Write the firm's layout steps into the instructions of each of her four Projects, so that every chat in those Projects applies the layout.",
+        "vi": "Viết các bước định dạng của công ty vào instructions của từng Project trong bốn Project của chị, để mọi chat trong các Project đó áp dụng định dạng.",
+        "why": "Sai. Có thể có lại định dạng nhưng không sửa nguyên nhân là Skill bị tắt; còn tạo bốn bản chép tay của quy trình mà Skill đã duyệt đang giữ, không nhận phiên bản mới và thiếu ở Project mới."
+      },
+      {
+        "key": "B",
+        "en": "Turn the status-report Skill back on in her Skills list, then paste one engagement's best-formatted report into all four Projects as the example to compare against.",
+        "vi": "Bật lại Skill báo cáo tình hình trong danh sách Skill của chị, rồi dán báo cáo trình bày đẹp nhất của một hợp đồng vào cả bốn Project làm mẫu để so sánh.",
+        "why": "Sai. Bật lại Skill là đúng nhưng cách kiểm sai: báo cáo chứa thông tin của một khách hàng, dán vào bốn Project là đưa nó vào công việc của ba khách khác, vi phạm quy tắc tách khách hàng."
+      },
+      {
+        "key": "C",
+        "en": "Ask the Skill's owner to restore the previous version of the status-report Skill, because a new version changes reports in every Project that uses it.",
+        "vi": "Nhờ người phụ trách Skill khôi phục phiên bản trước của Skill báo cáo tình hình, vì một phiên bản mới làm thay đổi báo cáo ở mọi Project dùng Skill đó.",
+        "why": "Sai. Phiên bản mới được duyệt sẽ tự đến mọi người dùng Skill, nên phiên bản lỗi cũng làm hỏng báo cáo của đồng nghiệp; báo cáo của họ vẫn đúng nên lỗi không nằm ở phiên bản."
+      },
+      {
+        "key": "D",
+        "en": "Turn the status-report Skill back on in her Skills list, then compare each Project's next report with an earlier report from that same engagement.",
+        "vi": "Bật lại Skill báo cáo tình hình trong danh sách Skill của chị, rồi so báo cáo kế tiếp của từng Project với một báo cáo cũ hơn của chính hợp đồng đó.",
+        "why": "Đúng. Lỗi xuất hiện cùng lúc ở cả bốn Project và chỉ với chị, nên nguyên nhân là Skill chị đã tắt; bật lại sửa một lần cho mọi Project, so với báo cáo cũ cùng hợp đồng giữ thông tin trong đúng Project."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "her colleagues' reports still use the firm's layout",
+        "option": "Turn the status-report Skill back on in her Skills list, then compare each Project's next report with an earlier report from that same engagement"
+      }
+    ],
+    "tip": "Đề có \"lỗi ở mọi Project của một người, đồng nghiệp vẫn bình thường, vừa tắt Skill\" thì chọn \"bật lại Skill trong danh sách của mình và kiểm bằng báo cáo cũ cùng hợp đồng\", không chép quy trình vào instructions, không đổi phiên bản.",
+    "asks": "Cách khắc phục khi định dạng báo cáo mất ở mọi Project của một tư vấn viên và cách kiểm lại cho đúng quy tắc tách khách hàng.",
+    "lessonRef": "projects-skills/config-lifecycle",
+    "trapTags": [
+      "wrong-layer",
+      "scope-leak",
+      "duplicate-source"
+    ],
+    "sources": [
+      {
+        "title": "What are skills?",
+        "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      },
+      {
+        "title": "Provision and manage skills for your organization",
+        "url": "https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0630",
+    "source": "team",
+    "original": {
+      "n": 630,
+      "udemy": {
+        "course": "kane",
+        "test": 3,
+        "pos": 70,
+        "id": 225546539
+      },
+      "explanationEn": "Each chat in a Project starts with two things: the Project instructions and the Project's knowledge files. A chat does not start with what was typed in another chat in the same Project. The consultant typed the three client rules into one chat, so only that chat had them. Every newer chat started without them, and its drafts followed Claude's default choices for structure, number format and naming.\n\nA rule that must apply to every deliverable belongs in the Project instructions. Instructions set there apply to all chats within that Project and to no chat outside it. That scope fits the firm's setup. The engagement has its own Project, it will run for months, and the rules include the client's program name, which must stay out of other clients' work. Each request then needs to contain only what changes from one task to the next, such as which deliverable is needed and for which meeting.\n\nThe other places fail for different reasons. A Project's name and description are labels for people, and Claude does not have access to them, so rules written there change nothing. Account-wide instructions apply to every conversation the consultant has, so this client's program name and reporting rules would be applied in her other engagements and in her internal tasks. Returning all work to the first chat keeps the rules available for a while. However, a chat used for months becomes very long, and instructions typed early in a long chat are followed less reliably. A rule typed into a chat also applies only to that chat, so any new chat would again start without it.\n\nFurther reading: How can I create and manage projects? and Understanding Claude's personalization features.\n\nOption A: This can keep the rules available for a short time. However, the engagement lasts three to nine months, and one chat would become very long. Instructions typed early in a long chat are followed less reliably as the chat grows. Any new chat opened by her or a colleague would also start without the rules.\n\nOption B: A Project's name and description help people find and recognize the Project, but Claude does not have access to them. Rules written in the description would not reach any chat, so the newer drafts would still not follow them.\n\nOption C: Each chat in a Project starts with the Project instructions and the knowledge files. It does not start with what was typed in another chat. Rules in the Project instructions apply to every chat in that engagement's Project for as long as the engagement runs. They also stay inside that one client's Project, and this fits the firm's rule on keeping clients separate.\n\nOption D: Account-wide instructions apply to all of her conversations, including her other clients' Projects and short internal tasks such as timesheet notes. This client's program name and reporting rules would then affect work for other clients. That breaks the firm's rule that client information must never appear in another client's work.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "persistent-instructions",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brennan Hale Consulting has 60 consultants who each run several client engagements at once. The firm gives every engagement its own Claude Project, holding the proposal, meeting notes and client documents. Client information must never appear in another client's work. Engagements last three to nine months, and documents are updated weekly. Consultants also use Claude for quick internal tasks such as drafting timesheet notes. The firm's guidance says consultants should choose model tiers that fit how much depends on each task and what it costs.\n\nQUESTION: A consultant agreed three rules with a client at the first project meeting: open every deliverable with the decisions needed, show costs in thousands of dollars, and call the program \"Northgate Renewal\". She typed them into her first chat in the engagement's Project. Drafts from newer chats in that Project do not follow them. Which change should the consultant make?",
+      "vi": "TÌNH HUỐNG: Brennan Hale Consulting có 60 tư vấn viên, mỗi người cùng lúc phụ trách nhiều hợp đồng tư vấn với khách hàng. Công ty cấp cho mỗi hợp đồng một Claude Project riêng, chứa đề xuất, biên bản họp và tài liệu của khách hàng. Thông tin của khách hàng tuyệt đối không được xuất hiện trong công việc của khách hàng khác. Mỗi hợp đồng kéo dài từ ba đến chín tháng, và tài liệu được cập nhật hằng tuần. Tư vấn viên cũng dùng Claude cho các việc nội bộ nhanh, như soạn ghi chú bảng chấm công. Hướng dẫn của công ty yêu cầu tư vấn viên chọn tầng model phù hợp với mức độ quan trọng của từng việc và chi phí của nó.\n\nCÂU HỎI: Một tư vấn viên thống nhất ba quy tắc với khách hàng ở buổi họp dự án đầu tiên: mở đầu mọi sản phẩm bàn giao bằng các quyết định cần đưa ra, trình bày chi phí theo đơn vị nghìn đô la, và gọi chương trình là \"Northgate Renewal\". Chị đã gõ chúng vào chat đầu tiên trong Project của hợp đồng. Bản nháp từ các chat mới hơn trong Project đó không tuân theo. Tư vấn viên nên thay đổi gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Return all remaining drafting for the engagement to the first chat, so that the rules she typed there continue to shape every later deliverable.",
+        "vi": "Đưa toàn bộ việc soạn thảo còn lại của hợp đồng về chat đầu tiên, để các quy tắc chị đã gõ ở đó tiếp tục định hình mọi sản phẩm bàn giao sau này.",
+        "why": "Sai. Hợp đồng kéo dài vài tháng nên một chat sẽ rất dài, và chỉ dẫn gõ ở đầu chat dài được tuân theo kém dần; mọi chat mới của chị hay đồng nghiệp vẫn bắt đầu thiếu quy tắc."
+      },
+      {
+        "key": "B",
+        "en": "Add the three rules to the engagement's Project description, so that every chat she starts in that Project begins with the rules already in view.",
+        "vi": "Thêm ba quy tắc vào mô tả của Project hợp đồng, để mọi chat chị mở trong Project đó bắt đầu với các quy tắc đã có sẵn trong tầm nhìn.",
+        "why": "Sai. Tên và mô tả Project chỉ giúp con người tìm và nhận ra Project, Claude không đọc được chúng, nên quy tắc viết ở đó không tới được chat nào và bản nháp vẫn không tuân theo."
+      },
+      {
+        "key": "C",
+        "en": "Add the three rules to the engagement's Project instructions, so that every chat she starts in that Project applies them from its first message.",
+        "vi": "Thêm ba quy tắc vào instructions của Project hợp đồng, để mọi chat chị mở trong Project đó áp dụng chúng ngay từ tin nhắn đầu tiên.",
+        "why": "Đúng. Mỗi chat trong Project bắt đầu với Project instructions và tệp knowledge, không mang theo điều đã gõ ở chat khác; quy tắc đặt ở đây áp dụng cho mọi chat của hợp đồng và chỉ nằm trong Project của khách này."
+      },
+      {
+        "key": "D",
+        "en": "Add the three rules to her account-wide instructions, so that every chat she starts, inside or outside a Project, applies them from its first message.",
+        "vi": "Thêm ba quy tắc vào instructions cấp tài khoản của chị, để mọi chat chị mở, trong hay ngoài Project, áp dụng chúng ngay từ tin nhắn đầu tiên.",
+        "why": "Sai. Instructions cấp tài khoản áp dụng cho mọi cuộc trò chuyện, kể cả Project của khách khác và việc nội bộ, nên tên chương trình và quy tắc của khách này sẽ lọt vào công việc của khách khác."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "Drafts from newer chats in that Project do not follow them",
+        "option": "Add the three rules to the engagement's Project instructions"
+      }
+    ],
+    "tip": "Đề có \"quy tắc gõ trong một chat, chat mới trong Project không theo\" thì chọn \"đưa quy tắc vào Project instructions\", không dùng mô tả Project, không dùng instructions cấp tài khoản.",
+    "asks": "Nơi đặt các quy tắc của khách hàng để mọi chat trong Project của hợp đồng đều áp dụng.",
+    "lessonRef": "projects-skills/project-instructions",
+    "trapTags": [
+      "wrong-feature",
+      "wrong-scope",
+      "scope-leak"
+    ],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      }
+    ]
+  }
+]

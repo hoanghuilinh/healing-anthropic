@@ -1703,7 +1703,7 @@
     ],
     "tip": "Đề có \"lãnh đạo kỳ vọng không lỗi, thực tế vẫn phải sửa\" thì chọn \"nêu lợi ích cùng khâu duyệt còn cần và quyết định của con người\".",
     "asks": "Đặt kỳ vọng thực tế khi trình bày kết quả thí điểm.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "absolute-wording",
       "partial-fix"
@@ -1959,7 +1959,7 @@
     ],
     "tip": "Đề có \"chuyển báo cáo kỹ thuật cho lãnh đạo\" thì chọn \"bản ngắn, đúng nhu cầu, giữ nguyên dữ kiện kể cả điều chưa chắc\".",
     "asks": "Chuyển thể đầu ra cho người đọc mà giữ chính xác.",
-    "lessonRef": "reliability/verify-against-source",
+    "lessonRef": "prompting/audience-and-context",
     "trapTags": [
       "plausible-but-unrelated",
       "partial-fix"
@@ -2127,7 +2127,7 @@
     ],
     "tip": "Đề có \"tài liệu nội bộ + bằng chứng bên ngoài cần truy nguồn\" thì chọn \"Project + Research + kiểm nguồn\".",
     "asks": "Kết hợp Project và Research cho công việc nhiều loại bằng chứng.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "outdated-practice",
       "wrong-feature"

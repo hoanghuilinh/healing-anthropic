@@ -383,7 +383,7 @@
     ],
     "tip": "Đề có \"đang chạy tốt thì nguồn dữ liệu đổi cấu trúc\" thì chọn \"hướng dẫn và ánh xạ trường đã lỗi thời, cập nhật rồi kiểm thử lại\".",
     "asks": "Chẩn đoán nguyên nhân khi quy trình hỏng sau khi dữ liệu nguồn thay đổi.",
-    "lessonRef": "reliability/testing-prompts",
+    "lessonRef": "projects-skills/config-lifecycle",
     "trapTags": [
       "model-mismatch",
       "plausible-but-unrelated"
@@ -832,7 +832,7 @@
     "keywords": [],
     "tip": "Câu sắp xếp đánh giá: tiêu chí → thu thập → kiểm tra chỗ thiếu → chấm điểm → xếp hạng.",
     "asks": "Thứ tự các bước đánh giá nhà cung cấp có thể bảo vệ được.",
-    "lessonRef": "reliability/testing-prompts",
+    "lessonRef": "prompting/prompt-chaining",
     "trapTags": [
       "plausible-but-unrelated"
     ],

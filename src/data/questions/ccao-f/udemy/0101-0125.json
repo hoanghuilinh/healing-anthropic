@@ -1004,7 +1004,7 @@
     ],
     "tip": "Đề có \"báo cáo đúng nhưng thiếu thông tin người đọc cần\" thì chọn \"so với yêu cầu và nguồn, bổ sung phần thiếu\".",
     "asks": "Đánh giá tính đầy đủ của đầu ra.",
-    "lessonRef": "reliability/verify-against-source",
+    "lessonRef": "reliability/fitness-for-purpose",
     "trapTags": [
       "partial-fix",
       "plausible-but-unrelated"
@@ -1164,7 +1164,7 @@
     ],
     "tip": "Đề có \"tài liệu nội bộ ổn định + thông tin bên ngoài hiện hành\" thì chọn \"Project + Research + kiểm\".",
     "asks": "Kết hợp tính năng theo loại đầu vào.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "wrong-feature",
       "outdated-practice"
@@ -1244,7 +1244,7 @@
     ],
     "tip": "Đề có \"trình bày kết quả thử nghiệm AI cho lãnh đạo\" thì chọn thông điệp nêu đúng cả lợi ích đo được và phần việc con người vẫn giữ.",
     "asks": "Truyền đạt giá trị của quy trình có Claude một cách trung thực.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "absolute-wording",
       "remove-human-review"

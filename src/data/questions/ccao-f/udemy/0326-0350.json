@@ -224,7 +224,7 @@
     ],
     "tip": "Đề có \"nhiều phát hiện, lãnh đạo cần ưu tiên và theo dõi\" thì chọn \"nhóm theo chủ đề, xếp hạng, bảng có bằng chứng và người phụ trách\".",
     "asks": "Tổ chức đầu ra theo mục đích người dùng.",
-    "lessonRef": "features/artifacts",
+    "lessonRef": "prompting/structure-and-format",
     "trapTags": [
       "plausible-but-unrelated",
       "partial-fix"
@@ -1341,7 +1341,7 @@
     ],
     "tip": "Đề có \"tài liệu dùng lại mỗi kỳ + nguồn ngoài có trích dẫn + số liệu nội bộ chính xác\" thì chọn \"Project + Research + code execution\".",
     "asks": "Chọn tổ hợp tính năng cho một bản báo cáo lặp lại hằng quý.",
-    "lessonRef": "features/code-execution-and-files",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "wrong-feature",
       "partial-fix"

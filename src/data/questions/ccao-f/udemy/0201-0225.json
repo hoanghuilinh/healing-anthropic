@@ -1777,7 +1777,7 @@
     ],
     "tip": "Đề có \"nhiều bản instructions lệch nhau, không ai phụ trách, sắp kiểm toán\" thì chọn \"người phụ trách + bản chuẩn + ghi lịch sử sửa\".",
     "asks": "Quản trị instructions dùng chung.",
-    "lessonRef": "responsible-use/ai-policy",
+    "lessonRef": "projects-skills/shared-templates",
     "trapTags": [
       "skip-governance",
       "ai-self-check"
@@ -2041,7 +2041,7 @@
     ],
     "tip": "Đề có \"phát hiện một chỗ thiếu, nghi còn chỗ khác\" thì chọn \"lập checklist từ yêu cầu gốc và rà toàn bộ\".",
     "asks": "Cách rà soát độ đầy đủ của tài liệu Claude soạn từ một bản thiết kế.",
-    "lessonRef": "reliability/testing-prompts",
+    "lessonRef": "reliability/verify-against-source",
     "trapTags": [
       "partial-fix",
       "plausible-but-unrelated"

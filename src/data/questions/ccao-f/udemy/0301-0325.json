@@ -422,7 +422,7 @@
     ],
     "tip": "Đề có \"người duyệt chỉ ra vài lỗi cụ thể\" thì chọn \"sửa đúng chỗ đó, giữ phần đã duyệt, ghi lại thay đổi\".",
     "asks": "Sửa có phạm vi theo phản hồi.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "prompting/iterative-refinement",
     "trapTags": [
       "change-everything",
       "overengineering"
@@ -857,7 +857,7 @@
     ],
     "tip": "Đề có \"giải thích vai trò của Claude cho nhiều nhóm\" thì chọn \"xác nhận dữ kiện + xác định nhu cầu từng nhóm\".",
     "asks": "Chuẩn bị dữ kiện và người nghe trước khi truyền thông về vai trò của AI.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "plausible-but-unrelated",
       "misread-constraint"

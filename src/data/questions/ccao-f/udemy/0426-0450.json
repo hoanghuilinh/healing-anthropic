@@ -881,7 +881,7 @@
     ],
     "tip": "Đề có \"chat dài, các bước sau quên quy định nêu ở đầu\" thì chọn \"nhắc lại quy định ở đầu mỗi bước\" (việc lặp lại hằng tháng thì đưa vào Project instructions).",
     "asks": "Cách giữ các quy định có hiệu lực qua nhiều bước trong một cuộc chat dài.",
-    "lessonRef": "prompting/prompt-chaining",
+    "lessonRef": "prompting/iterative-refinement",
     "trapTags": [
       "plausible-but-unrelated",
       "partial-fix"

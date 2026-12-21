@@ -658,7 +658,7 @@
     ],
     "tip": "Đề có \"cần file Word theo mẫu công ty và đã có Skill\" thì chọn \"tạo bằng Skill rồi kiểm con số với dữ liệu\"; Skill lo bố cục, người lo độ đúng của số liệu.",
     "asks": "Chọn định dạng đầu ra và phần cần kiểm cho báo cáo Word in ra dùng ra quyết định nhân sự.",
-    "lessonRef": "reliability/fitness-for-purpose",
+    "lessonRef": "features/code-execution-and-files",
     "trapTags": [
       "partial-fix",
       "wrong-feature",
@@ -1182,7 +1182,7 @@
     ],
     "tip": "Đề có \"cấu hình duyệt một lần rồi bỏ đó nên lỗi thời\" thì chọn \"rà định kỳ, có người phụ trách còn ở lại, có bản ghi thay đổi\"; để ý ai sắp rời đi thì không giao làm chủ.",
     "asks": "Biện pháp nào giữ checklist của Project khớp với yêu cầu của pháp chế về lâu dài, kể cả sau bàn giao.",
-    "lessonRef": "projects-skills/config-lifecycle",
+    "lessonRef": "projects-skills/shared-templates",
     "trapTags": [
       "plausible-but-unrelated",
       "partial-fix",

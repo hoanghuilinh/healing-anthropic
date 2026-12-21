@@ -86,6 +86,7 @@ const SRC = {
   cowork: { title: "Get started with Claude Cowork", url: "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork" },
   coworkSafe: { title: "Use Claude Cowork safely", url: "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely" },
   auditLogs: { title: "Access audit logs", url: "https://support.claude.com/en/articles/9970975-access-audit-logs" },
+  retention: { title: "How long do you store my data?", url: "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data" },
 };
 
 export const GLOSSARY: GlossaryTerm[] = [
@@ -400,6 +401,12 @@ export const GLOSSARY: GlossaryTerm[] = [
     sources: [SRC.sensitive],
   },
   {
+    id: "data-retention", term: "data retention", aliases: ["retention", "retention policy", "retention period", "retention setting", "retention control"], domain: "responsible-governance",
+    vi: "Dữ liệu (cuộc chat, file) được lưu giữ bao lâu trước khi bị xoá, theo chính sách của Anthropic hoặc thời hạn tổ chức tự đặt trên gói Team, Enterprise. Chat bị xoá biến khỏi lịch sử ngay và bị xoá khỏi hệ thống trong 30 ngày; chat incognito vẫn được giữ 30 ngày vì lý do an toàn. Retention chỉ quyết định dữ liệu được giữ bao lâu, không quyết định được đưa gì vào, nên không thay cho tối giản dữ liệu.",
+    example: { en: "Incognito changes how long the chat is kept, not what was shared, so remove the names before pasting.", vi: "Incognito đổi thời gian lưu cuộc chat, không đổi những gì đã đưa vào, nên hãy bỏ tên trước khi dán." },
+    sources: [SRC.retention, SRC.incognito, SRC.sensitive],
+  },
+  {
     id: "governance", term: "AI governance", aliases: ["governance", "compliance office"], domain: "responsible-governance",
     vi: "Quy trình và nhóm phụ trách duyệt cách dùng AI trong tổ chức; trường hợp chính sách chưa rõ thì hỏi họ trước.",
     example: { en: "Send the unlisted use case to the governance team first.", vi: "Gửi cách dùng chưa có trong danh sách cho nhóm quản trị trước." },
@@ -570,6 +577,7 @@ export const CONFUSABLE_PAIRS: { a: string; b: string; vi: string }[] = [
   { a: "project-instructions", b: "persistent-instructions", vi: "Project instructions là một loại chỉ dẫn cố định; persistent instructions gồm cả personal preferences và Skill." },
   { a: "memory", b: "project-memory", vi: "Memory ngoài Project dùng ở mọi chat; project memory chỉ dùng trong Project đó, không lẫn sang Project khác." },
   { a: "data-minimization", b: "de-identification", vi: "Data minimization là chỉ đưa phần dữ liệu cần; de-identification là che hoặc bỏ thông tin nhận diện người trong phần đưa vào." },
+  { a: "data-retention", b: "data-minimization", vi: "Data retention là dữ liệu đã đưa vào được giữ bao lâu (xoá chat, incognito, thời hạn lưu của tổ chức); data minimization là chỉ đưa vào phần dữ liệu thật sự cần. Đổi thời hạn lưu không làm việc đưa dữ liệu thừa thành đúng chính sách." },
   { a: "hallucination", b: "bias", vi: "Hallucination là thông tin sai nghe hợp lý; bias là thiên lệch có hệ thống trong kết quả." },
   { a: "prompt-injection", b: "leading-question", vi: "Leading question là câu hỏi của chính bạn gợi sẵn kết luận; prompt injection là lệnh ẩn trong nội dung bên ngoài." },
   { a: "skill", b: "project-instructions", vi: "Project instructions áp dụng cho mọi chat trong một Project; Skill là quy trình chỉ nạp khi cần và dùng được ở nhiều cuộc chat." },

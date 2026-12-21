@@ -645,7 +645,7 @@
     ],
     "tip": "Đề có \"nhiều bên, nhu cầu chồng chéo\" thì chọn \"trích và gom yêu cầu, đánh dấu mâu thuẫn để xác nhận\".",
     "asks": "Dùng Claude phân tích yêu cầu trước khi thiết kế.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "skip-governance",
       "plausible-but-unrelated"
@@ -1404,7 +1404,7 @@
     ],
     "tip": "Đề có \"trích dẫn không tìm thấy trong nguồn, nguồn thiếu tác giả, ngày\" thì chọn \"đối chiếu từng trích dẫn với nguyên văn + thẩm định độ tin cậy của nguồn\".",
     "asks": "Cách xử lý trích dẫn và nguồn đáng ngờ trong nội dung Claude tạo ra.",
-    "lessonRef": "reliability/verify-against-source",
+    "lessonRef": "reliability/reducing-hallucinations",
     "trapTags": [
       "ai-self-check",
       "plausible-but-unrelated"
@@ -2034,7 +2034,7 @@
     ],
     "tip": "Đề có \"bắt đầu một việc nghiên cứu\" thì chọn \"xác định câu hỏi nghiên cứu cụ thể trước\".",
     "asks": "Bước đầu tiên trước khi dùng Claude nghiên cứu.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "overengineering",
       "plausible-but-unrelated"

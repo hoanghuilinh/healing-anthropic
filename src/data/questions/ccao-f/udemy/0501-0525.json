@@ -1871,7 +1871,7 @@
     ],
     "tip": "Đề có \"bước sau phụ thuộc bước trước nhưng làm ngược thứ tự\" thì chọn \"chạy theo thứ tự phụ thuộc, kiểm kết quả bước trước với đúng nguồn chuẩn rồi mới làm bước sau\".",
     "asks": "Sắp lại thứ tự các bước khi khuyến nghị bị soạn trước khi có phát hiện.",
-    "lessonRef": "prompting/prompt-chaining",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "after-the-fact",
       "ai-self-check",

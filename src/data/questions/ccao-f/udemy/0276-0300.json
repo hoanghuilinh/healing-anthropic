@@ -1243,7 +1243,7 @@
     ],
     "tip": "Đề có \"đủ tiêu đề nhưng một phần thiếu nội dung theo đặc tả\" thì chọn \"nhận ra thiếu và yêu cầu bổ sung đúng phần thiếu\".",
     "asks": "Đánh giá độ đầy đủ của đầu ra theo đặc tả.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "reliability/fitness-for-purpose",
     "trapTags": [
       "partial-fix",
       "plausible-but-unrelated"
@@ -1857,7 +1857,7 @@
     ],
     "tip": "Đề có \"đặt kỳ vọng khi giới thiệu quy trình có AI\" thì chọn \"nói cả lợi ích lẫn giới hạn, và chỗ con người vẫn phê duyệt\".",
     "asks": "Đặt kỳ vọng đúng cho người dùng báo cáo do Claude soạn.",
-    "lessonRef": "responsible-use/disclosure",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "remove-human-review",
       "ai-self-check",

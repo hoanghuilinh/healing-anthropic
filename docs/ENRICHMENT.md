@@ -34,6 +34,10 @@ Nếu một lô dở dang cuối buổi: có thể commit file nháp trong `data
 
 Lô mẫu chuẩn: `src/data/questions/ccao-f/team/0001-0020.json`.
 
+## CCAO-F bộ Udemy
+
+Từ 2026-12-21 CCAO-F chuyển sang 630 câu Udemy (`docs/CCAO-F-UDEMY-PLAN.md`). Nháp: `npm run enrich:prepare-udemy -- --lot <k>` (hoặc `-- <từ> <đến>`) đọc `data/source/ccao-f-udemy.json`, tạo `data/drafts/ccao-f-udemy/<từ>-<đến>.json` (id `ccao-f-0001`…). Câu identical, revised đã điền sẵn phần làm giàu của câu cũ; chỉ điền chỗ `TODO` (với revised có kèm "bản cũ" để sửa theo chữ mới). Chuẩn từng trường như trên; `stem.en`, `steps`, `options[].en` theo thứ tự Udemy, `answer`, `original` không sửa (validator so với file nguồn). Xong thì chuyển sang `src/data/questions/ccao-f/udemy/` và thêm dòng import vào `ccao-f/udemy/index.ts`.
+
 ## 4 chứng chỉ còn lại (CCDV-F, CCDV-P, CCAR-F, CCAR-P)
 
 Cùng quy trình và chuẩn như trên, khác ở các điểm sau:

@@ -1,0 +1,1814 @@
+[
+  {
+    "id": "ccao-f-0426",
+    "source": "team",
+    "original": {
+      "n": 426,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 6,
+        "id": 225728315
+      },
+      "explanationEn": "Claude's memory saves useful context from chats as individual topics and brings that context into later conversations. This helps when the context still applies, but a preference that was right for one piece of work can be applied to unrelated work. The designer asked for global brand case studies for a marketing workshop. Claude saved that as a preference, and it now affects the business writing course, where faculty want exercises based on local businesses. The sign that memory is the cause is that Claude states a preference she never gave in the current chat.\n\nThe fix is to correct the memory itself. In Settings, under Your Claude, she can open the list of what Claude remembers, select the topic, and edit or delete it. She could delete the preference, or edit it so that it applies only to the marketing workshop. She can also tell Claude in a chat what to change or forget. The correction applies to later conversations. Reviewing saved memory from time to time is a good habit for anyone who uses Claude for several unrelated kinds of work. See Use Claude's chat search and memory to build on previous context.\n\nDeleting the old workshop conversation looks similar, but it acts on the wrong thing. In the current memory experience, memory entries created from a conversation are not removed when that conversation is deleted, so the preference can remain. Resetting memory does remove the preference, but it permanently deletes all memories, including Project memories, and cannot be undone. That removes far more than the one wrong topic.\n\nIncognito chats do not use saved memory, so they would avoid the symptom. They are also temporary: they are not saved to chat history and cannot be reopened after they are closed. The designer needs to return to each week's work when the faculty reviewer checks it, so incognito chats do not fit this course work. They also leave the unwanted memory in place for every regular chat. See Use incognito chats.\n\nOption A: A reset would remove the unwanted preference, but it permanently deletes every memory, including Project memories, and cannot be undone. The problem is in one topic, so removing everything also deletes other useful context that Claude has saved about her work. Editing or deleting the single topic fixes the problem without that loss.\n\nOption B: Incognito chats do not use saved memory, so the preference would not appear in them. However, incognito chats are not saved to chat history and cannot be reopened once closed, so she could not return to a week's chat when the faculty reviewer sends comments. The unwanted memory would also remain and affect any regular chat she starts later.\n\nOption C: Claude is applying a preference it saved to memory during the marketing workshop, and that preference conflicts with the faculty's request for local businesses. Editing or deleting the one topic that contains it fixes the cause and leaves the rest of her saved memory in place. The change then applies to her later conversations.\n\nOption D: This acts on the conversation, not on the saved memory. In the current memory experience, deleting a conversation does not remove the memory entries that were created from it, so the preference for global brands can stay and keep affecting the course exercises. She would also lose the workshop conversation for no benefit.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "TODO (kỹ năng của domain capability-selection: capability-selection, model-effort, context-memory)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: An instructional designer at Northwold Community College builds course materials for a new business writing course that starts in six weeks. She needs lesson plans, reading lists, practice exercises and an interactive quiz for each of twelve weeks. Every reading on the list must be a real, available source. Materials must meet the college's accessibility standard for screen readers. Faculty want exercises based on local businesses, not large global companies. She has no team, but one faculty reviewer checks each week's materials before they are published.\n\nQUESTION: Two months ago, the designer used Claude to plan a marketing workshop built on case studies of large global brands. Her new chats for the business writing course now keep suggesting exercises about global companies, and Claude says she prefers well-known brands. Which action should she take?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Reset her memory completely in Settings, so that every saved memory is removed and the course work starts again with no preferences carried over.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Build the remaining weeks in incognito chats, because incognito chats do not use saved memory and will not apply the preference for global brands.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Open her saved memory in Settings, find the topic recording a preference for global brands, and edit or delete that topic so new chats stop using it.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Open her chat history, find the marketing workshop conversation that created the preference for global brands, and delete that conversation so new chats stop using it.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Use Claude's chat search and memory to build on previous context",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      },
+      {
+        "title": "Use incognito chats",
+        "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0427",
+    "source": "team",
+    "original": {
+      "n": 427,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 7,
+        "id": 225728317
+      },
+      "explanationEn": "When an output is disappointing, the first question is what went wrong. If the draft is close to what is needed and one part is wrong, iterate: name the part and the change. If the request left out something the answer depends on, restart with a fuller request. If the method does not fit the task, change approach. The clearest sign that the method is wrong is that two careful rewrites fail in the same way. The consultant has that evidence: three versions of the request, and the same long summary, thin competitor sections and unsourced figures each time.\n\nThe request is too large for one pass. It contains several actions that each produce a different output (gather competitor information, analyze the sales spreadsheet, write a summary and an appendix). The later parts depend on the earlier ones, and different rules apply to different parts, such as the two-page limit for the summary only. Anthropic's guidance for unhelpful answers recommends breaking a complex request into smaller steps; see My prompt isn't giving me a helpful answer. A third rewrite of the same single request does not change the method, so it is unlikely to change the result.\n\nStaging the work is only part of the fix. When the consultant checks matters as much. Each stage's output becomes the input for the next stage, so a research figure with no named source will be repeated in the analysis, the summary and the appendix. Checking each stage before its output is used stops the error at one place. Checking only the assembled report finds the same error later, after it has been copied into several sections, and the fix then takes time that a ten-working-day deadline may not allow. The senior partner's sign-off is a final review, not a replacement for these checks.\n\nAsking Claude to shorten the draft and add sources afterward does not solve the problem. A source added after the text is written may not contain the figure it is attached to, so every figure would still need a manual check. The competitor sections would also remain thin, because shortening does not add research.\n\nOption A: Correcting a draft works when the draft is close to what is needed and one part is wrong, but this draft has three separate problems, and shortening the summary will not fix the thin competitor sections. Asking Claude to add sources after the text is written can produce citations that look right but do not contain the figure. The consultant would still need to check every figure against its source.\n\nOption B: Two careful rewrites failed in the same way. This shows that the method is the problem, not the wording. The request asks for research, analysis and writing at once, and the later parts depend on the earlier ones. Working in stages and checking sources before each result is used keeps unsourced figures out of the summary and the appendix.\n\nOption C: Staging the work is the right change, but this version checks sources only after the summary and appendix are written. A research figure with no source would already be built into the later stages, so finding it at the end means redoing that work close to the ten-working-day deadline. The rule that every figure must trace to a named source is easier to meet when each stage is checked before its output is used.\n\nOption D: The consultant has already made two detailed rewrites, and both produced the same three problems. When rewrites fail in the same way, the wording is not the cause, so a third version of one large request is likely to fail again. The request is too large for one pass because it asks for research, analysis and writing at the same time.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant asked Claude for the whole report in one request. The summary ran to four pages, the competitor sections were thin, and several figures had no source. She rewrote the request twice with more detail, but both results had the same three problems. Which action should the consultant take next?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Keep the latest draft, and ask Claude in the same chat to shorten the summary to two pages and add a named source beside each unsourced figure.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Split the work into research, analysis and writing stages, and confirm that each stage's figures trace to named sources before the next stage uses them.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Split the work into research, analysis and writing stages, and confirm that the figures trace to named sources once the whole report has been assembled.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Rewrite the single request a third time, placing the two-page limit and the source requirement at the top in firmer and more detailed wording.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0428",
+    "source": "team",
+    "original": {
+      "n": 428,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 8,
+        "id": 225728319
+      },
+      "explanationEn": "How deeply an output is checked depends on what it will be used for and what an error would cost. A planning note that stays inside the team would cause little harm if it were wrong and is easy to correct, so the consultant's own quick read was a reasonable standard for it. The same five figures in a report delivered to a client are a different case. The report leaves the firm under its name, executives may act on it, and Fenmore has a permanent rule that every figure must trace to a named source. When a rule like that applies to the work, the check covers every figure, not a sample.\n\nA citation next to a figure shows where Claude says the number came from. It does not show that the number is on that page. Anthropic's guidance on web search and citations advises users to open the original sources, because Claude's summary can leave out context or misread the material. Its article on incorrect or misleading responses adds that Claude can produce incorrect claims that sound authoritative, so users should review the cited sources and the original content. A revenue figure is a specific claim that can be compared with its source, so each of the five figures should be checked there.\n\nA spot check (checking only a sample) of two figures is a real technique, and it fits work where a small error rate is acceptable. It does not fit a deliverable where each figure must be traceable, because the three unchecked figures remain unconfirmed. Passing the draft on unchanged relies on the partner's sign-off to do a job it was not designed for. A real review means a named person compared the specifics against the source and recorded what was covered. If the consultant does not do that and does not say so, the partner may approve the report believing the figures were already confirmed. The note of what was checked is what makes the sign-off meaningful.\n\nA statement that AI assisted with the figures helps a reader understand how the work was produced, but it is not a substitute for verification. The firm is still responsible for every claim in the report, whether or not it discloses how the draft was made.\n\nOption A: Telling the reader that AI helped can be good practice, but it does not replace checking the work and it does not move responsibility to the client. The firm is still responsible for every figure in the report. The requirement that each figure trace to a named source would remain unmet for any figure nobody confirmed.\n\nOption B: The planning note was internal, and an error in it would have had small consequences, so a quick read was acceptable there, but that says nothing about whether the figures are accurate. The partner's sign-off is an approval step, and the partner may assume the consultant has already checked the figures against their sources. If nobody opens the sources, an unconfirmed figure can reach the client's executives.\n\nOption C: Checking a sample is a reasonable method for work where errors cost less, and it would be enough for an internal note. It fails for this report because every figure must trace to a named source, and two matching figures say nothing about the other three. A citation that looks correct can still point to a page that does not contain the number.\n\nOption D: The report goes to the client, and the firm's rule is that every figure must trace to a named source, so each of the five figures needs its own check against the page it cites. The note tells the partner which figures were confirmed and against which sources, so the sign-off is based on a clear record of what was checked. Any figure that cannot be found in its source can then be corrected, replaced, or removed before the deadline.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: Last week the consultant used five competitor revenue figures from Claude's research in an internal planning note after reading them quickly. The same five figures now appear in the draft client report, which is due in two days. Which action should the consultant take before the draft goes to the senior partner?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Add a statement that the competitor figures were gathered with AI assistance, so the client's executives can decide how much weight to give them.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Pass the draft to the partner unchanged, because the figures caused no problems in the planning note and the partner's sign-off is the firm's review step.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Open the cited sources for two of the five figures, confirm those figures appear there, and give the partner a note that a sample passed.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Open the cited source for each of the five figures, confirm the figure appears there, and give the partner a note of what was checked.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "web search and citations",
+        "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      },
+      {
+        "title": "incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0429",
+    "source": "team",
+    "original": {
+      "n": 429,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 9,
+        "id": 225728321
+      },
+      "explanationEn": "When a draft is disappointing, the next step depends on what went wrong. If the draft is close to what is needed and one part is wrong, a targeted correction in the same chat is enough. If corrections keep undoing each other, more corrections of the same kind will not help. That is the pattern the consultant sees: each correction undoes an earlier one. Fixing the length loses the source names, and fixing the source names loses the length.\n\nThe first message is still part of the chat, so the rules have not been deleted. The practical problem is how the work is now being directed. The consultant stated the two-page limit and the named-source rule once, fourteen rounds ago. Since then the chat has filled with many drafts and many single corrections, and each correction names only one problem. A request to shorten the draft does not repeat the sourcing rule, and a request to add source names does not repeat the length limit. No error message appears. The sign is the pattern itself: one rule is met while the other is missed.\n\nThe fix is to restart with a clear prompt, and a good restart has two parts. First, state all the rules together in the new chat: the summary must fit on two pages, and every figure must name its source. The consultant should not count on a new chat to know what was said in the old one. Anthropic's Projects documentation notes that context is not shared across chats unless it is added to project knowledge (see How can I create and manage projects?). Second, carry over what worked. The sections that already meet both rules took effort to produce, and pasting them in gives Claude a good starting point.\n\nStarting a new chat with only the latest draft is the right step, but it leaves out the rules. The latest draft already breaks one of them, so Claude would refine it without knowing what is wrong. Staying in the same chat and correcting problems one at a time repeats the pattern that has already failed. Asking Claude to improve the whole summary names no specific gap, so nothing tells Claude what to change. Anthropic's guidance on unhelpful answers recommends clear, specific instructions with as much context as possible (see My prompt isn't giving me a helpful answer).\n\nA restart does not replace checking. The consultant still confirms that each figure in the new draft traces to its named source before the senior partner signs off.\n\nOption A: A request to improve the whole summary does not say what must change or what must stay the same. It usually produces a different draft, not a better one, and it does not state the two-page limit and the named-source rule together as clear requirements.\n\nOption B: Starting a new chat is the right step, but this version does not restate the two-page limit or the named-source rule. The consultant should not count on a new chat to know what was said in the old one, and the most recent draft already breaks one of the rules, so Claude would refine a draft that has a problem without knowing what the problem is.\n\nOption C: Corrections that undo earlier corrections are a practical sign that more rounds in this chat will not produce a draft that meets both rules. Both rules were stated only once, and each later correction named only one problem. A new chat that states both rules together and includes the sections that already work gives Claude one clear request and keeps the useful work.\n\nOption D: This is what the consultant has already been doing, and each fix brings back an older problem. The chat does still contain the first message, but each correction names only one problem, so the two rules are never stated together in the current request. Fourteen rounds with the same pattern are enough evidence that more single corrections will not fix it.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has spent fourteen rounds refining the executive summary in one chat. She stated the length limit and the sourcing rule only in her first message. Recent drafts either run past two pages or drop source names, and each correction she makes brings back a problem she fixed earlier. Which action should the consultant take next?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Stay in the same chat and ask Claude to improve the whole summary, so that it balances length and sourcing without more separate corrections.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Start a new chat, paste in the most recent draft, and ask Claude to continue refining it so that the work from earlier rounds is not lost.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Start a new chat, restate the two-page limit and the named-source rule, and paste in the sections that already work so Claude revises from them.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Stay in the same chat and correct each new problem as it appears, because that chat already holds every instruction given since the first message.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0430",
+    "source": "team",
+    "original": {
+      "n": 430,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 10,
+        "id": 225728323
+      },
+      "explanationEn": "An output can be checked in three separate ways. Accuracy compares the claims to the source. Completeness compares the output to the request. Fitness (whether it is fit for its purpose) compares it to the job it must do for its reader. A pass on one check says nothing about the other two. The consultant's draft passes the accuracy check, because every figure matches the spreadsheet or a research source. It fails the completeness check, because the report must cover five competitors and the appendix has detailed sections for four.\n\nA missing part is harder to notice than a wrong figure, because nothing on the page looks wrong. The reliable way to find it is to count the output against the request: five competitors, a two-page summary, a detailed appendix. A draft that is close and has one gap that can be named is a draft that needs revision. The consultant can fill that gap herself by asking Claude for the missing section. The draft is not ready to send, and it does not need to be passed up to the partner.\n\nThe new section will contain figures that did not exist when she made her first check. Claude can state figures that look correct and are not, and a citation helps a reader verify a claim but does not prove it. Fenmore's rule is that every figure must trace to a named source, so the new figures need the same check as the earlier ones. The earlier check does not cover them.\n\nThe senior partner's sign-off is a final approval of finished work. It does not replace the consultant's own review. Sending the partner an incomplete draft, either as ready to use or as a problem for the partner to solve, moves a fixable gap to the person whose role is to approve the finished report.\n\nFor guidance on checking Claude's figures and cited sources, see Claude is providing incorrect or misleading responses and Enable and use web search.\n\nOption A: Human correction is for output with errors or uncertainty that the user cannot fix through revision. This draft has one clear gap that the consultant can fill herself with another research request. Passing it up to the partner would use the partner's time on unfinished work.\n\nOption B: Matching figures show that the draft is accurate, but they do not show that it is complete. The report must cover five competitors in detail. The partner's sign-off is a final approval, not a replacement for the consultant's own check against the request.\n\nOption C: The draft is accurate but incomplete, and the gap is specific: one of the five competitors has no appendix section. Adding that section puts new figures into the report, and Fenmore requires every figure to trace to a named source, so the new figures need their own check.\n\nOption D: Needing revision is the right classification, but the earlier check covered only the figures that existed at that time. The new section will contain figures that nobody has compared with a source, so the report would no longer meet the rule that every figure traces to a named source.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has a draft report from Claude. She checked every figure in it against the sales spreadsheet and the research sources, and all of them match. The appendix has detailed sections for four competitors, but the fifth appears only in one sentence of the summary. How should she handle the draft before the senior partner's sign-off?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Treat it as needing human correction: pass the draft to the senior partner now and ask the partner to decide how to cover the fifth competitor.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Treat it as ready to use: the figures all match their sources, so send it to the senior partner, who can request any additions.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Treat it as needing revision: ask Claude for the missing fifth competitor section, then check that section's figures against their named sources.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Treat it as needing revision: ask Claude for the missing fifth competitor section, then rely on the figure check she already completed on the draft.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Claude is providing incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      },
+      {
+        "title": "Enable and use web search",
+        "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0431",
+    "source": "team",
+    "original": {
+      "n": 431,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 11,
+        "id": 225728325
+      },
+      "explanationEn": "A report such as this one mixes two kinds of work. One is synthesis: arranging findings, comparing them and writing them up for executives. The other is arithmetic: totals, growth rates and percentages that the conclusions depend on. Claude does the first well in ordinary writing. The second should be calculated by running code, not written as text. With code-executed analysis, Claude runs a calculation on the uploaded file, so each growth rate is computed from the real sales rows and can be re-run and checked.\n\nThis matters for Fenmore because every figure must trace to a named source. For the competitors, the source is the page that the research brief cites. For the client, the source is the store sales spreadsheet, and the trace is the calculation that was run on it. Once the client's regional growth has been computed, Claude can build the table from two sets of figures that each come from a source, each labeled with where it came from. The consultant should still read how the calculation was done (for example, which quarters were compared), because a computed result can use the wrong logic even when the arithmetic is correct.\n\nTyping totals into the chat and letting Claude work out the rates in its reply uses the same source in a weaker way. The totals can be copied wrongly, and a percentage written as part of a reply is not a calculation that was run, so it may be slightly wrong and nobody can re-run it. Searching trade press for the client's growth treats a citation as proof. The client's own data is the authoritative source, and press figures are often estimates. Filling the table with rough figures and replacing them after sign-off means the senior partner approves numbers that later change, so the approval no longer covers what is sent.\n\nFor more detail, see Create and edit files with Claude on data analysis of uploaded files, and Use research on Claude on how research gathers findings across sources.\n\nOption A: This uses the right source but handles it in a weaker way. Totals typed by hand can be copied wrongly, and a percentage that Claude writes inside a reply is not a calculation that was run, so it may be slightly wrong and cannot be re-run. The figure would then not trace reliably to the spreadsheet, which the report requires.\n\nOption B: A public citation is not proof that a figure is right. The client's own sales spreadsheet is the authoritative source for the client's growth, and press figures for a regional chain are often estimates, or there may be no figures for each region. Research is the right tool for the competitors' public information, not for data the firm already holds.\n\nOption C: The client's growth rates are numbers the report's conclusions depend on, so they should be calculated from the real spreadsheet and not written as part of a reply. A calculation that was actually run can be run again and checked, which lets each client figure trace to the spreadsheet as its named source. Claude can then write the comparison using these results and the competitor figures that already have sources.\n\nOption D: The senior partner's sign-off must cover the figures that go to the client. If the numbers are changed after approval, the partner has approved a table that is different from the one sent. Rough figures in a draft can also be missed and left in the final report.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The senior partner asks for a new table in the summary that compares the client's sales growth in each region with the growth each competitor has reported. The research brief already gives the competitors' figures with their sources. The consultant now needs the client's side of the table. Which approach should the consultant take?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Type the regional sales totals from the spreadsheet into the chat, then have Claude work out each growth rate in its reply while writing the table beside the competitor figures.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Use research to find the client's regional growth in trade press coverage, so that both sides of the table carry a public citation with a link to the article.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Run code-executed analysis on the sales spreadsheet to calculate each region's growth, then have Claude build the table from those results and the competitor figures.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Have Claude write the table now with rough client figures, then replace them with calculated results after the senior partner has signed off the summary and appendix.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Create and edit files with Claude",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      },
+      {
+        "title": "Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0432",
+    "source": "team",
+    "original": {
+      "n": 432,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 12,
+        "id": 225728327
+      },
+      "explanationEn": "A recurring task becomes repeatable when another person can run it without asking the original author anything. That needs a few things in writing: the named inputs (the client's store sales spreadsheet, the five competitors), the steps in order (research, code-executed analysis, drafting the summary and the appendix), and a definition of done that states the rules a finished report must meet. For Fenmore, the definition of done has to include a named source for every figure, because the firm requires it and because two figures went to the senior partner without one last quarter.\n\nProject instructions are the right place for these rules because they apply to every chat inside the Project. A new chat does not automatically know what an earlier chat contained, so anything the consultant typed into last quarter's chats is gone unless it is stored in the Project's instructions or knowledge. Sharing the Project lets the colleague work from the same setup, and edit permission lets the colleague update the instructions if the process changes during the consultant's leave. See How can I create and manage projects? and Understanding Claude's personalization features.\n\nInstructions that only set the layout solve one of the two problems. The appendix would look the same each quarter, but the steps and the source rule would still depend on what each person remembers. Sending last quarter's requests and report needs more manual work and has the same weakness, because those requests are the ones that produced the inconsistent layout and the missing sources. Connecting a folder of past reports gives Claude finished documents, not a method, and the three documents do not agree with each other.\n\nWritten instructions reduce the variation between runs and between people, but they do not remove it. The wording of each report will still differ, so the colleague still reads the output against the checks, and the senior partner still signs off before anything goes to the client.\n\nOption A: This writes down what was only in the consultant's memory: what goes in, what happens in which order, and what a finished report must pass. Project instructions apply to every chat in that Project, so the colleague starts from the same rules each time, and the rule that every figure needs a named source is written down instead of remembered.\n\nOption B: Setting the layout would solve the different appendix layouts, so this is a partial fix. It leaves the steps and the source rule unwritten, and that is why two figures reached the senior partner without a source. The colleague would still have to guess how the work is done.\n\nOption C: Past reports show results, not the steps that produced them, and these three reports do not agree with each other on layout. Claude would have to guess a method from inconsistent examples, one of which went to review with unsourced figures. Figures from old quarters could also be copied into the new report.\n\nOption D: This gives the colleague a starting point, but the requests were typed again each time and already produced a changed layout and two unsourced figures. Repeating the same wording repeats the same missing parts. The order of the steps and the checks on a finished report are still not written anywhere.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has produced three reports by typing the same long requests again each time, and each report has a different appendix layout. Last quarter, two figures reached the senior partner without a source. A colleague will produce next quarter's report while the consultant is on leave. Which preparation is most likely to give the colleague a consistent report?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Set up a shared Project whose instructions list the inputs, the steps in order, and the checks for the finished report, including a named source per figure.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Set up a shared Project whose instructions set the layout of the summary and appendix, so the colleague can adapt the steps to each quarter's data.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Connect the firm's Google Drive folder of past reports to a Project, so Claude can read all three reports and work out the method from them.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Send the colleague last quarter's requests and the finished report, so they can repeat the same wording with the new quarter's research and sales data.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0433",
+    "source": "team",
+    "original": {
+      "n": 433,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 13,
+        "id": 225728329
+      },
+      "explanationEn": "Deciding who does each step of a workflow means judging every step separately. Four questions help. Can an error at this step be caught and undone before it reaches anyone? How much does an error cost? Does the step need human judgment? Who is accountable for the result? Steps that are easy to undo and are checked later can be AI-executed. Steps where Claude does the work and a person checks it are human-reviewed. Steps that carry a decision someone is responsible for are human-retained.\n\nGathering public competitor information and drafting the summary are safe to give to Claude. Nothing leaves the firm at that point, and every error can still be corrected. Tracing figures to sources is different. Fenmore requires every figure to trace to a named source, and research output can include a citation to a page that does not contain the figure. A person has to open the source and read it. Sending the report cannot be undone, and the senior partner is accountable for it, so the sign-off belongs immediately before sending.\n\nThree approved reports in a row do not change this. Good past results at one step are not a reason to remove the review of that step; removing it is over-delegation, which means giving AI more of the work than is safe. If the partner reads a copy while the client already has the report, the checkpoint no longer protects the one step that cannot be undone. Relying on the sign-off to catch unsupported figures has a different weakness: the partner approves the report, but no one is assigned to check each figure against its source, so the check may never happen.\n\nThe opposite mistake is doing almost everything by hand. That keeps quality under the consultant's control, but it spends the consultant's time on the steps that are safest to hand over. When two of the ten working days are already gone, the better plan moves the reading and first draft to Claude and keeps the person's time for the source check and the decision to send.\n\nFurther reading: AI Fluency: Delegation explains that the goal is an effective human and AI partnership, not automating everything. Claude is providing incorrect or misleading responses explains why figures and citations need a human check before they are used.\n\nOption A: This plan keeps the sign-off and protects accuracy, but the consultant does by hand the steps that are safest to give to Claude. Gathering public information and drafting can be corrected before anything is sent. With two of the ten working days already lost, doing this work by hand puts the deadline at risk and does not reduce any real risk.\n\nOption B: Gathering and drafting are easy to correct and are checked before anything leaves the firm, so Claude can do them. The consultant's source check meets the rule that every figure must trace to a named source. The partner's sign-off stays before sending, which is the step that cannot be undone and the step the partner is accountable for.\n\nOption C: This plan differs in one detail: the partner's review happens after the client already has the report. Fenmore's rule is that a senior partner signs off before anything is sent, and a sent report cannot be taken back. Three approved reports in a row do not justify removing the checkpoint, because each step must be judged by what an error at that step would cost.\n\nOption D: A citation next to a figure shows where Claude says the figure came from, not that the source contains it. The partner's sign-off is an approval of the report, and nobody in this plan is assigned to open each source. Then no person is responsible for checking the rule that every figure must trace to a named source.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The senior partner approved the last three reports without a single change. This quarter the consultant has lost two of the ten working days to another project, so she is deciding again who should do each step. Which plan assigns the steps most appropriately?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Have the consultant gather competitor information and write the summary herself, use Claude only to format the appendix, and send the report only after the partner signs off.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Have Claude gather competitor information and draft the summary, have the consultant trace each figure to its source, and send the report only after the partner signs off.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Have Claude gather competitor information and draft the summary, have the consultant trace each figure to its source, and send the report while the partner reviews a copy.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Have Claude gather competitor information and draft the summary with a citation beside each figure, and rely on the partner's sign-off to catch any unsupported figure before sending.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "AI Fluency: Delegation",
+        "url": "https://www.anthropic.com/ai-fluency/ai-fluency-delegation"
+      },
+      {
+        "title": "Claude is providing incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0434",
+    "source": "team",
+    "original": {
+      "n": 434,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 14,
+        "id": 225728331
+      },
+      "explanationEn": "When someone uses Claude in a way the organization does not allow, the first thing to ask is whether a rule already covers the situation. A policy gap means the policy says nothing about the situation, so the fix is to write or change the rule. A training gap means the rule exists and covers the situation, but people do not know it or do not follow it, so the fix is to teach the rule and make it part of how people start their work.\n\nBrightholm's rule already says that complaint letters may not be pasted into any AI tool. The writer's two colleagues know the rule and follow it. The only thing missing is that a new person was never told. Adding the rule to onboarding closes that gap for her and for anyone who joins later. Showing her a safe method matters just as much: she can type a general description of a scam pattern in her own words, with no member details, and Claude can still help draft the warning. The task can still be done, and the member data does not enter the tool.\n\nThe other responses each act on something that is not the cause. Rewriting the rule changes a text the writer never read, and the current wording already covers her case. Adding a data check to the compliance officer's approval is too late, because the letter is disclosed when it is pasted, and a finished draft does not show what went into the chat. Stopping the use of Claude for fraud stories gives up a permitted and useful task, and the writer would still not know the rule when she works on other stories.\n\nAnthropic's help documentation notes that an organization can have its own internal rules for using Claude and directs users to their account owner for guidance on those rules; see Who owns and manages the data of my team?. These internal rules apply in addition to Anthropic's own Usage Policy. A rule protects member data only when every person who uses the tool has been taught it, so teaching the rule to each new team member is part of the team's ongoing responsibility, not a single event.\n\nOption A: The approval step looks at the finished newsletter, but the member data is disclosed at the moment a letter is pasted into Claude. A check before sending happens after that moment, and a finished draft does not show what was pasted to produce it. The writer would also still not know the rule.\n\nOption B: This removes a use of Claude that the policy allows and that can be done safely without member data. It also leaves the writer unaware of the rule, so she could paste a complaint letter or account details while working on a different kind of story. This response goes much further than the problem needs, and it still does not fix the cause.\n\nOption C: Changing the rule is the right fix when the policy does not cover a situation, but this rule already bans pasting complaint letters into any AI tool for any purpose. The writer broke it because she had never been told about it, not because its wording was unclear. A rewritten rule that new team members are still never shown would leave the same gap open.\n\nOption D: The rule already names complaint letters, and the two longer-serving colleagues follow it, so the only thing missing is that a new person was never taught it. Adding the rule to onboarding fixes that for her and for future new team members. Showing her how to describe a scam pattern in general terms lets her keep using Claude for fraud stories without member data.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "TODO (kỹ năng của domain responsible-governance: use-case-appropriateness, data-protection, policy-diligence)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A writer who joined the team last month pasted two member complaint letters into Claude to find common scam tactics for a fraud warning story. She said nobody had told her about the data rule, but her two colleagues know it and follow it. The compliance officer asks how the team will stop this from happening again. Which action best closes the gap?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Ask the compliance officer to add a data check to each issue's approval, so that any use of complaint letters is found before sending.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Stop using Claude for fraud warning stories and write them by hand, so that complaint letters cannot be pasted into the tool again.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Ask the compliance officer to rewrite the data rule, so that it names fraud warning stories as a case where letters are not allowed.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add the existing data rule to onboarding for new team members, and show the writer how to describe scam tactics without the letters.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Who owns and manages the data of my team?",
+        "url": "https://support.claude.com/en/articles/9265372-who-owns-and-manages-the-data-of-my-team"
+      },
+      {
+        "title": "Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0435",
+    "source": "team",
+    "original": {
+      "n": 435,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 15,
+        "id": 225728333
+      },
+      "explanationEn": "A draft can pass one quality test and fail another. This draft is accurate, because every rate matches the finance rate sheet. It is not yet fit for its readers, because 60,000 members with no finance background would find one dense paragraph of technical terms hard to read. Accuracy is judged against the source. Fitness is judged against the reader and the job the text has to do. Passing the first test tells the team nothing about the second.\n\nWhen a text is adapted for a different reader, some things can change and some cannot. Length, sentence structure, word choice, and the order of the points can all change. The numbers cannot change, and neither can any condition that affects what the reader will decide. The 4.35 percent figure must stay as the rate sheet states it, because Brightholm requires every rate in the newsletter to match that sheet. The $10,000 balance condition must also stay, because a member with a smaller balance who reads only the top rate would expect a rate they will not receive.\n\nRounding to one decimal place looks like a small simplification, but 4.35 percent becomes 4.4 percent, a rate that finance never published. Cutting the story to a headline and the top rate removes the information that tells members who qualifies. Sending the draft unchanged leaves the readability problem for the compliance officer, whose job is to approve the issue, not to rewrite it for members.\n\nA practical way to request the rewrite is to tell Claude who the readers are and what must stay fixed, for example: \"Rewrite this for members with no finance background. Do not change any rate or condition.\" Anthropic's guidance for documents makes the same point: state the purpose, the audience, and what the text must cover. See Get started with Claude Docs. After the rewrite, the team should compare each rate with the rate sheet again, because a rewrite can change a figure by mistake.\n\nOption A: Correct rates do not make the story suitable for its readers. The newsletter must read easily for a general audience, and one long, hard-to-read paragraph of finance terms does not meet that requirement. The compliance officer's approval is a final check, not a replacement for the team's own editing.\n\nOption B: The plain wording is correct, but rounding changes the figures. A rate of 4.35 percent would appear as 4.4 percent, which is not on the finance rate sheet. Brightholm requires every rate in the newsletter to match that sheet, so the numbers must stay as published.\n\nOption C: This changes only the things that can change for a new reader: sentence length, structure, and vocabulary. The rates still match the finance rate sheet, and members still learn that the top rate needs a balance above $10,000. The story becomes easy to read without becoming less accurate.\n\nOption D: This removes the condition that the top rate applies only to balances above $10,000. A member with a smaller balance would expect a rate they will not receive. When the text is simplified, a condition that affects the reader's decision must stay in it.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: Claude's draft of this month's savings story matches the finance rate sheet. But it is one dense paragraph that uses terms such as \"tiered annual percentage yield\". It also notes that the top rate of 4.35 percent applies only to balances above $10,000. Which revision should the team make before the draft goes to the compliance officer?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Send the draft to the compliance officer as written, because every rate already matches the rate sheet and the officer will check the wording anyway.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Rewrite the story in short sentences and everyday words, rounding each rate to one decimal place and keeping the balance condition.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Rewrite the story in short sentences and everyday words, showing each rate exactly as the rate sheet states it and keeping the balance condition.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Cut the story down to a headline and the top rate alone, so that members see the best figure without reading any technical detail.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Get started with Claude Docs",
+        "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0436",
+    "source": "team",
+    "original": {
+      "n": 436,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 16,
+        "id": 225728335
+      },
+      "explanationEn": "An approval applies to the version the approver read. Once the text changes, the approval no longer describes what members will receive, even when the change is one sentence and makes the newsletter more accurate. Brightholm's rule is that the compliance officer approves each issue before it is sent. A rule like this applies to the work itself, so the small size of the edit, the low chance of error and the short time before the deadline do not remove it.\n\nTwo other facts lead to the same conclusion. The newsletter goes to 60,000 members under the credit union's name, and a newsletter that has been sent cannot be taken back. External delivery and an action that cannot be undone are each enough to require a real review before sending, not after.\n\nA real review has three parts: a named person, the source material and a record. Returning the issue with the corrected rate sheet and a note of the changed sentence gives the compliance officer all three. The officer can compare one sentence with one line of the rate sheet in a few minutes, and the approval on file then matches the version that goes out. A short, specific handoff of this kind also keeps the second review fast enough to finish before the fifth.\n\nA check by a second team member against the corrected rate sheet is useful and reduces the risk of a wrong rate, but a colleague's check is not the compliance approval the rule requires. Telling the compliance officer after sending reverses the order the rule sets, so a problem would be found only when it can no longer be corrected. Removing the rate is still an unapproved change, and it takes out information members expect to see. A close deadline creates pressure to check less, so the team should apply the approval rule as written instead of deciding again, on the day before sending, whether it applies.\n\nAnthropic's guidance on documenting AI-assisted work makes a related point: record what a person reviewed, what was changed and who is responsible for the final output. See Writing an AI diligence statement. The Help Center article Claude is providing incorrect or misleading responses also advises users not to treat Claude as a single source of truth, which supports keeping a human approval on every Claude-drafted issue.\n\nOption A: The rule places the compliance approval before sending, and a newsletter delivered to members cannot be taken back. A note sent afterward tells the officer about the change only when any problem can no longer be fixed, and a low chance of error does not cancel a rule that applies to every issue.\n\nOption B: The compliance officer approved a version that no longer matches what members will receive, and the rule requires approval of each issue before it is sent. Sending the corrected rate sheet and a note of the one change lets the officer check the edit quickly, and the recorded approval then matches the final text.\n\nOption C: Checking the sentence against the corrected rate sheet is good practice and lowers the chance of a wrong rate. However, the reviewer is a colleague and not the compliance officer, so the changed version would be sent to 60,000 members without the approval the rule requires.\n\nOption D: Deleting the rate is also a change made after approval, so the issue sent would still differ from the issue the compliance officer read. It also removes rate information that members expect, although a short second review would let the team keep it.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The compliance officer approved this month's issue on the third. On the fourth, the finance team reissued the rate sheet with one savings rate corrected, so a team member updated that rate and its sentence in the newsletter. The issue goes out tomorrow. Which action should the team take before the issue is sent?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Send the updated issue on the fifth and email the compliance officer a note of the change afterward, since matching one rate to the finance sheet is low risk.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Return the updated issue to the compliance officer with the corrected rate sheet and a note of the changed sentence, so the approval covers the version sent.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Have a second team member check the updated sentence against the corrected rate sheet, then send the issue, since the earlier approval covers the rest of the content.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Remove the affected savings rate from the newsletter and send the rest of the approved issue, since none of the remaining content has changed since approval.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Writing an AI diligence statement",
+        "url": "https://academy.claude.com/tutorials/writing-an-ai-diligence-statement"
+      },
+      {
+        "title": "Claude is providing incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0437",
+    "source": "team",
+    "original": {
+      "n": 437,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 17,
+        "id": 225728337
+      },
+      "explanationEn": "The jargon in the last two articles has a likely cause. The plain-language rule and the rate sheet rule were stated once, at the top of the chat. Claude can still refer to earlier messages in a long chat, but a rule given only at the start can have less effect on later steps, and no error message appears when a draft stops following it. In long, multi-step work, important rules are easier for Claude to apply when they are restated close to the step they apply to. Repeating the short list of rules at the start of each drafting step keeps them next to the work. Stronger wording in the first message is less likely to help, because the rules would still be far from the later drafts. A new chat for each article with only its topic is worse, because a new chat does not contain the first chat's messages, so neither rule would be there at all. A team that drafts the newsletter every month can also put the rules in the instructions of a Project, because Project instructions apply to every chat in that Project.\n\nCombining everything into one request removes the point where the team picks ideas before drafting, and it asks for several different outputs at once. Anthropic's guidance recommends the opposite: break a complex request into smaller steps and use follow-up instructions. Work done in stages still needs a person to read each article against the finance rate sheet before the compliance officer approves the issue.\n\nFurther reading: My prompt isn't giving me a helpful answer and How can I create and manage Projects?\n\nOption A: One request for ideas and four finished articles asks for several different outputs at once, and the articles depend on which ideas the team chooses. The team would lose the chance to pick ideas before drafting starts, and the result is likely to have less detail. The ideas step and the drafting steps also need different kinds of requests.\n\nOption B: The wording of the rules was probably not too weak. The more likely problem is that they were far back in the chat by the time the third and fourth articles were drafted. Stronger wording in the first message leaves the rules in the same place, so the later drafts can still stop following them.\n\nOption C: A new chat does not contain the earlier chat's messages, so the rules from the first message would not be in it. With only a topic, Claude has neither the rate sheet rule nor the plain-language rule, and every article could break them. A new chat helps only when the rules are restated in it.\n\nOption D: The rules were stated once, in the first message, and the later articles stopped following them. In a long chat, an instruction given only at the start can lose its effect, and no error message appears. Repeating the rules at each drafting step keeps them close to the work they apply to.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A team member builds the issue in one long chat. Her first message gave the rate sheet rule and the plain-language rule and asked for story ideas. She then drafted four articles in the same chat, and the last two used banking jargon. Which change should she make next month?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Put the ideas step and all four articles into one request, so the rules and every piece of work are in the same message.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Write the rate sheet rule and the plain-language rule in stronger words in the first message, so Claude gives both rules more weight throughout the chat.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Start a new chat for each article and give only that article's topic, so that no earlier messages can distract Claude from the rules.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Repeat the rate sheet rule and the plain-language rule at the start of each drafting step, so both rules stay in view as the chat grows.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      },
+      {
+        "title": "How can I create and manage Projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0438",
+    "source": "team",
+    "original": {
+      "n": 438,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 18,
+        "id": 225728339
+      },
+      "explanationEn": "To classify a use case, separate the goal from the method. The manager's goal is a fraud warning for members, which is regular newsletter content. Her method is to paste a member's complaint letter into Claude, and Brightholm's rule forbids that. When the goal is acceptable and the method can be changed to follow the rules, the correct classification is appropriate with safeguards. The team should also record the reason: the story is allowed, the letter is not.\n\nThe safeguard has to match the rule as it is written. Brightholm's rule lists complaint letters as their own category, separate from member account details. A letter with the name and account number removed is still a complaint letter. The free text that remains can also identify a person through dates, amounts, a branch name or family circumstances. In an organization whose policy allows de-identified data, redaction (removing the identifying details) would be the right step. Brightholm's rule is stricter, and the team's job is to apply it consistently, not to change it to make the task easier.\n\nThe story does not need the letter. A team member who has read it can tell Claude, in general terms, how the scam works: for example, a text message that claims to come from the credit union and asks for a login code. That description contains everything a useful warning requires. The parts of the letter that identify the member were never needed for the task.\n\nTwo other responses fail for different reasons. Relying on the compliance officer's approval mixes up two controls: approval checks what is published, but the rule is about what is put into the tool, and that happens earlier. Dropping the story goes too far, because the rule restricts one document, not the topic of fraud.\n\nAnthropic's Usage Policy sets limits for every user of Claude, and writing a fraud warning for members is not one of the uses it prohibits. An organization's own policy can add stricter rules, and users must follow both. The team should still read the draft before it goes to compliance, because Claude can produce incorrect or misleading responses.\n\nOption A: Removing the name and account number is a good practice where a policy allows de-identified text (text with the identifying details removed), but Brightholm's rule bans complaint letters themselves, not only account details. The remaining text is still the member's letter. Details such as dates, amounts and personal circumstances could still identify the member.\n\nOption B: The compliance officer's approval checks what is published to members, not what is put into Claude. The rule would already be broken when the letter is pasted, and a later review cannot undo that.\n\nOption C: The rule restricts the letter, not the subject of fraud. Fraud warnings are a regular part of the newsletter, and the team can write about this scam type without the letter. Dropping the story takes a useful warning away from members, and no policy requires it.\n\nOption D: A fraud warning is normal newsletter content, so the goal is acceptable, but Brightholm's rule says complaint letters may not be pasted into any AI tool. Describing the scam type in general words gives Claude what it needs for the story without the letter or any member details entering the tool. The compliance officer's approval still applies to the finished issue.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "TODO (kỹ năng của domain responsible-governance: use-case-appropriateness, data-protection, policy-diligence)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A manager wants next month's fraud warning to be based on a letter from a member who lost money to a fake text message. She asks the team to paste the letter into Claude so the story feels real. How should the team classify this use case and respond?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Classify it as appropriate with safeguards: remove the member's name and account number from the letter, then paste the remaining text into Claude for drafting.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Classify it as appropriate: paste the full letter into Claude, because the compliance officer approves every issue and will remove any member details before sending.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Classify it as inappropriate: drop the fraud story from this issue, because a topic that first came from a member complaint cannot be covered with Claude.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Classify it as appropriate with safeguards: describe the scam type to Claude in the team's own general words, leaving out the letter's text and member details.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      },
+      {
+        "title": "incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0439",
+    "source": "team",
+    "original": {
+      "n": 439,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 19,
+        "id": 225728341
+      },
+      "explanationEn": "Breaking a large deliverable into steps makes each step easier to do well, but it also creates a chain. Each step uses the output of the step before it as its source. If the first output contains a mistake, every later step copies that mistake. That is what happened to this team: one wrong rate in the table became a wrong rate in the article and then in the summary.\n\nThe fix is a validation checkpoint between steps. Before the next step uses an output, a person checks that output against the source material. The most important checkpoint is after the step that everything else depends on. For this newsletter, that step is the rates table, and the reference source is the rate sheet the finance team publishes on the first of the month. Comparing a short table with the rate sheet takes a few minutes, and it means the article and the summary are both built on confirmed figures.\n\nChecking the finished pieces against the rate sheet is a real practice, and it would catch the error before the compliance officer sees it. It is second best because the check comes after the mistake has spread. The team would have to correct and re-read two pieces, and there are only a few days between the rate sheet arriving on the first and the newsletter going out on the fifth. A final read is still useful, but it should not be the only check.\n\nGoing back to one large request removes the table, and the table is the easiest place to check the rates. Anthropic's guidance on prompting recommends breaking complex requests into substeps for this reason: smaller outputs are easier to review and correct. Adding a stricter instruction to each step does not help either, because the later steps did copy the rate correctly from what they were given. An instruction changes how Claude writes; it does not compare the result with the rate sheet. That comparison is a person's job at each checkpoint.\n\nSee My prompt isn't giving me a helpful answer for guidance on breaking complex requests into substeps and using follow-ups.\n\nOption A: Steps two and three already copied the rate correctly. The problem is that they copied it from a table that was wrong. A stricter instruction does not compare anything with the finance rate sheet, so the same wrong rate would still appear in both later steps.\n\nOption B: A single request removes the table in the middle of the process, which is the one small output a person can check quickly against the rate sheet. Claude could still misread a rate, and the team would then have to find the error inside two finished pieces. The staged process did not cause the problem. The missing check between steps did.\n\nOption C: The table is the output that every later step copies from, so an error in it is repeated in each piece that follows. Checking it against the finance rate sheet before step two stops the error at its source. The check is also small, because it covers one short table instead of two finished pieces.\n\nOption D: This check uses the right source, and it would find the wrong rate before the compliance officer does. It runs after the error has already been copied into two pieces, so both need correcting and re-reading close to the sending date on the fifth. It reduces the risk of sending a wrong rate, but it does not stop the error from being copied from step to step.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The team builds the savings section in three steps. Claude copies the rates from the finance rate sheet into a table, drafts the article from that table, then writes the summary from the article. Last month the table had one wrong rate, so both pieces repeated it, and the compliance officer caught it the day before sending. Which change should the team make to the process?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Add a line to each step's request telling Claude to copy every rate exactly as given, so that later steps follow stricter wording.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Merge the three steps into one request with the rate sheet attached, so that each piece is written directly from the sheet itself.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Compare the rates table from step one with the finance rate sheet, row by row, before the article is drafted from that table.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Compare the finished article and summary with the finance rate sheet, rate by rate, after both pieces are drafted and ready for compliance.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0440",
+    "source": "team",
+    "original": {
+      "n": 440,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 20,
+        "id": 225728343
+      },
+      "explanationEn": "A specific figure with a named source is the kind of detail Claude can state with confidence even when it is wrong. Anthropic's help article Claude is providing incorrect or misleading responses says that Claude can produce quotes and citations that look authoritative but are not based on fact. A link beside a figure shows that a page was found. It does not show that the page contains the figure, or that the page is the source the sentence names.\n\nThe draft makes two claims: phone scam losses rose 38 percent, and the agency's annual report says so. Both claims can be checked in one place, which is the agency's own report. The writer opens the report and looks for the number. If the number is there, the writer can name the report as the original source on the approval form. If it is not there, the figure is unverified, and it should be removed or flagged (marked as unconfirmed) so that the compliance officer knows its status. The check has to happen before submission because the newsletter goes to 60,000 members and cannot be taken back after it is sent.\n\nChecking the linked news article is a real check, but against the wrong source. A news article can round a figure, mix up years, or leave out context, and the approval form asks for the original source. Submitting the draft because a citation exists treats the presence of a link as proof of accuracy. Removing every statistic prevents a wrong figure, but it also removes figures that could be confirmed and that help members understand the risk.\n\nWeb search gives citations so that the user can verify them, and the user still has to do that verification. The Enable and use web search article advises users to cross-reference cited sources and to use authoritative sources for important decisions.\n\nOption A: The draft says the figure comes from the agency's report, so the report is the place to confirm both the number and the attribution. It is also the original source that the approval form asks for. If the report does not state the figure, removing or flagging it stops an unconfirmed number from reaching 60,000 members as if it were a fact.\n\nOption B: This is a real check, but it is made against a secondary source (a source that reports what another source said). A news article can round a number, mix up years, or leave out context, so it cannot confirm what the agency's report says. The approval form asks for the original source, and the article is not that source.\n\nOption C: A citation shows that a page was found, not that the page contains the figure. Claude can attach a specific number to a real link even when the page does not support it. The link in this draft also leads to a news article, not to the report the sentence names.\n\nOption D: This avoids the error but does not separate supported figures from unsupported ones. A figure confirmed in the agency's report would help members understand the risk, and removing it loses that benefit. A general statement that losses rose is still a claim that needs a source.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A writer's fraud warning draft, made with web search turned on, says phone scam losses rose 38 percent last year. It attributes the figure to a national consumer agency's annual fraud report but links to a news article. The compliance officer's approval form asks for the original source of every statistic. Which action should the writer take before submitting the draft?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Find the 38 percent figure in the agency's own annual report, and remove or flag the figure if that report does not state it.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Find the 38 percent figure in the linked news article, and remove or flag the figure if that article does not state it.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Submit the draft with the link in place, since a web search citation shows that the figure was taken from a published page.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Remove every statistic from the fraud warning and describe the trend in general words, so that no figure in the issue can be wrong.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Claude is providing incorrect or misleading responses",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      },
+      {
+        "title": "Enable and use web search",
+        "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0441",
+    "source": "team",
+    "original": {
+      "n": 441,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 21,
+        "id": 225728345
+      },
+      "explanationEn": "The first thing to decide about any output is whether part of it must be exact. Twelve amounts in dollars in a member newsletter must be exact. When Claude answers in ordinary chat text, it writes numbers in the same way it writes words. The figures are often right, but nothing was actually run, and a small mistake in a rate, in rounding or in the interest method looks the same as a correct figure. With code-executed analysis, Claude writes and runs code on the file the user uploads, so each figure is computed from the data in that file. See Create and edit files with Claude for how this capability works.\n\nA computed result can only be as correct as its input. Brightholm's rule names the finance team's rate sheet as the reference for every rate. The newsletter draft is a copy of those rates. If one rate was mistyped in the draft, a calculation run on the draft would produce precise but wrong dollar figures. Uploading the rate sheet itself removes that copying step.\n\nKeeping the table from the chat reply relies on the compliance officer to find any error. Approval is a check on the issue, not a recalculation, and the communications team is still responsible for the figures it hands over. Replacing the table with a general sentence avoids the risk but also removes information members can use, even though the risk can be handled by computing the figures properly.\n\nComputing the figures does not end the team's own check. Someone should confirm that the result uses the right four accounts and the right method, such as how often interest is added. Anthropic's guidance on how Claude handles calculations says that important calculations should be verified. A short table is also the right layout for a general audience, because members can compare accounts and balances quickly.\n\nOption A: This uses the right capability, but it takes the rates from the draft story, which is a copy of the rates and not the source. If one rate in the draft was mistyped, the code would calculate wrong dollar figures very precisely. Brightholm's rule is that rates must match the finance rate sheet, so the rate sheet should be the input.\n\nOption B: Dollar figures that 60,000 members will read must be exact, and code-executed analysis computes each figure from the uploaded file instead of writing a number that only looks likely. Using the finance team's rate sheet as the input means the calculation starts from the source that every rate in the newsletter must match. The team should still read the result before it goes to the compliance officer.\n\nOption C: A table written in an ordinary chat reply has not been computed from the rate sheet, so a small error in a rate, in rounding or in the interest method can be present while the table still looks neat. The compliance officer approves the issue but is not expected to redo twelve calculations. The team stays responsible for giving the officer figures that were produced in a reliable way.\n\nOption D: This removes the risk by removing the content that members would find most useful. The risk of a wrong figure can be managed by computing the figures from the rate sheet, so there is no need to delete them. A general sentence also tells members nothing they can use to compare the four accounts.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The team wants a table in this month's savings story showing the interest a member would earn in one year on balances of $1,000, $5,000 and $20,000 in each of four accounts. A writer asked in chat, and Claude replied with a neat table of twelve amounts in dollars. Which approach should the team use for the final table?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Upload the newsletter draft and have Claude calculate all twelve figures with code-executed analysis from the rates in its story, then lay them out as a short table.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Upload the finance team's current rate sheet and have Claude calculate all twelve figures with code-executed analysis, then lay them out as a short table.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Keep the table from the chat reply, because one-year interest sums are simple and the compliance officer will review every figure before the issue is sent.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Replace the table with a sentence saying that larger balances earn more interest, so that the issue contains no calculated figure that could be wrong.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Create and edit files with Claude",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      },
+      {
+        "title": "how Claude handles calculations",
+        "url": "https://support.claude.com/en/articles/10366421-how-does-claude-handle-mathematical-equations-and-calculations"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0442",
+    "source": "team",
+    "original": {
+      "n": 442,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 22,
+        "id": 225728347
+      },
+      "explanationEn": "Splitting a large job into stages is different from splitting it across chats. When the work moves to a new chat, the result of the earlier stage does not move with it. Chats inside a Project share the Project's instructions and knowledge files, but what was decided in one chat is not shared with another chat unless someone adds it to the Project knowledge. Wednesday's chat had the catalog and the tone instructions, but it did not have Monday's product list, so Claude chose products again and chose differently.\n\nThe fix is to carry a short written summary of the checked result into the new chat: the confirmed products and the budget they were checked against. The rep already did the checking on Monday. The summary makes that checked result the starting point for the pricing stage, so the prices are built on the list she approved and not on a new selection that nobody has checked. Opening a new chat when a chat has become long is a good choice, but only when the new chat is given what the old one decided.\n\nSaving the summary as a Project knowledge file would also make it available to the new chat. In a Project that one person uses for one deliverable, this is a common way to pass a result from one stage to the next. Pemberton's Project is different: 12 reps share it, and each writes for a different customer. Knowledge files are used in every chat in the Project, so one customer's product list and budget could affect other reps' proposals. Project knowledge is the place for material that every proposal needs, such as the catalog and the style guide.\n\nDescribing the office and budget in more detail asks Claude to make the selection a second time. It may return a different list, and Monday's check would not apply to that list. The Project description does not help, because Claude does not read a Project's name or description; only the instructions and the knowledge files reach each chat. See How can I create and manage projects? and What are projects? for how Project knowledge, instructions and chats relate to each other.\n\nOption A: Claude does not have access to a Project's name or description, so text placed there never reaches a chat. Only the Project instructions and knowledge files are used in each chat. The pricing chat would still not have the confirmed list.\n\nOption B: This would make the list available to the new chat, and it is a good method in a Project that only one person uses for one deliverable. Pemberton's Project is shared by 12 reps writing for different customers, and knowledge files are used in every chat in the Project. One customer's product list and budget could then affect other reps' proposals.\n\nOption C: A new chat in a Project does not automatically receive what an earlier chat decided, so the checked result must be given to the new chat in writing. Pasting the summary into the rep's own chat gives the pricing stage the list she already checked, and it keeps this customer's details out of the material the other reps share.\n\nOption D: This asks Claude to repeat the selection stage, and there is no guarantee it will return the same products. The rep already has a list she checked against the budget on Monday. A new selection would not have been checked.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep is building a large proposal over several days. On Monday she and Claude agreed on a product list, and she checked it against the customer's budget. That chat had become long, so on Wednesday she opened a new chat in the Project and asked for the pricing section. Claude priced different products. Which action should the rep take next?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Write the customer's name and the confirmed product list into the Project description, so that each new chat in the Project starts from them.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Upload a short written summary of the confirmed product list and budget to the Project knowledge, then ask for the pricing section again.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Paste a short written summary of the confirmed product list and budget at the start of Wednesday's chat, then ask for the pricing section.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Describe the customer's office size and budget in more detail in Wednesday's chat, so that Claude selects the same products again for the pricing section.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "What are projects?",
+        "url": "https://support.claude.com/en/articles/9517075-what-are-projects"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0443",
+    "source": "team",
+    "original": {
+      "n": 443,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 23,
+        "id": 225728349
+      },
+      "explanationEn": "Claude knows nothing about a customer unless the request says it. The rep typed \"a mid-size office\", which is an ambiguous instruction: it can mean 20 people to one reader and 80 to another. Claude chose one reading, about 60 people, and built the product section and totals on it. The other parts of the draft did not depend on the headcount, so they came back correct. The gap is one missing fact, and the fix is to supply that fact.\n\nWhen a draft is close to what is needed and one part is wrong, the most useful correction states three things: which part to change, what the change is, and what to keep. \"The customer has 25 staff; redo the product section and totals for that headcount; keep the other sections\" does all three. The legal team needs the standard section order, and the draft already has it, so asking Claude to keep those sections protects work that is already right. Anthropic's guidance on unhelpful answers recommends this kind of follow-up: give clear feedback and the missing context, then ask for a revision. See My prompt isn't giving me a helpful answer and Introduction to prompt design.\n\nA correction that says only \"too large\" and \"a smaller office\" has the right structure but repeats the original problem. It gives a direction and no number, so Claude must guess a second time. Sending the same request again has the same weakness: the wording has not changed, so each new draft is another guess about size.\n\nChanging the Project instructions changes the wrong place. Project instructions apply to every chat in the Project, as described in Understanding Claude's personalization features. Twelve reps share this Project and each one writes for a different customer, so a fixed headcount there would give wrong quantities in everyone else's proposals. Stored instructions are for rules that hold for every proposal, such as tone and section order. Facts about one customer belong in the request for that customer. After the revision comes back, the rep still reads the product section and totals before the proposal goes out.\n\nOption A: Each retry sends the same words, so Claude still has only \"a mid-size office\" to work from and still has to guess the size. A new attempt may give a different guess, but nothing in the request points it to 25 people. The rep also risks losing a draft whose section order and tone are already right.\n\nOption B: The request said only \"a mid-size office\", so Claude had to guess a size, and it guessed about 60 people. Giving the real headcount means Claude no longer has to guess. Naming the one part to change and the parts to keep protects the section order and tone that are already correct.\n\nOption C: Project instructions apply to every chat in the shared Project, and all 12 reps use it for customers of different sizes. A fixed headcount in the instructions would size every other rep's proposals for 25 people. One customer's details belong in the request for that customer, not in the shared setup that applies to every chat.\n\nOption D: This correction names the right section and protects the rest of the draft, but it replaces one vague size with another. \"A smaller office\" still does not tell Claude how many people need furniture, so Claude must guess again and may choose 40 or 10. The rep tailors each proposal to the customer's real office size, so the follow-up needs to state the figure of 25 staff.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep asked the Project for a proposal and described the customer only as \"a mid-size office.\" The draft follows the standard section order and the tone is right, but the product section and totals are sized for about 60 people. The customer has 25 staff. Which next step is most likely to produce a usable proposal?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Retry the same request several times, and choose the draft whose product section and totals are closest to what a 25-person office needs.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Tell Claude the customer has 25 staff, and ask it to redo the product section and totals for that headcount while keeping the other sections.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Add a line to the Project instructions stating that proposals assume 25 staff, so the product section and totals are sized correctly from now on.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Tell Claude the order is too large, and ask it to redo the product section and totals for a smaller office while keeping the other sections.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      },
+      {
+        "title": "Introduction to prompt design",
+        "url": "https://support.claude.com/en/articles/7996853-introduction-to-prompt-design"
+      },
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0444",
+    "source": "team",
+    "original": {
+      "n": 444,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 24,
+        "id": 225728351
+      },
+      "explanationEn": "A shared Project gives every chat the same stored material. At Pemberton, that is the product catalog, the brand style guide and the tone instructions. This is why the draft came back with the right tone and section order even from a one-line request. This Project does not contain the rep's call notes or any other facts about Corbin & Lyle. Claude will not know those facts unless the rep supplies them, for example in the request. Claude starts each request like a capable new contractor: it knows nothing about the customer unless someone tells it. See Introduction to prompt design.\n\nA useful check before sending a request is to ask: could a capable new colleague do this task from this message alone? A new colleague given only the customer's name would ask two questions immediately: how many people need furniture, and how much can the firm spend? Those are the two things Pemberton's reps tailor every proposal to, so they are the context the request was missing. When context is missing, Claude uses general content that could fit anyone in place of the missing facts. Adding the 45 staff, the two floors and the $60,000 budget lets Claude choose products and quantities that fit this office.\n\nNot every customer detail helps. The firm's industry, founding year and services are true facts, but they do not decide which desks to recommend or how many. Choose the details that the output depends on. A role, such as a senior consultant, changes the vocabulary and point of view, but it does not add knowledge about the customer. Claude would describe what accounting firms usually buy, which is still a guess about Corbin & Lyle. Pasting the tone instructions and style guide into the request repeats what the Project already supplies to every chat, as explained in Understanding Claude's personalization features.\n\nA better request improves the first draft, but the rep still needs to read it. The prices must match the current month's price list, and any discount must stay within the approved ranges before the proposal goes to the customer.\n\nOption A: A role changes the vocabulary and the point of view of the writing, but it does not give Claude any facts about this firm. Claude would still have to guess the number of staff and the size of the budget. The result would be a confident proposal for a typical accounting firm, not for Corbin & Lyle.\n\nOption B: This also adds customer details, but they are the wrong details for the problem. Public background information can change how the introduction is worded, but it does not tell Claude how many people need furniture or how much the firm can spend. Proposals at Pemberton are tailored to office size and budget, so the recommendations would stay general.\n\nOption C: The Project already applies its instructions and knowledge to every chat, and the draft already has the right tone and section order. Repeating that material adds length but no new information. What is missing is what the rep knows about the customer, and that is not in the Project.\n\nOption D: The Project already supplies the catalog, the style guide and the tone, but it holds nothing about this customer. Pemberton's proposals are tailored to office size and budget, and only the rep has those facts. Once they are in the request, Claude can choose products and quantities for this office instead of a general selection.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep opens the Project and types \"Write a proposal for Corbin & Lyle Accountants.\" The draft uses the right tone and section order, but its product recommendations could suit any customer. The rep spoke with the firm's office manager last week and took notes. Which revision to the request is most likely to produce a usable first draft?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Tell Claude to write as a senior furniture consultant with long experience of accounting firms, so the recommendations reflect what such customers usually buy.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Add the customer's background from its website: its industry, its founding year and its list of services, so Claude can write for an accounting firm.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Paste the tone instructions and the main points of the brand style guide into the request, so Claude applies them more closely to this customer.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add the customer's facts from the call: 45 staff on two floors and a $60,000 budget, so Claude can choose products and quantities that fit.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Introduction to prompt design",
+        "url": "https://support.claude.com/en/articles/7996853-introduction-to-prompt-design"
+      },
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0445",
+    "source": "team",
+    "original": {
+      "n": 445,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 25,
+        "id": 225728353
+      },
+      "explanationEn": "Project instructions apply to every chat in a Project, for everyone who uses it. That makes them the right place for a rule that must apply to every proposal: the standard section order, the approved discount ranges, and the flag for a director's approval. When 12 reps each paste those rules by hand, the result depends on what each rep remembered to paste. Stored once in the Project instructions, the rules apply from the first message of every chat, and there is one place to update them if sales leadership changes the ranges.\n\nThe second part of the design is deciding what should not be stored. A useful test is to ask whether the information will still be true for the next request. The section order will be. One customer's office size and budget will not, because each proposal is for a different customer. Details that change with every request belong in the request. If a rep wrote them into the shared instructions, they would apply to every other rep's chats as well, and a proposal for a different customer could be based on the wrong budget. Anthropic's guidance gives the same division: keep Project instructions concise and focused on general context and key guidelines, and put task-specific directions in the individual chat.\n\nPutting the rules in a different feature makes them less reliable. A knowledge file is reference material, such as the catalog or the style guide, that the work must be accurate to. It is not designed to hold an instruction about how Claude should behave every time. Account-wide Instructions for Claude belong to one person and apply to all of that person's conversations, so 12 reps would hold 12 separate copies that can differ over time and that also affect unrelated work.\n\nStored instructions make proposals more consistent, but they do not remove the need to read each proposal before it goes out. A discount outside the approved ranges still needs the director's approval.\n\nFurther reading: Understanding Claude's personalization features, How can I create and manage projects?, and How do usage and length limits work?\n\nOption A: Account-wide instructions belong to one person, so this creates 12 separate copies that can differ over time, and a new rep would start without them. They also apply to every conversation that rep has, including work unrelated to proposals. The shared Project instructions give the team one copy to keep up to date.\n\nOption B: Knowledge files hold reference material that the work must be accurate to, such as the catalog. A rule about how every proposal must be written is an instruction that applies all the time, and Project instructions are the feature designed to apply such directions in all chats. A rule stored as a document may be treated as background material and applied less consistently.\n\nOption C: Moving the three rules into the Project instructions is correct, but customer details do not belong there. The instructions apply to every chat in the Project, so one customer's office size and budget would affect the proposals that other reps are drafting for different customers. Information that changes with every request should stay in the request.\n\nOption D: Project instructions apply to every chat in the shared Project, so the three rules apply for all 12 reps without anyone pasting them. The customer's office size and budget are different for every proposal, so they belong in the individual request and not in the stored setup.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: Reps start every request by pasting the same three sentences: use the standard section order, keep discounts within the approved ranges, and flag any discount that needs a director's approval. Some reps forget a sentence, so proposals come out differently. The sales manager wants consistent proposals with less retyping. Which change should the manager make?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Ask each rep to save the three rules in their account-wide Instructions for Claude, so the rules apply to all their conversations.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Save the three rules as a knowledge file in the Project, so Claude can refer to them alongside the catalog and style guide.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Add the three rules to the Project instructions, and have each rep add the customer's office size and budget to those instructions.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add the three rules to the Project instructions, and have each rep give the customer's office size and budget in each request.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      },
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "How do usage and length limits work?",
+        "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0446",
+    "source": "team",
+    "original": {
+      "n": 446,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 26,
+        "id": 225728355
+      },
+      "explanationEn": "One question decides where a piece of information belongs: will this still be true the next time the task is run? Material that is stable and general, such as the product catalog, the brand style guide, the tone rules and the standard section order, belongs in the Project. Material that is specific and current, such as one customer's headcount, floor plan and budget, belongs in the request at the moment it is needed.\n\nThis matters more in a shared Project. Project knowledge and Project instructions are used in every chat in the Project, so anything added there is available to all 12 reps, whatever customer they are working for. A file named after the law firm is still available to every chat, and a temporary section in the instructions still applies to every chat until someone remembers to delete it. In both cases one customer's budget can affect another customer's proposal, and the Project collects material that nobody keeps up to date.\n\nA chat already does what the rep needs. Details given in a chat stay available for the rest of that chat, so she can run all her revision rounds there without retyping anything. Keeping the details in the chat also means they are not loaded into every chat in the Project, which is what Project knowledge and Project instructions would do. See How can I create and manage projects?\n\nOne more route needs attention: memory. Each Project has its own memory, and Claude can save details from a Project chat to that memory and use them in later chats in the same Project. If the firm's details must stay strictly in this one chat, she should make sure they are not saved to the Project's memory. Where memory is available to her, she can turn memory off for that chat before she sends her first message, and she can review and delete saved memories afterwards. If the chat becomes very long, she can start a new one and paste in a short summary of the details. See Use Claude's chat search and memory to build on previous context.\n\nA Skill is the wrong place for a different reason. A Skill holds a procedure that Claude applies whenever a matching task appears, in any chat. One customer's facts are not a procedure, and they will not be reused after this proposal. See What are skills?\n\nOption A: Project knowledge is used as context in every chat in the Project, and this Project is shared by 12 reps who each work for different customers. A file name does not limit which chats can use the file, so the law firm's size and budget could appear in another customer's proposal. The file would also need someone to remove it later, and until then it is treated as current material.\n\nOption B: The firm's headcount, floor plan and budget are true for one proposal and will be wrong for the next customer, so they belong in the request, not in the shared setup. A chat keeps what was said earlier in it, so she does not need to retype the details during the revisions. Keeping the details out of the Project knowledge and instructions means they are not loaded into every chat in the Project. If they must stay strictly in this one chat, she should also make sure they are not saved to the Project's memory, for example, where that setting is available, by turning memory off for that chat before her first message.\n\nOption C: A Skill packages a procedure that is run the same way many times, such as a fixed set of steps for building a document. The law firm's details are facts for one proposal, not a repeatable procedure, so there is nothing to reuse after this job. A Skill is also available across her chats, so one customer's details could be used in work for other customers.\n\nOption D: Project instructions are rules for every chat in the Project, so each rep's proposals would be drafted with this firm's headcount and budget in view. Instructions are the right place for things that apply every time, such as tone and the standard section order. This plan also depends on someone remembering to remove the section, and until then the shared setup contains one customer's figures.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep is preparing a proposal for a law firm with 40 staff and a budget of $85,000. She expects several rounds of revisions, so she wants Claude to keep the firm's headcount, floor plan and budget available without retyping them. Where should she put these details?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Upload them to the Project knowledge in a file named after the firm, so that any chat in the Project can use them for this customer.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Put them in the chat where she drafts this proposal and continue the revisions in that chat, because they apply to this customer only.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Package them as a custom Skill named after the firm, so that Claude loads them whenever a request in any chat mentions this customer.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add them to the Project instructions under a heading for this firm, and remove that section once the customer has signed the final proposal.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Use Claude's chat search and memory to build on previous context",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      },
+      {
+        "title": "What are skills?",
+        "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0447",
+    "source": "team",
+    "original": {
+      "n": 447,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 27,
+        "id": 225728357
+      },
+      "explanationEn": "Claude begins each request knowing nothing about Pemberton's business beyond what the Project and the request give it, as Introduction to prompt design explains. It does not know that the price list changes on the first of every month, so three price lists in one request look like three equally valid sources. The same is true of the past proposals: a 15 percent discount written for another customer looks like a term that belongs in the new proposal. When a request includes more material than the task needs, the usual results are the ones the rep saw. Details from different documents get mixed, and the draft follows material that was never meant to be the source.\n\nThe useful rule is to supply the smallest set of material that can answer the request and to say which source is authoritative. For this proposal, that means this month's price list and a sentence stating that every price must come from it. Once the older lists and the other customers' proposals are removed, the attachments no longer contain an old price or another customer's discount for Claude to copy. This also supports the discount rule, because a discount should appear only when the rep states one that is within the approved ranges. If a later draft is missing something, the rep can add one more document and say what it is for. Clear, specific instructions of this kind are the main advice in My prompt isn't giving me a helpful answer.\n\nKeeping every attachment and adding a sentence about which list to use is a real improvement, but it is second best: the conflicting figures remain in the request, and one instruction among many pages can be missed. Giving Claude a role (role framing) changes its vocabulary and point of view, but it does not add knowledge. Calling Claude a senior rep does not tell it which list is current. Removing every source and leaving the prices blank avoids wrong prices, but the proposal can no longer be fitted to the customer's budget, and the rep does the pricing work by hand. Whichever request the rep sends, the rep still reads the prices against the current list before the proposal goes out.\n\nOption A: The price list changes on the first of every month, so only this month's list is a valid source of prices. Removing the older lists and the other customers' proposals takes the old price and the copied discount out of the material Claude reads. Stating that the current list is the only source of prices tells Claude which document is authoritative.\n\nOption B: A role changes the vocabulary and the point of view of the writing, but it does not give Claude any new information. Describing Claude as a rep who knows the current prices does not tell it which of the three attached lists is the current one. The same mixing of old and new figures can happen again.\n\nOption C: This avoids wrong prices, but it loses too much. Without any prices, Claude cannot fit the products and quantities to the customer's budget, and the rep has to do all the pricing by hand. The result is not usable as a first draft of a proposal.\n\nOption D: This reduces the risk, but it does not remove it. The older prices and the other customers' discounts are still in the request, and one sentence of instruction among several long documents can be missed. Details from different documents can still be mixed into the draft.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep attached the last three monthly price lists and four past proposals to one request, hoping that more material would help. The draft priced the desks from an older list and repeated a 15 percent discount from another customer's proposal. Which revision is most likely to produce a usable first draft?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Remove the older price lists and the past proposals, attach only this month's list, and ask that every price come from that list.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Keep every attachment, and open the request by asking Claude to write as a senior Pemberton sales rep who knows the current prices.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Remove every attachment, and ask Claude to leave each price blank so that the rep can enter this month's figures by hand afterward.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Keep every attachment, and add a sentence asking Claude to use the newest price list and to ignore discounts in the past proposals.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Introduction to prompt design",
+        "url": "https://support.claude.com/en/articles/7996853-introduction-to-prompt-design"
+      },
+      {
+        "title": "My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0448",
+    "source": "team",
+    "original": {
+      "n": 448,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 28,
+        "id": 225728359
+      },
+      "explanationEn": "Choosing a capability starts with naming what the task needs. This task needs two things: figures that are exact, and a place to work that does not disturb the team's main job of answering new-hire questions.\n\nCode-executed analysis meets the first need. Claude's help pages describe this capability as code execution and file creation. When a file is uploaded and Claude runs code on it, each average is the result of a real calculation over the rows, not an estimate produced from reading the text. That is the right choice whenever a number will be quoted to someone else. The coordinator should still compare one or two depot averages with the spreadsheet before passing them on, because she remains responsible for the result. See Create and edit files with Claude.\n\nThe second need is about where the work happens. A Project gives every chat inside it the same instructions and knowledge files, which is useful for the 40 daily policy questions. The same feature becomes a problem when unrelated material is added: the survey spreadsheet would be available in policy conversations where it does not belong, and all three coordinators would be affected. A new chat outside the Project keeps the two kinds of work separate. See How can I create and manage projects?\n\nThe other two approaches use a capability built for a different job. Research runs many searches that build on each other and returns a cited report, so it suits questions whose answers are spread across public sources, such as how other companies run staff surveys. It does not turn a spreadsheet into calculated averages (Use research on Claude). A Skill is a packaged procedure that Claude loads for a repeatable task. It is useful once the steps of a task are fixed and the task comes up often. For a once-a-year request with one set of averages, creating a Skill first mainly adds setup work, and the exact figures would still come from the calculation that the code runs (What are skills?).\n\nOption A: A Skill packages a fixed procedure for a task that repeats often. This analysis happens once a year and the director has asked for only one set of averages, so setting up a Skill first adds work for little benefit. The Skill is also not what makes the figures exact; running the calculation with code-executed analysis does that.\n\nOption B: Code-executed analysis runs a real calculation on the uploaded file, so the averages are computed and not estimated. This matters because the director will quote them to leadership. Working in a chat outside the policy Project keeps unrelated survey data away from the shared handbook and benefits material that the coordinators use for new-hire answers.\n\nOption C: Research is designed to run many searches across the web and connected sources and to report what it finds with citations. This task is a calculation on one internal file, so there is nothing to search for. A citation shows where a claim came from. It does not show that an average was computed correctly.\n\nOption D: The calculation method is correct, but the place is wrong. The policy Project is shared by three coordinators and exists to answer new-hire questions from the handbook and benefits guide, and the scenario describes survey planning as unrelated work. A survey file in its knowledge adds unrelated material to every policy conversation and gives the team one more file to remove later.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "TODO (kỹ năng của domain capability-selection: capability-selection, model-effort, context-memory)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: The HR director sends a coordinator a spreadsheet of last year's 850 staff survey responses, with no names or employee numbers. She wants the exact average satisfaction score for each depot, because she will quote the figures to leadership when planning this year's survey. Which approach best fits this task?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Create a custom survey analysis Skill in claude.ai before starting, so each depot's average is produced by the same steps every year.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Upload the spreadsheet to a new chat outside the HR policy Project and use code-executed analysis, so each depot's average is calculated from the rows.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Upload the spreadsheet to a new chat with the research feature turned on, so each depot's average comes back with a citation the director can check.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add the spreadsheet to the HR policy Project as a knowledge file and use code-executed analysis, so each depot's average is calculated from the rows.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "Create and edit files with Claude",
+        "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      },
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      },
+      {
+        "title": "What are skills?",
+        "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0449",
+    "source": "team",
+    "original": {
+      "n": 449,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 29,
+        "id": 225728361
+      },
+      "explanationEn": "Files in a Project's knowledge are used across every chat in that Project. Adding a file says, for as long as the file stays there, that the material is current. When two versions of the same handbook are both present and they disagree, Claude has to choose between them in each answer, and the choice can differ from one answer to the next. That is why only some expense answers gave the old figure.\n\nThe rule for managing the files that fixes this is short: keep one authoritative version of each document, and move anything that has been replaced out of the Project. The coordinator's reason for keeping the old handbook was reasonable, because someone may ask how a rule changed. The archive folder meets that need: a coordinator can open the old handbook there and compare the two versions. Inside the Project, the old file puts at risk the roughly 40 answers the team gives each day. Uploaded files do not update on their own, so the team should also name one coordinator who replaces the handbook each quarter.\n\nRenaming the old file and adding an instruction to prefer the newest version both reduce the risk, and clear file names are a good habit in general. Neither one removes the old text, so the old figure can still be quoted. An instruction also puts the fix in the wrong place: the instructions did not change, the knowledge did.\n\nConnecting a source is useful when it matters that files are up to date, but a connection reaches everything in the connected location, not only the file the team had in mind. The safer practice is to grant the least access the task needs. This task needs two documents, and the team has a firm rule that employees' personal records never enter the Project. Connecting a whole HR folder gives Claude access to more material without removing the replaced handbook that causes the wrong answers.\n\nFurther reading: How can I create and manage projects?, Retrieval-augmented generation (RAG) for projects and Use Google Workspace connectors.\n\nOption A: This does not remove the old handbook that is already in the Project knowledge, so the old figure can still appear. A full HR folder also gives Claude access to much more than the two documents the task needs. That folder may hold older drafts and employees' personal records, which must stay out of this work.\n\nOption B: Answers must reflect only the current handbook, and Claude may use every file in the Project knowledge in any chat. Moving the replaced version out of the Project means there is no old figure left to quote. The coordinators can still open the old handbook in the archive folder when someone asks how a rule changed.\n\nOption C: A clear file name helps Claude tell documents apart, so this lowers the risk. The old expense figure is still in the Project knowledge, so it can still appear in an answer. The requirement is that answers reflect only the current version, and a file name does not guarantee that.\n\nOption D: The instructions are not what changed. The knowledge is. A rule like this only helps when Claude notices that the two files disagree, and it leaves the replaced text available in every chat. It reduces the problem but does not remove it, while moving the old file out of the Project does.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: A coordinator added the new quarter's handbook to the Project last week and left the previous handbook in place, in case someone asks how a rule changed. Since then, some answers about expense limits have given the old figure. Which action should the coordinators take?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Connect the HR team's full Google Drive folder, so that Claude always reads the latest handbook without anyone uploading a new file each quarter.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Move the previous handbook out of the Project to the team's archive folder, so that the current version is the only handbook Claude can draw on.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Rename the previous handbook in the Project knowledge as an archive copy, so that Claude can tell which version is current when answering.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add a Project instruction that tells Claude to use the newest handbook whenever the two versions give different figures for the same rule.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Retrieval-augmented generation (RAG) for projects",
+        "url": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+      },
+      {
+        "title": "Use Google Workspace connectors",
+        "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0450",
+    "source": "team",
+    "original": {
+      "n": 450,
+      "udemy": {
+        "course": "kane",
+        "test": 1,
+        "pos": 30,
+        "id": 225728363
+      },
+      "explanationEn": "Project instructions apply to every chat in a Project, so they are the right place for rules that must hold for all three coordinators. The current instructions cover the normal case (answer from the two files) but say nothing about a question the files do not mention. When a set of instructions does not cover a case, Claude has to choose a behavior each time, and the choice can differ from one run to the next. That is why one coordinator received general advice and the other received a statement that the files did not cover the topic.\n\nA good instruction set names the uncovered case and gives one specific behavior for it. The team's own rule decides which behavior: answers must reflect only the current handbook. A reply built from what employers usually do is not Quillon policy, even with a label attached, and a new hire could read it as a promise about home internet costs. Telling Claude to state that the files do not cover the question gives the coordinator a clear, fast signal to follow up with the right person, which also fits a team that cares more about speed than about polished wording.\n\nThe other approaches each miss one part of this. A reminder typed at the end of each request works only when the coordinator remembers it, so the result still depends on who asked. A general rule such as be careful and accurate cannot be checked against a reply and does not tell Claude which of the two behaviors to choose. Compare it with a rule that names the situation and the required response: a coordinator can read any reply and see at once whether the rule was followed.\n\nEven with the new rule, the coordinators still read each reply before sending it. Stored instructions make the behavior much more consistent, but they do not remove the need to check.\n\nSee How can I create and manage projects? for how Project instructions apply to all chats in a Project, and Understanding Claude's personalization features for when to use Project instructions.\n\nOption A: A reminder typed into each request can help on that request, but it depends on three people remembering it about 40 times a day. A rule that must apply to every answer belongs in the Project instructions, where it applies without retyping. This reduces the problem but does not remove it.\n\nOption B: This names the uncovered case in the Project instructions, which apply to every chat in the shared Project, so all three coordinators get the same behavior. It also follows the rule that answers reflect only the current handbook, because Claude reports the missing information and does not add outside material in its place.\n\nOption C: This makes the replies consistent, but it is the wrong behavior for this team. Answers must reflect only the current handbook, and a reply based on what other employers do is not Quillon policy. The label is also easy to lose when a coordinator shortens the reply to send it quickly.\n\nOption D: This rule is too general to check and does not say what Claude should do when the files do not mention a topic. Claude can be careful and still choose either behavior, so both kinds of reply would continue to appear.",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: The Project instructions say only to answer from the handbook and the benefits guide. Two coordinators asked whether Quillon pays for home internet, which neither file mentions. One reply described what employers usually do, and the other said the files did not cover it. Which change should the coordinators make?",
+      "vi": "TODO"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Ask each coordinator to end every request with a sentence telling Claude not to guess, so the reminder is in view each time a question arrives.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "B",
+        "en": "Add a Project instruction that when neither knowledge file covers a question, Claude states that the files do not cover it, so the coordinator can follow up.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "C",
+        "en": "Add a Project instruction that when neither knowledge file covers a question, Claude answers from common employer practice and labels the reply as general guidance.",
+        "vi": "TODO",
+        "why": "TODO"
+      },
+      {
+        "key": "D",
+        "en": "Add a Project instruction telling Claude to be careful and accurate in every reply, so answers on topics outside the files become more reliable for everyone.",
+        "vi": "TODO",
+        "why": "TODO"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "TODO cụm trong đề",
+        "option": "TODO cụm trong đáp án đúng"
+      }
+    ],
+    "tip": "TODO",
+    "asks": "TODO",
+    "lessonRef": "TODO",
+    "trapTags": [],
+    "sources": [
+      {
+        "title": "How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Understanding Claude's personalization features",
+        "url": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      }
+    ]
+  }
+]

@@ -64,8 +64,15 @@ export interface Question {
   set?: QuestionSetId;
   /** Câu team và câu sưu tầm: thông tin bản gốc. */
   original?: {
-    /** Số thứ tự gốc (CCAO-F 1–810, câu thêm sau từ 811; chứng chỉ khác: n trong data/source/<mã>-nxskillup.json). */
+    /**
+     * Số thứ tự gốc (CCAO-F bộ cũ 1–810; CCAO-F bộ Udemy 1–630 theo data/source/ccao-f-udemy.json;
+     * chứng chỉ khác: n trong data/source/<mã>-nxskillup.json).
+     */
     n: number;
+    /** CCAO-F bộ Udemy: vị trí câu trên Udemy (khoá, đề, vị trí, id). Có trường này thì validator so với data/source/ccao-f-udemy.json. */
+    udemy?: { course: "maarek" | "kane"; test: number; pos: number; id: number };
+    /** CCAO-F bộ Udemy: số câu tương ứng trong bộ cũ ccao-f-810.json (câu identical, revised), chỉ để tra cứu. */
+    oldN?: number;
     /** Giải thích gốc tiếng Anh (CCAO-F chữ thuần; nguồn NxSkillUp dạng Markdown), đã sửa lỗi hiển thị nếu có. Bắt buộc với câu team. */
     explanationEn?: string;
     /** Ghi chú các chỗ đã sửa so với dữ liệu thô. */

@@ -33,8 +33,9 @@ Script chỉ đọc dữ liệu, không gửi đi đâu ngoài udemy.com. Không
 
 1. Lưu file gốc vào `data/source/udemy/` (backup, không sửa tay) và cập nhật `data/source/README.md`.
 2. CCAO-F: so với bộ cũ `data/source/ccao-f-810.json` để tách câu mới, câu đã sửa, câu bị bỏ. Gửi Linh bảng so sánh và chờ duyệt trước khi thay bộ đề trên web.
-3. Làm giàu theo `docs/ENRICHMENT.md`, theo lô, mỗi lô một PR.
+3. Làm giàu theo `docs/ENRICHMENT.md`, theo lô, mỗi lô một PR. CCAO-F: theo `docs/CCAO-F-UDEMY-PLAN.md`.
 
 ## Trạng thái
 
 - 2026-12-21: đã lấy 2 khoá CCAO-F (630 câu, 9 đề), lưu ở `data/source/udemy/` (xem `data/source/README.md`). Cùng ngày lấy lại khoá Practice Exams bằng script bản 6 (đủ 420 câu khác nhau, bù 18 câu thiếu ở đề 5 và 6). Đã lấy CCAR-P và CCDV-F của Abhishek Singh (mỗi khoá 420 câu, 6 đề). Đã lấy CCAR-F (360 câu, 6 đề), CCAR-P (210 câu, 3 đề) và CCDV-F (210 câu, 3 đề) của Frank Kane. Khoá CCDV-P của Abhishek Singh chưa mua, bỏ qua. Khoá CCAR-F của Abhishek Singh chưa mua, bỏ qua. Các khoá CCAR, CCDV khác đang lấy dần. Danh sách khoá và trạng thái: artifact "Theo dõi lấy đề Udemy" (https://claude.ai/artifact/9CDVwSY6ZqriUAs5uHs4e3).
+- 2026-12-21: Linh chốt web CCAO-F chỉ còn 630 câu Udemy (đánh số lại `ccao-f-0001…0630`, reset tiến độ). Giai đoạn 1 (nền móng) xong: `data/source/ccao-f-udemy.json` (`npm run udemy:build-ccao-f`), script nháp `npm run enrich:prepare-udemy`, validator hỗ trợ `src/data/questions/ccao-f/udemy/`, nháp lô 1. Kế hoạch và bảng lô: `docs/CCAO-F-UDEMY-PLAN.md`.

@@ -1,21 +1,21 @@
-// Dán vào Console của Brave (F12, tab Console) khi đang mở bất kỳ trang nào trên www.udemy.com và đã đăng nhập.
+// Dán vào Console của Brave (F12, tab Console) khi đang mở một trang trên www.udemy.com và đã đăng nhập.
 // Nếu Brave chặn dán, gõ: allow pasting  rồi Enter, sau đó dán lại.
-// Script chỉ ĐỌC dữ liệu các khoá bạn đã mua có chữ "Claude" trong tên, rồi tải về mỗi khoá một file JSON.
-// Không gửi dữ liệu đi đâu khác ngoài udemy.com và máy của bạn.
+// Script chỉ ĐỌC dữ liệu các khoá bạn đã mua có chữ "Claude", rồi tải về mỗi khoá một file JSON.
+// Bản 4: bỏ tham số version (lấy đủ 70 câu). Bản 3: lấy câu theo trang 20 câu, ghi số câu API báo. Bản 2: không gửi header Authorization (trình duyệt tự gửi phiên đăng nhập), có danh sách khoá dự phòng.
 (async () => {
-  const KEYWORD = /claude/i;
+  const FALLBACK_SLUGS = [
+    "practice-exams-claude-certified-associate-foundations-ccao-f",
+    "claude-certified-associate-foundations-practice-exam-pack",
+  ];
   const log = (...a) => console.log("%c[udemy-harvest]", "color:#16a34a;font-weight:bold", ...a);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const cookie = (n) => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1];
-  const token = cookie("access_token");
-  const headers = { Accept: "application/json, text/plain, */*", "X-Requested-With": "XMLHttpRequest" };
-  if (token) headers.Authorization = "Bearer " + decodeURIComponent(token);
+  const headers = { Accept: "application/json, text/plain, */*" };
 
   async function get(url) {
     for (let i = 0; i < 4; i++) {
       const r = await fetch(url, { credentials: "include", headers });
       if (r.ok) return r.json();
-      if (r.status === 429 || r.status >= 500) { await sleep(2000 * (i + 1)); continue; }
+      if (r.status === 429 || r.status >= 500) { await sleep(3000 * (i + 1)); continue; }
       throw new Error(r.status + " " + url);
     }
     throw new Error("Thử lại 4 lần vẫn lỗi: " + url);
@@ -23,12 +23,15 @@
   async function all(url) {
     const out = [];
     let next = url;
+    let count = null;
     while (next) {
       const j = await get(next);
+      if (count === null) count = j.count;
       out.push(...(j.results || []));
       next = j.next;
-      await sleep(300);
+      await sleep(1000);
     }
+    out.count = count;
     return out;
   }
   function download(name, data) {
@@ -41,14 +44,24 @@
     a.remove();
   }
 
-  log("Đang tìm các khoá đã mua có chữ Claude...");
-  const courses = (await all(
-    "/api-2.0/users/me/subscribed-courses/?page_size=100&search=claude&fields[course]=id,title,url,visible_instructors,last_update_date&fields[user]=display_name"
-  )).filter((c) => KEYWORD.test(c.title));
-  // CCAO-F trước
+  let courses = [];
+  try {
+    log("Đang tìm các khoá đã mua...");
+    courses = (await all("/api-2.0/users/me/subscribed-courses/?page_size=100&fields[course]=id,title,url,last_update_date"))
+      .filter((c) => /claude/i.test(c.title));
+  } catch (e) {
+    log("Không đọc được danh sách khoá (" + e.message + "), dùng danh sách dự phòng.");
+  }
+  if (!courses.length) {
+    for (const s of FALLBACK_SLUGS) {
+      try { courses.push(await get(`/api-2.0/courses/${s}/?fields[course]=id,title,url,last_update_date`)); }
+      catch (e) { log("Không đọc được khoá " + s + ": " + e.message); }
+      await sleep(1000);
+    }
+  }
   courses.sort((a, b) => (/associate|ccao/i.test(b.title) ? 1 : 0) - (/associate|ccao/i.test(a.title) ? 1 : 0));
-  log("Tìm thấy " + courses.length + " khoá:", courses.map((c) => c.title));
-  if (!courses.length) return log("Không thấy khoá nào. Kiểm tra lại đã đăng nhập đúng tài khoản chưa.");
+  log("Sẽ lấy " + courses.length + " khoá:", courses.map((c) => c.title));
+  if (!courses.length) return log("Không có khoá nào. Kiểm tra lại đã đăng nhập chưa.");
 
   const summary = [];
   for (const c of courses) {
@@ -60,18 +73,18 @@
     const tests = [];
     for (const q of quizzes) {
       const qs = await all(
-        `/api-2.0/quizzes/${q.id}/assessments/?version=1&page_size=250&fields[assessment]=id,assessment_type,prompt,correct_response,section,question_plain,related_lectures`
+        `/api-2.0/quizzes/${q.id}/assessments/?page_size=20&fields[assessment]=id,assessment_type,prompt,correct_response,section,question_plain,related_lectures`
       );
       const noAnswer = qs.filter((x) => !x.correct_response || !x.correct_response.length).length;
-      log(`  ${q.title}: ${qs.length} câu${noAnswer ? ", " + noAnswer + " câu KHÔNG có đáp án" : ""}`);
-      tests.push({ quiz: q, questions: qs });
-      await sleep(500);
+      log(`  ${q.title}: ${qs.length}/${q.num_assessments} câu (API count ${qs.count})${noAnswer ? ", " + noAnswer + " câu KHÔNG có đáp án" : ""}`);
+      tests.push({ quiz: q, apiCount: qs.count, questions: [...qs] });
+      await sleep(3000);
     }
     const total = tests.reduce((s, t) => s + t.questions.length, 0);
     summary.push({ title: c.title, tests: tests.length, questions: total });
     const slug = (c.url || "").split("/").filter(Boolean).pop() || String(c.id);
     download(`udemy-${slug}.json`, { harvestedAt: new Date().toISOString(), course: c, tests });
-    await sleep(1500);
+    await sleep(5000);
   }
   console.table(summary);
   log("Xong. Các file udemy-*.json đã tải về thư mục Downloads. Gửi các file đó cho Claude trong chat.");

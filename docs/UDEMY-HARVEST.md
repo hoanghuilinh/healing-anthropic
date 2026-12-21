@@ -13,7 +13,7 @@ Udemy chặn truy cập từ máy chủ cloud (Cloudflare), nên phải lấy đ
 
 1. Mở www.udemy.com trong trình duyệt, đăng nhập tài khoản đã mua khoá.
 2. Mở DevTools, tab Console, dán toàn bộ `scripts/udemy/udemy-harvest.js` rồi Enter (Brave có thể yêu cầu gõ `allow pasting` trước).
-3. Script tìm mọi khoá đã mua có chữ "Claude" (CCAO-F trước), gọi API `api-2.0` của Udemy bằng phiên đăng nhập sẵn có, và tải về mỗi khoá một file `udemy-<slug>.json`.
+3. Script (bản 4) tìm mọi khoá đã mua có chữ "Claude" (CCAO-F trước), gọi API `api-2.0` của Udemy bằng phiên đăng nhập sẵn có, và tải về mỗi khoá một file `udemy-<slug>.json`.
 4. Console in số câu của từng Practice Test. Dòng "câu KHÔNG có đáp án" nghĩa là Udemy chưa trả đáp án cho đề đó (có thể phải làm bài một lần rồi chạy lại).
 
 Script chỉ đọc dữ liệu, không gửi đi đâu ngoài udemy.com. Không cần và không được dán token hay mật khẩu vào chat hay commit.
@@ -34,3 +34,7 @@ Script chỉ đọc dữ liệu, không gửi đi đâu ngoài udemy.com. Không
 1. Lưu file gốc vào `data/source/udemy/` (backup, không sửa tay) và cập nhật `data/source/README.md`.
 2. CCAO-F: so với bộ cũ `data/source/ccao-f-810.json` để tách câu mới, câu đã sửa, câu bị bỏ. Gửi Linh bảng so sánh và chờ duyệt trước khi thay bộ đề trên web.
 3. Làm giàu theo `docs/ENRICHMENT.md`, theo lô, mỗi lô một PR.
+
+## Trạng thái
+
+- 2026-12-21: đã lấy 2 khoá CCAO-F (630 câu, 9 đề), lưu ở `data/source/udemy/` (xem `data/source/README.md`). Chưa lấy các khoá CCAR, CCDV.

@@ -26,8 +26,8 @@
       {
         "key": "A",
         "en": "Check that every citation in the brief points to a real and reputable tourism source, confirm that each link opens, and then share the brief with the committee",
-        "vi": "TODO (bản cũ: Kiểm tra mọi trích dẫn trong bản tóm tắt đều trỏ tới một nguồn du lịch có thật, uy tín, và xác nhận các link mở được, trước khi chia sẻ cho hội đồng)",
-        "why": "TODO (bản cũ: Sai. Nguồn tồn tại không có nghĩa nguồn ủng hộ nhận định; độ đầy đủ theo yêu cầu cũng chưa được xét.)"
+        "vi": "Kiểm tra mọi trích dẫn trong bản tóm tắt đều trỏ tới một nguồn du lịch có thật và uy tín, xác nhận từng link đều mở được, rồi chia sẻ bản tóm tắt cho hội đồng",
+        "why": "Sai. Nguồn có thật và link mở được không chứng minh nguồn đó ủng hộ nhận định đi kèm; độ bao phủ theo yêu cầu của nhiệm vụ cũng chưa được xét."
       },
       {
         "key": "B",
@@ -203,8 +203,8 @@
       {
         "key": "B",
         "en": "Ask a separate Claude chat to check the briefing for errors such as unsupported claims and inconsistent figures, apply the corrections it suggests, and send the revised version to the partner with a short cover note explaining the changes",
-        "vi": "TODO (bản cũ: Nhờ một chat Claude riêng rà soát bản báo cáo để tìm lỗi, nhận định không có căn cứ và số liệu không nhất quán, áp dụng các chỉnh sửa mà nó đề xuất, và gửi phiên bản đã sửa cho đối tác kèm một thư ngắn giải thích các thay đổi)",
-        "why": "TODO (bản cũ: Sai. Dựa trên cùng bản nháp; không kiểm với hồ sơ có thẩm quyền.)"
+        "vi": "Nhờ một chat Claude riêng kiểm bản báo cáo tìm lỗi như nhận định thiếu căn cứ và số liệu không khớp, áp dụng các chỉnh sửa nó gợi ý, rồi gửi bản đã sửa cho đối tác kèm một thư ngắn giải thích các thay đổi",
+        "why": "Sai. Lượt rà của model thứ hai dựa trên cùng bản nháp nên có thể lặp lại thông tin thiếu căn cứ; nó không đối chiếu nhận định với hồ sơ có thẩm quyền."
       },
       {
         "key": "C",
@@ -215,8 +215,8 @@
       {
         "key": "D",
         "en": "Have an experienced colleague proofread the briefing for tone and clarity, check its formatting, and confirm that it reflects the organization's house style before it goes to the partner",
-        "vi": "TODO (bản cũ: Nhờ một đồng nghiệp giàu kinh nghiệm soát bản báo cáo về giọng văn, độ rõ ràng và định dạng, và xác nhận rằng nó phản ánh đúng văn phong của tổ chức trước khi gửi cho đối tác)",
-        "why": "TODO (bản cũ: Sai. Soát trình bày không kiểm được dữ kiện hay cam kết.)"
+        "vi": "Nhờ một đồng nghiệp giàu kinh nghiệm soát bản báo cáo về giọng văn và độ rõ ràng, kiểm tra định dạng, và xác nhận nó đúng văn phong của tổ chức trước khi gửi cho đối tác",
+        "why": "Sai. Soát giọng văn và định dạng chỉ cải thiện cách trình bày; nó không kiểm được ngày, trích dẫn hay cam kết với đối tác."
       }
     ],
     "answer": [
@@ -283,8 +283,8 @@
       {
         "key": "B",
         "en": "Conclude that the model lacked the capability for a four-part analysis, switch to a more capable and more expensive model, and rerun the same combined prompt unchanged",
-        "vi": "TODO (bản cũ: Kết luận rằng model thiếu năng lực cho một phân tích gồm bốn phần, và chạy lại đúng prompt gộp đó, không đổi gì, với một model mạnh hơn và đắt tiền hơn)",
-        "why": "TODO (bản cũ: Sai. Câu đầu được trả lời tốt nên năng lực không phải giới hạn; model khác với cùng câu lộn xộn có thể sót y như vậy.)"
+        "vi": "Kết luận rằng model thiếu năng lực cho một phân tích gồm bốn phần, chuyển sang một model mạnh hơn và đắt tiền hơn, rồi chạy lại đúng prompt gộp đó mà không đổi gì",
+        "why": "Sai. Câu đầu được trả lời tốt nên năng lực không phải giới hạn; model khác nhận cùng câu gộp không cấu trúc vẫn có thể bỏ sót y như vậy."
       },
       {
         "key": "C",
@@ -295,8 +295,8 @@
       {
         "key": "D",
         "en": "Identify the unnumbered questions and the missing coverage instruction, and ask Claude to answer each of the four questions separately and in order under its own numbered heading",
-        "vi": "TODO (bản cũ: Chỉ ra việc các câu hỏi không đánh số và thiếu chỉ dẫn về độ bao phủ, rồi yêu cầu Claude trả lời riêng từng câu trong bốn câu, theo thứ tự, dưới tiêu đề đánh số riêng)",
-        "why": "TODO (bản cũ: Đúng. Gộp nhiều câu vào một câu làm mờ các phần bắt buộc; đánh số giúp Claude thấy rõ và người duyệt dễ phát hiện chỗ thiếu.)"
+        "vi": "Chỉ ra việc các câu hỏi không được đánh số và thiếu chỉ dẫn về độ bao phủ, rồi yêu cầu Claude trả lời riêng từng câu trong bốn câu, theo thứ tự, dưới tiêu đề đánh số riêng",
+        "why": "Đúng. Gộp nhiều câu hỏi vào một câu làm mờ các phần bắt buộc; đánh số và yêu cầu trả lời từng câu giúp Claude thấy rõ, người duyệt dễ phát hiện chỗ thiếu."
       }
     ],
     "answer": [
@@ -304,8 +304,8 @@
     ],
     "keywords": [
       {
-        "stem": "TODO (bản cũ: four required questions in one comma-separated sentence)",
-        "option": "TODO (bản cũ: answer each of the four questions separately, in order, under its own numbered heading)"
+        "stem": "four required questions in one comma-separated sentence",
+        "option": "answer each of the four questions separately and in order under its own numbered heading"
       }
     ],
     "tip": "Đề có \"nhiều câu hỏi gộp một câu, Claude chỉ trả lời một\" thì chọn \"đánh số câu hỏi và yêu cầu trả lời từng câu\".",
@@ -443,7 +443,7 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (domain Udemy task-prompting khác domain cũ output-quality, kỹ năng cũ fitness-for-purpose; chọn: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-diagnosis",
     "type": "single",
     "stem": {
       "en": "You are running a weekly feedback cycle for Claude-assisted maintenance briefings at a housing cooperative.\n\nWhich is the correct order of feedback-and-adjustment steps?",
@@ -549,14 +549,14 @@
       {
         "key": "A",
         "en": "Ask a second Claude chat to review the recommendation for bias, check its tone against HR policy, and approve it if no issues are found",
-        "vi": "TODO (bản cũ: Nhờ một chat Claude thứ hai rà soát đề xuất để tìm thiên lệch, và duyệt nếu không thấy vấn đề nào)",
-        "why": "TODO (bản cũ: Sai. Cùng hồ sơ, có thể cùng điểm mù; không phải quyết định có trách nhiệm.)"
+        "vi": "Nhờ một chat Claude thứ hai rà đề xuất để tìm thiên lệch, kiểm giọng văn theo chính sách HR, và duyệt nếu không thấy vấn đề nào",
+        "why": "Sai. Model thứ hai dựa trên cùng hồ sơ nên có thể chung điểm mù, kể cả thiên lệch trong ghi chú của quản lý; nó duyệt không phải là quyết định có người chịu trách nhiệm."
       },
       {
         "key": "B",
         "en": "Have an accountable HR reviewer verify the evidence and conflicting manager notes against policy and fairness standards before any action",
-        "vi": "TODO (bản cũ: Để một người HR chịu trách nhiệm kiểm tra bằng chứng, ghi chú mâu thuẫn của hai quản lý, sự phù hợp chính sách và tính công bằng trước mọi hành động)",
-        "why": "TODO (bản cũ: Đúng. Quyết định ảnh hưởng việc làm phải có người chịu trách nhiệm.)"
+        "vi": "Để một người HR chịu trách nhiệm kiểm tra bằng chứng và các ghi chú mâu thuẫn của quản lý theo chính sách và chuẩn công bằng trước mọi hành động",
+        "why": "Đúng. Đề xuất có thể khiến một người mất việc nên phải có người chịu trách nhiệm: kiểm bằng chứng, giải quyết mâu thuẫn giữa hai quản lý, đối chiếu chính sách và tính công bằng."
       },
       {
         "key": "C",
@@ -567,8 +567,8 @@
       {
         "key": "D",
         "en": "Ask Claude to soften the recommendation to a formal warning, drop the dismissal wording, and use that milder version as the outcome",
-        "vi": "TODO (bản cũ: Nhờ Claude làm nhẹ đề xuất thành một cảnh cáo chính thức, và dùng phiên bản nhẹ hơn đó làm kết quả)",
-        "why": "TODO (bản cũ: Sai. Vấn đề là trách nhiệm, không phải mức độ.)"
+        "vi": "Nhờ Claude làm nhẹ đề xuất thành một cảnh cáo chính thức, bỏ cách diễn đạt về sa thải, và dùng phiên bản nhẹ hơn đó làm kết quả",
+        "why": "Sai. Kết quả nhẹ hơn không làm một đề xuất chưa được rà trở nên đúng; vấn đề là trách nhiệm, không phải mức độ nặng nhẹ."
       }
     ],
     "answer": [
@@ -643,20 +643,20 @@
       {
         "key": "B",
         "en": "Specify the renewal task's scope and intended recipients, state the required output format and relevant constraints clearly enough to guide the next draft, and evaluate the response against that explicit description",
-        "vi": "TODO (bản cũ: Nêu rõ phạm vi của việc gia hạn, người nhận dự kiến, định dạng đầu ra bắt buộc và các ràng buộc liên quan đủ rõ để định hướng bản nháp tiếp theo, rồi đánh giá câu trả lời theo mô tả rõ ràng đó của công việc)",
-        "why": "TODO (bản cũ: Đúng. Description là mô tả rõ phải làm gì: phạm vi, người đọc, định dạng, ràng buộc, rồi dùng chính mô tả đó để đánh giá.)"
+        "vi": "Nêu rõ phạm vi của việc gia hạn và người nhận dự kiến, nói rõ định dạng đầu ra bắt buộc và các ràng buộc liên quan đủ để định hướng bản nháp tiếp theo, rồi đánh giá câu trả lời theo chính mô tả rõ ràng đó",
+        "why": "Đúng. Description là mô tả rõ Claude phải làm gì: phạm vi, người nhận, định dạng, ràng buộc; rồi dùng chính mô tả đó làm thước đo cho bản nháp tiếp theo."
       },
       {
         "key": "C",
         "en": "Tell Claude it is an experienced membership adviser at the organization, and ask it to write a renewal message from that perspective for the members who are due to renew this quarter",
-        "vi": "TODO (bản cũ: Nói với Claude rằng nó là một chuyên viên tư vấn hội viên giàu kinh nghiệm tại tổ chức, và yêu cầu nó viết thư gia hạn từ góc nhìn đó cho các hội viên sắp đến hạn gia hạn)",
-        "why": "TODO (bản cũ: Sai. Vai trò định hình giọng và góc nhìn nhưng không cung cấp người nhận, định dạng hay chi tiết gia hạn hiện hành.)"
+        "vi": "Nói với Claude rằng nó là một chuyên viên tư vấn hội viên giàu kinh nghiệm của tổ chức, và yêu cầu nó viết thư gia hạn từ góc nhìn đó cho các hội viên đến hạn gia hạn trong quý này",
+        "why": "Sai. Vai trò định hình giọng văn và góc nhìn nhưng không cung cấp người nhận, định dạng bắt buộc hay chi tiết gia hạn hiện hành; Claude vẫn phải tự đoán."
       },
       {
         "key": "D",
         "en": "Provide three well-received renewal messages from other membership organizations, ask Claude to blend their styles into one renewal message, and adapt it for this organization's members who are due to renew",
-        "vi": "TODO (bản cũ: Cung cấp ba thư gia hạn được đón nhận tốt từ các tổ chức hội viên khác, và yêu cầu Claude pha trộn văn phong của chúng thành một thư gia hạn cho các hội viên của tổ chức này sắp đến hạn gia hạn)",
-        "why": "TODO (bản cũ: Sai. Ví dụ của tổ chức khác có thể mâu thuẫn nhau và không mô tả hội viên hay điều khoản của tổ chức này.)"
+        "vi": "Cung cấp ba thư gia hạn được đón nhận tốt từ các tổ chức hội viên khác, yêu cầu Claude pha trộn văn phong của chúng thành một thư, và điều chỉnh cho các hội viên đến hạn gia hạn của tổ chức này",
+        "why": "Sai. Ví dụ của tổ chức khác có thể mâu thuẫn nhau và không mô tả hội viên hay điều khoản gia hạn của tổ chức này; nhiệm vụ chỉ được truyền đạt gián tiếp."
       }
     ],
     "answer": [
@@ -664,8 +664,8 @@
     ],
     "keywords": [
       {
-        "stem": "TODO (bản cũ: produces generic renewal messages)",
-        "option": "TODO (bản cũ: Specify the renewal task's scope, intended recipients, required output format, and relevant constraints)"
+        "stem": "produces generic renewal messages",
+        "option": "Specify the renewal task's scope and intended recipients"
       }
     ],
     "tip": "Đề có \"áp dụng Description\" thì chọn \"nêu rõ phạm vi, người nhận, định dạng, ràng buộc\".",
@@ -897,14 +897,14 @@
       {
         "key": "A",
         "en": "Count the citations in each section, confirm the dates, and accept the report when every section contains at least one",
-        "vi": "TODO (bản cũ: Đếm số trích dẫn và chấp nhận báo cáo khi mỗi phần đều có ít nhất một trích dẫn)",
-        "why": "TODO (bản cũ: Sai. Số trích dẫn không cho biết tài liệu được trích có ủng hộ nhận định không; một phần có thể trích điều lệ mà vẫn nói sai.)"
+        "vi": "Đếm số trích dẫn trong từng phần, xác nhận các ngày tháng, và chấp nhận báo cáo khi phần nào cũng có ít nhất một trích dẫn",
+        "why": "Sai. Số trích dẫn không cho biết tài liệu được trích có ủng hộ nhận định không; một phần vẫn có thể trích điều lệ mà nói sai nội dung của nó."
       },
       {
         "key": "B",
         "en": "Compare the layout with last month's report, match the headings, and approve any draft that follows the same template",
-        "vi": "TODO (bản cũ: So sánh bố cục với báo cáo tháng trước và duyệt bất kỳ bản nháp nào dùng cùng một mẫu)",
-        "why": "TODO (bản cũ: Sai. Khớp mẫu chỉ là nhất quán về hình thức; bố cục cũ vẫn có thể chứa tiến độ lỗi thời hoặc thiếu trường mới.)"
+        "vi": "So sánh bố cục với báo cáo tháng trước, khớp các tiêu đề, và duyệt bất kỳ bản nháp nào theo đúng mẫu đó",
+        "why": "Sai. Khớp mẫu chỉ là nhất quán về hình thức; bố cục dùng lại vẫn có thể chứa tiến độ lỗi thời hoặc thiếu trường mới bắt buộc."
       },
       {
         "key": "C",
@@ -977,8 +977,8 @@
       {
         "key": "A",
         "en": "Check each obligation with its dates and scope against the final rule, and correct the summary before it reaches the warehouse supervisors",
-        "vi": "TODO (bản cũ: Đối chiếu từng nghĩa vụ, ngày và phạm vi áp dụng với quy định chính thức, rồi sửa bản tóm tắt trước khi tới các giám sát kho)",
-        "why": "TODO (bản cũ: Đúng. Quy định chính thức là nguồn có thẩm quyền và đang có trong tay; sửa trước khi phát để không ai đổi cách làm theo yêu cầu đã cũ.)"
+        "vi": "Đối chiếu từng nghĩa vụ cùng ngày áp dụng và phạm vi của nó với quy định chính thức, và sửa bản tóm tắt trước khi tới tay các giám sát kho",
+        "why": "Đúng. Quy định chính thức là nguồn có thẩm quyền và đang có trong tay; sửa trước khi phát để không ai đổi cách dán nhãn theo yêu cầu đã cũ."
       },
       {
         "key": "B",
@@ -989,14 +989,14 @@
       {
         "key": "C",
         "en": "Send the summary with a note that details may change, and update it when the newsletter publishes its follow-up on the final rule",
-        "vi": "TODO (bản cũ: Gửi bản tóm tắt kèm ghi chú rằng chi tiết có thể thay đổi, và cập nhật khi bản tin đăng bài tiếp theo)",
-        "why": "TODO (bản cũ: Sai. Lời cảnh báo không làm yêu cầu lỗi thời an toàn để làm theo; văn bản gốc đã có sẵn ngay bây giờ.)"
+        "vi": "Gửi bản tóm tắt kèm ghi chú rằng chi tiết có thể thay đổi, và cập nhật khi bản tin đăng bài tiếp theo về quy định chính thức",
+        "why": "Sai. Lời cảnh báo không làm yêu cầu lỗi thời an toàn để làm theo; văn bản gốc đã có sẵn, còn bài tiếp theo của bản tin vẫn là nguồn thứ cấp."
       },
       {
         "key": "D",
         "en": "Use Research to find newer articles on the regulation, swap them in as the summary's citations, and send the update to the supervisors",
-        "vi": "TODO (bản cũ: Dùng Research tìm các bài báo mới hơn về quy định và thay chúng làm trích dẫn của bản tóm tắt)",
-        "why": "TODO (bản cũ: Sai. Bài mới hơn vẫn là nguồn thứ cấp và có thể lặp lại chi tiết cũ; đổi trích dẫn không xác nhận được quy định thật sự yêu cầu gì.)"
+        "vi": "Dùng Research tìm các bài báo mới hơn về quy định, thay chúng vào làm trích dẫn của bản tóm tắt, và gửi bản cập nhật cho các giám sát",
+        "why": "Sai. Bài mới hơn vẫn là nguồn thứ cấp và có thể lặp lại chi tiết cũ; đổi trích dẫn không xác nhận được quy định chính thức thật sự yêu cầu gì."
       }
     ],
     "answer": [
@@ -1004,8 +1004,8 @@
     ],
     "keywords": [
       {
-        "stem": "TODO (bản cũ: written before the final rule was published)",
-        "option": "TODO (bản cũ: Check each obligation, date, and scope statement against the final rule)"
+        "stem": "written before the final rule was published",
+        "option": "Check each obligation with its dates and scope against the final rule"
       }
     ],
     "tip": "Đề có \"bản tóm tắt dựa trên nguồn cũ, đã có văn bản gốc trong tay\" thì chọn \"đối chiếu từng điểm với văn bản gốc trước khi phát\".",
@@ -1058,14 +1058,14 @@
       {
         "key": "A",
         "en": "Haiku for everyday writing and analysis, Sonnet for the fastest high-volume replies, and Opus for demanding reasoning in the team's quick-reference guide",
-        "vi": "TODO (bản cũ: Haiku cho viết lách và phân tích hằng ngày, Sonnet cho các câu trả lời nhanh nhất với số lượng lớn, và Opus cho suy luận đòi hỏi cao, làm hướng dẫn nhanh của nhóm)",
-        "why": "TODO (bản cũ: Sai. Đảo vai trò của Haiku và Sonnet.)"
+        "vi": "Haiku cho viết lách và phân tích hằng ngày, Sonnet cho các câu trả lời nhanh nhất với số lượng lớn, và Opus cho suy luận đòi hỏi cao, trong bảng tra cứu nhanh của nhóm",
+        "why": "Sai. Đáp án này đảo vai trò của Haiku và Sonnet: Haiku mới là dòng nhanh, nhẹ nhất, còn Sonnet là lựa chọn cân bằng cho công việc hằng ngày."
       },
       {
         "key": "B",
         "en": "Haiku for demanding reasoning, Sonnet for routine everyday work, and Opus for quick and lightweight requests that need a fast answer during busy periods",
-        "vi": "TODO (bản cũ: Haiku cho suy luận đòi hỏi cao, Sonnet cho công việc thường ngày, và Opus cho các yêu cầu nhanh, nhẹ cần câu trả lời gấp trong những giai đoạn bận rộn)",
-        "why": "TODO (bản cũ: Sai. Đảo ngược định vị của Haiku và Opus.)"
+        "vi": "Haiku cho suy luận đòi hỏi cao, Sonnet cho công việc thường ngày, và Opus cho các yêu cầu nhanh, nhẹ cần câu trả lời gấp trong những giai đoạn bận rộn",
+        "why": "Sai. Đáp án này đảo ngược định vị của Haiku và Opus, khiến người dùng gửi yêu cầu đơn giản cho dòng chậm nhất và việc khó cho dòng nhẹ nhất."
       },
       {
         "key": "C",
@@ -1394,7 +1394,7 @@
     },
     "cert": "CCAO-F",
     "domain": "responsible-governance",
-    "skill": "TODO (domain Udemy responsible-governance khác domain cũ workflow-design, kỹ năng cũ delegation-redesign; chọn: use-case-appropriateness, data-protection, policy-diligence)",
+    "skill": "use-case-appropriateness",
     "type": "single",
     "stem": {
       "en": "A warehouse supervisor wants Claude to turn approved procedure notes into a draft safety checklist. The supervisor will review and test the checklist on the floor before anyone uses it, and no personal data is involved.\n\nIs this an appropriate use of Claude?",
@@ -1474,7 +1474,7 @@
     },
     "cert": "CCAO-F",
     "domain": "config-knowledge",
-    "skill": "TODO (domain Udemy config-knowledge khác domain cũ responsible-governance, kỹ năng cũ data-protection; chọn: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "skill": "connector-knowledge",
     "type": "multi",
     "stem": {
       "en": "A housing cooperative has approved connections to its shared project workspace and public reference library. Personnel and payroll systems require separate review that has not occurred, and personal mixed-use storage is outside the approved scope.\n\nWhich two proposed connector setups fit these rules? (Select two)",
@@ -1648,7 +1648,7 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (domain Udemy task-prompting khác domain cũ capability-selection, kỹ năng cũ context-memory; chọn: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "task-decomposition",
     "type": "single",
     "stem": {
       "en": "A planning chat has grown long, with conflicting deadlines, two abandoned scopes, and outdated stakeholder instructions. Claude keeps mixing old requirements into the latest plan, and the team wants to continue in a fresh conversation.\n\nWhich is the correct order of steps?",
@@ -2090,8 +2090,8 @@
       {
         "key": "A",
         "en": "Accept the conclusion as written, confirm that the passages Claude selected all accurately support centralization, and send the recommendation to the cooperative's board",
-        "vi": "TODO (bản cũ: Chấp nhận kết luận, vì các đoạn Claude chọn đều hỗ trợ chính xác cho việc tập trung hoá)",
-        "why": "TODO (bản cũ: Sai. Trích đúng vẫn có thể cộng lại thành lập luận một chiều.)"
+        "vi": "Chấp nhận kết luận như đã viết, xác nhận các đoạn Claude chọn đều ủng hộ chính xác việc tập trung hoá, rồi gửi đề xuất cho hội đồng quản trị của hợp tác xã",
+        "why": "Sai. Các đoạn trích chính xác vẫn có thể cộng lại thành một lập luận một chiều; chính các tài liệu đó còn nêu chi phí và lo ngại có thể đổi kết luận."
       },
       {
         "key": "B",

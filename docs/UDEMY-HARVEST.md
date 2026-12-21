@@ -37,4 +37,4 @@ Script chỉ đọc dữ liệu, không gửi đi đâu ngoài udemy.com. Không
 
 ## Trạng thái
 
-- 2026-12-21: đã lấy 2 khoá CCAO-F (630 câu, 9 đề), lưu ở `data/source/udemy/` (xem `data/source/README.md`). Cùng ngày lấy lại khoá Practice Exams bằng script bản 6 (đủ 420 câu khác nhau, bù 18 câu thiếu ở đề 5 và 6). Chưa lấy các khoá CCAR, CCDV. Danh sách khoá và trạng thái: artifact "Theo dõi lấy đề Udemy" (https://claude.ai/artifact/9CDVwSY6ZqriUAs5uHs4e3).
+- 2026-12-21: đã lấy 2 khoá CCAO-F (630 câu, 9 đề), lưu ở `data/source/udemy/` (xem `data/source/README.md`). Cùng ngày lấy lại khoá Practice Exams bằng script bản 6 (đủ 420 câu khác nhau, bù 18 câu thiếu ở đề 5 và 6). Đã lấy CCAR-P của Abhishek Singh (420 câu, 6 đề). Khoá CCAR-F của Abhishek Singh chưa mua, bỏ qua. Các khoá CCAR, CCDV khác đang lấy dần. Danh sách khoá và trạng thái: artifact "Theo dõi lấy đề Udemy" (https://claude.ai/artifact/9CDVwSY6ZqriUAs5uHs4e3).

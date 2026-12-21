@@ -15,7 +15,7 @@ import {
   Lightbulb,
   X,
 } from "lucide-react";
-import { TRAP_TAGS, type Domain, type OptionKey, type Question } from "@/lib/types.ts";
+import { TRAP_SHORT, TRAP_TAGS, trapName, type Domain, type OptionKey, type Question } from "@/lib/types.ts";
 import { GLOSSARY, hasGlossary, termsInText } from "@/data/glossary.ts";
 import { getLesson } from "@/data/lessons/index.ts";
 import { daysAgo, type LastResult } from "@/lib/practice.ts";
@@ -261,11 +261,12 @@ export function QuestionCard({
               {q.trapTags.length > 0 && (
                 <>
                   <dt className="font-medium text-muted-foreground">Kiểu bẫy</dt>
-                  <dd className="m-0 flex flex-wrap gap-2">
+                  <dd className="m-0 flex flex-col gap-2">
                     {q.trapTags.map((t) => (
-                      <Badge key={t} variant="outline">
-                        {TRAP_TAGS[t]}
-                      </Badge>
+                      <div key={t} className="flex flex-col items-start gap-1">
+                        <Badge variant="outline">{trapName(t)}</Badge>
+                        {TRAP_SHORT[t] && <span className="text-xs text-muted-foreground">{TRAP_TAGS[t]}</span>}
+                      </div>
                     ))}
                   </dd>
                 </>

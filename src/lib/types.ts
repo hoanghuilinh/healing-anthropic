@@ -195,6 +195,78 @@ export const TRAP_TAGS = {
   "compliance-mismatch": "Dùng biện pháp trả lời một câu hỏi tuân thủ khác: ZDR (lưu bao lâu), workspace hay mã hoá (ai truy cập), nơi lưu trữ cho yêu cầu về nơi xử lý, BAA hay phạm vi tính năng",
 } as const;
 
+/**
+ * Tên ngắn của kiểu bẫy, hiện trên nhãn (Badge), biểu đồ và câu gợi ý. TRAP_TAGS giữ mô tả đầy đủ, hiện kèm bên dưới
+ * hoặc khi rê chuột. Kiểu bẫy có mô tả ngắn (tới 60 ký tự) thì dùng luôn mô tả, không cần tên ngắn.
+ */
+export const TRAP_SHORT: Partial<Record<keyof typeof TRAP_TAGS, string>> = {
+  "wrong-layer": "Sửa sai tầng",
+  "prompt-not-enforcement": "Dùng prompt thay cơ chế tất định",
+  "after-the-fact": "Phát hiện sau thay vì chặn trước",
+  "api-misconception": "Hiểu sai cơ chế API hay tham số",
+  "batch-for-realtime": "Xử lý theo lô cho việc cần phản hồi ngay",
+  "duplicate-source": "Chép thành nhiều bản thay vì một nguồn",
+  "retry-permanent-error": "Thử lại lỗi cố định",
+  "wrong-scope": "Đặt cấu hình sai phạm vi",
+  "scope-leak": "Chia sẻ tài nguyên vượt phạm vi",
+  "unverified-judge": "Tin tín hiệu chưa kiểm chứng",
+  "ignore-stop-reason": "Bỏ qua stop reason",
+  "fail-open": "Lỗi thì cho đi tiếp (fail-open)",
+  "positional-match": "Ghép kết quả theo vị trí thay vì ID",
+  "assumed-shared-state": "Tưởng trạng thái tự được giữ",
+  "wrong-cost-metric": "Đo chi phí sai thước đo",
+  "identity-from-model": "Lấy danh tính từ model",
+  "untrusted-in-instructions": "Nội dung không tin cậy trong chỉ dẫn",
+  "overfit-eval": "Đánh giá khớp quá mức (overfit)",
+  "blocklist-filter": "Chặn bằng danh sách dễ lách",
+  "wrong-runtime": "Nhầm nơi chạy hay transport",
+  "network-not-identity": "Dùng mạng thay cho xác thực",
+  "cache-prefix-break": "Làm vỡ cache phần đầu prompt",
+  "context-not-supplied": "Dùng prompt bù dữ liệu thiếu",
+  "fabricate-on-failure": "Bịa hay trả rỗng khi lỗi",
+  "oversized-tool-result": "Đổ nguyên khối kết quả tool vào context",
+  "wrong-eval-metric": "Chỉ số đánh giá lệch mục tiêu",
+  "limit-scope-misread": "Hiểu sai phạm vi giới hạn",
+  "hook-misfit": "Chọn sai sự kiện hay matcher của hook",
+  "permission-mode-misread": "Hiểu sai cơ chế quyền",
+  "non-effective-field": "Tưởng thiết lập có tác dụng",
+  "simulated-mechanism": "Mô phỏng thay vì dùng cơ chế thật",
+  "self-selected-sample": "Đo trên mẫu tự chọn",
+  "harness-truncation": "Đổ lỗi cho model khi harness làm hỏng",
+  "floating-version": "Không ghim phiên bản",
+  "aggregate-hides-cohort": "Chỉ số gộp che nhóm đang lỗi",
+  "summary-loses-state": "Dựa vào tóm tắt để giữ dữ kiện",
+  "non-idempotent-retry": "Thử lại gây lặp tác dụng phụ",
+  "shared-writer": "Nhiều bên cùng ghi một chỗ",
+  "rigid-workflow": "Ép quy trình cố định cho việc mở",
+  "emotion-as-signal": "Định tuyến theo cảm xúc bề mặt",
+  "conflict-suppressed": "Xoá mất chỗ các nguồn mâu thuẫn",
+  "empty-as-error": "Coi kết quả rỗng là lỗi",
+  "required-field-forces-fabrication": "Schema bắt buộc ép model bịa",
+  "stale-resumed-context": "Tin kết quả cũ sau khi resume",
+  "detached-provenance": "Tách nguồn khỏi khẳng định",
+  "sequential-independent-work": "Làm tuần tự việc độc lập",
+  "name-shadowing": "Mục trùng tên che mục khác",
+  "blunt-removal": "Gỡ bỏ cả khối thay vì giới hạn có mục tiêu",
+  "silence-as-consent": "Coi im lặng là đồng ý",
+  "unguarded-path": "Kiểm soát đặt sai chỗ",
+  "shared-credential": "Dùng credential chung quyền rộng",
+  "raw-sensitive-logs": "Log dữ liệu nhạy cảm nguyên văn",
+  "paper-control": "Kiểm soát trên giấy",
+  "unfounded-commitment": "Hứa khi chưa có căn cứ",
+  "emphasis-over-clarity": "Nhấn mạnh thay vì làm rõ",
+  "streaming-as-speedup": "Tưởng streaming làm nhanh hơn",
+  "burden-on-user": "Dồn việc sang người dùng",
+  "post-hoc-selection": "Chọn chỉ số sau khi thấy kết quả",
+  "tool-overload": "Nạp quá nhiều tool",
+  "compliance-mismatch": "Biện pháp lệch yêu cầu tuân thủ",
+};
+
+/** Tên hiển thị của một kiểu bẫy: tên ngắn nếu có, không thì mô tả đầy đủ. */
+export function trapName(tag: keyof typeof TRAP_TAGS): string {
+  return TRAP_SHORT[tag] ?? TRAP_TAGS[tag];
+}
+
 export type TrapTag = keyof typeof TRAP_TAGS;
 
 export interface Domain {

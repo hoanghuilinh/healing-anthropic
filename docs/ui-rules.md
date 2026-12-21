@@ -61,7 +61,9 @@ Chỉ dùng biến của shadcn qua class Tailwind: `bg-background`, `bg-card`, 
 
 **Không dùng `primary` làm màu chữ** (chữ thường dùng `foreground`, giữ đọc tốt ở mọi màu chứng chỉ). Link dùng `text-foreground underline underline-offset-4`; nút phụ dạng chữ dùng `Button variant="ghost"`, không dùng `variant="link"`.
 
-**Token `success`** (đúng): thêm vào `globals.css` vì preset không có màu xanh lá; cố định, không đổi theo chứng chỉ. Sáng `oklch(0.527 0.154 150.069)` (green-700), tối `oklch(0.723 0.219 149.579)`. Đã khai báo trong `@theme inline` nên dùng được `bg-success`, `text-success`, `border-success`, `bg-success/10`.
+**Token `success`** (đúng): thêm vào `globals.css` vì preset không có màu xanh lá; cố định, không đổi theo chứng chỉ. Sáng `oklch(0.448 0.119 151.328)` (green-800), tối `oklch(0.723 0.219 149.579)`. Sáng dùng green-800 vì chữ green-700 trên nền `bg-success/10` (Badge "Đúng", "Đạt") chỉ 4.3:1, dưới AA.
+
+**Token `destructive`** sáng là `oklch(0.505 0.213 27.518)` (red-700), đậm hơn preset (red-600) một bậc: chữ red-600 trên nền `bg-destructive/10` (Badge "Sai", "Chưa sẵn sàng") chỉ 4:1. Tối giữ giá trị của preset. Không đổi lại hai token này về giá trị cũ. Đã khai báo trong `@theme inline` nên dùng được `bg-success`, `text-success`, `border-success`, `bg-success/10`.
 
 ## 3. Typography
 
@@ -128,7 +130,7 @@ Không tự viết lại thứ shadcn đã có. Chưa có thì `shadcn add` trư
 | "Câu #1", "Sưu tầm #3", "AI #012" | `outline`, chữ `tabular-nums` |
 | Bộ đề, "Sắp có" | `outline` |
 | "Ngoài trọng tâm thi" (thuật ngữ có cờ `extended`, cạnh Badge domain ở trang Thuật ngữ) | `outline` |
-| Kiểu bẫy (sau khi kiểm tra) | `outline` |
+| Kiểu bẫy (sau khi kiểm tra) | `outline`, chữ là tên ngắn (`trapName` trong `src/lib/types.ts`); kiểu bẫy có tên ngắn thì mô tả đầy đủ (`TRAP_TAGS`) hiện dưới nhãn dạng caption. Mô tả quá 60 ký tự bắt buộc có tên ngắn (`TRAP_SHORT`, tối đa 45 ký tự; validator kiểm tra). Biểu đồ và câu gợi ý ở Thống kê cũng dùng tên ngắn |
 | Thuật ngữ trong câu (link) | `outline` |
 | Đúng / Đạt | `success` (variant thêm trong `badge.tsx`: `bg-success/10 text-success`) |
 | Sai / Chưa đạt | `destructive` |
@@ -190,6 +192,7 @@ Khung do `src/components/AppShell.tsx` dựng (shadcn `Sidebar`, `collapsible="i
   - Vị trí thẻ nhớ theo từng thứ tự và domain (`cards:pos`). Flashcard vẫn nhận `?term=<mã>` để mở đúng thẻ.
   - Không có huy hiệu đến hạn cho Flashcard ở thanh bên, Trang chủ hay thẻ Hôm nay.
 - Không có footer và không có dòng miễn trừ trên giao diện (đã bỏ ở chân thanh bên).
+- **Trang 404** (`src/app/not-found.tsx`): hiện trong khung trang (thanh bên, sáng / tối), tiêu đề "Không tìm thấy trang", nút `default` "Về Trang chủ" (`House`) và `outline` "Luyện tập" (`ListChecks`). Không dùng trang 404 mặc định tiếng Anh của Next.js.
 - **Thuật ngữ** (`Glossary`):
   - Thanh công cụ `sm:grid-cols-3`: ô tìm (`Input`), `Select` lọc (Tất cả, Chưa nắm, từng domain), `ToggleGroup` cách hiển thị "Gọn / Chi tiết" (lưu `terms:view`, mặc định Gọn). Đang lọc thì có dòng đếm "N/68 thuật ngữ".
   - Chỉ mục A–Z (`nav`, `sticky top-14 z-20 bg-background`) khi danh sách từ 10 thẻ: mỗi chữ cái một `Button ghost size="icon-sm"`, chữ không có thẻ thì `disabled`; bấm thì cuộn tới thẻ đầu tiên của chữ đó (thẻ có `scroll-mt-28` để không bị thanh trên và chỉ mục che).

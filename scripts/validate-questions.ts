@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CERTS } from "../src/data/certs.ts";
-import { TRAP_TAGS, type Question } from "../src/lib/types.ts";
+import { TRAP_SHORT, TRAP_TAGS, type Question } from "../src/lib/types.ts";
 import { CONFUSABLE_PAIRS, GLOSSARY } from "../src/data/glossary.ts";
 import { LESSONS, lessonsFor, readingMinutes } from "../src/data/lessons/index.ts";
 import { PREP_TASKS } from "../src/data/prep.ts";
@@ -24,6 +24,12 @@ const LENGTH_MARGIN = 1.1;
 // Bài học: slug duy nhất, domain hợp lệ, thuật ngữ có trong bảng thuật ngữ.
 const lessonSlugs = new Set(LESSONS.map((l) => l.slug));
 if (lessonSlugs.size !== LESSONS.length) errors.push("bài học: có slug bị trùng");
+// Kiểu bẫy mô tả dài (quá 60 ký tự) phải có tên ngắn để nhãn, biểu đồ không bị cắt (docs/ui-rules.md mục 4).
+for (const [tag, text] of Object.entries(TRAP_TAGS)) {
+  const short = TRAP_SHORT[tag as keyof typeof TRAP_TAGS];
+  if ([...text].length > 60 && !short) errors.push(`kiểu bẫy "${tag}": mô tả quá 60 ký tự, cần tên ngắn trong TRAP_SHORT`);
+  if (short && [...short].length > 45) errors.push(`kiểu bẫy "${tag}": tên ngắn quá 45 ký tự`);
+}
 const termIds = new Set(GLOSSARY.map((t) => t.id));
 // Domain id là duy nhất giữa các chứng chỉ, nên bài học thuộc chứng chỉ có domain của bài (bài học không có trường cert).
 const certOfDomain = new Map(CERTS.flatMap((c) => c.domains.map((d) => [d.id, c] as const)));

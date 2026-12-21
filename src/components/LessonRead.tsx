@@ -55,7 +55,7 @@ export function LessonIndex({
     <>
       <div className="flex flex-col gap-2">
         <p className="m-0 text-xs text-muted-foreground tabular-nums">
-          {total} bài · đã đọc {done}/{total} (lưu trên máy này)
+          {total} bài · đã đọc {done}/{total}
         </p>
         <Progress value={total ? (done / total) * 100 : 0} aria-label="Số bài đã đọc" />
       </div>

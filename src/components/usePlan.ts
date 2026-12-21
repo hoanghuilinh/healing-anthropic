@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { lessonsFor } from "@/data/lessons/index.ts";
+import { EXAM_SETS } from "@/data/questionSets.ts";
 import type { ExamRecord } from "@/lib/exam.ts";
 import { buildPlan, dailyActivity, isPlan, planKey, type PlanState } from "@/lib/plan.ts";
 import { lastResults } from "@/lib/practice.ts";
@@ -35,6 +36,7 @@ export function usePlan(cert: Cert, questions: QuestionMeta[]) {
       readLessons: new Set(read),
       last: lastResults(attempts.filter((a) => ids.has(a.qid))),
       exams,
+      examSets: EXAM_SETS,
       settings: state,
       now,
     });

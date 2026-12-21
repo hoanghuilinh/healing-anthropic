@@ -1,5 +1,5 @@
 import type { ExamRecord } from "./exam.ts";
-import { EXAM_FORMATS, PASS_PERCENT } from "./exam.ts";
+import { EXAM_FORMATS, PASS_PERCENT, examPercent, examSetScores } from "./exam.ts";
 import type { Cert } from "./types.ts";
 
 /**
@@ -34,9 +34,9 @@ export const isPlan = (p: PlanState | null): p is PlanSettings => !!p && !("skip
 export const DAILY_QUESTIONS: Record<PlanMinutes, number> = { 15: 10, 30: 20, 60: 40 };
 /** Số câu gần nhất của một domain dùng để xét chặng Nền tảng. */
 export const DOMAIN_RECENT = 20;
-/** Tỷ lệ ngân hàng câu cần làm ở giai đoạn Luyện sâu. */
-export const DEEP_COVERAGE = 0.4;
-/** Số đề đầy đủ liên tiếp đạt mốc ở giai đoạn Thi thử. */
+/** Tỷ lệ ngân hàng câu cần làm ở giai đoạn Luyện sâu (2026-12-21: làm hết, vì CCAO-F chỉ còn 630 câu bộ Udemy; trước đây 40%). */
+export const DEEP_COVERAGE = 1;
+/** Số đề đầy đủ liên tiếp đạt mốc ở giai đoạn Thi thử (chứng chỉ chưa có đề gốc). */
 export const EXAMS_IN_A_ROW = 2;
 /** Số ngày nước rút trước ngày thi. */
 export const SPRINT_DAYS = 7;
@@ -82,6 +82,11 @@ export interface PlanInput {
   /** Lần trả lời gần nhất của mỗi câu. */
   last: Map<string, { correct: boolean; at: number }>;
   exams: ExamRecord[];
+  /**
+   * Đề gốc của chứng chỉ (bộ đề con, ví dụ Maarek 1–6, Kane 1–3 của CCAO-F). Có thì giai đoạn Thi thử là
+   * thi lần lượt từng đề, mỗi đề đạt mốc; không có thì là EXAMS_IN_A_ROW đề đầy đủ liên tiếp đạt mốc.
+   */
+  examSets?: { id: string; name: string; cert: Cert["code"] }[];
   settings: PlanSettings;
   now: number;
 }
@@ -99,7 +104,7 @@ export function parseDate(s: string): number {
 const daysBetween = (a: number, b: number) => Math.round((startOfDay(b) - startOfDay(a)) / DAY);
 
 export function buildPlan(input: PlanInput) {
-  const { cert, slug, questions, lessons, readLessons, last, exams, settings, now } = input;
+  const { cert, slug, questions, lessons, readLessons, last, exams, examSets = [], settings, now } = input;
   const optionalReading = settings.level === "regular";
 
   // Giai đoạn 1: mỗi domain một chặng.
@@ -168,7 +173,10 @@ export function buildPlan(input: PlanInput) {
     {
       key: "coverage",
       label: "Làm thêm câu mới",
-      detail: `Đã làm ${answered}/${target} câu mục tiêu (${questions.length} câu trong ngân hàng)`,
+      detail:
+        target >= questions.length
+          ? `Đã làm ${answered}/${questions.length} câu trong ngân hàng`
+          : `Đã làm ${answered}/${target} câu mục tiêu (${questions.length} câu trong ngân hàng)`,
       href: `/practice/${slug}`,
       done: answered >= target,
     },
@@ -197,30 +205,69 @@ export function buildPlan(input: PlanInput) {
     tasks: deepTasks,
   };
 
-  // Giai đoạn 3: hai đề đầy đủ liên tiếp đạt mốc. Chỉ tính đề theo định dạng hiện tại (đủ số câu tính điểm của đề thật).
-  const full = exams.filter((e) => e.cert === cert.code && e.preset === "full" && e.total >= fullScored(cert.code)).sort((a, b) => a.at - b.at);
-  const pct = (e: ExamRecord) => Math.round((e.correct / e.total) * 100);
-  let streak = 0;
-  for (let i = full.length - 1; i >= 0 && pct(full[i]) >= PASS_PERCENT; i--) streak++;
-  const lastFull = full.at(-1);
-  const examStep: PlanStep = {
-    id: "exam",
-    phase: 3,
-    title: `${EXAMS_IN_A_ROW} đề thi thử đầy đủ liên tiếp đạt ${PASS_PERCENT}%`,
-    caption: lastFull ? `Lần gần nhất ${pct(lastFull)}% · đạt liên tiếp ${Math.min(streak, EXAMS_IN_A_ROW)}/${EXAMS_IN_A_ROW}` : "Chưa làm đề đầy đủ",
-    done: streak >= EXAMS_IN_A_ROW,
-    tasks: [
-      {
-        key: "exam",
-        label: "Làm một đề thi thử đầy đủ",
-        detail: lastFull
-          ? `Đạt liên tiếp ${Math.min(streak, EXAMS_IN_A_ROW)}/${EXAMS_IN_A_ROW} đề; xem lại câu sai sau mỗi đề`
-          : `${EXAM_FORMATS[cert.code].count} câu, ${EXAM_FORMATS[cert.code].minutes} phút như đề thật; xem lại câu sai sau khi nộp`,
-        href: `/exam/${slug}`,
-        done: streak >= EXAMS_IN_A_ROW,
-      },
-    ],
-  };
+  // Giai đoạn 3. Có đề gốc: thi lần lượt từng đề gốc (Đề đầy đủ chọn đúng đề đó), mỗi đề có một lần đạt mốc.
+  // Không có đề gốc: hai đề đầy đủ liên tiếp đạt mốc, chỉ tính đề theo định dạng hiện tại (đủ số câu tính điểm của đề thật).
+  const boards = examSetScores(cert.code, examSets, exams);
+  let examStep: PlanStep;
+  let examsLeft: number;
+  if (boards.length) {
+    const passed = boards.filter((b) => b.passed).length;
+    const next = boards.find((b) => !b.passed)!;
+    const lastBoard = boards.filter((b) => b.last).sort((x, y) => y.last!.at - x.last!.at)[0];
+    examsLeft = boards.length - passed;
+    examStep = {
+      id: "exam",
+      phase: 3,
+      title: `Thi đủ ${boards.length} đề gốc, mỗi đề đạt ${PASS_PERCENT}%`,
+      caption: `Đã đạt ${passed}/${boards.length} đề${lastBoard ? ` · lần gần nhất ${lastBoard.name} ${examPercent(lastBoard.last!)}%` : ""}`,
+      done: examsLeft === 0,
+      tasks: next
+        ? [
+            {
+              key: "exam",
+              label: `Thi đề ${next.name}`,
+              detail: next.attempts
+                ? `Cao nhất ${next.best}%, cần ${PASS_PERCENT}%; xem lại câu sai rồi thi lại`
+                : `${EXAM_FORMATS[cert.code].count} câu, ${EXAM_FORMATS[cert.code].minutes} phút như đề thật; xem lại câu sai sau khi nộp`,
+              href: `/exam/${slug}?set=${next.id}`,
+              done: false,
+            },
+          ]
+        : [
+            {
+              key: "exam",
+              label: `Đã đạt cả ${boards.length} đề gốc`,
+              detail: "Thi lại đề có điểm thấp nhất hoặc Đề điểm yếu để giữ phong độ",
+              href: `/exam/${slug}`,
+              done: true,
+            },
+          ],
+    };
+  } else {
+    const full = exams.filter((e) => e.cert === cert.code && e.preset === "full" && e.total >= fullScored(cert.code)).sort((a, b) => a.at - b.at);
+    let streak = 0;
+    for (let i = full.length - 1; i >= 0 && examPercent(full[i]) >= PASS_PERCENT; i--) streak++;
+    const lastFull = full.at(-1);
+    examsLeft = EXAMS_IN_A_ROW - Math.min(streak, EXAMS_IN_A_ROW);
+    examStep = {
+      id: "exam",
+      phase: 3,
+      title: `${EXAMS_IN_A_ROW} đề thi thử đầy đủ liên tiếp đạt ${PASS_PERCENT}%`,
+      caption: lastFull ? `Lần gần nhất ${examPercent(lastFull)}% · đạt liên tiếp ${Math.min(streak, EXAMS_IN_A_ROW)}/${EXAMS_IN_A_ROW}` : "Chưa làm đề đầy đủ",
+      done: streak >= EXAMS_IN_A_ROW,
+      tasks: [
+        {
+          key: "exam",
+          label: "Làm một đề thi thử đầy đủ",
+          detail: lastFull
+            ? `Đạt liên tiếp ${Math.min(streak, EXAMS_IN_A_ROW)}/${EXAMS_IN_A_ROW} đề; xem lại câu sai sau mỗi đề`
+            : `${EXAM_FORMATS[cert.code].count} câu, ${EXAM_FORMATS[cert.code].minutes} phút như đề thật; xem lại câu sai sau khi nộp`,
+          href: `/exam/${slug}`,
+          done: streak >= EXAMS_IN_A_ROW,
+        },
+      ],
+    };
+  }
 
   // Giai đoạn 4: 7 ngày cuối trước ngày thi.
   const examDay = settings.examDate ? parseDate(settings.examDate) : null;
@@ -273,8 +320,11 @@ export function buildPlan(input: PlanInput) {
 
   const phases: PlanPhase[] = [
     { id: 1, title: "Nền tảng", description: "Mỗi domain: đọc bài học, rồi luyện cho tới khi 20 câu gần nhất đúng từ 70%.", steps: domainSteps },
-    { id: 2, title: "Luyện sâu", description: `Làm tới ${Math.round(DEEP_COVERAGE * 100)}% ngân hàng câu, ưu tiên domain yếu; ôn câu sai đến hạn mỗi ngày.`, steps: [deepStep] },
-    { id: 3, title: "Thi thử", description: "Làm đề đầy đủ có đồng hồ để đo mức sẵn sàng, xem lại câu sai sau mỗi đề.", steps: [examStep] },
+    { id: 2, title: "Luyện sâu", description: `${DEEP_COVERAGE >= 1 ? "Làm hết" : `Làm tới ${Math.round(DEEP_COVERAGE * 100)}%`} ngân hàng câu, ưu tiên domain yếu; ôn câu sai đến hạn mỗi ngày.`, steps: [deepStep] },
+    { id: 3, title: "Thi thử", description: boards.length
+        ? `Thi lần lượt ${boards.length} đề gốc có đồng hồ như đề thật, xem lại câu sai sau mỗi đề.`
+        : "Làm đề đầy đủ có đồng hồ để đo mức sẵn sàng, xem lại câu sai sau mỗi đề.",
+      steps: [examStep] },
     { id: 4, title: "Nước rút", description: "Bảy ngày cuối: không học thêm nhiều, tập trung vào chỗ còn sai.", steps: [sprintStep] },
   ];
 
@@ -298,7 +348,7 @@ export function buildPlan(input: PlanInput) {
       return sum + unread * MIN_PER_LESSON + DOMAIN_RECENT * MIN_PER_QUESTION;
     }, 0) +
     Math.max(0, target - answered) * MIN_PER_QUESTION +
-    (examStep.done ? 0 : (EXAMS_IN_A_ROW - Math.min(streak, EXAMS_IN_A_ROW)) * MIN_PER_EXAM);
+    (examStep.done ? 0 : examsLeft * MIN_PER_EXAM);
   const estimatedDays = Math.ceil(remainingMinutes / settings.minutes);
 
   return {

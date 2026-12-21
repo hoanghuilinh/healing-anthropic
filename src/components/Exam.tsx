@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Timer, X } from "lucide-react";
 import {
@@ -10,7 +11,9 @@ import {
   SCALE_PASS,
   WEAK_MIN_ANSWERED,
   estimateScaled,
+  examPercent,
   examPresets,
+  examSetScores,
   formatClock,
   isCorrect,
   pickQuestions,
@@ -31,7 +34,7 @@ import { cn } from "@/lib/utils.ts";
 import { certSlug } from "@/data/certs.ts";
 import { EXAM_INFO } from "@/data/examInfo.ts";
 import { hasGlossary } from "@/data/glossary.ts";
-import { examSetOf, filterBySet } from "@/data/questionSets.ts";
+import { EXAM_SETS, examSetOf, filterBySet } from "@/data/questionSets.ts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -82,6 +85,17 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
   // Bộ đề chỉ quyết định nguồn chọn câu; chấm điểm và bài làm dở dùng toàn bộ câu của chứng chỉ.
   const [qset, setQset] = useQuestionSet(cert.code);
   const pool = useMemo(() => filterBySet(questions, qset), [questions, qset]);
+  // ?set=<đề gốc> (từ Lộ trình): chọn sẵn đề gốc đó với Đề đầy đủ.
+  const setParam = useSearchParams().get("set");
+  useEffect(() => {
+    const exam = setParam ? examSetOf(setParam) : undefined;
+    if (!exam || exam.cert !== cert.code) return;
+    setQset(exam.id);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- áp tham số URL một lần khi mở trang
+    setPreset("full");
+  }, [setParam, cert.code, setQset]);
+  const boards = useMemo(() => examSetScores(cert.code, EXAM_SETS, history), [cert.code, history]);
+  const wholeExamSelected = !!examSetOf(qset);
   // Lần trả lời gần nhất của từng câu (cho Đề điểm yếu).
   const attempts = useStoredValue<Attempt[]>("attempts", NO_ATTEMPTS);
   const last = useMemo(() => {
@@ -282,9 +296,15 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
             {format.unscored > 0
               ? `, trong đó ${format.unscored} câu thử nghiệm không tính điểm. Bạn không biết câu nào không tính cho tới khi nộp bài, nên hãy làm hết mọi câu.`
               : "."}{" "}
-            Đề đầy đủ không có câu sắp xếp thứ tự (đề thật chỉ có trắc nghiệm theo tình huống).
+            {wholeExamSelected
+              ? "Đang chọn một đề gốc: Đề đầy đủ gồm đúng các câu của đề đó, kể cả câu sắp xếp thứ tự (chế độ Như thi thật thì bỏ các câu này)."
+              : "Đề đầy đủ không có câu sắp xếp thứ tự (đề thật chỉ có trắc nghiệm theo tình huống)."}
           </li>
-          <li>Câu hỏi chọn ngẫu nhiên, chia theo tỷ lệ {cert.domains.length} domain trong exam guide chính thức; thứ tự đáp án cũng được xáo.</li>
+          <li>
+            {wholeExamSelected
+              ? "Thứ tự câu và thứ tự đáp án được xáo."
+              : `Câu hỏi chọn ngẫu nhiên, chia theo tỷ lệ ${cert.domains.length} domain trong exam guide chính thức; thứ tự đáp án cũng được xáo.`}
+          </li>
           <li>
             Đề điểm yếu dồn câu vào domain bạn đang đúng ít và câu lần trước làm sai; không theo tỷ lệ domain của đề thật.
           </li>
@@ -312,6 +332,18 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
           {preparing ? "Đang chuẩn bị đề…" : "Bắt đầu"}
         </Button>
       </div>
+
+      {boards.length > 0 && (
+        <ExamSetBoard
+          boards={boards}
+          selected={preset === "full" ? qset : null}
+          onPick={(id) => {
+            setQset(id as typeof qset);
+            setPreset("full");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
 
       {history.length > 0 && (
         <section className="flex flex-col gap-3">
@@ -995,5 +1027,61 @@ function Result({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Bảng các đề gốc (Maarek 1–6, Kane 1–3...): điểm cao nhất, lần gần nhất, nút chọn đề để thi Đề đầy đủ. */
+function ExamSetBoard({
+  boards,
+  selected,
+  onPick,
+}: {
+  boards: ReturnType<typeof examSetScores>;
+  selected: string | null;
+  onPick: (id: string) => void;
+}) {
+  const passed = boards.filter((b) => b.passed).length;
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionTitle>Đề gốc</SectionTitle>
+      <p className="m-0 text-sm text-muted-foreground">
+        Thi lần lượt từng đề bằng Đề đầy đủ; mỗi đề cần một lần đạt {PASS_PERCENT}%. Đã đạt{" "}
+        <span className="tabular-nums">
+          {passed}/{boards.length}
+        </span>{" "}
+        đề.
+      </p>
+      <Progress value={(passed / boards.length) * 100} aria-label={`Đã đạt ${passed}/${boards.length} đề gốc`} />
+      <ul className="m-0 flex list-none flex-col divide-y rounded-2xl border p-0">
+        {boards.map((b) => {
+          const isSelected = selected === b.id;
+          return (
+            <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium">{b.name}</span>
+                  {b.best === null ? (
+                    <Badge variant="outline">Chưa thi</Badge>
+                  ) : (
+                    <Badge variant={b.passed ? "success" : "destructive"} className="tabular-nums">
+                      {b.passed ? <Check aria-hidden /> : <X aria-hidden />}
+                      Cao nhất {b.best}%
+                    </Badge>
+                  )}
+                </div>
+                {b.last && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    Lần gần nhất {examPercent(b.last)}%, {new Date(b.last.at).toLocaleDateString("vi-VN")} · {b.attempts} lần thi
+                  </span>
+                )}
+              </div>
+              <Button variant="outline" size="sm" disabled={isSelected} onClick={() => onPick(b.id)}>
+                {isSelected ? "Đang chọn" : b.best === null ? "Chọn đề này" : "Thi lại"}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

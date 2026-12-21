@@ -272,3 +272,30 @@ export function formatClock(totalSeconds: number): string {
   const m = Math.floor(s / 60);
   return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
+
+/** Kết quả thi của một đề gốc (bộ đề con, ví dụ Maarek 1): chỉ tính lần Đề đầy đủ chọn đúng đề đó. */
+export interface ExamSetScore {
+  id: string;
+  name: string;
+  /** Số lần đã thi. */
+  attempts: number;
+  /** Điểm cao nhất (%), null nếu chưa thi. */
+  best: number | null;
+  /** Lần thi gần nhất. */
+  last: ExamRecord | null;
+  /** Có lần đạt mốc PASS_PERCENT. */
+  passed: boolean;
+}
+
+export const examPercent = (e: Pick<ExamRecord, "correct" | "total">) => (e.total ? Math.round((e.correct / e.total) * 100) : 0);
+
+/** Bảng các đề gốc của chứng chỉ theo thứ tự khai báo, kèm điểm từ lịch sử thi. */
+export function examSetScores(code: CertCode, sets: { id: string; name: string; cert: CertCode }[], history: ExamRecord[]): ExamSetScore[] {
+  return sets
+    .filter((s) => s.cert === code)
+    .map((s) => {
+      const rs = history.filter((r) => r.cert === code && r.preset === "full" && r.set === s.id).sort((a, b) => a.at - b.at);
+      const best = rs.length ? Math.max(...rs.map(examPercent)) : null;
+      return { id: s.id, name: s.name, attempts: rs.length, best, last: rs.at(-1) ?? null, passed: best !== null && best >= PASS_PERCENT };
+    });
+}

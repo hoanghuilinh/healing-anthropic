@@ -1,0 +1,36 @@
+# Lấy bộ đề mới từ Udemy
+
+Bối cảnh (21/12/2026): các bộ đề hiện có đã cũ. Linh đã mua 5 khoá luyện thi Claude của 2 tác giả trên Udemy và cho phép đưa bộ đề mới lên repo công khai như bộ cũ. Ưu tiên CCAO-F trước.
+
+Hai khoá CCAO-F:
+
+- https://www.udemy.com/course/claude-certified-associate-foundations-practice-exam-pack/
+- https://www.udemy.com/course/practice-exams-claude-certified-associate-foundations-ccao-f/
+
+Udemy chặn truy cập từ máy chủ cloud (Cloudflare), nên phải lấy đề từ trình duyệt đã đăng nhập trên máy của Linh (Brave).
+
+## Cách lấy
+
+1. Mở www.udemy.com trong trình duyệt, đăng nhập tài khoản đã mua khoá.
+2. Mở DevTools, tab Console, dán toàn bộ `scripts/udemy/udemy-harvest.js` rồi Enter (Brave có thể yêu cầu gõ `allow pasting` trước).
+3. Script tìm mọi khoá đã mua có chữ "Claude" (CCAO-F trước), gọi API `api-2.0` của Udemy bằng phiên đăng nhập sẵn có, và tải về mỗi khoá một file `udemy-<slug>.json`.
+4. Console in số câu của từng Practice Test. Dòng "câu KHÔNG có đáp án" nghĩa là Udemy chưa trả đáp án cho đề đó (có thể phải làm bài một lần rồi chạy lại).
+
+Script chỉ đọc dữ liệu, không gửi đi đâu ngoài udemy.com. Không cần và không được dán token hay mật khẩu vào chat hay commit.
+
+## Cấu trúc file tải về
+
+```
+{ harvestedAt, course: { id, title, url, visible_instructors, last_update_date },
+  tests: [ { quiz: { id, title, num_assessments, ... },
+             questions: [ { id, assessment_type, prompt: { question, answers[], feedbacks[], explanation, relatedLectureIds },
+                            correct_response: ["a", ...], section, question_plain } ] } ] }
+```
+
+`assessment_type` là `multiple-choice` (chọn 1) hoặc `multi-select` (chọn nhiều). `prompt.question`, `answers`, `feedbacks` và `explanation` là HTML. `correct_response` là chữ cái a, b, c... theo thứ tự `answers`.
+
+## Việc tiếp theo
+
+1. Lưu file gốc vào `data/source/udemy/` (backup, không sửa tay) và cập nhật `data/source/README.md`.
+2. CCAO-F: so với bộ cũ `data/source/ccao-f-810.json` để tách câu mới, câu đã sửa, câu bị bỏ. Gửi Linh bảng so sánh và chờ duyệt trước khi thay bộ đề trên web.
+3. Làm giàu theo `docs/ENRICHMENT.md`, theo lô, mỗi lô một PR.

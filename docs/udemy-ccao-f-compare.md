@@ -1,5 +1,7 @@
 # So sánh bộ đề CCAO-F mới (Udemy, 2026-12-21) với bộ cũ
 
+> Sau bản so sánh này Linh quyết định thay hẳn bộ cũ bằng 630 câu Udemy (mục "Nhận xét" dưới không còn áp dụng); kế hoạch ở `docs/CCAO-F-UDEMY-PLAN.md`.
+
 Tạo bằng `npm run udemy:match-ccao-f` (`scripts/udemy/match-ccao-f.mjs`), kết quả từng câu ở `data/source/udemy/ccao-f-match.json`. Chỉ phân tích: chưa đổi dữ liệu app.
 
 - Bộ mới: 2 khoá Udemy ở `data/source/udemy/` (630 câu, 612 câu khác nhau).
@@ -107,6 +109,8 @@ API không trả tên giảng viên (`visible_instructors` trống), nên tác g
 5. ~~Lấy lại Practice Exam 5 và 6~~: đã xong 2026-12-21, 18 câu thiếu đều là câu cũ.
 
 ## Đánh số câu mới (theo `docs/NUMBERING.md`)
+
+> **Đã thay (2026-12-21):** Linh quyết định web CCAO-F chỉ còn 630 câu Udemy và cho reset tiến độ, nên cả 630 câu được đánh số lại `ccao-f-0001` … `ccao-f-0630` (Maarek đề 1–6 rồi Kane đề 1–3), không giữ số cũ. Xem `docs/NUMBERING.md` và `docs/CCAO-F-UDEMY-PLAN.md`; file nguồn là `data/source/ccao-f-udemy.json`. Phần dưới giữ lại làm lịch sử.
 
 Không đánh số lại, không dùng lại số. Câu team thêm sau nối tiếp từ 811 và sang 4 chữ số từ 1000:
 

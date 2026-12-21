@@ -35,6 +35,8 @@ npm run build
 npm run lint             # eslint, phải sạch; đọc localStorage qua hook trong src/lib/storage.ts
 npm run enrich:prepare -- 21 45   # tạo nháp một lô câu team
 npm run enrich:prepare -- --cert ccdv-f 1 25   # nháp lô Bộ đề chính của chứng chỉ khác
+npm run udemy:build-ccao-f        # tạo data/source/ccao-f-udemy.json (630 câu CCAO-F bộ Udemy)
+npm run enrich:prepare-udemy -- --lot 1   # nháp lô CCAO-F bộ Udemy (docs/CCAO-F-UDEMY-PLAN.md)
 npm run enrich:progress           # cập nhật docs/ENRICHMENT-PROGRESS.md
 npm run audit:vi                  # đo bản tiếng Việt có làm lộ đáp án qua độ dài không
 ```
@@ -50,6 +52,7 @@ npm run audit:vi                  # đo bản tiếng Việt có làm lộ đáp
 - `src/data/questions/ccao-f/ai/`: câu Claude tự viết, mỗi domain một file.
 - `src/data/questions/ccao-f/extra/`: bộ đề sưu tầm (118 câu, `ccao-f-x-001`…), đã làm giàu đủ (dịch, giải thích, domain, từ khoá, mẹo nhớ, "đề hỏi gì", bẫy).
 - `src/data/glossary.ts`: 67 thuật ngữ (5 thuật ngữ có cờ `extended`, nhãn "Ngoài trọng tâm thi"). `src/data/lessons/`: 34 bài học (+ `depth/`).
+- **CCAO-F đang chuyển sang bộ Udemy** (630 câu, id `ccao-f-0001…0630`, bộ cũ team/ai/extra sẽ bị xoá): kế hoạch và bảng lô ở `docs/CCAO-F-UDEMY-PLAN.md`, nguồn `data/source/ccao-f-udemy.json`.
 - `data/source/ccao-f-810.json`: 810 câu gốc của team (dữ liệu thô, xem `data/source/README.md`).
 - `data/source/ccao-f-extra-118.json`: 118 câu gốc của bộ sưu tầm (dữ liệu thô).
 - `data/source/nxskillup-exams.json`: đề bài 13 đề CCAO-F trên NxSkillUp, lấy bằng `scripts/nxskillup/capture-console.js` (xem `data/source/README.md`).

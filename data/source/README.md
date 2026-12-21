@@ -105,3 +105,25 @@ Cấu trúc: `{ harvestedAt, course, tests: [ { quiz, apiCount, questions: [ { i
 Lưu ý khi lấy lại: gọi `assessments/` **không** kèm `version=1`; có tham số đó API chỉ trả 60/70 câu mỗi đề (bản cũ của đề).
 
 **Lỗi của lần lấy 2026-12-21:** "18 câu lặp" ở khoá Practice Exams không phải câu lặp thật mà là lỗi phân trang: cùng Udemy id xuất hiện hai lần trong Practice Exam 5 (11 câu) và 6 (7 câu), nên hai đề này chỉ có 59 và 63 câu khác nhau, thiếu 18 câu. Đã lấy lại cả khoá cùng ngày bằng script bản 6 (trang 100 câu, gộp theo id, lấy lại tới khi đủ): đủ 70/70 câu mỗi đề; 18 câu bù vào đều là câu cũ của Maarek 5 và 6. So khớp với bộ cũ: `npm run udemy:match-ccao-f` ghi `udemy/ccao-f-match.json`, báo cáo ở `docs/udemy-ccao-f-compare.md`.
+
+## `ccao-f-udemy.json` (630 câu CCAO-F bộ Udemy, nguồn của web CCAO-F từ giai đoạn 3)
+
+Tạo bằng `npm run udemy:build-ccao-f` (`scripts/udemy/build-ccao-f-source.mjs`) từ 2 file thô CCAO-F trong `udemy/` và `udemy/ccao-f-match.json`; chạy lại được, không sửa tay. Kế hoạch: `docs/CCAO-F-UDEMY-PLAN.md`. Cùng cấu trúc `ccao-f-810.json` (`{ cert, source, count, knownIssues, questions }`), mỗi câu thêm vài trường:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `n` | 1..630, đánh số lại: Maarek đề 1 câu 1–70 là 1–70, …, đề 6 là 351–420; Kane đề 1 là 421–490, đề 2 là 491–560, đề 3 là 561–630. id trong app `ccao-f-0001`… (`docs/NUMBERING.md`). |
+| `type` | `SINGLE_CHOICE` (548 câu) hoặc `MULTIPLE_CHOICE` (82 câu, đều của Maarek, 5 đáp án chọn 2). |
+| `question` | Đề, chuyển HTML sang văn bản: mỗi `<p>` một đoạn cách nhau một dòng trống; câu Kane "SCENARIO: ... QUESTION: ..." tách hai đoạn (hai `<br>`). Câu sắp xếp thứ tự giữ các bước "(1) ..." mỗi bước một đoạn (46 câu). |
+| `options` | `[{ key, text }]`, key A, B, C... **theo đúng thứ tự `answers` của Udemy**. Câu cùng nội dung trong `ccao-f-810.json` có thứ tự đáp án khác (bộ 810 đã bị xáo): quyết định dùng thứ tự Udemy, nên key đáp án đúng của câu identical/revised thường khác bộ 810. |
+| `correct` | Key đúng, từ `correct_response` của Udemy (đã kiểm 630/630). |
+| `explanation` | Giải thích gốc: bỏ in đậm, nghiêng (như bộ 810); `<code>` thành `` `backtick` `` (6 câu); `<a>` giữ chữ của link; ảnh bỏ khỏi chữ. Không sửa chữ. |
+| `links` | `[{ text, href }]` gom từ mọi link trong giải thích, bỏ trùng theo `href`. |
+| `images` | URL ảnh minh hoạ trong giải thích (185 câu Maarek, dòng "via - ..." ngay sau ảnh vẫn giữ trong chữ). Chỉ có khi câu có ảnh. |
+| `domain` | Id domain app (`src/data/certs.ts`) đổi từ `section` của Udemy. Lệch domain app đã gán cho câu cũ ở 88/359 câu. |
+| `status` | `identical` (177), `revised` (182), `new` (271) theo `udemy/ccao-f-match.json`. |
+| `oldN` | Số câu cũ trong `ccao-f-810.json` (chỉ câu identical/revised), để tra cứu và điền sẵn phần làm giàu. |
+| `udemy` | `{ course: "maarek" \| "kane", test: 1..6, pos: 1..70, id }`: khoá, đề, vị trí trong đề, id câu trên Udemy. |
+| `feedbacks` | Chỉ câu Kane (210 câu): giải thích riêng từng đáp án, `{ A: "...", B: "...", ... }`. |
+
+Script kiểm và dừng nếu sai: đủ 630 câu, `n` không trùng, `oldN` không trùng (359 câu), đáp án đúng và thứ tự đáp án khớp Udemy (kiểm lại trên file đã ghi), câu identical khớp câu cũ (đề, tập đáp án, đáp án đúng), không còn thẻ HTML hay entity. Đề của 177 câu identical sau khi chuyển khớp nguyên văn (cả xuống dòng) với `ccao-f-810.json`. Câu identical n 90 (câu cũ 396) chỉ khác câu cũ một dấu phẩy trong một đáp án (`ccao-f-match.json` bỏ dấu câu khi so).

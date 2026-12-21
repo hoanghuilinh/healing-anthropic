@@ -1,11 +1,15 @@
-# Tiến độ làm giàu 810 câu team (CCAO-F)
+# Tiến độ làm giàu câu hỏi
 
 > File này do `npm run enrich:progress` tạo ra. Đừng sửa tay; chạy lại lệnh sau mỗi lô.
 
-- Đã xong: **810/810** câu (100%).
-- Các khoảng đã xong: 1–810.
+## CCAO-F: bộ Udemy (630 câu, `data/source/ccao-f-udemy.json`)
+
+Nháp: `npm run enrich:prepare-udemy -- --lot <k>`.
+
+- Đã xong: **630/630** câu (100%).
+- Các khoảng đã xong: 1–630.
 - Câu tiếp theo cần làm: **hết**.
-- Theo domain: output-quality 180, task-prompting 147, capability-selection 138, config-knowledge 128, responsible-governance 116, workflow-design 101.
+- Theo domain: output-quality 123, workflow-design 114, responsible-governance 107, task-prompting 100, capability-selection 96, config-knowledge 90.
 
 | Khoảng | Đã xong | Trạng thái |
 |---|---|---|
@@ -21,11 +25,7 @@
 | 451–500 | 50/50 | xong |
 | 501–550 | 50/50 | xong |
 | 551–600 | 50/50 | xong |
-| 601–650 | 50/50 | xong |
-| 651–700 | 50/50 | xong |
-| 701–750 | 50/50 | xong |
-| 751–800 | 50/50 | xong |
-| 801–810 | 10/10 | xong |
+| 601–630 | 30/30 | xong |
 
 ## CCDV-F: Bộ đề chính (1128 câu, `data/source/ccdv-f-nxskillup.json`)
 

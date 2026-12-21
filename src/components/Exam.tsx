@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils.ts";
 import { certSlug } from "@/data/certs.ts";
 import { EXAM_INFO } from "@/data/examInfo.ts";
 import { hasGlossary } from "@/data/glossary.ts";
-import { filterBySet } from "@/data/questionSets.ts";
+import { examSetOf, filterBySet } from "@/data/questionSets.ts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -120,10 +120,14 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
 
   const start = async () => {
     const p = presets.find((x) => x.id === preset)!;
-    // Đề thật chỉ có trắc nghiệm theo tình huống: Đề đầy đủ và chế độ Như thi thật bỏ câu sắp xếp thứ tự.
-    const base = strict || p.id === "full" ? pool.filter((q) => !q.ordering) : pool;
+    // Đề gốc (Maarek 1, Kane 2...) + Đề đầy đủ: làm đúng các câu của đề gốc (xáo thứ tự), chỉ bỏ câu sắp xếp ở chế độ Như thi thật.
+    const wholeExam = p.id === "full" && !!examSetOf(qset);
+    // Đề thật chỉ có trắc nghiệm theo tình huống: Đề đầy đủ (theo tỷ lệ domain) và chế độ Như thi thật bỏ câu sắp xếp thứ tự.
+    const base = strict || (p.id === "full" && !wholeExam) ? pool.filter((q) => !q.ordering) : pool;
     let picked: QuestionMeta[];
-    if (p.id === "weak") {
+    if (wholeExam) {
+      picked = shuffle(base);
+    } else if (p.id === "weak") {
       const plan = weakPlan(cert.domains, base, last);
       picked = pickQuestions(base, p.count, plan.weights, plan.rank);
     } else {

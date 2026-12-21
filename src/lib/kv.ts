@@ -1,3 +1,5 @@
+import { pruneRetired } from "./syncMerge.ts";
+
 /** Đọc/ghi JSON trong localStorage với tiền tố riêng của app. */
 const PREFIX = "acp:";
 
@@ -5,8 +7,10 @@ const PREFIX = "acp:";
  * Phiên bản dữ liệu lưu trên máy. Tăng khi đổi cách lưu và thêm bước chuyển đổi bên dưới.
  * v2 (2026-12-04): 100 câu Claude tự viết đổi id "ccao-f-001…100" → "ccao-f-ai-001…100"
  *     để nhường dãy số gốc cho bộ câu của team (xem docs/NUMBERING.md).
+ * v3 (2026-12-21): CCAO-F chuyển sang bộ Udemy (id "ccao-f-0001…0630"): bỏ tiến độ của bộ cũ
+ *     (lịch sử trả lời, Ôn câu sai, vị trí Luyện tập, bài thi dở, lịch sử thi CCAO-F), xem pruneRetired.
  */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 let migrated = false;
 
 const OLD_AI_ID = /^ccao-f-(\d{3})$/;
@@ -52,6 +56,18 @@ function migrate() {
           flags: s.flags.map(renameId),
           answers: Object.fromEntries(Object.entries(s.answers).map(([k, v]) => [renameId(k), v])),
         });
+      }
+    }
+    if (version < 3) {
+      const keys: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const full = window.localStorage.key(i);
+        if (full?.startsWith(PREFIX)) keys.push(full.slice(PREFIX.length));
+      }
+      for (const key of keys) {
+        const next = pruneRetired(key, rawGet<unknown>(key));
+        if (next === null) window.localStorage.removeItem(PREFIX + key);
+        else if (next !== undefined) rawSet(key, next);
       }
     }
     if (version < SCHEMA_VERSION) rawSet("schema", SCHEMA_VERSION);

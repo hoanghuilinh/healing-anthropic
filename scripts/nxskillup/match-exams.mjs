@@ -2,7 +2,8 @@
 /**
  * So khớp câu các đề NxSkillUp (data/source/nxskillup-exams.json) với 810 câu Bộ đề chính
  * (data/source/ccao-f-810.json) theo đề bài, rồi ghi:
- *   - src/data/examSets.json: mã đề → danh sách số câu gốc theo thứ tự trong đề
+ *   - data/source/nxskillup-exam-sets.json: mã đề → danh sách số câu gốc theo thứ tự trong đề
+ *     (lưu tra cứu; trước 2026-12-21 là src/data/examSets.json, nay app dùng đề Udemy, xem scripts/udemy/build-ccao-f-exam-sets.mjs)
  *   - docs/nxskillup-match.md: báo cáo đề nào khớp câu số nào, câu nào không khớp
  *
  * Cách khớp: chuẩn hoá chữ (chữ thường, bỏ dấu câu, gộp khoảng trắng) rồi so đề bài;
@@ -122,13 +123,13 @@ const ranges = (ns) => {
 const notInAny = bankRows.map((r) => r.n).filter((n) => !usedBy.has(n));
 // Câu của Bộ đề chính không thuộc đề nào hiện có trên NxSkillUp: gom vào bộ đề con "Đề cũ".
 result.old = { code: "", name: "Đề cũ", title: "Câu không thuộc đề nào hiện có trên NxSkillUp", total: notInAny.length, questions: notInAny };
-writeFileSync("src/data/examSets.json", JSON.stringify(result, null, 2) + "\n");
+writeFileSync("data/source/nxskillup-exam-sets.json", JSON.stringify(result, null, 2) + "\n");
 const dup = [...usedBy].filter(([, v]) => v.length > 1).sort((a, b) => a[0] - b[0]);
 const short = (t) => t.replace(/\s+/g, " ").slice(0, 110) + (t.length > 110 ? "…" : "");
 
 let md = `# Đối chiếu Bộ đề chính với đề gốc trên NxSkillUp
 
-Tạo bằng \`node scripts/nxskillup/match-exams.mjs\` từ \`data/source/nxskillup-exams.json\` (lấy bằng \`scripts/nxskillup/capture-console.js\`) và \`data/source/ccao-f-810.json\`. Kết quả dùng cho các bộ đề con ở \`src/data/examSets.json\`.
+Tạo bằng \`node scripts/nxskillup/match-exams.mjs\` từ \`data/source/nxskillup-exams.json\` (lấy bằng \`scripts/nxskillup/capture-console.js\`) và \`data/source/ccao-f-810.json\`. Kết quả lưu ở \`data/source/nxskillup-exam-sets.json\` (chỉ tra cứu: từ 2026-12-21 CCAO-F dùng bộ Udemy).
 
 - Câu trên NxSkillUp: ${totalExact + totalFuzzy + totalMiss} (13 đề). Khớp nguyên văn đề bài: ${totalExact}. Khớp gần đúng (đề bài + đáp án giống ≥ ${FUZZY_MIN}, hoặc riêng đề bài ≥ ${STEM_MIN}: câu đã sửa trên NxSkillUp): ${totalFuzzy}. Không khớp: ${totalMiss}.
 - Câu trong 810 câu có mặt ở ít nhất một đề: ${810 - notInAny.length}. Không thuộc đề nào: ${notInAny.length}${notInAny.length ? ` (${ranges(notInAny)})` : ""}.

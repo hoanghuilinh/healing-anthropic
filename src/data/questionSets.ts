@@ -5,8 +5,8 @@ export type { QuestionSetFilter };
 
 /**
  * Các bộ đề. Thêm bộ mới: khai báo một mục ở đây, thêm id vào QuestionSetId
- * (src/lib/types.ts) và gắn `set: "<id>"` cho từng câu của bộ đó.
- * Câu không có `set` được xếp theo `source`: "team" → core, "ai" → claude.
+ * (src/lib/types.ts) và gắn `set: "<id>"` cho từng câu của bộ đó. Câu không có `set` thuộc "core".
+ * Từ 2026-12-21 CCAO-F chỉ còn bộ Udemy (bỏ "Claude biên soạn", "Bộ đề sưu tầm"), nên mỗi chứng chỉ chỉ có Bộ đề chính.
  */
 export interface QuestionSet {
   id: QuestionSetId;
@@ -21,24 +21,13 @@ export const QUESTION_SETS: QuestionSet[] = [
   {
     id: "core",
     name: "Bộ đề chính",
-    description: "810 câu do team sưu tầm, giữ số gốc, có dịch và giải thích từng đáp án.",
-  },
-  {
-    id: "claude",
-    name: "Claude biên soạn",
-    description: "654 câu Claude viết mới, có link tài liệu chính thức.",
-  },
-  {
-    id: "extra",
-    name: "Bộ đề sưu tầm",
-    description: "118 câu sưu tầm thêm, có bản dịch, giải thích từng đáp án, từ khoá và mẹo nhớ.",
+    description: "Mọi câu của chứng chỉ, giữ số gốc, có dịch và giải thích từng đáp án.",
   },
 ];
 
 /**
- * Bộ đề con của Bộ đề chính, theo đề gốc trên NxSkillUp. Danh sách câu (số gốc, theo thứ tự
- * trong đề) ở examSets.json, tạo lại bằng `node scripts/nxskillup/match-exams.mjs`;
- * báo cáo đối chiếu ở docs/nxskillup-match.md. Bộ đề con chưa có câu nào vẫn hiện, không chọn được.
+ * Bộ đề con của Bộ đề chính theo đề gốc. CCAO-F: 9 đề Udemy (Maarek 1–6, Kane 1–3, mỗi đề 70 câu),
+ * danh sách câu (số gốc, theo thứ tự trong đề) ở examSets.json, tạo lại bằng `npm run udemy:exam-sets-ccao-f`.
  */
 export interface ExamSet {
   id: ExamSetId;
@@ -48,54 +37,35 @@ export interface ExamSet {
   parent: QuestionSetId;
   /** Tên ngắn, ví dụ "Maarek 1". */
   name: string;
-  /** Mã đề trên NxSkillUp. */
+  /** Mã đề. */
   code: string;
-  /** Số câu của đề gốc trên NxSkillUp. */
+  /** Số câu của đề gốc. */
   total: number;
-  /** Id câu (ccao-f-NNN) theo thứ tự trong đề gốc. */
+  /** Id câu (ccao-f-NNNN) theo thứ tự trong đề gốc. */
   ids: string[];
   description: string;
 }
 
 const AUTHORS: Record<string, string> = {
-  maarek: "Stephane Maarek (Udemy)",
-  kane: "Frank Kane (Udemy)",
-  purcell: "Matthew Purcell (LinkedIn)",
+  maarek: "Stephane Maarek và Abhishek Singh",
+  kane: "Frank Kane",
 };
 
 type ExamSetJson = Record<ExamSetId, { code: string; name: string; total: number; questions: number[] }>;
 
-export const EXAM_SETS: ExamSet[] = Object.entries(examSetsJson as ExamSetJson)
-  .map(([id, e]) => {
-    const ids = e.questions.map((n) => `ccao-f-${String(n).padStart(3, "0")}`);
-    const [author, num] = id.split("-");
-    const missing = e.total - ids.length;
-    if (id === "old") {
-      return {
-        id: "old" as const,
-        cert: "CCAO-F" as const,
-        parent: "core" as const,
-        name: e.name,
-        code: e.code,
-        total: e.total,
-        ids,
-        description: `${ids.length} câu của Bộ đề chính không thuộc đề nào hiện có trên NxSkillUp (có thể là bản cũ của các đề đã được thay).`,
-      };
-    }
-    return {
-      id: id as ExamSetId,
-      cert: "CCAO-F" as const,
-      parent: "core" as const,
-      name: e.name,
-      code: e.code,
-      total: e.total,
-      ids,
-      description: ids.length === 0
-        ? `Practice Exam ${num} của ${AUTHORS[author]} trên NxSkillUp: chưa có câu nào trong Bộ đề chính.`
-        : `Practice Exam ${num} của ${AUTHORS[author]} trên NxSkillUp: ${ids.length} câu của Bộ đề chính, theo thứ tự đề gốc` +
-        (missing > 0 ? `; ${missing} câu còn lại của đề chưa có trong bộ.` : "."),
-    };
-  });
+export const EXAM_SETS: ExamSet[] = Object.entries(examSetsJson as ExamSetJson).map(([id, e]) => {
+  const [author, num] = id.split("-");
+  return {
+    id: id as ExamSetId,
+    cert: "CCAO-F" as const,
+    parent: "core" as const,
+    name: e.name,
+    code: e.code,
+    total: e.total,
+    ids: e.questions.map((n) => `ccao-f-${String(n).padStart(4, "0")}`),
+    description: `Practice Exam ${num} của ${AUTHORS[author]} trên Udemy: ${e.questions.length} câu, theo thứ tự đề gốc.`,
+  };
+});
 
 const EXAM_SET_IDS = new Map(EXAM_SETS.map((s) => [s.id, s]));
 
@@ -117,7 +87,7 @@ export function isValidSetFilter(value: unknown, cert?: CertCode): value is Ques
 export type SetFields = Pick<Question, "id" | "source" | "set">;
 
 export function setOf(q: Pick<Question, "source" | "set">): QuestionSetId {
-  return q.set ?? (q.source === "ai" ? "claude" : q.source === "extra" ? "extra" : "core");
+  return q.set ?? "core";
 }
 
 /** Lọc câu theo bộ đề; bộ đề con trả câu theo thứ tự đề gốc. */

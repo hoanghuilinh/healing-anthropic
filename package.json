@@ -15,7 +15,8 @@
     "enrich:progress": "node --experimental-strip-types --no-warnings scripts/enrich/progress.ts",
     "audit:vi": "node scripts/audit-vi-length.mjs",
     "udemy:match-ccao-f": "node scripts/udemy/match-ccao-f.mjs",
-    "udemy:build-ccao-f": "node scripts/udemy/build-ccao-f-source.mjs"
+    "udemy:build-ccao-f": "node scripts/udemy/build-ccao-f-source.mjs",
+    "udemy:exam-sets-ccao-f": "node scripts/udemy/build-ccao-f-exam-sets.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

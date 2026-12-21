@@ -1,33 +1,19 @@
 import type { CertCode, Question, QuestionMeta } from "@/lib/types.ts";
-// CCAO-F, câu Claude tự viết: mỗi domain một file trong ccao-f/ai/
-import aiTaskPrompting from "./ccao-f/ai/task-prompting.json";
-import aiOutputQuality from "./ccao-f/ai/output-quality.json";
-import aiCapability from "./ccao-f/ai/capability-selection.json";
-import aiWorkflow from "./ccao-f/ai/workflow-design.json";
-import aiConfig from "./ccao-f/ai/config-knowledge.json";
-import aiResponsible from "./ccao-f/ai/responsible-governance.json";
-// CCAO-F, câu của team (giữ số gốc): các lô đã làm giàu, xem ccao-f/team/index.ts
-import { CCAO_F_TEAM } from "./ccao-f/team/index.ts";
-// CCAO-F, bộ đề sưu tầm (giữ số gốc trong bộ): xem data/source/README.md
-import ccaoExtra from "./ccao-f/extra/0001-0118.json";
+// CCAO-F: bộ Udemy (630 câu, id ccao-f-0001…0630, docs/CCAO-F-UDEMY-PLAN.md), mỗi lô 25 câu, xem ccao-f/udemy/index.ts
+import { CCAO_F_UDEMY } from "./ccao-f/udemy/index.ts";
 // 4 chứng chỉ còn lại: chỉ có Bộ đề chính (nguồn NxSkillUp), id <mã>-0001… giữ số gốc; xem <mã>/team/index.ts
 import { CCDV_F_TEAM } from "./ccdv-f/team/index.ts";
 import { CCDV_P_TEAM } from "./ccdv-p/team/index.ts";
 import { CCAR_F_TEAM } from "./ccar-f/team/index.ts";
 import { CCAR_P_TEAM } from "./ccar-p/team/index.ts";
 
-/** Thứ tự hiển thị: câu team theo số gốc, rồi câu sưu tầm theo số gốc, rồi câu tự viết theo id. */
-const SOURCE_ORDER: Record<Question["source"], number> = { team: 0, extra: 1, ai: 2 };
+/** Thứ tự hiển thị: theo số gốc. */
 function order(a: Question, b: Question): number {
-  if (a.source !== b.source) return SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source];
-  if (a.source !== "ai") return (a.original?.n ?? 0) - (b.original?.n ?? 0);
-  return a.id.localeCompare(b.id);
+  return (a.original?.n ?? 0) - (b.original?.n ?? 0);
 }
 
-const CCAO_F_AI = [aiTaskPrompting, aiOutputQuality, aiCapability, aiWorkflow, aiConfig, aiResponsible] as Question[][];
-
 export const QUESTIONS: Record<CertCode, Question[]> = {
-  "CCAO-F": [...CCAO_F_TEAM, ...(ccaoExtra as Question[]), ...CCAO_F_AI.flat()].sort(order),
+  "CCAO-F": [...CCAO_F_UDEMY].sort(order),
   "CCDV-F": [...CCDV_F_TEAM].sort(order),
   "CCDV-P": [...CCDV_P_TEAM].sort(order),
   "CCAR-F": [...CCAR_F_TEAM].sort(order),

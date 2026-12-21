@@ -4,7 +4,7 @@
 
 ## Dự án
 
-Website miễn phí giúp người Việt luyện thi các chứng chỉ Claude của Anthropic (không chính thức, không liên kết với Anthropic). Đang làm **CCAO-F** (Claude Certified Associate – Foundations); 4 chứng chỉ khác (CCDV-F, CCDV-P, CCAR-F, CCAR-P) để "Sắp có".
+Website miễn phí giúp người Việt luyện thi các chứng chỉ Claude của Anthropic (không chính thức, không liên kết với Anthropic). Đang làm **CCAO-F** (Claude Certified Associate – Foundations); 4 chứng chỉ khác (CCDV-F, CCDV-P, CCAR-F, CCAR-P) để "Sắp có". **Ưu tiên hiện tại (2026-12-21):** chỉ cải tiến, hoàn thiện CCAO-F (Linh đang ôn thi CCAO-F); chứng chỉ khác chỉ làm khi Linh bảo. Tính năng viết dùng chung cho mọi chứng chỉ vì các chứng chỉ sau chỉ khác câu hỏi.
 
 - Web: https://anthropic-cert-prep.vercel.app/ (Vercel tự deploy mỗi khi push lên `main`). Biến môi trường trên Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (công khai, xem `.env.example`).
 - Repo: https://github.com/hoanghuilinh/healing-anthropic (tên cũ anthropic-cert-prep, đổi ngày 2026-12-16; công khai: dự án cộng đồng; private một thời gian ngày 2026-12-16 rồi Linh mở lại công khai cùng ngày; web mở cho mọi người, không cần đăng nhập).

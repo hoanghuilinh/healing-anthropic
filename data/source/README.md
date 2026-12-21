@@ -88,7 +88,7 @@ Bộ câu chính của CCAR-P, lấy cùng cách như CCDV-F ngày 2026-12-16: 1
 
 ## `udemy/` (bộ đề Udemy mới, lấy ngày 2026-12-21)
 
-Bộ đề mới lấy từ các khoá Udemy Linh đã mua (CCAO-F 2 khoá, CCAR-P 2 khoá, CCDV-F 1 khoá, CCAR-F 1 khoá; danh sách và trạng thái ở artifact "Theo dõi lấy đề Udemy"); Linh cho phép đưa lên repo công khai như bộ cũ (2026-12-21). Lấy bằng `scripts/udemy/udemy-harvest.js` chạy trong Console trình duyệt đã đăng nhập (xem `docs/UDEMY-HARVEST.md`). Dữ liệu thô từ API `api-2.0`, không sửa tay.
+Bộ đề mới lấy từ các khoá Udemy Linh đã mua (CCAO-F 2 khoá, CCAR-P 2 khoá, CCDV-F 2 khoá, CCAR-F 1 khoá; danh sách và trạng thái ở artifact "Theo dõi lấy đề Udemy"); Linh cho phép đưa lên repo công khai như bộ cũ (2026-12-21). Lấy bằng `scripts/udemy/udemy-harvest.js` chạy trong Console trình duyệt đã đăng nhập (xem `docs/UDEMY-HARVEST.md`). Dữ liệu thô từ API `api-2.0`, không sửa tay.
 
 | File | Khoá | Cập nhật trên Udemy | Đề | Câu |
 |---|---|---|---|---|
@@ -98,6 +98,7 @@ Bộ đề mới lấy từ các khoá Udemy Linh đã mua (CCAO-F 2 khoá, CCAR
 | `udemy-practice-exams-claude-certified-developer-foundations-ccdv-f.json` | **CCDV-F**: Practice Exams Claude Certified Developer Foundations CCDV-F | 2026-12-05 | 6 | 420 (đủ 420 câu khác nhau), 343 chọn 1 (4 đáp án), 77 chọn 2 (5 đáp án). Tác giả: Abhishek Singh, Stephane Maarek. `section` theo 8 domain CCDV-F |
 | `udemy-anthropic-claude-certified-architect-3-full-practice-exams.json` | **CCAR-F**: Claude Certified Architect Foundations - 6 Practice Exams | 2026-12-15 | 6 | 360 (đủ 360 câu khác nhau, 60 câu mỗi đề), đều chọn 1 (4 đáp án). Tác giả: Frank Kane. `section` theo 5 domain CCAR-F |
 | `udemy-claude-certified-architect-professional-practice-exam-pack.json` | **CCAR-P**: Claude Certified Architect - Professional Practice Exam Pack | 2026-12-12 | 3 | 210 (đủ 210 câu khác nhau, đề "CCAR-P version 1.1"), 189 chọn 1 (4 đáp án), 21 chọn 2 (4 đáp án). Tác giả: Frank Kane. `section` theo 7 domain CCAR-P |
+| `udemy-claude-certified-developer-foundations-practice-exam-pack.json` | **CCDV-F**: Claude Certified Developer - Foundations Practice Exam Pack | 2026-12-16 | 3 | 210 (đủ 210 câu khác nhau, đề "CCDV-F version 1.1"), đều chọn 1 (4 đáp án). Tác giả: Frank Kane. `section` theo 8 domain CCDV-F |
 
 Cấu trúc: `{ harvestedAt, course, tests: [ { quiz, apiCount, questions: [ { id, assessment_type, prompt: { question, answers[], feedbacks[], explanation, links, relatedLectureIds }, correct_response, section } ] } ] }`. `question`, `answers`, `explanation` là HTML; `explanation` gồm đáp án đúng, lý do từng đáp án sai và link tài liệu. `correct_response` là chữ cái a, b, c… theo thứ tự `answers`. `section` là domain, ghi đúng tên 6 domain của exam guide v1.1 (trùng `src/data/certs.ts`); khớp domain app đã gán cho câu cũ ở 254/341 câu, nên vẫn rà lại khi làm giàu.
 

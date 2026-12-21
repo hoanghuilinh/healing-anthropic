@@ -15,36 +15,36 @@
     },
     "cert": "CCAO-F",
     "domain": "capability-selection",
-    "skill": "TODO (kỹ năng của domain capability-selection: capability-selection, model-effort, context-memory)",
+    "skill": "context-memory",
     "type": "single",
     "stem": {
       "en": "SCENARIO: An instructional designer at Northwold Community College builds course materials for a new business writing course that starts in six weeks. She needs lesson plans, reading lists, practice exercises and an interactive quiz for each of twelve weeks. Every reading on the list must be a real, available source. Materials must meet the college's accessibility standard for screen readers. Faculty want exercises based on local businesses, not large global companies. She has no team, but one faculty reviewer checks each week's materials before they are published.\n\nQUESTION: Two months ago, the designer used Claude to plan a marketing workshop built on case studies of large global brands. Her new chats for the business writing course now keep suggesting exercises about global companies, and Claude says she prefers well-known brands. Which action should she take?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Một chuyên viên thiết kế giảng dạy ở trường Cao đẳng Cộng đồng Northwold soạn học liệu cho khoá viết văn bản kinh doanh mới, khai giảng sau sáu tuần. Chị cần giáo án, danh sách bài đọc, bài tập thực hành và một bài quiz tương tác cho mỗi tuần trong mười hai tuần. Mọi bài đọc trong danh sách phải là nguồn có thật và tìm được. Học liệu phải đạt chuẩn hỗ trợ trình đọc màn hình (screen reader) của trường. Giảng viên muốn bài tập dựa trên doanh nghiệp địa phương, không phải các công ty toàn cầu lớn. Chị không có nhóm, nhưng có một giảng viên duyệt học liệu từng tuần trước khi công bố.\n\nCÂU HỎI: Hai tháng trước, chị dùng Claude lên kế hoạch cho một workshop marketing dựa trên case study của các thương hiệu toàn cầu lớn. Giờ các chat mới cho khoá viết văn bản kinh doanh cứ gợi ý bài tập về công ty toàn cầu, và Claude nói chị thích các thương hiệu nổi tiếng. Chị nên làm gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Reset her memory completely in Settings, so that every saved memory is removed and the course work starts again with no preferences carried over.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Reset toàn bộ memory trong Settings, để mọi memory đã lưu bị xoá và việc soạn khoá học bắt đầu lại mà không mang theo sở thích nào.",
+        "why": "Sai. Reset xoá vĩnh viễn mọi memory, kể cả memory của Project, và không hoàn tác được; lỗi chỉ nằm ở một topic nên xoá hết là mất luôn context hữu ích khác."
       },
       {
         "key": "B",
         "en": "Build the remaining weeks in incognito chats, because incognito chats do not use saved memory and will not apply the preference for global brands.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Soạn các tuần còn lại trong incognito chat, vì incognito chat không dùng memory đã lưu nên sẽ không áp dụng sở thích về thương hiệu toàn cầu.",
+        "why": "Sai. Incognito chat tránh được triệu chứng nhưng không lưu vào lịch sử, đóng là không mở lại được để sửa theo góp ý của người duyệt; memory sai vẫn còn cho các chat thường."
       },
       {
         "key": "C",
         "en": "Open her saved memory in Settings, find the topic recording a preference for global brands, and edit or delete that topic so new chats stop using it.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở memory đã lưu trong Settings, tìm topic ghi sở thích về thương hiệu toàn cầu, rồi sửa hoặc xoá topic đó để các chat mới thôi dùng nó.",
+        "why": "Đúng. Nguyên nhân là một sở thích Claude lưu vào memory từ workshop cũ; sửa hoặc xoá đúng topic đó chữa tận gốc mà vẫn giữ phần memory còn lại, và áp dụng cho các chat sau."
       },
       {
         "key": "D",
         "en": "Open her chat history, find the marketing workshop conversation that created the preference for global brands, and delete that conversation so new chats stop using it.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở lịch sử chat, tìm cuộc chat về workshop marketing đã tạo ra sở thích về thương hiệu toàn cầu, rồi xoá cuộc chat đó để các chat mới thôi dùng nó.",
+        "why": "Sai. Việc này tác động lên cuộc chat chứ không lên memory; với memory hiện nay, xoá cuộc chat không xoá các mục memory đã tạo từ nó, nên sở thích sai vẫn còn."
       }
     ],
     "answer": [
@@ -52,14 +52,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "Claude says she prefers well-known brands",
+        "option": "edit or delete that topic"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"Claude nhắc một sở thích lấy từ việc cũ không liên quan\" thì chọn \"sửa hoặc xoá đúng topic đó trong memory\", không reset hết, không xoá chat, không chuyển sang incognito.",
+    "asks": "Cách xử lý khi memory mang một sở thích từ việc cũ sang việc mới không liên quan.",
+    "lessonRef": "projects-skills/memory-and-incognito",
+    "trapTags": [
+      "change-everything",
+      "partial-fix",
+      "wrong-feature"
+    ],
     "sources": [
       {
         "title": "Use Claude's chat search and memory to build on previous context",
@@ -87,36 +91,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-diagnosis",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant asked Claude for the whole report in one request. The summary ran to four pages, the competitor sections were thin, and several figures had no source. She rewrote the request twice with more detail, but both results had the same three problems. Which action should the consultant take next?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Chuyên viên nhờ Claude viết cả báo cáo trong một yêu cầu. Bản tóm tắt dài bốn trang, phần về đối thủ sơ sài, và nhiều con số không có nguồn. Chị đã viết lại yêu cầu hai lần chi tiết hơn, nhưng cả hai kết quả đều mắc đúng ba lỗi đó. Bước tiếp theo chị nên làm gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Keep the latest draft, and ask Claude in the same chat to shorten the summary to two pages and add a named source beside each unsourced figure.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Giữ bản nháp mới nhất, rồi nhờ Claude trong cùng chat rút bản tóm tắt còn hai trang và thêm một nguồn có tên cạnh mỗi con số chưa có nguồn.",
+        "why": "Sai. Sửa bản nháp hợp khi chỉ lệch một chỗ, còn đây có ba lỗi; rút ngắn không làm phần đối thủ dày hơn, và nguồn thêm vào sau có thể không chứa con số đó."
       },
       {
         "key": "B",
         "en": "Split the work into research, analysis and writing stages, and confirm that each stage's figures trace to named sources before the next stage uses them.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chia việc thành các giai đoạn nghiên cứu, phân tích và viết, và xác nhận con số từng giai đoạn truy được về nguồn có tên trước khi giai đoạn sau dùng.",
+        "why": "Đúng. Hai lần viết lại cẩn thận vẫn hỏng y như nhau cho thấy cách làm sai chứ không phải câu chữ; chia giai đoạn và kiểm nguồn trước khi dùng giữ con số không nguồn khỏi bản tóm tắt."
       },
       {
         "key": "C",
         "en": "Split the work into research, analysis and writing stages, and confirm that the figures trace to named sources once the whole report has been assembled.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chia việc thành các giai đoạn nghiên cứu, phân tích và viết, và xác nhận các con số truy được về nguồn có tên một khi toàn bộ báo cáo đã được ghép xong.",
+        "why": "Sai. Chia giai đoạn là đúng, nhưng kiểm ở cuối thì con số không nguồn đã bị chép vào các phần sau, phải làm lại sát hạn mười ngày làm việc."
       },
       {
         "key": "D",
         "en": "Rewrite the single request a third time, placing the two-page limit and the source requirement at the top in firmer and more detailed wording.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Viết lại yêu cầu duy nhất đó lần thứ ba, đặt giới hạn hai trang và yêu cầu về nguồn lên đầu với câu chữ cứng rắn và chi tiết hơn.",
+        "why": "Sai. Hai lần viết lại chi tiết đã hỏng giống nhau, nên câu chữ không phải nguyên nhân; yêu cầu quá lớn cho một lượt vì gộp cả nghiên cứu, phân tích và viết."
       }
     ],
     "answer": [
@@ -124,14 +128,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "both results had the same three problems",
+        "option": "each stage's figures trace to named sources before the next stage uses them"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"viết lại prompt nhiều lần vẫn hỏng y như nhau\" thì chọn \"đổi cách làm: chia giai đoạn và kiểm ở từng giai đoạn\", không viết lại thêm lần nữa.",
+    "asks": "Làm gì khi viết lại prompt nhiều lần mà kết quả vẫn mắc cùng các lỗi.",
+    "lessonRef": "prompting/prompt-chaining",
+    "trapTags": [
+      "partial-fix",
+      "after-the-fact",
+      "wrong-layer"
+    ],
     "sources": [
       {
         "title": "My prompt isn't giving me a helpful answer",
@@ -155,36 +163,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "review-depth",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: Last week the consultant used five competitor revenue figures from Claude's research in an internal planning note after reading them quickly. The same five figures now appear in the draft client report, which is due in two days. Which action should the consultant take before the draft goes to the senior partner?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Tuần trước, chuyên viên đã dùng năm con số doanh thu đối thủ lấy từ Research của Claude trong một ghi chú kế hoạch nội bộ sau khi đọc lướt. Năm con số đó giờ xuất hiện trong bản nháp báo cáo gửi khách hàng, hạn nộp còn hai ngày. Chị nên làm gì trước khi chuyển bản nháp cho partner cấp cao?"
     },
     "options": [
       {
         "key": "A",
         "en": "Add a statement that the competitor figures were gathered with AI assistance, so the client's executives can decide how much weight to give them.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một dòng cho biết các con số về đối thủ được thu thập với sự hỗ trợ của AI, để ban lãnh đạo khách hàng tự quyết định nên tin chúng tới mức nào.",
+        "why": "Sai. Công khai việc dùng AI có thể là thói quen tốt nhưng không thay cho kiểm chứng và không chuyển trách nhiệm sang khách; con số chưa ai xác nhận vẫn vi phạm quy định về nguồn."
       },
       {
         "key": "B",
         "en": "Pass the draft to the partner unchanged, because the figures caused no problems in the planning note and the partner's sign-off is the firm's review step.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chuyển bản nháp cho partner nguyên trạng, vì các con số không gây vấn đề gì trong ghi chú kế hoạch và việc partner ký duyệt là bước rà soát của công ty.",
+        "why": "Sai. Đọc lướt đủ cho ghi chú nội bộ nhưng không chứng minh con số đúng; partner có thể tưởng chuyên viên đã đối chiếu nguồn rồi, nên con số chưa kiểm có thể tới tay khách."
       },
       {
         "key": "C",
         "en": "Open the cited sources for two of the five figures, confirm those figures appear there, and give the partner a note that a sample passed.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở nguồn được trích của hai trong năm con số, xác nhận các con số đó có ở đó, rồi gửi partner một ghi chú rằng mẫu kiểm đã đạt.",
+        "why": "Sai. Kiểm mẫu hợp với việc chấp nhận được sai sót nhỏ; báo cáo này yêu cầu mọi con số có nguồn, và hai con số khớp không nói gì về ba con số còn lại."
       },
       {
         "key": "D",
         "en": "Open the cited source for each of the five figures, confirm the figure appears there, and give the partner a note of what was checked.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở nguồn được trích của từng con số trong năm con số, xác nhận con số có ở đó, rồi gửi partner một ghi chú về những gì đã kiểm.",
+        "why": "Đúng. Báo cáo gửi khách và quy định yêu cầu mọi con số có nguồn có tên, nên mỗi con số cần đối chiếu riêng; ghi chú cho partner biết rõ đã kiểm gì để việc ký duyệt có cơ sở."
       }
     ],
     "answer": [
@@ -192,14 +200,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "The same five figures now appear in the draft client report",
+        "option": "Open the cited source for each of the five figures"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số từ ghi chú nội bộ nay đưa vào báo cáo gửi khách, mọi con số phải có nguồn\" thì chọn \"đối chiếu từng con số với nguồn và ghi lại đã kiểm gì\", không kiểm mẫu.",
+    "asks": "Mức kiểm chứng cần thiết khi con số đã dùng nội bộ được đưa vào sản phẩm gửi khách hàng.",
+    "lessonRef": "reliability/verify-against-source",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "web search and citations",
@@ -227,36 +239,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-diagnosis",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has spent fourteen rounds refining the executive summary in one chat. She stated the length limit and the sourcing rule only in her first message. Recent drafts either run past two pages or drop source names, and each correction she makes brings back a problem she fixed earlier. Which action should the consultant take next?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Chuyên viên đã sửa bản tóm tắt cho lãnh đạo qua mười bốn vòng trong cùng một chat. Chị chỉ nêu giới hạn độ dài và quy định về nguồn trong tin nhắn đầu tiên. Các bản nháp gần đây hoặc dài quá hai trang, hoặc làm mất tên nguồn, và mỗi lần chị sửa lại làm quay lại một lỗi đã sửa trước đó. Bước tiếp theo chị nên làm gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Stay in the same chat and ask Claude to improve the whole summary, so that it balances length and sourcing without more separate corrections.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Ở lại chat cũ và nhờ Claude cải thiện toàn bộ bản tóm tắt, để nó tự cân bằng độ dài và nguồn mà không cần sửa riêng từng chỗ nữa.",
+        "why": "Sai. Yêu cầu \"cải thiện toàn bộ\" không nói phải đổi gì hay giữ gì, thường ra một bản khác chứ không tốt hơn, và không nêu cùng lúc hai quy định."
       },
       {
         "key": "B",
         "en": "Start a new chat, paste in the most recent draft, and ask Claude to continue refining it so that the work from earlier rounds is not lost.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở chat mới, dán bản nháp mới nhất vào và nhờ Claude tiếp tục sửa nó, để công sức của các vòng trước không bị mất.",
+        "why": "Sai. Mở chat mới là đúng, nhưng không nêu lại giới hạn hai trang và quy định nguồn; chat mới không biết chat cũ đã nói gì, còn bản nháp mới nhất đã vi phạm một quy định."
       },
       {
         "key": "C",
         "en": "Start a new chat, restate the two-page limit and the named-source rule, and paste in the sections that already work so Claude revises from them.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở chat mới, nêu lại giới hạn hai trang và quy định nguồn có tên, rồi dán các phần đã đạt để Claude sửa tiếp từ đó.",
+        "why": "Đúng. Sửa chỗ này lại hỏng chỗ kia là dấu hiệu thêm vòng nữa không ích gì; chat mới nêu đủ hai quy định cùng lúc và giữ các phần đã tốt cho Claude một yêu cầu rõ ràng."
       },
       {
         "key": "D",
         "en": "Stay in the same chat and correct each new problem as it appears, because that chat already holds every instruction given since the first message.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Ở lại chat cũ và sửa từng lỗi mới khi nó xuất hiện, vì chat đó đã chứa mọi chỉ dẫn được đưa ra kể từ tin nhắn đầu tiên.",
+        "why": "Sai. Đây chính là cách đã thất bại; mỗi lần sửa chỉ nêu một lỗi nên hai quy định không bao giờ được nêu cùng nhau, và mười bốn vòng đã đủ chứng minh."
       }
     ],
     "answer": [
@@ -264,14 +276,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "each correction she makes brings back a problem she fixed earlier",
+        "option": "restate the two-page limit and the named-source rule"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"sửa chỗ này hỏng lại chỗ kia sau nhiều vòng\" thì chọn \"mở chat mới, nêu lại đủ các quy định và dán phần đã tốt\".",
+    "asks": "Khi nào nên bắt đầu lại bằng chat mới và chat mới đó cần mang theo những gì.",
+    "lessonRef": "prompting/iterative-refinement",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",
@@ -299,36 +314,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "fitness-for-purpose",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has a draft report from Claude. She checked every figure in it against the sales spreadsheet and the research sources, and all of them match. The appendix has detailed sections for four competitors, but the fifth appears only in one sentence of the summary. How should she handle the draft before the senior partner's sign-off?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Chuyên viên đã có bản nháp báo cáo từ Claude. Chị đã đối chiếu mọi con số với bảng tính doanh số và các nguồn nghiên cứu, và tất cả đều khớp. Phụ lục có phần chi tiết cho bốn đối thủ, còn đối thủ thứ năm chỉ xuất hiện trong một câu ở bản tóm tắt. Chị nên xử lý bản nháp thế nào trước khi partner cấp cao ký duyệt?"
     },
     "options": [
       {
         "key": "A",
         "en": "Treat it as needing human correction: pass the draft to the senior partner now and ask the partner to decide how to cover the fifth competitor.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại cần người sửa: chuyển bản nháp cho partner cấp cao ngay và nhờ partner quyết định cách trình bày đối thủ thứ năm.",
+        "why": "Sai. Cần người sửa là cho output có lỗi hay điểm chưa chắc mà người dùng không tự sửa được; ở đây chỉ thiếu một phần cụ thể mà chuyên viên tự bổ sung được."
       },
       {
         "key": "B",
         "en": "Treat it as ready to use: the figures all match their sources, so send it to the senior partner, who can request any additions.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại dùng được: các con số đều khớp nguồn, nên gửi cho partner cấp cao, người có thể yêu cầu bổ sung nếu cần.",
+        "why": "Sai. Con số khớp chứng tỏ bản nháp chính xác chứ không chứng tỏ đầy đủ; báo cáo phải có đủ năm đối thủ, và ký duyệt không thay cho việc tự kiểm so với yêu cầu."
       },
       {
         "key": "C",
         "en": "Treat it as needing revision: ask Claude for the missing fifth competitor section, then check that section's figures against their named sources.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại cần sửa: nhờ Claude viết phần còn thiếu về đối thủ thứ năm, rồi đối chiếu các con số của phần đó với nguồn có tên.",
+        "why": "Đúng. Bản nháp chính xác nhưng thiếu đúng một phần cụ thể; phần mới đưa thêm con số vào báo cáo, mà quy định yêu cầu mọi con số có nguồn nên chúng cần được kiểm riêng."
       },
       {
         "key": "D",
         "en": "Treat it as needing revision: ask Claude for the missing fifth competitor section, then rely on the figure check she already completed on the draft.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại cần sửa: nhờ Claude viết phần còn thiếu về đối thủ thứ năm, rồi dựa vào lần kiểm con số mà chị đã làm trên bản nháp trước đó.",
+        "why": "Sai. Phân loại đúng, nhưng lần kiểm trước chỉ bao các con số có lúc đó; phần mới sẽ có con số chưa ai đối chiếu, nên báo cáo không còn đạt quy định về nguồn."
       }
     ],
     "answer": [
@@ -336,14 +351,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "the fifth appears only in one sentence of the summary",
+        "option": "check that section's figures against their named sources"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số đều khớp nhưng thiếu một phần\" thì chọn \"cần sửa: bổ sung phần thiếu rồi kiểm con số của phần mới\".",
+    "asks": "Phân loại một bản nháp chính xác nhưng chưa đầy đủ và cách xử lý trước khi duyệt.",
+    "lessonRef": "reliability/fitness-for-purpose",
+    "trapTags": [
+      "partial-fix",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "Claude is providing incorrect or misleading responses",
@@ -371,36 +389,36 @@
     },
     "cert": "CCAO-F",
     "domain": "workflow-design",
-    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "skill": "end-to-end-workflows",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The senior partner asks for a new table in the summary that compares the client's sales growth in each region with the growth each competitor has reported. The research brief already gives the competitors' figures with their sources. The consultant now needs the client's side of the table. Which approach should the consultant take?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Partner cấp cao muốn thêm vào bản tóm tắt một bảng so sánh tăng trưởng doanh số của khách hàng ở từng vùng với mức tăng trưởng mà từng đối thủ đã công bố. Bản tóm tắt nghiên cứu đã có số liệu của đối thủ kèm nguồn. Giờ chuyên viên cần phần số liệu của khách hàng. Chị nên làm theo cách nào?"
     },
     "options": [
       {
         "key": "A",
         "en": "Type the regional sales totals from the spreadsheet into the chat, then have Claude work out each growth rate in its reply while writing the table beside the competitor figures.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gõ tổng doanh số từng vùng từ bảng tính vào chat, rồi để Claude tự tính từng tỷ lệ tăng trưởng trong câu trả lời trong lúc viết bảng cạnh số liệu đối thủ.",
+        "why": "Sai. Dùng đúng nguồn nhưng theo cách yếu: gõ tay dễ chép sai, và tỷ lệ Claude viết trong câu trả lời không phải phép tính đã chạy nên có thể lệch và không chạy lại được."
       },
       {
         "key": "B",
         "en": "Use research to find the client's regional growth in trade press coverage, so that both sides of the table carry a public citation with a link to the article.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Dùng Research tìm mức tăng trưởng từng vùng của khách hàng trên báo chí ngành, để cả hai bên bảng đều có trích dẫn công khai kèm link bài báo.",
+        "why": "Sai. Trích dẫn công khai không chứng minh con số đúng; bảng tính của khách hàng mới là nguồn có thẩm quyền, còn số trên báo thường là ước tính hoặc không có theo vùng."
       },
       {
         "key": "C",
         "en": "Run code-executed analysis on the sales spreadsheet to calculate each region's growth, then have Claude build the table from those results and the competitor figures.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chạy phân tích bằng code execution trên bảng tính doanh số để tính tăng trưởng từng vùng, rồi để Claude dựng bảng từ kết quả đó và số liệu đối thủ.",
+        "why": "Đúng. Tỷ lệ tăng trưởng là con số kết luận dựa vào, nên phải tính bằng code chạy trên bảng tính thật; phép tính chạy lại và kiểm được, giúp mỗi con số truy về bảng tính."
       },
       {
         "key": "D",
         "en": "Have Claude write the table now with rough client figures, then replace them with calculated results after the senior partner has signed off the summary and appendix.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Để Claude viết bảng ngay với số liệu ước chừng của khách hàng, rồi thay bằng kết quả đã tính sau khi partner cấp cao ký duyệt bản tóm tắt và phụ lục.",
+        "why": "Sai. Ký duyệt phải bao các con số gửi khách; đổi số sau khi duyệt nghĩa là partner đã duyệt một bảng khác với bảng được gửi, và số ước chừng dễ bị bỏ sót lại."
       }
     ],
     "answer": [
@@ -408,14 +426,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "compares the client's sales growth in each region",
+        "option": "Run code-executed analysis on the sales spreadsheet"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số cần chính xác, lấy từ bảng tính của chính khách hàng\" thì chọn \"code execution trên bảng tính\", không tự tính trong chat, không tìm trên báo.",
+    "asks": "Cách lấy con số tăng trưởng chính xác, truy được nguồn, từ dữ liệu nội bộ của khách hàng.",
+    "lessonRef": "features/code-execution-and-files",
+    "trapTags": [
+      "wrong-feature",
+      "partial-fix",
+      "skip-governance"
+    ],
     "sources": [
       {
         "title": "Create and edit files with Claude",
@@ -443,36 +465,36 @@
     },
     "cert": "CCAO-F",
     "domain": "workflow-design",
-    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "skill": "repeatable-workflows",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The consultant has produced three reports by typing the same long requests again each time, and each report has a different appendix layout. Last quarter, two figures reached the senior partner without a source. A colleague will produce next quarter's report while the consultant is on leave. Which preparation is most likely to give the colleague a consistent report?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Chuyên viên đã làm ba báo cáo bằng cách gõ lại cùng những yêu cầu dài mỗi lần, và mỗi báo cáo có bố cục phụ lục khác nhau. Quý trước, hai con số tới tay partner cấp cao mà không có nguồn. Một đồng nghiệp sẽ làm báo cáo quý tới trong lúc chuyên viên nghỉ phép. Cách chuẩn bị nào dễ giúp đồng nghiệp ra một báo cáo nhất quán nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Set up a shared Project whose instructions list the inputs, the steps in order, and the checks for the finished report, including a named source per figure.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Lập một Project dùng chung có instructions liệt kê đầu vào, các bước theo thứ tự và điểm kiểm cho báo cáo hoàn chỉnh, gồm một nguồn có tên cho mỗi con số.",
+        "why": "Đúng. Viết ra những gì chỉ nằm trong đầu chuyên viên: đầu vào, thứ tự bước, tiêu chí hoàn thành; Project instructions áp dụng cho mọi chat nên đồng nghiệp bắt đầu từ cùng quy tắc, kể cả quy định nguồn."
       },
       {
         "key": "B",
         "en": "Set up a shared Project whose instructions set the layout of the summary and appendix, so the colleague can adapt the steps to each quarter's data.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Lập một Project dùng chung có instructions quy định bố cục bản tóm tắt và phụ lục, để đồng nghiệp tự điều chỉnh các bước theo dữ liệu từng quý.",
+        "why": "Sai. Cố định bố cục chỉ sửa được chuyện phụ lục khác nhau; các bước và quy định nguồn vẫn chưa viết ra, chính là lý do hai con số không nguồn lọt tới partner."
       },
       {
         "key": "C",
         "en": "Connect the firm's Google Drive folder of past reports to a Project, so Claude can read all three reports and work out the method from them.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Kết nối thư mục Google Drive chứa các báo cáo cũ vào một Project, để Claude đọc cả ba báo cáo và tự suy ra phương pháp từ đó.",
+        "why": "Sai. Báo cáo cũ cho thấy kết quả chứ không cho thấy các bước, và ba bản lại không thống nhất bố cục; Claude phải đoán cách làm, còn số liệu quý cũ có thể bị chép sang."
       },
       {
         "key": "D",
         "en": "Send the colleague last quarter's requests and the finished report, so they can repeat the same wording with the new quarter's research and sales data.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gửi cho đồng nghiệp các yêu cầu đã dùng ở quý trước cùng báo cáo hoàn chỉnh, để họ lặp lại đúng câu chữ đó với dữ liệu nghiên cứu và doanh số của quý mới.",
+        "why": "Sai. Chính những yêu cầu gõ lại đó đã tạo bố cục lệch và hai con số không nguồn; lặp lại câu chữ là lặp lại phần còn thiếu, thứ tự bước và điểm kiểm vẫn chưa được viết ra."
       }
     ],
     "answer": [
@@ -480,14 +502,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "A colleague will produce next quarter's report",
+        "option": "the steps in order, and the checks for the finished report"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"việc lặp lại, bàn giao cho đồng nghiệp, cần nhất quán\" thì chọn \"Project dùng chung có instructions ghi đầu vào, các bước và tiêu chí hoàn thành\".",
+    "asks": "Cách chuẩn bị để người khác chạy lại một quy trình lặp lại mà vẫn ra kết quả nhất quán.",
+    "lessonRef": "projects-skills/shared-templates",
+    "trapTags": [
+      "partial-fix",
+      "wrong-feature"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",
@@ -515,36 +540,36 @@
     },
     "cert": "CCAO-F",
     "domain": "workflow-design",
-    "skill": "TODO (kỹ năng của domain workflow-design: end-to-end-workflows, delegation-redesign, repeatable-workflows, capability-communication)",
+    "skill": "delegation-redesign",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Fenmore Advisory, a small consulting firm, writes a quarterly competitor report for a regional grocery chain. A consultant uses Claude's research feature to gather public information on five competitors, and she uses code-executed analysis on the client's store sales spreadsheet. The client's contract allows its data to be analyzed only in tools the firm has approved, and Claude is approved. Every figure in the report must trace to a named source. The client's executives want a two-page summary with a detailed appendix. A senior partner signs off before anything is sent, and the report is due ten working days after the quarter ends.\n\nQUESTION: The senior partner approved the last three reports without a single change. This quarter the consultant has lost two of the ten working days to another project, so she is deciding again who should do each step. Which plan assigns the steps most appropriately?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Fenmore Advisory, một công ty tư vấn nhỏ, viết báo cáo đối thủ cạnh tranh hằng quý cho một chuỗi siêu thị trong vùng. Một chuyên viên tư vấn dùng tính năng Research của Claude để thu thập thông tin công khai về năm đối thủ, và dùng phân tích bằng code execution trên bảng tính doanh số cửa hàng của khách hàng. Hợp đồng chỉ cho phép phân tích dữ liệu của khách hàng trong các công cụ công ty đã phê duyệt, và Claude đã được phê duyệt. Mọi con số trong báo cáo phải truy được về một nguồn có tên. Ban lãnh đạo khách hàng muốn một bản tóm tắt hai trang kèm phụ lục chi tiết. Một partner cấp cao ký duyệt trước khi gửi bất cứ thứ gì, và báo cáo phải nộp trong mười ngày làm việc sau khi hết quý.\n\nCÂU HỎI: Partner cấp cao đã duyệt ba báo cáo gần nhất mà không sửa gì. Quý này chuyên viên mất hai trong mười ngày làm việc cho một dự án khác, nên chị xem lại ai nên làm từng bước. Kế hoạch nào phân việc hợp lý nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Have the consultant gather competitor information and write the summary herself, use Claude only to format the appendix, and send the report only after the partner signs off.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chuyên viên tự thu thập thông tin đối thủ và tự viết bản tóm tắt, chỉ dùng Claude để định dạng phụ lục, và chỉ gửi báo cáo sau khi partner ký duyệt.",
+        "why": "Sai. Giữ được ký duyệt và độ chính xác, nhưng chuyên viên làm tay đúng những bước an toàn nhất để giao Claude; khi đã mất hai ngày, việc này đe doạ hạn nộp mà không giảm rủi ro thật."
       },
       {
         "key": "B",
         "en": "Have Claude gather competitor information and draft the summary, have the consultant trace each figure to its source, and send the report only after the partner signs off.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Claude thu thập thông tin đối thủ và soạn bản tóm tắt, chuyên viên truy từng con số về nguồn, và chỉ gửi báo cáo sau khi partner ký duyệt.",
+        "why": "Đúng. Thu thập và soạn nháp dễ sửa và còn được kiểm trước khi rời công ty nên giao Claude được; chuyên viên kiểm nguồn đáp ứng quy định, còn ký duyệt nằm ngay trước bước gửi không đảo ngược được."
       },
       {
         "key": "C",
         "en": "Have Claude gather competitor information and draft the summary, have the consultant trace each figure to its source, and send the report while the partner reviews a copy.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Claude thu thập thông tin đối thủ và soạn bản tóm tắt, chuyên viên truy từng con số về nguồn, và gửi báo cáo trong lúc partner xem một bản sao.",
+        "why": "Sai. Khác đúng một điểm: partner xem khi khách đã nhận báo cáo; quy định là ký duyệt trước khi gửi, và ba lần duyệt suôn sẻ không phải lý do bỏ điểm kiểm đó."
       },
       {
         "key": "D",
         "en": "Have Claude gather competitor information and draft the summary with a citation beside each figure, and rely on the partner's sign-off to catch any unsupported figure before sending.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Claude thu thập thông tin đối thủ và soạn bản tóm tắt với trích dẫn cạnh mỗi con số, rồi dựa vào việc partner ký duyệt để bắt mọi con số thiếu căn cứ trước khi gửi.",
+        "why": "Sai. Trích dẫn chỉ cho biết Claude nói con số lấy từ đâu, không chứng minh nguồn có con số đó; không ai được giao mở từng nguồn, nên quy định về nguồn không có người chịu trách nhiệm."
       }
     ],
     "answer": [
@@ -552,14 +577,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "she is deciding again who should do each step",
+        "option": "trace each figure to its source, and send the report only after the partner signs off"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"kết quả tốt nhiều lần, thiếu thời gian, chia lại việc\" thì chọn \"giao Claude bước dễ sửa, người giữ bước kiểm nguồn và ký duyệt trước khi gửi\".",
+    "asks": "Phân việc giữa Claude và người theo mức đảo ngược được, hệ quả và trách nhiệm của từng bước.",
+    "lessonRef": "ai-fluency/delegation",
+    "trapTags": [
+      "remove-human-review",
+      "excessive-review",
+      "ai-self-check"
+    ],
     "sources": [
       {
         "title": "AI Fluency: Delegation",
@@ -587,36 +616,36 @@
     },
     "cert": "CCAO-F",
     "domain": "responsible-governance",
-    "skill": "TODO (kỹ năng của domain responsible-governance: use-case-appropriateness, data-protection, policy-diligence)",
+    "skill": "policy-diligence",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A writer who joined the team last month pasted two member complaint letters into Claude to find common scam tactics for a fraud warning story. She said nobody had told her about the data rule, but her two colleagues know it and follow it. The compliance officer asks how the team will stop this from happening again. Which action best closes the gap?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Một người viết mới vào nhóm tháng trước đã dán hai thư khiếu nại của thành viên vào Claude để tìm các thủ đoạn lừa đảo phổ biến cho một bài cảnh báo. Chị nói không ai cho chị biết quy định về dữ liệu, còn hai đồng nghiệp đều biết và tuân thủ. Cán bộ tuân thủ hỏi nhóm sẽ làm gì để chuyện này không lặp lại. Cách nào lấp đúng lỗ hổng nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Ask the compliance officer to add a data check to each issue's approval, so that any use of complaint letters is found before sending.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nhờ cán bộ tuân thủ thêm bước kiểm dữ liệu vào việc duyệt mỗi số, để phát hiện mọi trường hợp đã dùng thư khiếu nại trước khi gửi.",
+        "why": "Sai. Bước duyệt xem bản tin hoàn chỉnh, còn dữ liệu đã lộ ngay lúc dán thư vào Claude; bản nháp cũng không cho thấy đã dán gì, và người viết vẫn chưa biết quy định."
       },
       {
         "key": "B",
         "en": "Stop using Claude for fraud warning stories and write them by hand, so that complaint letters cannot be pasted into the tool again.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Ngừng dùng Claude cho bài cảnh báo lừa đảo và viết tay, để thư khiếu nại không thể bị dán vào công cụ thêm lần nào nữa.",
+        "why": "Sai. Bỏ một cách dùng mà chính sách cho phép và làm được an toàn, trong khi người viết vẫn không biết quy định khi làm các bài khác; quá tay mà không sửa nguyên nhân."
       },
       {
         "key": "C",
         "en": "Ask the compliance officer to rewrite the data rule, so that it names fraud warning stories as a case where letters are not allowed.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nhờ cán bộ tuân thủ viết lại quy định về dữ liệu, để nó nêu rõ bài cảnh báo lừa đảo là trường hợp không được dùng thư.",
+        "why": "Sai. Viết lại quy định hợp khi chính sách bỏ trống, nhưng quy định này đã cấm dán thư khiếu nại cho mọi mục đích; người viết vi phạm vì chưa được ai nói cho biết."
       },
       {
         "key": "D",
         "en": "Add the existing data rule to onboarding for new team members, and show the writer how to describe scam tactics without the letters.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đưa quy định dữ liệu hiện có vào hướng dẫn cho người mới, và chỉ cho người viết cách mô tả thủ đoạn lừa đảo mà không dùng thư.",
+        "why": "Đúng. Quy định đã có và hai người cũ đều tuân thủ, nên lỗ hổng là đào tạo; đưa vào onboarding sửa cho cả người mới sau này, và cách mô tả chung giúp vẫn dùng Claude an toàn."
       }
     ],
     "answer": [
@@ -624,14 +653,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "nobody had told her about the data rule",
+        "option": "Add the existing data rule to onboarding"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"quy định đã có, người cũ tuân thủ, người mới không biết\" thì chọn \"thiếu đào tạo: đưa quy định vào onboarding\", không viết lại quy định.",
+    "asks": "Phân biệt thiếu chính sách với thiếu đào tạo và chọn cách khắc phục đúng.",
+    "lessonRef": "responsible-use/ai-policy",
+    "trapTags": [
+      "after-the-fact",
+      "plausible-but-unrelated"
+    ],
     "sources": [
       {
         "title": "Who owns and manages the data of my team?",
@@ -659,36 +691,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "output-adaptation",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: Claude's draft of this month's savings story matches the finance rate sheet. But it is one dense paragraph that uses terms such as \"tiered annual percentage yield\". It also notes that the top rate of 4.35 percent applies only to balances above $10,000. Which revision should the team make before the draft goes to the compliance officer?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Bản nháp bài về tiết kiệm tháng này của Claude khớp với bảng lãi suất của phòng tài chính. Nhưng đó là một đoạn văn dày đặc dùng các thuật ngữ như \"tiered annual percentage yield\". Bài cũng ghi lãi suất cao nhất 4,35% chỉ áp dụng cho số dư trên 10.000 USD. Nhóm nên sửa thế nào trước khi chuyển bản nháp cho cán bộ tuân thủ?"
     },
     "options": [
       {
         "key": "A",
         "en": "Send the draft to the compliance officer as written, because every rate already matches the rate sheet and the officer will check the wording anyway.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gửi bản nháp cho cán bộ tuân thủ nguyên văn, vì mọi lãi suất đã khớp bảng lãi suất và đằng nào cán bộ cũng sẽ kiểm câu chữ.",
+        "why": "Sai. Lãi suất đúng không làm bài dễ đọc với độc giả phổ thông; việc duyệt của cán bộ tuân thủ là bước kiểm cuối chứ không thay cho việc biên tập của nhóm."
       },
       {
         "key": "B",
         "en": "Rewrite the story in short sentences and everyday words, rounding each rate to one decimal place and keeping the balance condition.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Viết lại bài bằng câu ngắn và từ ngữ đời thường, làm tròn mỗi lãi suất tới một chữ số thập phân và giữ điều kiện về số dư.",
+        "why": "Sai. Câu chữ dễ hiểu là đúng, nhưng làm tròn đổi con số: 4,35% thành 4,4%, mức phòng tài chính chưa từng công bố, trái quy định lãi suất phải khớp bảng."
       },
       {
         "key": "C",
         "en": "Rewrite the story in short sentences and everyday words, showing each rate exactly as the rate sheet states it and keeping the balance condition.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Viết lại bài bằng câu ngắn và từ ngữ đời thường, giữ mỗi lãi suất đúng như bảng lãi suất ghi và giữ điều kiện về số dư.",
+        "why": "Đúng. Chỉ đổi những gì được phép đổi cho người đọc mới: độ dài câu, cấu trúc, từ ngữ; lãi suất vẫn khớp bảng và thành viên vẫn biết mức cao nhất cần số dư trên 10.000 USD."
       },
       {
         "key": "D",
         "en": "Cut the story down to a headline and the top rate alone, so that members see the best figure without reading any technical detail.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Cắt bài còn một tiêu đề và riêng mức lãi suất cao nhất, để thành viên thấy con số tốt nhất mà không phải đọc chi tiết kỹ thuật nào.",
+        "why": "Sai. Bỏ mất điều kiện mức cao nhất chỉ áp dụng cho số dư trên 10.000 USD; người có số dư nhỏ hơn sẽ mong một mức lãi mà họ không được hưởng."
       }
     ],
     "answer": [
@@ -696,14 +728,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "top rate of 4.35 percent",
+        "option": "showing each rate exactly as the rate sheet states it"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"chuyển thể cho độc giả phổ thông\" thì chọn \"đổi câu chữ, giữ nguyên con số và điều kiện\", không làm tròn, không cắt điều kiện.",
+    "asks": "Khi chuyển thể bài cho độc giả phổ thông, phần nào được đổi và phần nào phải giữ nguyên.",
+    "lessonRef": "prompting/audience-and-context",
+    "trapTags": [
+      "partial-fix",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "Get started with Claude Docs",
@@ -727,36 +762,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "review-depth",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The compliance officer approved this month's issue on the third. On the fourth, the finance team reissued the rate sheet with one savings rate corrected, so a team member updated that rate and its sentence in the newsletter. The issue goes out tomorrow. Which action should the team take before the issue is sent?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Cán bộ tuân thủ đã duyệt số tháng này vào ngày mùng 3. Ngày mùng 4, phòng tài chính phát hành lại bảng lãi suất với một mức lãi suất tiết kiệm được đính chính, nên một thành viên trong nhóm đã cập nhật mức đó và câu chứa nó trong bản tin. Ngày mai bản tin được gửi đi. Nhóm nên làm gì trước khi gửi?"
     },
     "options": [
       {
         "key": "A",
         "en": "Send the updated issue on the fifth and email the compliance officer a note of the change afterward, since matching one rate to the finance sheet is low risk.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gửi bản đã cập nhật vào ngày mùng 5 rồi email cho cán bộ tuân thủ ghi chú về thay đổi sau đó, vì sửa một lãi suất cho khớp bảng tài chính là rủi ro thấp.",
+        "why": "Sai. Quy định đặt việc duyệt trước khi gửi, và bản tin đã tới thành viên thì không rút lại được; báo sau là lúc có lỗi cũng không sửa kịp, rủi ro thấp không xoá được quy định."
       },
       {
         "key": "B",
         "en": "Return the updated issue to the compliance officer with the corrected rate sheet and a note of the changed sentence, so the approval covers the version sent.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chuyển lại bản đã cập nhật cho cán bộ tuân thủ kèm bảng lãi suất đính chính và ghi chú câu đã đổi, để việc duyệt bao đúng phiên bản được gửi.",
+        "why": "Đúng. Bản được duyệt không còn khớp bản sẽ gửi, mà quy định yêu cầu duyệt từng số trước khi gửi; kèm bảng đính chính và ghi chú giúp cán bộ kiểm nhanh, hồ sơ duyệt khớp bản cuối."
       },
       {
         "key": "C",
         "en": "Have a second team member check the updated sentence against the corrected rate sheet, then send the issue, since the earlier approval covers the rest of the content.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nhờ một thành viên khác trong nhóm đối chiếu câu đã cập nhật với bảng lãi suất đính chính rồi gửi, vì lần duyệt trước đã bao phần nội dung còn lại.",
+        "why": "Sai. Đối chiếu với bảng đính chính là thói quen tốt, nhưng người kiểm là đồng nghiệp chứ không phải cán bộ tuân thủ; bản đã đổi sẽ tới 60.000 thành viên mà thiếu bước duyệt bắt buộc."
       },
       {
         "key": "D",
         "en": "Remove the affected savings rate from the newsletter and send the rest of the approved issue, since none of the remaining content has changed since approval.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bỏ mức lãi suất bị ảnh hưởng khỏi bản tin rồi gửi phần còn lại của số đã duyệt, vì phần nội dung còn lại không đổi gì từ lúc duyệt.",
+        "why": "Sai. Xoá lãi suất cũng là thay đổi sau khi duyệt, nên bản gửi vẫn khác bản cán bộ đã đọc; lại mất thông tin thành viên mong đợi, trong khi một lần duyệt lại ngắn là đủ."
       }
     ],
     "answer": [
@@ -764,14 +799,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "a team member updated that rate and its sentence",
+        "option": "so the approval covers the version sent"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"đã duyệt rồi nhưng sửa nội dung trước khi gửi\" thì chọn \"chuyển lại người duyệt kèm nguồn và ghi chú thay đổi\".",
+    "asks": "Có cần duyệt lại khi bản đã được duyệt bị sửa một chỗ nhỏ ngay trước hạn gửi không.",
+    "lessonRef": "responsible-use/human-oversight",
+    "trapTags": [
+      "skip-governance",
+      "after-the-fact",
+      "partial-fix"
+    ],
     "sources": [
       {
         "title": "Writing an AI diligence statement",
@@ -799,36 +838,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "task-decomposition",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A team member builds the issue in one long chat. Her first message gave the rate sheet rule and the plain-language rule and asked for story ideas. She then drafted four articles in the same chat, and the last two used banking jargon. Which change should she make next month?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Một thành viên trong nhóm làm cả số bản tin trong một chat dài. Tin nhắn đầu tiên của chị nêu quy định về bảng lãi suất và quy định ngôn ngữ dễ hiểu, rồi xin ý tưởng bài viết. Sau đó chị soạn bốn bài trong cùng chat, và hai bài cuối dùng biệt ngữ ngân hàng. Tháng sau chị nên thay đổi gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Put the ideas step and all four articles into one request, so the rules and every piece of work are in the same message.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gộp bước lấy ý tưởng và cả bốn bài vào một yêu cầu, để các quy định và mọi phần việc nằm chung trong cùng một tin nhắn.",
+        "why": "Sai. Một yêu cầu đòi ý tưởng và bốn bài hoàn chỉnh cùng lúc, trong khi các bài phụ thuộc vào ý tưởng được chọn; nhóm mất bước chọn ý tưởng và kết quả thường sơ sài hơn."
       },
       {
         "key": "B",
         "en": "Write the rate sheet rule and the plain-language rule in stronger words in the first message, so Claude gives both rules more weight throughout the chat.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Viết quy định về bảng lãi suất và quy định ngôn ngữ dễ hiểu bằng lời lẽ mạnh hơn trong tin nhắn đầu tiên, để Claude coi trọng cả hai hơn suốt cuộc chat.",
+        "why": "Sai. Lời lẽ có lẽ không quá yếu; vấn đề là quy định đã nằm xa phía trên khi soạn bài thứ ba, thứ tư, và viết mạnh hơn vẫn để chúng ở đúng chỗ cũ."
       },
       {
         "key": "C",
         "en": "Start a new chat for each article and give only that article's topic, so that no earlier messages can distract Claude from the rules.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mở chat mới cho mỗi bài và chỉ đưa chủ đề của bài đó, để không tin nhắn cũ nào làm Claude xao nhãng khỏi các quy định.",
+        "why": "Sai. Chat mới không chứa tin nhắn của chat cũ, nên chỉ có chủ đề thì Claude không có quy định nào cả; chat mới chỉ giúp khi các quy định được nêu lại trong đó."
       },
       {
         "key": "D",
         "en": "Repeat the rate sheet rule and the plain-language rule at the start of each drafting step, so both rules stay in view as the chat grows.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nhắc lại quy định về bảng lãi suất và quy định ngôn ngữ dễ hiểu ở đầu mỗi bước soạn bài, để cả hai luôn ở gần khi cuộc chat dài ra.",
+        "why": "Đúng. Quy định chỉ nêu một lần ở đầu và các bài sau dần không theo; trong chat dài, chỉ dẫn ở đầu có thể yếu đi mà không báo lỗi, nên nhắc lại ở mỗi bước giữ chúng sát phần việc."
       }
     ],
     "answer": [
@@ -836,14 +875,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "the last two used banking jargon",
+        "option": "at the start of each drafting step"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"chat dài, các bước sau quên quy định nêu ở đầu\" thì chọn \"nhắc lại quy định ở đầu mỗi bước\" (việc lặp lại hằng tháng thì đưa vào Project instructions).",
+    "asks": "Cách giữ các quy định có hiệu lực qua nhiều bước trong một cuộc chat dài.",
+    "lessonRef": "prompting/prompt-chaining",
+    "trapTags": [
+      "plausible-but-unrelated",
+      "partial-fix"
+    ],
     "sources": [
       {
         "title": "My prompt isn't giving me a helpful answer",
@@ -871,36 +913,36 @@
     },
     "cert": "CCAO-F",
     "domain": "responsible-governance",
-    "skill": "TODO (kỹ năng của domain responsible-governance: use-case-appropriateness, data-protection, policy-diligence)",
+    "skill": "use-case-appropriateness",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A manager wants next month's fraud warning to be based on a letter from a member who lost money to a fake text message. She asks the team to paste the letter into Claude so the story feels real. How should the team classify this use case and respond?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Một quản lý muốn bài cảnh báo lừa đảo tháng sau dựa trên thư của một thành viên bị mất tiền vì tin nhắn giả mạo. Chị bảo nhóm dán bức thư vào Claude để bài viết chân thực. Nhóm nên phân loại use case này và phản hồi thế nào?"
     },
     "options": [
       {
         "key": "A",
         "en": "Classify it as appropriate with safeguards: remove the member's name and account number from the letter, then paste the remaining text into Claude for drafting.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại phù hợp nếu có biện pháp bảo vệ: xoá tên và số tài khoản của thành viên khỏi bức thư, rồi dán toàn bộ phần còn lại vào Claude để soạn bài.",
+        "why": "Sai. Che tên và số tài khoản hợp khi chính sách cho phép văn bản đã ẩn danh, nhưng quy định ở đây cấm chính thư khiếu nại; phần còn lại vẫn là thư và có thể lộ danh tính."
       },
       {
         "key": "B",
         "en": "Classify it as appropriate: paste the full letter into Claude, because the compliance officer approves every issue and will remove any member details before sending.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại phù hợp: dán nguyên bức thư vào Claude, vì cán bộ tuân thủ duyệt mọi số và sẽ xoá thông tin thành viên trước khi gửi.",
+        "why": "Sai. Việc duyệt kiểm thứ được công bố chứ không kiểm thứ được đưa vào Claude; quy định đã bị vi phạm ngay lúc dán thư, và duyệt sau không hoàn tác được."
       },
       {
         "key": "C",
         "en": "Classify it as inappropriate: drop the fraud story from this issue, because a topic that first came from a member complaint cannot be covered with Claude.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại không phù hợp: bỏ bài lừa đảo khỏi số này, vì chủ đề xuất phát từ khiếu nại của thành viên thì không thể viết bằng Claude.",
+        "why": "Sai. Quy định hạn chế bức thư chứ không hạn chế chủ đề lừa đảo; nhóm viết được về kiểu lừa đảo này mà không cần thư, bỏ bài là lấy mất một cảnh báo hữu ích."
       },
       {
         "key": "D",
         "en": "Classify it as appropriate with safeguards: describe the scam type to Claude in the team's own general words, leaving out the letter's text and member details.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Xếp vào loại phù hợp nếu có biện pháp bảo vệ: mô tả kiểu lừa đảo cho Claude bằng lời chung của nhóm, không đưa nội dung thư hay dữ liệu thành viên.",
+        "why": "Đúng. Mục tiêu viết cảnh báo là hợp lệ, chỉ cách làm vi phạm quy định; mô tả kiểu lừa đảo bằng lời chung cho Claude đủ thông tin mà thư và dữ liệu thành viên không vào công cụ."
       }
     ],
     "answer": [
@@ -908,14 +950,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "paste the letter into Claude so the story feels real",
+        "option": "describe the scam type to Claude in the team's own general words"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"mục tiêu hợp lệ nhưng cách làm đưa tài liệu bị cấm vào AI\" thì chọn \"phù hợp nếu có biện pháp bảo vệ: tự mô tả chung, không đưa tài liệu bị cấm\".",
+    "asks": "Phân loại use case khi mục tiêu hợp lệ nhưng cách làm định dùng tài liệu mà chính sách cấm đưa vào AI.",
+    "lessonRef": "responsible-use/data-minimization",
+    "trapTags": [
+      "partial-fix",
+      "after-the-fact",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "Usage Policy",
@@ -943,36 +989,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "task-decomposition",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The team builds the savings section in three steps. Claude copies the rates from the finance rate sheet into a table, drafts the article from that table, then writes the summary from the article. Last month the table had one wrong rate, so both pieces repeated it, and the compliance officer caught it the day before sending. Which change should the team make to the process?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Nhóm làm mục tiết kiệm qua ba bước. Claude chép lãi suất từ bảng lãi suất của phòng tài chính vào một bảng, soạn bài từ bảng đó, rồi viết phần tóm tắt từ bài. Tháng trước bảng có một lãi suất sai, nên cả hai phần sau đều lặp lại nó, và cán bộ tuân thủ phát hiện ra một ngày trước khi gửi. Nhóm nên thay đổi quy trình thế nào?"
     },
     "options": [
       {
         "key": "A",
         "en": "Add a line to each step's request telling Claude to copy every rate exactly as given, so that later steps follow stricter wording.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm vào yêu cầu của mỗi bước một dòng dặn Claude chép mọi lãi suất đúng như được cung cấp, để các bước sau theo câu chữ chặt chẽ hơn.",
+        "why": "Sai. Bước hai và ba đã chép đúng lãi suất được đưa, chỉ là chép từ một bảng sai; dặn kỹ hơn không đối chiếu gì với bảng của phòng tài chính."
       },
       {
         "key": "B",
         "en": "Merge the three steps into one request with the rate sheet attached, so that each piece is written directly from the sheet itself.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gộp ba bước thành một yêu cầu đính kèm bảng lãi suất, để từng phần được viết trực tiếp từ chính bảng lãi suất đó.",
+        "why": "Sai. Gộp lại làm mất bảng trung gian, đầu ra nhỏ duy nhất người kiểm nhanh được; Claude vẫn có thể đọc nhầm, và lỗi khi đó nằm lẫn trong hai phần đã hoàn chỉnh."
       },
       {
         "key": "C",
         "en": "Compare the rates table from step one with the finance rate sheet, row by row, before the article is drafted from that table.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đối chiếu bảng lãi suất ở bước một với bảng của phòng tài chính, từng dòng một, trước khi soạn bài từ bảng đó.",
+        "why": "Đúng. Bảng ở bước một là thứ mọi bước sau chép theo, nên lỗi ở đó lan sang từng phần; kiểm nó trước bước hai chặn lỗi tại gốc, lại chỉ là một bảng ngắn."
       },
       {
         "key": "D",
         "en": "Compare the finished article and summary with the finance rate sheet, rate by rate, after both pieces are drafted and ready for compliance.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đối chiếu bài hoàn chỉnh và phần tóm tắt với bảng của phòng tài chính, từng mức một, sau khi cả hai đã soạn xong và sẵn sàng chuyển duyệt.",
+        "why": "Sai. Dùng đúng nguồn và bắt được lỗi trước cán bộ tuân thủ, nhưng chạy sau khi lỗi đã lan vào hai phần, phải sửa và đọc lại cả hai sát ngày gửi mùng 5."
       }
     ],
     "answer": [
@@ -980,14 +1026,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "both pieces repeated it",
+        "option": "before the article is drafted from that table"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"lỗi ở bước đầu lan sang các bước sau\" thì chọn \"đặt điểm kiểm ngay sau bước đầu, trước khi bước sau dùng tới\".",
+    "asks": "Đặt điểm kiểm ở đâu trong quy trình nhiều bước để lỗi không lan sang các bước sau.",
+    "lessonRef": "prompting/prompt-chaining",
+    "trapTags": [
+      "after-the-fact",
+      "prompt-not-enforcement",
+      "plausible-but-unrelated"
+    ],
     "sources": [
       {
         "title": "My prompt isn't giving me a helpful answer",
@@ -1011,36 +1061,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "hallucination-verification",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: A writer's fraud warning draft, made with web search turned on, says phone scam losses rose 38 percent last year. It attributes the figure to a national consumer agency's annual fraud report but links to a news article. The compliance officer's approval form asks for the original source of every statistic. Which action should the writer take before submitting the draft?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Bản nháp cảnh báo lừa đảo của một người viết, soạn khi bật web search, nói thiệt hại do lừa đảo qua điện thoại tăng 38% năm ngoái. Bài ghi con số này lấy từ báo cáo lừa đảo thường niên của một cơ quan bảo vệ người tiêu dùng quốc gia nhưng lại dẫn link tới một bài báo. Mẫu duyệt của cán bộ tuân thủ yêu cầu nguồn gốc của mọi số liệu thống kê. Người viết nên làm gì trước khi nộp bản nháp?"
     },
     "options": [
       {
         "key": "A",
         "en": "Find the 38 percent figure in the agency's own annual report, and remove or flag the figure if that report does not state it.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tìm con số 38% trong chính báo cáo thường niên của cơ quan đó, và xoá hoặc đánh dấu con số nếu báo cáo đó không nêu nó.",
+        "why": "Đúng. Bài nói con số lấy từ báo cáo của cơ quan, nên báo cáo là nơi xác nhận cả con số lẫn việc ghi nguồn, cũng là nguồn gốc mẫu duyệt đòi; không thấy thì xoá hoặc đánh dấu."
       },
       {
         "key": "B",
         "en": "Find the 38 percent figure in the linked news article, and remove or flag the figure if that article does not state it.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tìm con số 38% trong bài báo được dẫn link, và xoá hoặc đánh dấu con số nếu bài báo đó không nêu nó.",
+        "why": "Sai. Đây là kiểm thật nhưng trên nguồn thứ cấp; bài báo có thể làm tròn, lẫn năm hay bỏ bối cảnh, không xác nhận được báo cáo nói gì, và không phải nguồn gốc mẫu duyệt yêu cầu."
       },
       {
         "key": "C",
         "en": "Submit the draft with the link in place, since a web search citation shows that the figure was taken from a published page.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nộp bản nháp với link giữ nguyên, vì trích dẫn từ web search cho thấy con số được lấy từ một trang đã công bố.",
+        "why": "Sai. Trích dẫn chỉ cho thấy đã tìm được một trang, không chứng minh trang đó có con số; link ở đây lại dẫn tới bài báo chứ không phải báo cáo được nêu tên."
       },
       {
         "key": "D",
         "en": "Remove every statistic from the fraud warning and describe the trend in general words, so that no figure in the issue can be wrong.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bỏ mọi số liệu khỏi bài cảnh báo lừa đảo và chỉ mô tả xu hướng bằng lời chung chung, để không con số nào trong số này có thể sai.",
+        "why": "Sai. Tránh được lỗi nhưng không phân biệt số có căn cứ với số không; con số đã xác nhận giúp thành viên hiểu rủi ro, và câu \"thiệt hại tăng\" vẫn là nhận định cần nguồn."
       }
     ],
     "answer": [
@@ -1048,14 +1098,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "attributes the figure to a national consumer agency's annual fraud report",
+        "option": "in the agency's own annual report"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số ghi nguồn A nhưng link tới B\" thì chọn \"tìm con số trong chính nguồn gốc A\", không kiểm trên bài báo thứ cấp.",
+    "asks": "Cách kiểm chứng một số liệu được ghi nguồn gốc nhưng link lại dẫn tới nguồn thứ cấp.",
+    "lessonRef": "reliability/verify-against-source",
+    "trapTags": [
+      "partial-fix",
+      "ai-self-check",
+      "change-everything"
+    ],
     "sources": [
       {
         "title": "Claude is providing incorrect or misleading responses",
@@ -1083,36 +1137,36 @@
     },
     "cert": "CCAO-F",
     "domain": "output-quality",
-    "skill": "TODO (kỹ năng của domain output-quality: fitness-for-purpose, hallucination-verification, review-depth, output-adaptation)",
+    "skill": "output-adaptation",
     "type": "single",
     "stem": {
       "en": "SCENARIO: Brightholm Credit Union's three-person communications team uses Claude to draft a monthly newsletter for its 60,000 members, covering savings rates, fraud warnings and branch news. Every rate in the newsletter must match the rate sheet the finance team publishes on the first of the month. The compliance officer approves each issue before it is sent. Member account details and complaint letters may not be pasted into any AI tool. The newsletter must read easily for a general audience, and it goes out on the fifth of each month.\n\nQUESTION: The team wants a table in this month's savings story showing the interest a member would earn in one year on balances of $1,000, $5,000 and $20,000 in each of four accounts. A writer asked in chat, and Claude replied with a neat table of twelve amounts in dollars. Which approach should the team use for the final table?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Nhóm truyền thông ba người của Brightholm Credit Union dùng Claude soạn bản tin hằng tháng cho 60.000 thành viên, gồm lãi suất tiết kiệm, cảnh báo lừa đảo và tin chi nhánh. Mọi lãi suất trong bản tin phải khớp với bảng lãi suất mà phòng tài chính công bố ngày mùng 1 hằng tháng. Cán bộ tuân thủ (compliance officer) duyệt từng số trước khi gửi. Không được dán thông tin tài khoản thành viên và thư khiếu nại vào bất kỳ công cụ AI nào. Bản tin phải dễ đọc với độc giả phổ thông và được gửi vào ngày mùng 5 hằng tháng.\n\nCÂU HỎI: Nhóm muốn bài tiết kiệm tháng này có một bảng cho biết tiền lãi một thành viên nhận được sau một năm với số dư 1.000, 5.000 và 20.000 USD ở mỗi loại trong bốn loại tài khoản. Một người viết hỏi trong chat, và Claude trả lời bằng một bảng gọn gàng gồm mười hai số tiền. Nhóm nên làm bảng cuối cùng theo cách nào?"
     },
     "options": [
       {
         "key": "A",
         "en": "Upload the newsletter draft and have Claude calculate all twelve figures with code-executed analysis from the rates in its story, then lay them out as a short table.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải bản nháp bản tin lên và để Claude tính cả mười hai con số bằng code execution từ lãi suất trong bài viết, rồi trình bày thành một bảng ngắn.",
+        "why": "Sai. Dùng đúng tính năng nhưng lấy lãi suất từ bản nháp, một bản chép chứ không phải nguồn; nếu bản nháp gõ sai một mức, code sẽ tính ra số tiền sai rất chính xác."
       },
       {
         "key": "B",
         "en": "Upload the finance team's current rate sheet and have Claude calculate all twelve figures with code-executed analysis, then lay them out as a short table.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải bảng lãi suất hiện hành của phòng tài chính lên và để Claude tính cả mười hai con số bằng code execution, rồi trình bày thành một bảng ngắn.",
+        "why": "Đúng. Số tiền 60.000 thành viên sẽ đọc phải chính xác, và code execution tính từ tệp tải lên chứ không viết một con số chỉ trông hợp lý; dùng bảng của phòng tài chính là bắt đầu từ đúng nguồn."
       },
       {
         "key": "C",
         "en": "Keep the table from the chat reply, because one-year interest sums are simple and the compliance officer will review every figure before the issue is sent.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Giữ bảng trong câu trả lời chat, vì tiền lãi một năm là phép tính đơn giản và cán bộ tuân thủ sẽ xem từng con số trước khi gửi bản tin.",
+        "why": "Sai. Bảng viết trong câu trả lời chat không được tính từ bảng lãi suất, nên có thể sai nhỏ mà vẫn trông gọn; cán bộ tuân thủ duyệt chứ không tính lại mười hai phép tính."
       },
       {
         "key": "D",
         "en": "Replace the table with a sentence saying that larger balances earn more interest, so that the issue contains no calculated figure that could be wrong.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thay bảng bằng một câu nói số dư lớn hơn thì được nhiều lãi hơn, để bản tin không có con số tính toán nào có thể sai.",
+        "why": "Sai. Tránh rủi ro bằng cách bỏ đúng phần hữu ích nhất cho thành viên; rủi ro quản được bằng cách tính từ bảng lãi suất, và câu chung chung không giúp so sánh bốn tài khoản."
       }
     ],
     "answer": [
@@ -1120,14 +1174,17 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "Claude replied with a neat table of twelve amounts in dollars",
+        "option": "Upload the finance team's current rate sheet"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số phải chính xác, có tệp nguồn\" thì chọn \"code execution trên chính tệp nguồn\", không dùng số Claude viết trong chat, không tính từ bản chép.",
+    "asks": "Cách làm bảng số tiền chính xác cho bản tin: tính bằng gì và từ nguồn nào.",
+    "lessonRef": "features/code-execution-and-files",
+    "trapTags": [
+      "partial-fix",
+      "wrong-feature"
+    ],
     "sources": [
       {
         "title": "Create and edit files with Claude",
@@ -1155,36 +1212,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "task-decomposition",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep is building a large proposal over several days. On Monday she and Claude agreed on a product list, and she checked it against the customer's budget. That chat had become long, so on Wednesday she opened a new chat in the Project and asked for the pricing section. Claude priced different products. Which action should the rep take next?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Một nhân viên bán hàng soạn một đề xuất lớn trong nhiều ngày. Thứ Hai, chị và Claude đã chốt danh sách sản phẩm, và chị đã đối chiếu nó với ngân sách của khách. Chat đó đã dài, nên thứ Tư chị mở một chat mới trong Project và xin phần báo giá. Claude báo giá các sản phẩm khác. Bước tiếp theo chị nên làm gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Write the customer's name and the confirmed product list into the Project description, so that each new chat in the Project starts from them.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Ghi tên khách hàng và danh sách sản phẩm đã chốt vào phần mô tả của Project, để mỗi chat mới trong Project bắt đầu từ các thông tin đó.",
+        "why": "Sai. Claude không đọc được tên hay mô tả của Project, nên chữ ghi ở đó không bao giờ tới chat; chỉ instructions và knowledge file được dùng, chat báo giá vẫn thiếu danh sách."
       },
       {
         "key": "B",
         "en": "Upload a short written summary of the confirmed product list and budget to the Project knowledge, then ask for the pricing section again.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải một bản tóm tắt ngắn về danh sách sản phẩm đã chốt và ngân sách lên Project knowledge, rồi xin lại phần báo giá.",
+        "why": "Sai. Chat mới sẽ thấy danh sách, hợp với Project một người dùng; nhưng Project này có 12 người dùng chung cho khách khác nhau, knowledge dùng ở mọi chat nên số liệu một khách lẫn sang đề xuất khác."
       },
       {
         "key": "C",
         "en": "Paste a short written summary of the confirmed product list and budget at the start of Wednesday's chat, then ask for the pricing section.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Dán một bản tóm tắt ngắn về danh sách sản phẩm đã chốt và ngân sách vào đầu chat thứ Tư, rồi xin phần báo giá.",
+        "why": "Đúng. Chat mới trong Project không tự nhận những gì chat trước đã chốt; dán bản tóm tắt đưa danh sách đã kiểm vào giai đoạn báo giá và giữ thông tin khách này khỏi tài liệu dùng chung."
       },
       {
         "key": "D",
         "en": "Describe the customer's office size and budget in more detail in Wednesday's chat, so that Claude selects the same products again for the pricing section.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Mô tả quy mô văn phòng và ngân sách của khách chi tiết hơn trong chat thứ Tư, để Claude chọn lại đúng các sản phẩm đó cho phần báo giá.",
+        "why": "Sai. Việc này bắt Claude làm lại bước chọn sản phẩm, không gì bảo đảm ra cùng danh sách; danh sách mới cũng chưa được đối chiếu với ngân sách như hôm thứ Hai."
       }
     ],
     "answer": [
@@ -1192,14 +1249,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "she opened a new chat in the Project",
+        "option": "at the start of Wednesday's chat"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"sang chat mới thì mất kết quả đã chốt\" thì chọn \"dán bản tóm tắt kết quả đã kiểm vào chat mới\"; Project dùng chung thì không đưa thông tin một khách vào knowledge.",
+    "asks": "Cách mang kết quả đã kiểm của giai đoạn trước sang chat mới trong một Project dùng chung.",
+    "lessonRef": "models-context/long-conversations",
+    "trapTags": [
+      "scope-leak",
+      "wrong-feature",
+      "plausible-but-unrelated"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",
@@ -1227,36 +1288,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-diagnosis",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep asked the Project for a proposal and described the customer only as \"a mid-size office.\" The draft follows the standard section order and the tone is right, but the product section and totals are sized for about 60 people. The customer has 25 staff. Which next step is most likely to produce a usable proposal?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Một nhân viên bán hàng nhờ Project soạn đề xuất và chỉ mô tả khách là \"a mid-size office\" (một văn phòng cỡ vừa). Bản nháp theo đúng thứ tự mục chuẩn và giọng văn đúng, nhưng phần sản phẩm và tổng tiền được tính cho khoảng 60 người. Khách có 25 nhân viên. Bước tiếp theo nào dễ cho ra một đề xuất dùng được nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Retry the same request several times, and choose the draft whose product section and totals are closest to what a 25-person office needs.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Gửi lại đúng yêu cầu đó vài lần, rồi chọn bản nháp có phần sản phẩm và tổng tiền gần nhất với nhu cầu của một văn phòng 25 người.",
+        "why": "Sai. Mỗi lần gửi cùng câu chữ, Claude vẫn chỉ có \"văn phòng cỡ vừa\" và vẫn phải đoán quy mô; không gì trong yêu cầu hướng nó tới con số 25 người."
       },
       {
         "key": "B",
         "en": "Tell Claude the customer has 25 staff, and ask it to redo the product section and totals for that headcount while keeping the other sections.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Cho Claude biết khách có 25 nhân viên, và nhờ làm lại phần sản phẩm và tổng tiền theo số người đó, giữ nguyên các mục còn lại.",
+        "why": "Đúng. Yêu cầu chỉ ghi \"văn phòng cỡ vừa\" nên Claude phải đoán và đoán 60 người; đưa số thật thì hết phải đoán, còn nêu rõ phần cần đổi và phần cần giữ bảo vệ thứ tự mục và giọng văn."
       },
       {
         "key": "C",
         "en": "Add a line to the Project instructions stating that proposals assume 25 staff, so the product section and totals are sized correctly from now on.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một dòng vào Project instructions rằng đề xuất giả định có 25 nhân viên, để phần sản phẩm và tổng tiền được tính đúng từ nay về sau.",
+        "why": "Sai. Project instructions áp dụng cho mọi chat trong Project dùng chung của 12 người bán cho khách cỡ khác nhau; một số người cố định sẽ làm sai đề xuất của người khác."
       },
       {
         "key": "D",
         "en": "Tell Claude the order is too large, and ask it to redo the product section and totals for a smaller office while keeping the other sections.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Nói với Claude đơn hàng quá lớn, và nhờ làm lại phần sản phẩm và tổng tiền cho một văn phòng nhỏ hơn, giữ nguyên các mục còn lại.",
+        "why": "Sai. Nêu đúng phần cần sửa và giữ phần còn lại, nhưng thay một cỡ mơ hồ bằng một cỡ mơ hồ khác; \"nhỏ hơn\" vẫn không cho biết bao nhiêu người, Claude lại phải đoán."
       }
     ],
     "answer": [
@@ -1264,14 +1325,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "The customer has 25 staff",
+        "option": "Tell Claude the customer has 25 staff"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"mô tả mơ hồ khiến Claude đoán sai một thông số\" thì chọn \"đưa con số thật, nêu phần cần làm lại và phần cần giữ\".",
+    "asks": "Câu sửa tiếp theo hiệu quả nhất khi bản nháp gần đúng nhưng sai một phần do thiếu một thông tin.",
+    "lessonRef": "prompting/iterative-refinement",
+    "trapTags": [
+      "partial-fix",
+      "wrong-scope",
+      "plausible-but-unrelated"
+    ],
     "sources": [
       {
         "title": "My prompt isn't giving me a helpful answer",
@@ -1303,36 +1368,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-construction",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep opens the Project and types \"Write a proposal for Corbin & Lyle Accountants.\" The draft uses the right tone and section order, but its product recommendations could suit any customer. The rep spoke with the firm's office manager last week and took notes. Which revision to the request is most likely to produce a usable first draft?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Một nhân viên bán hàng mở Project và gõ \"Write a proposal for Corbin & Lyle Accountants.\" Bản nháp đúng giọng văn và thứ tự mục, nhưng phần đề xuất sản phẩm hợp với bất kỳ khách nào. Tuần trước nhân viên này đã nói chuyện với quản lý văn phòng của công ty đó và có ghi chép. Cách sửa yêu cầu nào dễ cho ra bản nháp đầu tiên dùng được nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Tell Claude to write as a senior furniture consultant with long experience of accounting firms, so the recommendations reflect what such customers usually buy.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bảo Claude viết với vai một chuyên gia tư vấn nội thất cấp cao nhiều năm làm với các công ty kế toán, để phần đề xuất phản ánh những gì loại khách này thường mua.",
+        "why": "Sai. Vai trò đổi từ ngữ và góc nhìn chứ không cho Claude dữ kiện nào về công ty này; Claude vẫn phải đoán số nhân viên và ngân sách, ra một đề xuất cho công ty kế toán điển hình."
       },
       {
         "key": "B",
         "en": "Add the customer's background from its website: its industry, its founding year and its list of services, so Claude can write for an accounting firm.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm thông tin nền của khách từ website: ngành, năm thành lập và danh sách dịch vụ, để Claude viết cho đúng một công ty kế toán.",
+        "why": "Sai. Cũng thêm thông tin về khách nhưng sai loại; thông tin công khai đổi được lời giới thiệu chứ không cho biết bao nhiêu người cần nội thất hay ngân sách bao nhiêu."
       },
       {
         "key": "C",
         "en": "Paste the tone instructions and the main points of the brand style guide into the request, so Claude applies them more closely to this customer.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Dán chỉ dẫn giọng văn và các điểm chính của hướng dẫn phong cách thương hiệu vào yêu cầu, để Claude áp dụng sát hơn cho khách này.",
+        "why": "Sai. Project đã áp dụng instructions và knowledge cho mọi chat, bản nháp đã đúng giọng và thứ tự mục; lặp lại chỉ thêm độ dài, không thêm thông tin còn thiếu về khách."
       },
       {
         "key": "D",
         "en": "Add the customer's facts from the call: 45 staff on two floors and a $60,000 budget, so Claude can choose products and quantities that fit.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm dữ kiện của khách từ cuộc gọi: 45 nhân viên trên hai tầng và ngân sách 60.000 USD, để Claude chọn sản phẩm và số lượng phù hợp.",
+        "why": "Đúng. Project đã có danh mục, hướng dẫn phong cách và giọng văn nhưng không có gì về khách này; đề xuất được may đo theo quy mô và ngân sách, mà chỉ nhân viên có các dữ kiện đó."
       }
     ],
     "answer": [
@@ -1340,14 +1405,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "The rep spoke with the firm's office manager last week and took notes",
+        "option": "45 staff on two floors and a $60,000 budget"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"bản nháp chung chung, người dùng có dữ kiện về khách\" thì chọn \"đưa đúng dữ kiện mà output phụ thuộc vào (quy mô, ngân sách)\", không gán vai, không lặp lại tài liệu của Project.",
+    "asks": "Bổ sung thông tin nào vào yêu cầu để bản nháp đầu tiên được may đo cho đúng khách.",
+    "lessonRef": "prompting/audience-and-context",
+    "trapTags": [
+      "plausible-but-unrelated",
+      "partial-fix",
+      "duplicate-source"
+    ],
     "sources": [
       {
         "title": "Introduction to prompt design",
@@ -1375,36 +1444,36 @@
     },
     "cert": "CCAO-F",
     "domain": "config-knowledge",
-    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "skill": "persistent-instructions",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: Reps start every request by pasting the same three sentences: use the standard section order, keep discounts within the approved ranges, and flag any discount that needs a director's approval. Some reps forget a sentence, so proposals come out differently. The sales manager wants consistent proposals with less retyping. Which change should the manager make?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Mỗi yêu cầu, các nhân viên bán hàng đều dán cùng ba câu: dùng thứ tự mục chuẩn, giữ chiết khấu trong các khoảng đã duyệt, và đánh dấu mọi chiết khấu cần giám đốc phê duyệt. Có người quên một câu, nên đề xuất ra không đồng đều. Quản lý bán hàng muốn đề xuất nhất quán và bớt gõ lại. Quản lý nên thay đổi gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Ask each rep to save the three rules in their account-wide Instructions for Claude, so the rules apply to all their conversations.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bảo mỗi nhân viên lưu ba quy tắc vào Instructions for Claude ở cấp tài khoản của mình, để các quy tắc áp dụng cho mọi cuộc trò chuyện của họ.",
+        "why": "Sai. Chỉ dẫn cấp tài khoản thuộc về từng người, tạo ra 12 bản sao có thể lệch nhau và người mới không có; chúng còn áp dụng cho cả việc không liên quan tới đề xuất."
       },
       {
         "key": "B",
         "en": "Save the three rules as a knowledge file in the Project, so Claude can refer to them alongside the catalog and style guide.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Lưu ba quy tắc thành một knowledge file trong Project, để Claude tham khảo chúng cùng với danh mục sản phẩm và hướng dẫn phong cách.",
+        "why": "Sai. Knowledge file là tài liệu tham chiếu như danh mục; quy tắc về cách viết mọi đề xuất là chỉ dẫn áp dụng mọi lúc, đặt trong tài liệu có thể bị coi là nền và áp dụng kém nhất quán."
       },
       {
         "key": "C",
         "en": "Add the three rules to the Project instructions, and have each rep add the customer's office size and budget to those instructions.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm ba quy tắc vào Project instructions, và để mỗi nhân viên thêm quy mô văn phòng và ngân sách của khách vào chính các instructions đó.",
+        "why": "Sai. Đưa ba quy tắc vào Project instructions là đúng, nhưng thông tin khách không thuộc về đó; instructions áp dụng cho mọi chat nên ngân sách một khách sẽ ảnh hưởng đề xuất của người khác."
       },
       {
         "key": "D",
         "en": "Add the three rules to the Project instructions, and have each rep give the customer's office size and budget in each request.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm ba quy tắc vào Project instructions, và để mỗi nhân viên đưa quy mô văn phòng và ngân sách của khách trong từng yêu cầu.",
+        "why": "Đúng. Project instructions áp dụng cho mọi chat trong Project dùng chung, nên ba quy tắc có hiệu lực cho cả 12 người mà không ai phải dán; quy mô và ngân sách đổi theo từng đề xuất nên để trong yêu cầu."
       }
     ],
     "answer": [
@@ -1412,14 +1481,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "Reps start every request by pasting the same three sentences",
+        "option": "give the customer's office size and budget in each request"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"cả nhóm dán lại cùng quy tắc mỗi lần\" thì chọn \"đưa quy tắc vào Project instructions, thông tin từng khách để trong yêu cầu\".",
+    "asks": "Chia đúng phần nào vào Project instructions dùng chung và phần nào để trong từng yêu cầu.",
+    "lessonRef": "projects-skills/project-instructions",
+    "trapTags": [
+      "duplicate-source",
+      "wrong-feature",
+      "scope-leak"
+    ],
     "sources": [
       {
         "title": "Understanding Claude's personalization features",
@@ -1451,36 +1524,36 @@
     },
     "cert": "CCAO-F",
     "domain": "config-knowledge",
-    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "skill": "project-configuration",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep is preparing a proposal for a law firm with 40 staff and a budget of $85,000. She expects several rounds of revisions, so she wants Claude to keep the firm's headcount, floor plan and budget available without retyping them. Where should she put these details?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Một nhân viên bán hàng đang soạn đề xuất cho một công ty luật có 40 nhân viên và ngân sách 85.000 USD. Chị dự đoán sẽ sửa nhiều vòng, nên muốn Claude luôn có sẵn số nhân viên, sơ đồ mặt bằng và ngân sách của công ty mà không phải gõ lại. Chị nên đặt các thông tin này ở đâu?"
     },
     "options": [
       {
         "key": "A",
         "en": "Upload them to the Project knowledge in a file named after the firm, so that any chat in the Project can use them for this customer.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải chúng lên Project knowledge trong một tệp đặt theo tên công ty, để mọi chat trong Project đều dùng được chúng cho khách này.",
+        "why": "Sai. Project knowledge được dùng làm context ở mọi chat của Project mà 12 người dùng chung; tên tệp không giới hạn chat nào dùng được, nên số liệu công ty luật có thể lẫn sang đề xuất khác."
       },
       {
         "key": "B",
         "en": "Put them in the chat where she drafts this proposal and continue the revisions in that chat, because they apply to this customer only.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đưa chúng vào chat soạn đề xuất này và tiếp tục các vòng sửa trong chat đó, vì chúng chỉ áp dụng cho riêng khách này.",
+        "why": "Đúng. Các thông tin này chỉ đúng cho một đề xuất nên thuộc về yêu cầu; chat giữ những gì đã nói trước đó nên khỏi gõ lại, và chúng không bị nạp vào mọi chat (nên để ý cả memory của Project)."
       },
       {
         "key": "C",
         "en": "Package them as a custom Skill named after the firm, so that Claude loads them whenever a request in any chat mentions this customer.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đóng gói chúng thành một Skill tuỳ chỉnh đặt theo tên công ty, để Claude nạp chúng mỗi khi một yêu cầu ở bất kỳ chat nào nhắc tới khách này.",
+        "why": "Sai. Skill đóng gói một quy trình chạy lặp lại nhiều lần; dữ kiện của một đề xuất không phải quy trình, xong việc là không dùng lại, mà Skill còn dùng được ở các chat khác."
       },
       {
         "key": "D",
         "en": "Add them to the Project instructions under a heading for this firm, and remove that section once the customer has signed the final proposal.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm chúng vào Project instructions dưới một tiêu đề cho công ty này, rồi xoá phần đó khi khách đã ký đề xuất cuối cùng.",
+        "why": "Sai. Project instructions là quy tắc cho mọi chat, nên đề xuất của mọi người đều được soạn khi có số liệu công ty này; cách này còn phụ thuộc vào việc có người nhớ xoá."
       }
     ],
     "answer": [
@@ -1488,14 +1561,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "keep the firm's headcount, floor plan and budget available without retyping them",
+        "option": "continue the revisions in that chat"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"thông tin chỉ của một khách, Project dùng chung\" thì chọn \"để trong chat của đề xuất đó\", không đưa vào knowledge, instructions hay Skill.",
+    "asks": "Nơi đặt thông tin riêng của một khách khi làm việc nhiều vòng trong một Project dùng chung.",
+    "lessonRef": "projects-skills/what-are-projects",
+    "trapTags": [
+      "scope-leak",
+      "wrong-feature",
+      "overengineering"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",
@@ -1527,36 +1604,36 @@
     },
     "cert": "CCAO-F",
     "domain": "task-prompting",
-    "skill": "TODO (kỹ năng của domain task-prompting: prompt-construction, task-decomposition, prompt-diagnosis)",
+    "skill": "prompt-construction",
     "type": "single",
     "stem": {
       "en": "SCENARIO: The sales team at Pemberton Office Furniture uses a shared Claude Project to draft proposals for business customers. The Project holds the product catalog, the brand style guide and instructions on tone. The price list changes on the first of every month. Discounts must stay within the ranges that sales leadership has approved, and anything outside them needs a director's approval. Each of the 12 sales reps tailors proposals to the customer's office size and budget. Proposals must use the company's standard section order so the legal team can find the terms quickly.\n\nQUESTION: A rep attached the last three monthly price lists and four past proposals to one request, hoping that more material would help. The draft priced the desks from an older list and repeated a 15 percent discount from another customer's proposal. Which revision is most likely to produce a usable first draft?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Đội bán hàng của Pemberton Office Furniture dùng một Claude Project dùng chung để soạn đề xuất (proposal) cho khách hàng doanh nghiệp. Project chứa danh mục sản phẩm, hướng dẫn phong cách thương hiệu và chỉ dẫn về giọng văn. Bảng giá thay đổi vào ngày mùng 1 mỗi tháng. Chiết khấu phải nằm trong các khoảng mà lãnh đạo bán hàng đã duyệt, ngoài khoảng đó thì cần giám đốc phê duyệt. Mỗi người trong 12 nhân viên bán hàng điều chỉnh đề xuất theo quy mô văn phòng và ngân sách của khách. Đề xuất phải theo thứ tự mục chuẩn của công ty để nhóm pháp lý tìm nhanh các điều khoản.\n\nCÂU HỎI: Một nhân viên bán hàng đính kèm ba bảng giá của ba tháng gần nhất và bốn đề xuất cũ vào một yêu cầu, mong càng nhiều tài liệu càng tốt. Bản nháp báo giá bàn làm việc theo một bảng giá cũ và lặp lại mức chiết khấu 15% từ đề xuất của một khách khác. Cách sửa nào dễ cho ra bản nháp đầu tiên dùng được nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Remove the older price lists and the past proposals, attach only this month's list, and ask that every price come from that list.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bỏ các bảng giá cũ và đề xuất cũ, chỉ đính kèm bảng giá tháng này, và yêu cầu mọi mức giá đều lấy từ bảng đó.",
+        "why": "Đúng. Bảng giá đổi vào mùng 1 mỗi tháng nên chỉ bảng tháng này là nguồn giá hợp lệ; bỏ phần thừa lấy đi giá cũ và chiết khấu chép nhầm, còn câu yêu cầu chỉ rõ tài liệu có thẩm quyền."
       },
       {
         "key": "B",
         "en": "Keep every attachment, and open the request by asking Claude to write as a senior Pemberton sales rep who knows the current prices.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Giữ mọi tệp đính kèm, và mở đầu yêu cầu bằng việc bảo Claude viết với vai một nhân viên bán hàng lâu năm của Pemberton nắm rõ giá hiện hành.",
+        "why": "Sai. Vai trò đổi từ ngữ và góc nhìn chứ không cho thêm thông tin; nói Claude là người biết giá hiện hành không cho nó biết bảng nào trong ba bảng là bảng hiện hành."
       },
       {
         "key": "C",
         "en": "Remove every attachment, and ask Claude to leave each price blank so that the rep can enter this month's figures by hand afterward.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bỏ mọi tệp đính kèm, và nhờ Claude để trống từng mức giá để nhân viên tự điền số liệu tháng này bằng tay sau đó.",
+        "why": "Sai. Tránh được giá sai nhưng mất quá nhiều: không có giá thì Claude không thể khớp sản phẩm và số lượng với ngân sách, nhân viên phải tự làm hết phần báo giá."
       },
       {
         "key": "D",
         "en": "Keep every attachment, and add a sentence asking Claude to use the newest price list and to ignore discounts in the past proposals.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Giữ mọi tệp đính kèm, và thêm một câu nhờ Claude dùng bảng giá mới nhất và bỏ qua các mức chiết khấu trong đề xuất cũ.",
+        "why": "Sai. Giảm rủi ro nhưng không loại bỏ: giá cũ và chiết khấu của khách khác vẫn nằm trong yêu cầu, và một câu dặn giữa nhiều tài liệu dài có thể bị bỏ sót."
       }
     ],
     "answer": [
@@ -1564,14 +1641,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "hoping that more material would help",
+        "option": "attach only this month's list"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"đính kèm thật nhiều tài liệu, Claude trộn lẫn bản cũ\" thì chọn \"chỉ đưa đúng tài liệu cần và nói rõ nguồn nào có thẩm quyền\".",
+    "asks": "Cách chọn tài liệu đưa vào yêu cầu để Claude không trộn lẫn bản cũ và thông tin của khách khác.",
+    "lessonRef": "prompting/audience-and-context",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated",
+      "change-everything"
+    ],
     "sources": [
       {
         "title": "Introduction to prompt design",
@@ -1599,36 +1680,36 @@
     },
     "cert": "CCAO-F",
     "domain": "capability-selection",
-    "skill": "TODO (kỹ năng của domain capability-selection: capability-selection, model-effort, context-memory)",
+    "skill": "capability-selection",
     "type": "single",
     "stem": {
       "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: The HR director sends a coordinator a spreadsheet of last year's 850 staff survey responses, with no names or employee numbers. She wants the exact average satisfaction score for each depot, because she will quote the figures to leadership when planning this year's survey. Which approach best fits this task?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Ở Quillon Logistics, ba điều phối viên nhân sự trả lời khoảng 40 câu hỏi mỗi ngày của nhân viên mới về phúc lợi, ngày nghỉ, thiết bị và chi phí. Họ dùng một Claude Project dùng chung chứa sổ tay nhân viên và hướng dẫn phúc lợi làm knowledge file. Sổ tay được sửa đổi mỗi quý, và câu trả lời chỉ được dựa trên bản hiện hành. Không bao giờ được đưa hồ sơ cá nhân của nhân viên vào Project. Tốc độ quan trọng hơn câu chữ hoàn hảo, vì phần lớn câu trả lời chỉ vài câu. Các điều phối viên cũng dùng Claude cho việc khác không liên quan, như lên kế hoạch khảo sát nhân viên hằng năm.\n\nCÂU HỎI: Giám đốc nhân sự gửi một điều phối viên bảng tính 850 câu trả lời khảo sát nhân viên năm ngoái, không có tên hay mã nhân viên. Chị muốn điểm hài lòng trung bình chính xác của từng kho (depot), vì sẽ trích các con số này với ban lãnh đạo khi lên kế hoạch khảo sát năm nay. Cách nào hợp nhất với việc này?"
     },
     "options": [
       {
         "key": "A",
         "en": "Create a custom survey analysis Skill in claude.ai before starting, so each depot's average is produced by the same steps every year.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tạo một Skill phân tích khảo sát tuỳ chỉnh trong claude.ai trước khi bắt đầu, để điểm trung bình từng kho được tính theo cùng các bước mỗi năm.",
+        "why": "Sai. Skill đóng gói quy trình cố định cho việc lặp lại thường xuyên; việc này mỗi năm một lần nên dựng Skill trước chỉ thêm việc, và thứ làm con số chính xác là code execution."
       },
       {
         "key": "B",
         "en": "Upload the spreadsheet to a new chat outside the HR policy Project and use code-executed analysis, so each depot's average is calculated from the rows.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải bảng tính lên một chat mới ngoài Project chính sách nhân sự và dùng code execution, để điểm trung bình từng kho được tính từ các dòng dữ liệu.",
+        "why": "Đúng. Code execution chạy phép tính thật trên tệp nên con số được tính chứ không ước đoán, cần vì sẽ trích với lãnh đạo; làm ngoài Project giữ dữ liệu khảo sát khỏi tài liệu chính sách dùng chung."
       },
       {
         "key": "C",
         "en": "Upload the spreadsheet to a new chat with the research feature turned on, so each depot's average comes back with a citation the director can check.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Tải bảng tính lên một chat mới có bật tính năng Research, để điểm trung bình từng kho trả về kèm trích dẫn mà giám đốc có thể kiểm tra.",
+        "why": "Sai. Research chạy nhiều lượt tìm trên web và nguồn kết nối rồi báo cáo kèm trích dẫn; đây là phép tính trên một tệp nội bộ, và trích dẫn không chứng minh trung bình được tính đúng."
       },
       {
         "key": "D",
         "en": "Add the spreadsheet to the HR policy Project as a knowledge file and use code-executed analysis, so each depot's average is calculated from the rows.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm bảng tính vào Project chính sách nhân sự dưới dạng knowledge file và dùng code execution, để điểm trung bình từng kho được tính từ các dòng dữ liệu.",
+        "why": "Sai. Cách tính đúng nhưng sai chỗ: Project dùng chung để trả lời câu hỏi chính sách, còn khảo sát là việc không liên quan; tệp này sẽ thêm nhiễu vào mọi cuộc trò chuyện chính sách."
       }
     ],
     "answer": [
@@ -1636,14 +1717,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "She wants the exact average satisfaction score for each depot",
+        "option": "outside the HR policy Project and use code-executed analysis"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"con số chính xác từ bảng tính, việc không liên quan tới Project\" thì chọn \"code execution trong chat mới ngoài Project\".",
+    "asks": "Chọn tính năng và nơi làm việc cho một phép tính chính xác trên bảng tính, tách khỏi Project dùng chung.",
+    "lessonRef": "features/code-execution-and-files",
+    "trapTags": [
+      "wrong-feature",
+      "overengineering",
+      "scope-leak"
+    ],
     "sources": [
       {
         "title": "Create and edit files with Claude",
@@ -1679,36 +1764,36 @@
     },
     "cert": "CCAO-F",
     "domain": "config-knowledge",
-    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "skill": "config-lifecycle",
     "type": "single",
     "stem": {
       "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: A coordinator added the new quarter's handbook to the Project last week and left the previous handbook in place, in case someone asks how a rule changed. Since then, some answers about expense limits have given the old figure. Which action should the coordinators take?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Ở Quillon Logistics, ba điều phối viên nhân sự trả lời khoảng 40 câu hỏi mỗi ngày của nhân viên mới về phúc lợi, ngày nghỉ, thiết bị và chi phí. Họ dùng một Claude Project dùng chung chứa sổ tay nhân viên và hướng dẫn phúc lợi làm knowledge file. Sổ tay được sửa đổi mỗi quý, và câu trả lời chỉ được dựa trên bản hiện hành. Không bao giờ được đưa hồ sơ cá nhân của nhân viên vào Project. Tốc độ quan trọng hơn câu chữ hoàn hảo, vì phần lớn câu trả lời chỉ vài câu. Các điều phối viên cũng dùng Claude cho việc khác không liên quan, như lên kế hoạch khảo sát nhân viên hằng năm.\n\nCÂU HỎI: Tuần trước một điều phối viên thêm sổ tay quý mới vào Project và giữ lại sổ tay cũ, phòng khi có người hỏi một quy định đã đổi thế nào. Từ đó, một số câu trả lời về hạn mức chi phí lại đưa con số cũ. Các điều phối viên nên làm gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Connect the HR team's full Google Drive folder, so that Claude always reads the latest handbook without anyone uploading a new file each quarter.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Kết nối toàn bộ thư mục Google Drive của nhóm nhân sự, để Claude luôn đọc sổ tay mới nhất mà không ai phải tải tệp mới lên mỗi quý.",
+        "why": "Sai. Không gỡ được sổ tay cũ đang nằm trong Project knowledge nên con số cũ vẫn có thể xuất hiện; cả thư mục còn cho Claude truy cập quá nhiều, có thể gồm hồ sơ cá nhân."
       },
       {
         "key": "B",
         "en": "Move the previous handbook out of the Project to the team's archive folder, so that the current version is the only handbook Claude can draw on.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Chuyển sổ tay cũ ra khỏi Project sang thư mục lưu trữ của nhóm, để bản hiện hành là sổ tay duy nhất Claude có thể dựa vào.",
+        "why": "Đúng. Câu trả lời chỉ được dựa trên sổ tay hiện hành, mà Claude dùng được mọi tệp trong Project knowledge; chuyển bản cũ ra thì hết con số cũ để trích, khi cần so vẫn mở được ở thư mục lưu trữ."
       },
       {
         "key": "C",
         "en": "Rename the previous handbook in the Project knowledge as an archive copy, so that Claude can tell which version is current when answering.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Đổi tên sổ tay cũ trong Project knowledge thành bản lưu trữ, để Claude phân biệt được đâu là bản hiện hành khi trả lời.",
+        "why": "Sai. Tên tệp rõ ràng giúp Claude phân biệt tài liệu nên có giảm rủi ro, nhưng con số cũ vẫn nằm trong Project knowledge và vẫn có thể lọt vào câu trả lời."
       },
       {
         "key": "D",
         "en": "Add a Project instruction that tells Claude to use the newest handbook whenever the two versions give different figures for the same rule.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một Project instruction bảo Claude dùng sổ tay mới nhất mỗi khi hai phiên bản đưa ra con số khác nhau cho cùng một quy định.",
+        "why": "Sai. Thứ thay đổi là knowledge chứ không phải instructions; quy tắc này chỉ giúp khi Claude nhận ra hai tệp mâu thuẫn, và bản cũ vẫn có mặt trong mọi chat."
       }
     ],
     "answer": [
@@ -1716,14 +1801,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "left the previous handbook in place",
+        "option": "Move the previous handbook out of the Project"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"knowledge có cả bản cũ lẫn bản mới, câu trả lời lẫn số cũ\" thì chọn \"chuyển bản cũ ra khỏi Project, chỉ giữ một bản có thẩm quyền\".",
+    "asks": "Cách khắc phục khi Project knowledge chứa cả bản cũ lẫn bản mới của cùng một tài liệu.",
+    "lessonRef": "projects-skills/config-lifecycle",
+    "trapTags": [
+      "partial-fix",
+      "wrong-layer",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",
@@ -1755,36 +1844,36 @@
     },
     "cert": "CCAO-F",
     "domain": "config-knowledge",
-    "skill": "TODO (kỹ năng của domain config-knowledge: project-configuration, connector-knowledge, persistent-instructions, config-lifecycle)",
+    "skill": "persistent-instructions",
     "type": "single",
     "stem": {
       "en": "SCENARIO: At Quillon Logistics, three HR coordinators answer about 40 questions a day from new hires about benefits, holidays, equipment and expenses. They use a shared Claude Project that holds the employee handbook and the benefits guide as knowledge files. The handbook is revised every quarter, and answers must reflect only the current version. Employees' personal records must never be added to the Project. Speed matters more than perfect wording, because most answers are a few sentences. The coordinators also use Claude for unrelated work, such as planning the annual staff survey.\n\nQUESTION: The Project instructions say only to answer from the handbook and the benefits guide. Two coordinators asked whether Quillon pays for home internet, which neither file mentions. One reply described what employers usually do, and the other said the files did not cover it. Which change should the coordinators make?",
-      "vi": "TODO"
+      "vi": "TÌNH HUỐNG: Ở Quillon Logistics, ba điều phối viên nhân sự trả lời khoảng 40 câu hỏi mỗi ngày của nhân viên mới về phúc lợi, ngày nghỉ, thiết bị và chi phí. Họ dùng một Claude Project dùng chung chứa sổ tay nhân viên và hướng dẫn phúc lợi làm knowledge file. Sổ tay được sửa đổi mỗi quý, và câu trả lời chỉ được dựa trên bản hiện hành. Không bao giờ được đưa hồ sơ cá nhân của nhân viên vào Project. Tốc độ quan trọng hơn câu chữ hoàn hảo, vì phần lớn câu trả lời chỉ vài câu. Các điều phối viên cũng dùng Claude cho việc khác không liên quan, như lên kế hoạch khảo sát nhân viên hằng năm.\n\nCÂU HỎI: Project instructions chỉ nói trả lời dựa trên sổ tay và hướng dẫn phúc lợi. Hai điều phối viên hỏi Quillon có chi trả internet tại nhà không, điều mà cả hai tệp đều không nhắc tới. Một câu trả lời mô tả các công ty thường làm gì, câu kia nói các tệp không đề cập. Các điều phối viên nên thay đổi gì?"
     },
     "options": [
       {
         "key": "A",
         "en": "Ask each coordinator to end every request with a sentence telling Claude not to guess, so the reminder is in view each time a question arrives.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Bảo mỗi điều phối viên kết thúc mọi yêu cầu bằng một câu dặn Claude không được đoán, để lời nhắc luôn hiện ra mỗi khi có câu hỏi.",
+        "why": "Sai. Lời nhắc gõ vào từng yêu cầu giúp được lần đó, nhưng phụ thuộc vào ba người nhớ khoảng 40 lần mỗi ngày; quy tắc cho mọi câu trả lời nên nằm trong Project instructions."
       },
       {
         "key": "B",
         "en": "Add a Project instruction that when neither knowledge file covers a question, Claude states that the files do not cover it, so the coordinator can follow up.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một Project instruction rằng khi không knowledge file nào đề cập một câu hỏi, Claude nói rõ các tệp không đề cập, để điều phối viên xử lý tiếp.",
+        "why": "Đúng. Nêu đích danh trường hợp bỏ trống trong instructions áp dụng cho mọi chat, nên cả ba người nhận cùng hành vi; lại khớp quy định chỉ dựa trên sổ tay hiện hành, không thêm thông tin bên ngoài."
       },
       {
         "key": "C",
         "en": "Add a Project instruction that when neither knowledge file covers a question, Claude answers from common employer practice and labels the reply as general guidance.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một Project instruction rằng khi không knowledge file nào đề cập một câu hỏi, Claude trả lời theo thông lệ chung của các công ty và ghi nhãn là hướng dẫn chung.",
+        "why": "Sai. Câu trả lời sẽ nhất quán nhưng sai hành vi: phải dựa trên sổ tay hiện hành, thông lệ của công ty khác không phải chính sách của Quillon, và nhãn dễ bị cắt khi rút gọn."
       },
       {
         "key": "D",
         "en": "Add a Project instruction telling Claude to be careful and accurate in every reply, so answers on topics outside the files become more reliable for everyone.",
-        "vi": "TODO",
-        "why": "TODO"
+        "vi": "Thêm một Project instruction bảo Claude cẩn thận và chính xác trong mọi câu trả lời, để câu trả lời về các chủ đề ngoài tệp đáng tin hơn với mọi người.",
+        "why": "Sai. Quy tắc quá chung để kiểm và không nói Claude phải làm gì khi các tệp không đề cập; Claude vẫn cẩn thận mà chọn hành vi nào cũng được, nên cả hai kiểu trả lời tiếp tục xuất hiện."
       }
     ],
     "answer": [
@@ -1792,14 +1881,18 @@
     ],
     "keywords": [
       {
-        "stem": "TODO cụm trong đề",
-        "option": "TODO cụm trong đáp án đúng"
+        "stem": "which neither file mentions",
+        "option": "Claude states that the files do not cover it"
       }
     ],
-    "tip": "TODO",
-    "asks": "TODO",
-    "lessonRef": "TODO",
-    "trapTags": [],
+    "tip": "Đề có \"instructions bỏ trống một trường hợp, câu trả lời mỗi lần mỗi khác\" thì chọn \"thêm instruction nêu đích danh trường hợp đó và một hành vi cụ thể\".",
+    "asks": "Cách sửa Project instructions khi một trường hợp chưa được đề cập khiến câu trả lời không nhất quán.",
+    "lessonRef": "projects-skills/project-instructions",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated",
+      "misread-constraint"
+    ],
     "sources": [
       {
         "title": "How can I create and manage projects?",

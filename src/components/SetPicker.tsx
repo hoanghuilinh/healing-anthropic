@@ -37,7 +37,7 @@ export function useQuestionSet(cert?: CertCode) {
 
 /**
  * Ô chọn bộ đề kèm số câu; bộ chưa có câu nào hiện `emptyLabel` và không chọn được.
- * Dưới các bộ đề là nhóm bộ đề con của Bộ đề chính theo đề gốc (Maarek 1, Kane 1...).
+ * Dưới các bộ đề là nhóm bộ đề con theo đề gốc (CCAO-F: Maarek 1–6, Kane 1–3 trên Udemy).
  * `questions` là tập để đếm: ngân hàng câu (Luyện tập, Thi thử, Thống kê) hoặc các câu trong hàng ôn (Ôn câu sai).
  */
 export function SetPicker({
@@ -82,7 +82,7 @@ export function SetPicker({
           <>
             <SelectSeparator />
             <SelectGroup>
-              <SelectLabel>Bộ đề chính theo đề gốc</SelectLabel>
+              <SelectLabel>Theo đề gốc</SelectLabel>
               {examSets.map((s) => {
                 const n = filterBySet(questions, s.id).length;
                 return (

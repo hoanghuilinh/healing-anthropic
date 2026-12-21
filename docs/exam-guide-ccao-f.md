@@ -69,7 +69,7 @@ Phân loại này vẫn là của app (exam guide không gắn câu nào vào do
 
 Chưa khớp hoàn toàn với đề thật:
 
-- Bộ câu có 86 câu sắp xếp thứ tự (đáp án dạng "2, 4, 1, 5, 3"). Exam guide v1.1 chỉ nói "scenario-based multiple-choice", không nhắc dạng sắp xếp. Vẫn giữ để luyện, nhưng Đề đầy đủ và chế độ "Như thi thật" của Thi thử bỏ các câu này.
+- Bộ Udemy có 46 câu sắp xếp thứ tự (đáp án dạng "2, 4, 1, 5, 3"), đều ở các đề Maarek (7–8 câu mỗi đề). Exam guide v1.1 chỉ nói "scenario-based multiple-choice", không nhắc dạng sắp xếp. Vẫn giữ để luyện. Chế độ "Như thi thật" luôn bỏ các câu này; Đề đầy đủ theo tỷ lệ domain (bộ đề "Tất cả" hoặc "Bộ đề chính") cũng bỏ; Đề đầy đủ của một đề gốc (Maarek 1, Kane 2...) làm đúng các câu của đề đó, kể cả câu sắp xếp.
 
 ## Gắn kỹ năng cho câu hỏi và bài học (2026-12-06)
 

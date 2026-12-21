@@ -9,6 +9,7 @@
  * - practice:pos (vị trí Luyện tập theo bộ lọc): mỗi bộ lọc lấy vị trí có `at` mới hơn.
  * - review:init: đã dựng ở một máy là đủ.
  * - Còn lại (cài đặt, bài thi đang làm dở): lấy bản sửa sau cùng (theo thời điểm sửa của khoá).
+ * Sau khi gộp, bỏ tiến độ của bộ CCAO-F cũ (pruneRetired).
  */
 
 export interface Snapshot {
@@ -64,14 +65,46 @@ function mergeValue(key: string, a: unknown, b: unknown, ma: number, mb: number)
   return mb > ma ? b : a;
 }
 
-/** Gộp hai bản; `a` là bản trên máy (được ưu tiên khi hoà). */
+/**
+ * Id câu CCAO-F của bộ cũ (team 3 chữ số, "ai", sưu tầm "x"), bỏ khi chuyển sang bộ Udemy ngày 2026-12-21.
+ * Bộ mới dùng id 4 chữ số "ccao-f-0001…0630", không trùng các id này.
+ */
+export const RETIRED_QID = /^ccao-f-(\d{3}|ai-\d+|x-\d+)$/;
+/** Lần thi thử CCAO-F trước lúc chuyển sang bộ Udemy (bản ghi lịch sử thi không lưu id câu nên lọc theo thời điểm). */
+export const CCAO_F_UDEMY_SINCE = Date.parse("2026-12-21T05:30:00Z");
+
+/**
+ * Bỏ tiến độ học của bộ CCAO-F cũ khỏi giá trị của một khoá; trả `undefined` nếu khoá không cần đổi.
+ * Dùng khi gộp với bản trên Supabase (để dữ liệu cũ trên máy khác không quay lại) và khi chuyển dữ liệu trên máy (kv.ts).
+ */
+export function pruneRetired(key: string, value: unknown): unknown {
+  const retired = (id: unknown) => typeof id === "string" && RETIRED_QID.test(id);
+  if (key === "attempts" && Array.isArray(value)) {
+    const next = value.filter((x) => !(isObj(x) && retired(x.qid)));
+    return next.length === value.length ? undefined : next;
+  }
+  if (key === "exam:history" && Array.isArray(value)) {
+    const next = value.filter((x) => !(isObj(x) && x.cert === "CCAO-F" && (Number(x.at) || 0) < CCAO_F_UDEMY_SINCE));
+    return next.length === value.length ? undefined : next;
+  }
+  if ((key === "review" || key === "practice:pos") && isObj(value)) {
+    const entries = Object.entries(value).filter(([k, v]) => !retired(k) && !(isObj(v) && (retired(v.qid) || retired(v.id))));
+    return entries.length === Object.keys(value).length ? undefined : Object.fromEntries(entries);
+  }
+  if (key.startsWith("exam:session:") && isObj(value) && Array.isArray(value.ids) && value.ids.some(retired)) return null;
+  return undefined;
+}
+
+/** Gộp hai bản; `a` là bản trên máy (được ưu tiên khi hoà). Tiến độ của bộ CCAO-F cũ bị bỏ (pruneRetired). */
 export function mergeSnapshots(a: Snapshot, b: Snapshot): Snapshot {
   const keys: Rec = {};
   const mtimes: Record<string, number> = {};
   for (const key of new Set([...Object.keys(a.keys), ...Object.keys(b.keys)])) {
     const ma = a.mtimes[key] ?? 0;
     const mb = b.mtimes[key] ?? 0;
-    keys[key] = mergeValue(key, a.keys[key], b.keys[key], ma, mb) ?? null;
+    const merged = mergeValue(key, a.keys[key], b.keys[key], ma, mb) ?? null;
+    const pruned = pruneRetired(key, merged);
+    keys[key] = pruned === undefined ? merged : pruned;
     if (ma || mb) mtimes[key] = Math.max(ma, mb);
   }
   return { v: 1, keys, mtimes };

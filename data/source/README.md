@@ -49,7 +49,7 @@ Danh sách câu của 13 đề CCAO-F trên NxSkillUp (trang Thi thử, nguồn 
 | Practice Exam 4–6, Frank Kane (Udemy) | `ccao-f-udemy-frank-kane-04` … `-06` | 70 mỗi đề |
 | Practice Exam 01, Matthew Purcell (LinkedIn) | `claude-ccao-f-practice-01` | 60 |
 
-So khớp với `ccao-f-810.json` bằng `node scripts/nxskillup/match-exams.mjs`: ghi `src/data/examSets.json` (các bộ đề con Maarek 1 … Purcell 1 trong app) và báo cáo `docs/nxskillup-match.md`. Kết quả 2026-12-16: 599/810 câu thuộc một đề (không câu nào ở hai đề); câu 61–70 của các đề Maarek và cả ba đề Kane 4–6 không có trong bộ 810; 211 câu của bộ 810 không thuộc đề nào hiện có trên NxSkillUp. 60 câu Purcell cũng nằm trong bộ 810 (trước đây ghi là bộ 810 chỉ gồm đề Maarek và Kane).
+So khớp với `ccao-f-810.json` bằng `node scripts/nxskillup/match-exams.mjs`: ghi `nxskillup-exam-sets.json` (trước 2026-12-21 là `src/data/examSets.json`, các bộ đề con Maarek 1 … Purcell 1 của app cũ; nay app dùng đề Udemy) và báo cáo `docs/nxskillup-match.md`. Kết quả 2026-12-16: 599/810 câu thuộc một đề (không câu nào ở hai đề); câu 61–70 của các đề Maarek và cả ba đề Kane 4–6 không có trong bộ 810; 211 câu của bộ 810 không thuộc đề nào hiện có trên NxSkillUp. 60 câu Purcell cũng nằm trong bộ 810 (trước đây ghi là bộ 810 chỉ gồm đề Maarek và Kane).
 
 ## `ccdv-f-nxskillup.json` (và các chứng chỉ khác sau này)
 

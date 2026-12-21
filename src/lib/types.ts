@@ -9,17 +9,15 @@
 export type CertCode = "CCAO-F" | "CCDV-F" | "CCDV-P" | "CCAR-F" | "CCAR-P";
 
 /** Mã bộ đề, khai báo trong src/data/questionSets.ts. */
-export type QuestionSetId = "core" | "claude" | "extra";
+export type QuestionSetId = "core";
 
 /**
- * Bộ đề con của Bộ đề chính, theo đề gốc trên NxSkillUp (src/data/examSets.json,
- * tạo bằng scripts/nxskillup/match-exams.mjs). Một câu có thể thuộc nhiều bộ đề con.
+ * Bộ đề con của Bộ đề chính theo đề gốc (CCAO-F: các đề Udemy, src/data/examSets.json,
+ * tạo bằng `npm run udemy:exam-sets-ccao-f`). Mỗi câu thuộc đúng một bộ đề con.
  */
 export type ExamSetId =
   | "maarek-1" | "maarek-2" | "maarek-3" | "maarek-4" | "maarek-5" | "maarek-6"
-  | "kane-1" | "kane-2" | "kane-3" | "kane-4" | "kane-5" | "kane-6"
-  | "purcell-1"
-  | "old";
+  | "kane-1" | "kane-2" | "kane-3";
 
 /** Giá trị bộ lọc bộ đề: một bộ đề, một bộ đề con hoặc tất cả. */
 export type QuestionSetFilter = QuestionSetId | ExamSetId | "all";
@@ -50,22 +48,19 @@ export interface KeywordPair {
 export interface Question {
   /**
    * Duy nhất trong toàn bộ dữ liệu (xem docs/NUMBERING.md):
-   * - Câu của team: "<cert>-<số gốc>", CCAO-F 3 chữ số ("ccao-f-001" … "ccao-f-810", câu thêm sau từ "ccao-f-811"),
-   *   chứng chỉ khác 4 chữ số ("ccdv-f-0001" … "ccdv-f-1128").
-   * - Câu Claude tự viết: "<cert>-ai-<3 chữ số>", ví dụ "ccao-f-ai-001".
+   * "<cert>-<số gốc 4 chữ số>": CCAO-F bộ Udemy "ccao-f-0001" … "ccao-f-0630",
+   * chứng chỉ khác theo Bộ đề chính ("ccdv-f-0001" … "ccdv-f-1128").
+   * Id bộ CCAO-F cũ ("ccao-f-001…810", "ccao-f-ai-…", "ccao-f-x-…") đã bỏ, không dùng lại.
    */
   id: string;
-  /**
-   * Nguồn câu hỏi: "team" (bộ câu của team, giữ số gốc), "ai" (Claude tự viết)
-   * hoặc "extra" (bộ đề sưu tầm thêm, giữ số gốc trong bộ, id dạng "ccao-f-x-001").
-   */
-  source: "team" | "ai" | "extra";
-  /** Bộ đề (xem src/data/questionSets.ts). Bỏ trống: "team" → core, "ai" → claude. */
+  /** Nguồn câu hỏi: "team" (câu sưu tầm từ bộ đề luyện thi, giữ số gốc). Giá trị "ai", "extra" của bộ CCAO-F cũ đã bỏ. */
+  source: "team";
+  /** Bộ đề (xem src/data/questionSets.ts). Bỏ trống: core. */
   set?: QuestionSetId;
-  /** Câu team và câu sưu tầm: thông tin bản gốc. */
+  /** Thông tin bản gốc. */
   original?: {
     /**
-     * Số thứ tự gốc (CCAO-F bộ cũ 1–810; CCAO-F bộ Udemy 1–630 theo data/source/ccao-f-udemy.json;
+     * Số thứ tự gốc (CCAO-F bộ Udemy 1–630 theo data/source/ccao-f-udemy.json;
      * chứng chỉ khác: n trong data/source/<mã>-nxskillup.json).
      */
     n: number;

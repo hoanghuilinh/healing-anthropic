@@ -1,7 +1,7 @@
 // Cập nhật docs/ENRICHMENT-PROGRESS.md: câu team nào đã làm giàu, câu nào chưa, theo từng chứng chỉ.
 //   npm run enrich:progress
-// CCAO-F đứng đầu (810 câu của data/source/ccao-f-810.json); sau đó là mỗi chứng chỉ có dữ liệu gốc
-// data/source/<mã>-nxskillup.json (tổng số câu lấy từ file gốc).
+// CCAO-F: bộ Udemy (630 câu của data/source/ccao-f-udemy.json, câu ở src/data/questions/ccao-f/udemy/);
+// chứng chỉ khác: dữ liệu gốc data/source/<mã>-nxskillup.json, câu ở <mã>/team/ (tổng số câu lấy từ file gốc).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CERTS } from "../../src/data/certs.ts";
@@ -9,7 +9,7 @@ import { CERTS } from "../../src/data/certs.ts";
 const root = join(import.meta.dirname, "..", "..");
 
 function sourceTotal(slug: string): { file: string; total: number } | null {
-  const file = slug === "ccao-f" ? "ccao-f-810.json" : `${slug}-nxskillup.json`;
+  const file = slug === "ccao-f" ? "ccao-f-udemy.json" : `${slug}-nxskillup.json`;
   const path = join(root, "data", "source", file);
   if (!existsSync(path)) return null;
   const raw = JSON.parse(readFileSync(path, "utf8"));
@@ -18,7 +18,7 @@ function sourceTotal(slug: string): { file: string; total: number } | null {
 }
 
 function section(code: string, slug: string, TOTAL: number): { md: string; summary: string } {
-  const teamDir = join(root, "src", "data", "questions", slug, "team");
+  const teamDir = join(root, "src", "data", "questions", slug, slug === "ccao-f" ? "udemy" : "team");
   const done = new Map<number, { file: string; domain: string; type: string }>();
   if (existsSync(teamDir)) {
     for (const f of readdirSync(teamDir).filter((f) => f.endsWith(".json"))) {
@@ -74,19 +74,15 @@ for (const c of CERTS) {
   summaries.push(summary);
   list.push({ code: c.code, slug, total: src.total, file: src.file, md });
 }
-// CCAO-F giữ đúng định dạng cũ ở đầu file; chứng chỉ khác thêm thành mục riêng bên dưới.
-const ccao = list.find((p) => p.code === "CCAO-F");
-const others = list.filter((p) => p.code !== "CCAO-F");
-const md = `# Tiến độ làm giàu ${ccao ? `${ccao.total} câu team (CCAO-F)` : "câu team"}
+const md = `# Tiến độ làm giàu câu hỏi
 
 > File này do \`npm run enrich:progress\` tạo ra. Đừng sửa tay; chạy lại lệnh sau mỗi lô.
-
-${ccao ? ccao.md : ""}${others
+${list
   .map(
     (p) => `
-## ${p.code}: Bộ đề chính (${p.total} câu, \`data/source/${p.file}\`)
+## ${p.code}: ${p.slug === "ccao-f" ? "bộ Udemy" : "Bộ đề chính"} (${p.total} câu, \`data/source/${p.file}\`)
 
-Nháp: \`npm run enrich:prepare -- --cert ${p.slug} <từ> <đến>\`.
+Nháp: \`${p.slug === "ccao-f" ? "npm run enrich:prepare-udemy -- --lot <k>" : `npm run enrich:prepare -- --cert ${p.slug} <từ> <đến>`}\`.
 
 ${p.md}`,
   )

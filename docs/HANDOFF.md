@@ -1,4 +1,4 @@
-# Bàn giao (cập nhật 2026-12-16)
+# Bàn giao (cập nhật 2026-12-21)
 
 Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác), không có bộ nhớ hay hội thoại trước. Đọc `CLAUDE.md` trước, rồi file này. Mọi thứ cần biết đều nằm trong repo; không phụ thuộc vào bộ nhớ (memory) của phiên cũ. Từ 2026-12-13 Linh đã xoá các hội thoại cũ và dọn các nhánh `claude/...` đã gộp; mọi PR từ #1 tới #50 đã gộp vào `main` (trừ #43, bản thử Kubai Icons, đóng không gộp). Ngày 2026-12-14: Linh chuyển sang tài khoản Claude khác và làm tiếp ở đó (xem mục 1a000); cuối ngày không còn PR mở, không còn nhánh nào ngoài `main`, không có việc dở dang.
 
@@ -15,17 +15,20 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
   - **Thống kê:** mức sẵn sàng, có công thức minh bạch.
   - Tiến độ học lưu ở localStorage.
 - Bộ lọc bộ đề (`SetPicker`) có ở Luyện tập, Thi thử, Ôn câu sai và Thống kê. Lựa chọn dùng chung giữa các trang; lịch sử thi ghi lại bộ đề.
-- Ngân hàng câu CCAO-F có **1582 câu**, chia ba bộ đề (`src/data/questionSets.ts`):
-
-  | Bộ đề | Số câu | Id | Ghi chú |
-  |---|---|---|---|
-  | Bộ đề chính | 810 | `ccao-f-001…810` | Câu team, đã làm giàu đủ (`docs/ENRICHMENT-PROGRESS.md`). |
-  | Bộ đề sưu tầm | 118 | `ccao-f-x-001…118` | Đã làm giàu đủ. |
-  | Claude biên soạn | 654 | `ccao-f-ai-001…654` | 300 câu ban đầu đúng đích domain; câu 301–654 viết thêm cho các kỹ năng v1.1 còn ít câu và để cả ngân hàng đạt tỷ lệ domain chính thức. Phân bổ, chuẩn chất lượng và ghi chú từng lô: `docs/ccao-f-analysis.md`. |
-
-- Dữ liệu thô: `data/source/ccao-f-810.json` (810 câu team) và `data/source/ccao-f-extra-118.json` (118 câu sưu tầm).
+- Ngân hàng câu CCAO-F (từ 2026-12-21) chỉ còn **630 câu bộ Udemy** (`ccao-f-0001…0630`, `src/data/questions/ccao-f/udemy/`), đã làm giàu đủ, một Bộ đề chính chia 9 bộ đề con theo đề gốc: Maarek 1–6 (khoá Stephane Maarek, Abhishek Singh) và Kane 1–3 (khoá Frank Kane), mỗi đề 70 câu. Kế hoạch và bảng lô: `docs/CCAO-F-UDEMY-PLAN.md`. Bộ cũ (810 câu team, 654 câu Claude biên soạn, 118 câu sưu tầm) đã xoá khỏi app; dữ liệu thô vẫn ở `data/source/` (`ccao-f-810.json`, `ccao-f-extra-118.json`), mã nguồn cũ ở lịch sử git.
 - Bốn chứng chỉ còn lại (CCAR-F, CCAR-P, CCDV-F, CCDV-P) đang để "Sắp có".
 - **Giao diện (2026-12-06):** toàn bộ trang đã làm lại bằng shadcn/ui + Tailwind (preset `b1HXwyDE8`, icon Lucide, chế độ tối). Quy tắc bắt buộc ở `docs/ui-rules.md`; không còn `legacy.css`. Đã gộp vào `main`.
+
+## 1a000000. Phiên 2026-12-21 (cloud): CCAO-F chuyển sang bộ Udemy
+
+- **Lý do:** Linh thấy bộ Udemy là bộ chuẩn và mới nhất (exam guide v1.1), quyết định web CCAO-F chỉ còn câu Udemy, lọc theo đề; được reset tiến độ (web chỉ Linh dùng).
+- **Lấy đề:** 7 khoá Udemy, 2.880 câu (`docs/UDEMY-HARVEST.md`, dữ liệu thô `data/source/udemy/`). CCAO-F: 630 câu, file nguồn `data/source/ccao-f-udemy.json` (`npm run udemy:build-ccao-f`).
+- **Nguyên tắc:** lấy 100% từ Udemy (đề, đáp án theo đúng thứ tự, đáp án đúng, giải thích, link, domain), chỉ thêm phần tiếng Việt; không đổi đáp án; câu có giải thích mâu thuẫn đáp án thì ghi "Cần Linh xem" trong `original.notes` (26 lô không có câu nào). Validator so từng câu 100% với file nguồn.
+- **PR:** nền móng #179, thư mục `udemy/` #180, 26 lô làm giàu #181–#206, chuyển web (PR "CCAO-F Udemy: chuyển web sang bộ Udemy").
+- **Chuyển web:** nạp `ccao-f/udemy/`, xoá `ccao-f/team/`, `ai/`, `extra/`; `QUESTION_SETS` chỉ còn "core", `source` chỉ còn `"team"`; `examSets.json` tạo bằng `npm run udemy:exam-sets-ccao-f` (bản NxSkillUp cũ chuyển sang `data/source/nxskillup-exam-sets.json`); nhãn "Câu #N" có chú thích "Maarek 1, câu 5 trong đề gốc". Validator mặc định chặn câu CCAO-F ngoài bộ Udemy và đòi đủ 630 câu.
+- **Reset tiến độ:** `SCHEMA_VERSION` 3 (`src/lib/kv.ts`) và `pruneRetired` (`src/lib/syncMerge.ts`, chạy cả khi gộp với Supabase để dữ liệu cũ ở máy khác không quay lại): bỏ lịch sử trả lời, Ôn câu sai, vị trí Luyện tập, bài thi dở theo id cũ, và lịch sử thi CCAO-F trước 2026-12-21 05:30 UTC.
+- **Ghi chú nội dung chưa kiểm** (không ảnh hưởng đáp án): 0343, 0529, 0598 nói Claude không đọc được tên, mô tả Project; 0621, 0625 nói Project có công tắc "Use account memory"; 0374 đề gốc nhắc "the associate" chưa giới thiệu (lỗi gốc, giữ nguyên); 0231 nội dung gần context-memory nhưng Udemy xếp task-prompting.
+- **Việc tiếp:** các chứng chỉ khác từ dữ liệu Udemy (CCAR-P, CCDV-F, CCAR-F); chờ Linh góp ý web hiện tại và quyết định mở chứng chỉ (mở CCDV-F, CCDV-P, CCAR-P chỉ sau khi dọn tag, hỏi Linh trước khi đổi trạng thái).
 
 ## 1a00000. Phiên 2026-12-16 (cloud): bắt đầu 4 chứng chỉ còn lại
 

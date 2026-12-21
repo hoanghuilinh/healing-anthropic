@@ -66,12 +66,12 @@ for (const [code, tasks] of Object.entries(PREP_TASKS)) {
 const ids = new Set<string>();
 let total = 0;
 
-/** Câu team mà bản gốc chỉ có tiếng Việt (theo chứng chỉ); stem.en và options[].en là bản dịch sang tiếng Anh. */
-const EN_TRANSLATED_FROM_VI: Record<string, Set<number>> = { "ccao-f": new Set([574]) };
-
-type FileInfo = { file: string; certSlug: string; kind: "plain" | "ai" | "team" | "extra" | "udemy"; domain?: string; range?: [number, number] };
-// Giai đoạn 3 của bộ Udemy: bật để chặn mọi câu CCAO-F không lấy từ data/source/ccao-f-udemy.json.
-const CCAO_F_UDEMY_ONLY = process.env.CCAO_F_UDEMY_ONLY === "1";
+type FileInfo = { file: string; certSlug: string; kind: "plain" | "team" | "udemy"; domain?: string; range?: [number, number] };
+// Từ 2026-12-21 CCAO-F chỉ có bộ Udemy: chặn mọi câu CCAO-F không lấy từ data/source/ccao-f-udemy.json.
+// Đặt CCAO_F_UDEMY_ONLY=0 để tắt (chỉ khi cần so lại dữ liệu cũ).
+const CCAO_F_UDEMY_ONLY = process.env.CCAO_F_UDEMY_ONLY !== "0";
+/** Số câu của bộ Udemy CCAO-F (data/source/ccao-f-udemy.json): app phải có đủ. */
+const CCAO_F_UDEMY_COUNT = 630;
 const files: FileInfo[] = [];
 const allIds = new Set<string>();
 for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -80,40 +80,35 @@ for (const entry of readdirSync(dir, { withFileTypes: true })) {
   } else if (entry.isDirectory()) {
     for (const sub of readdirSync(join(dir, entry.name), { withFileTypes: true })) {
       if (!sub.isDirectory()) {
-        if (sub.name.endsWith(".json")) errors.push(`${entry.name}/${sub.name}: file câu hỏi phải nằm trong ai/, team/, extra/ hoặc udemy/`);
+        if (sub.name.endsWith(".json")) errors.push(`${entry.name}/${sub.name}: file câu hỏi phải nằm trong team/ (CCAO-F: udemy/)`);
         continue;
       }
       for (const f of readdirSync(join(dir, entry.name, sub.name)).filter((f) => f.endsWith(".json"))) {
         const file = `${entry.name}/${sub.name}/${f}`;
-        if (sub.name === "ai") files.push({ file, certSlug: entry.name, kind: "ai", domain: f.replace(/\.json$/, "") });
-        else if (sub.name === "team") {
+        if (sub.name === "team") {
           const m = /^(\d{4})-(\d{4})\.json$/.exec(f);
           if (!m) errors.push(`${file}: tên file lô team phải dạng 0001-0020.json`);
           files.push({ file, certSlug: entry.name, kind: "team", range: m ? [Number(m[1]), Number(m[2])] : undefined });
           const index = readFileSync(join(dir, entry.name, sub.name, "index.ts"), "utf8");
           if (!index.includes(`./${f}`)) errors.push(`${file}: chưa được import trong ${entry.name}/team/index.ts`);
-        } else if (sub.name === "extra") {
-          const m = /^(\d{4})-(\d{4})\.json$/.exec(f);
-          if (!m) errors.push(`${file}: tên file bộ sưu tầm phải dạng 0001-0118.json`);
-          files.push({ file, certSlug: entry.name, kind: "extra", range: m ? [Number(m[1]), Number(m[2])] : undefined });
         } else if (sub.name === "udemy" && entry.name === "ccao-f") {
           const m = /^(\d{4})-(\d{4})\.json$/.exec(f);
           if (!m) errors.push(`${file}: tên file lô Udemy phải dạng 0001-0025.json`);
           files.push({ file, certSlug: entry.name, kind: "udemy", range: m ? [Number(m[1]), Number(m[2])] : undefined });
           const indexPath = join(dir, entry.name, sub.name, "index.ts");
           if (!existsSync(indexPath) || !readFileSync(indexPath, "utf8").includes(`./${f}`)) errors.push(`${file}: chưa được import trong ${entry.name}/udemy/index.ts`);
-        } else errors.push(`${file}: thư mục ${sub.name} không hợp lệ (chỉ ai/, team/, extra/; CCAO-F thêm udemy/)`);
+        } else errors.push(`${file}: thư mục ${sub.name} không hợp lệ (chỉ team/; CCAO-F chỉ udemy/, bộ ai/, team/, extra/ cũ đã bỏ)`);
       }
     }
   }
 }
 
-// Dữ liệu gốc của câu team (theo chứng chỉ), để kiểm tra đáp án và nội dung không bị đổi.
-// CCAO-F: data/source/ccao-f-810.json (câu 1–810; câu từ 811 chưa có nguồn). Chứng chỉ khác: data/source/<mã>-nxskillup.json
-// (mảng câu cùng cấu trúc n, question, options, correct, explanation, links), có thể chưa có.
+// Dữ liệu gốc của câu team (theo chứng chỉ), để kiểm tra đáp án và nội dung không bị đổi:
+// data/source/<mã>-nxskillup.json (mảng câu cùng cấu trúc n, question, options, correct, explanation, links), có thể chưa có.
+// CCAO-F không còn câu team ngoài bộ Udemy (kiểm riêng bằng checkUdemy).
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 type SourceQ = { question: string; options: { key: string; text: string }[]; correct: string[] };
-const TEAM_SOURCE_FILE: Record<string, string> = { "ccao-f": "ccao-f-810.json" };
+const TEAM_SOURCE_FILE: Record<string, string> = {};
 const teamBanks = new Map<string, { file: string; max: number; byN: Map<number, SourceQ> } | null>();
 function teamBank(slug: string) {
   if (teamBanks.has(slug)) return teamBanks.get(slug)!;
@@ -132,15 +127,6 @@ function teamBank(slug: string) {
   }
   teamBanks.set(slug, bank);
   return bank;
-}
-
-// Dữ liệu gốc của bộ đề sưu tầm CCAO-F, để kiểm tra đáp án và chữ tiếng Anh không bị đổi.
-const extraBank = new Map<number, { q: string; opts: { k: string; t: string }[]; ans: string[] }>();
-try {
-  const raw = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "source", "ccao-f-extra-118.json"), "utf8"));
-  for (const q of raw.questions) extraBank.set(q.n, q);
-} catch {
-  errors.push("không đọc được data/source/ccao-f-extra-118.json");
 }
 
 // Dữ liệu gốc bộ Udemy CCAO-F (npm run udemy:build-ccao-f), để kiểm câu có original.udemy.
@@ -192,10 +178,6 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
     const err = (m: string) => errors.push(`${at}: ${m}`);
 
     if (JSON.stringify(q).includes("TODO")) err("còn chỗ TODO chưa điền");
-    if (kind === "ai") {
-      if (!/^[a-z]+-[a-z]-ai-\d{3}$/.test(q.id)) err("id câu tự viết phải dạng ccao-f-ai-001");
-      if (q.source !== "ai") err(`source phải là "ai"`);
-    }
     if (kind === "udemy") {
       const m = /^ccao-f-(\d{4})$/.exec(q.id);
       const n = m ? Number(m[1]) : NaN;
@@ -209,19 +191,16 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
     if (q.original?.udemy && q.cert === "CCAO-F") checkUdemy(q, err);
     else if (CCAO_F_UDEMY_ONLY && expectedCert === "CCAO-F") err("CCAO_F_UDEMY_ONLY: câu CCAO-F phải thuộc bộ Udemy (có original.udemy)");
     if (kind === "team" && !q.original?.udemy) {
-      // CCAO-F giữ 3 chữ số (ccao-f-001, sang 4 chữ số từ 1000); chứng chỉ khác luôn 4 chữ số (ccdv-f-0001).
-      const ccao = certSlug === "ccao-f";
-      const m = new RegExp(`^${certSlug}-(\\d{${ccao ? "3,4" : "4"}})$`).exec(q.id);
+      // Id 4 chữ số đúng số gốc (ccdv-f-0001).
+      const m = new RegExp(`^${certSlug}-(\\d{4})$`).exec(q.id);
       const n = m ? Number(m[1]) : NaN;
-      if (!m) err(`id câu team phải dạng ${certSlug}-${ccao ? "001" : "0001"} (số gốc)`);
+      if (!m) err(`id câu team phải dạng ${certSlug}-0001 (số gốc)`);
       if (q.source !== "team") err(`source phải là "team"`);
       if (!q.original || q.original.n !== n) err("original.n phải bằng số trong id");
       if (!q.original?.explanationEn) err("thiếu original.explanationEn");
       if (range && (n < range[0] || n > range[1])) err(`số ${n} nằm ngoài khoảng của file`);
       const bank = teamBank(certSlug);
       const src = bank?.byN.get(n);
-      // Câu gốc chỉ có tiếng Việt: chữ tiếng Anh là bản dịch (ghi trong original.notes), không so với bản gốc.
-      const enFromVi = EN_TRANSLATED_FROM_VI[certSlug]?.has(n) ?? false;
       if (!bank) warnings.push(`${at}: chưa có dữ liệu gốc data/source/${certSlug}-nxskillup.json, không so được với bản gốc`);
       if (bank && n <= bank.max && src) {
         const keysSrc = src.options.map((o) => o.key).join(",");
@@ -229,36 +208,10 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
         if ([...src.correct].sort().join(",") !== [...(q.answer ?? [])].sort().join(",")) err(`đáp án đúng khác bản gốc (gốc: ${src.correct.join(",")})`);
         if (!q.steps) for (const o of q.options ?? []) {
           const so = src.options.find((x) => x.key === o.key);
-          if (so && !enFromVi && norm(so.text) !== norm(o.en)) err(`đáp án ${o.key}: chữ tiếng Anh khác bản gốc`);
+          if (so && norm(so.text) !== norm(o.en)) err(`đáp án ${o.key}: chữ tiếng Anh khác bản gốc`);
         }
-        if (!enFromVi && !norm(src.question).startsWith(norm(q.stem.en).slice(0, 60))) err("stem.en không khớp phần đầu đề gốc");
+        if (!norm(src.question).startsWith(norm(q.stem.en).slice(0, 60))) err("stem.en không khớp phần đầu đề gốc");
       } else if (bank && n <= bank.max) err(`không tìm thấy câu ${n} trong dữ liệu gốc (${bank.file})`);
-    }
-    if (kind === "extra") {
-      const m = /^[a-z]+-[a-z]-x-(\d{3})$/.exec(q.id);
-      const n = m ? Number(m[1]) : NaN;
-      if (!m) err("id câu sưu tầm phải dạng ccao-f-x-001 (số gốc trong bộ)");
-      if (q.source !== "extra") err(`source phải là "extra"`);
-      if (q.set !== "extra") err(`set phải là "extra"`);
-      if (!q.original || q.original.n !== n) err("original.n phải bằng số trong id");
-      if (range && (n < range[0] || n > range[1])) err(`số ${n} nằm ngoài khoảng của file`);
-      const src = extraBank.get(n);
-      if (!src) err(`không tìm thấy câu ${n} trong dữ liệu gốc của bộ sưu tầm`);
-      else {
-        if (src.opts.map((o) => o.k).join(",") !== (q.options ?? []).map((o) => o.key).join(",")) err("danh sách đáp án khác bản gốc");
-        if ([...src.ans].sort().join(",") !== [...(q.answer ?? [])].sort().join(",")) err(`đáp án đúng khác bản gốc (gốc: ${src.ans.join(",")})`);
-        for (const o of q.options ?? []) {
-          const so = src.opts.find((x) => x.k === o.key);
-          if (so && norm(so.t) !== norm(o.en)) err(`đáp án ${o.key}: chữ tiếng Anh khác bản gốc`);
-        }
-        // Câu sắp xếp đã làm giàu: các bước (1)…(n) tách ra `steps`, phần đầu đề giữ trong stem.en.
-        if (q.steps) {
-          if (!norm(src.q).startsWith(norm(q.stem.en))) err("stem.en không khớp phần đầu đề gốc");
-          q.steps.forEach((s, i) => {
-            if (!norm(src.q).includes(`(${i + 1}) ${norm(s.en)}`)) err(`bước ${i + 1}: chữ tiếng Anh khác đề gốc`);
-          });
-        } else if (norm(src.q) !== norm(q.stem.en)) err("stem.en khác đề gốc");
-      }
     }
     if (!q.id) err("thiếu id");
     else if (ids.has(q.id)) err("id bị trùng");
@@ -330,15 +283,23 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
   }
 }
 
-// Bộ đề con theo đề gốc NxSkillUp (scripts/nxskillup/match-exams.mjs): câu phải có thật, không trùng trong một đề.
+// CCAO-F phải có đủ 630 câu bộ Udemy.
+if (CCAO_F_UDEMY_ONLY && (perCert["CCAO-F"] ?? 0) !== CCAO_F_UDEMY_COUNT)
+  errors.push(`CCAO-F có ${perCert["CCAO-F"] ?? 0} câu, bộ Udemy phải đủ ${CCAO_F_UDEMY_COUNT} câu`);
+
+// Bộ đề con CCAO-F theo đề gốc Udemy (npm run udemy:exam-sets-ccao-f): câu phải có thật, không trùng, mỗi câu thuộc đúng một đề.
 {
   const examSets = JSON.parse(readFileSync(join(dir, "..", "examSets.json"), "utf8")) as Record<string, { questions: number[]; total: number }>;
   for (const [id, e] of Object.entries(examSets)) {
-    const ids = e.questions.map((n) => `ccao-f-${String(n).padStart(3, "0")}`);
+    const ids = e.questions.map((n) => `ccao-f-${String(n).padStart(4, "0")}`);
     if (new Set(ids).size !== ids.length) errors.push(`src/data/examSets.json › ${id}: có câu bị trùng`);
     if (ids.length > e.total) errors.push(`src/data/examSets.json › ${id}: nhiều câu hơn đề gốc (${e.total})`);
     for (const q of ids) if (!allIds.has(q)) errors.push(`src/data/examSets.json › ${id}: không có câu ${q}`);
   }
+  const inSets = Object.values(examSets).flatMap((e) => e.questions);
+  if (new Set(inSets).size !== inSets.length) errors.push("src/data/examSets.json: có câu thuộc hơn một đề");
+  if (CCAO_F_UDEMY_ONLY && inSets.length !== CCAO_F_UDEMY_COUNT)
+    errors.push(`src/data/examSets.json: các đề có ${inSets.length} câu, bộ Udemy có ${CCAO_F_UDEMY_COUNT} câu`);
 }
 
 if (errors.length) {

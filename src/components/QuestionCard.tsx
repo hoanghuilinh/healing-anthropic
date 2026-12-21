@@ -37,11 +37,13 @@ function reportUrl(q: Question) {
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
-const ID_TITLE: Record<Question["source"], string> = {
-  team: "Câu trong bộ câu hỏi của team (giữ số gốc)",
-  extra: "Câu trong bộ đề sưu tầm (giữ số gốc của bộ)",
-  ai: "Câu do Claude tự viết",
-};
+const COURSE_NAME = { maarek: "Maarek", kane: "Kane" } as const;
+
+/** Chú thích của nhãn số câu: vị trí trong đề gốc (CCAO-F bộ Udemy) hoặc số gốc trong bộ. */
+function idTitle(q: Question): string {
+  const u = q.original?.udemy;
+  return u ? `${COURSE_NAME[u.course]} ${u.test}, câu ${u.pos} trong đề gốc` : "Số câu gốc trong bộ đề";
+}
 
 const POSITION_LABELS = ["A", "B", "C", "D", "E", "F"] as const;
 const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
@@ -162,8 +164,8 @@ export function QuestionCard({
       <CardHeader className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{domain ? domain.name.vi : q.domain}</Badge>
         <Badge variant="outline">{isMulti ? `Chọn ${q.answer.length} đáp án` : "Chọn 1 đáp án"}</Badge>
-        <Badge variant="outline" className="tabular-nums" title={ID_TITLE[q.source]}>
-          {q.source === "team" ? `Câu #${q.original?.n}` : q.source === "extra" ? `Sưu tầm #${q.original?.n}` : `AI #${q.id.slice(-3)}`}
+        <Badge variant="outline" className="tabular-nums" title={idTitle(q)}>
+          Câu #{q.original?.n}
         </Badge>
         {last && !checked && now > 0 && (
           <Badge variant={last.correct ? "success" : "destructive"} className="sm:ml-auto">

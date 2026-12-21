@@ -17,26 +17,28 @@ Tạo bằng `npm run udemy:match-ccao-f` (`scripts/udemy/match-ccao-f.mjs`), k�
 
 | Khoá | Câu | Câu khác nhau | Giống hệt | Đã sửa | Mới | Câu cũ còn lại |
 |---|---|---|---|---|---|---|
-| Practice Exams Claude Certified Associate Foundations CCAO-F (cập nhật 2026-12-04) | 420 | 402 | 171 | 170 | 61 | 341 |
+| Practice Exams Claude Certified Associate Foundations CCAO-F (cập nhật 2026-12-04) | 420 | 420 | 177 | 182 | 61 | 359 |
 | Claude Certified Associate - Foundations Practice Exam Pack (cập nhật 2026-12-19) | 210 | 210 | 0 | 0 | 210 | 0 |
-| **Cộng** | **630** | **612** | **171** | **170** | **271** | **341** |
+| **Cộng** | **630** | **630** | **177** | **182** | **271** | **359** |
 
-Câu cũ bị bỏ (không có trong bộ mới): **469/810**, gồm:
+Câu cũ bị bỏ (không có trong bộ mới): **451/810**, gồm:
 
 | Nhóm đề cũ (`examSets.json`) | Câu trong bộ 810 | Bị bỏ | Ghi chú |
 |---|---|---|---|
-| Maarek 1–6 | 359 | 18 | 18 câu này thuộc Maarek 5 (11 câu) và Maarek 6 (7 câu), đúng chỗ bị thiếu do lỗi lấy dữ liệu (xem dưới): nhiều khả năng **chưa thực sự bị bỏ** |
+| Maarek 1–6 | 359 | 0 | Đủ cả 359 câu sau khi lấy lại đề 5 và 6 ngày 2026-12-21 (xem dưới) |
 | Kane 1–3 | 180 | 180 | Khoá Kane mới chỉ còn 3 đề "version 1.1" |
 | Purcell 1 | 60 | 60 | Đề LinkedIn, không phải Udemy: không có trong 2 khoá này không có nghĩa là đã lỗi thời |
 | Đề cũ (không thuộc đề NxSkillUp nào) | 211 | 211 | |
 
-### "18 câu lặp" là lỗi lấy dữ liệu, không phải câu lặp
+### "18 câu lặp" là lỗi lấy dữ liệu, không phải câu lặp (đã xử lý)
 
 18 cặp trùng đều nằm trong **cùng một đề** và có **cùng Udemy id**: Practice Exam 5 câu 21–31 lặp lại câu 7–17, Practice Exam 6 câu 2–8 lặp lại ở câu 31, 47–52. Hai đề này chỉ có 59 và 63 id khác nhau dù API báo 70. Nguyên nhân: script lấy theo trang 20 câu, API không giữ thứ tự ổn định giữa các trang nên trang sau trả lại câu đã có và bỏ sót câu khác. Giữa 2 khoá không có câu nào trùng.
 
-Cần lấy lại Practice Exam 5 và 6 (kiểm số id khác nhau bằng `num_assessments`, ví dụ lấy một trang `page_size=100`, hoặc lặp lại tới khi đủ id), rồi chạy lại `npm run udemy:match-ccao-f`. Thứ tự đề NxSkillUp cho thấy 18 câu thiếu nhiều khả năng là 18 câu cũ trên (Maarek 5 câu 3–13, Maarek 6 câu 1 và 15–20).
+**Đã lấy lại (2026-12-21, script bản 6: trang 100 câu, gộp theo id, lấy lại tới khi đủ):** cả 6 đề đủ 70/70 câu khác nhau, 420 câu, không còn cặp trùng. 18 câu bù vào (11 câu đề 5, 7 câu đề 6) đều là câu cũ của Maarek 5 và 6 như dự đoán: 6 câu giống hệt, 12 câu chỉ sửa chữ đáp án, không câu nào đổi đáp án đúng. 402 câu có sẵn từ lần trước giữ nguyên nội dung.
 
-## Câu "đã sửa" (170 câu khác nhau)
+## Câu "đã sửa" (182 câu khác nhau)
+
+Sau khi lấy lại đề 5 và 6: 182 câu (178 chỉ sửa chữ đáp án, 3 sửa đề và đáp án, 1 chỉ sửa đề), vẫn **0 câu đổi đáp án đúng**. Các số liệu chi tiết dưới đây tính trên 170 câu của lần lấy đầu; 12 câu bù thêm cùng kiểu (chỉ sửa chữ đáp án).
 
 | Loại thay đổi | Số câu |
 |---|---|
@@ -92,17 +94,17 @@ API không trả tên giảng viên (`visible_instructors` trống), nên tác g
 
 **Không nên thay toàn bộ.** Lý do:
 
-- Không câu nào đổi đáp án đúng: 341 câu cũ còn trong bộ mới vẫn đúng đáp án, đã làm giàu đủ, tiến độ học của người dùng gắn với id câu.
-- 469 câu "bị bỏ" không phải câu sai: 18 câu là lỗi lấy dữ liệu, 60 câu Purcell đến từ nguồn khác, còn Kane 1–3 và "Đề cũ" là đề theo exam guide v1.0 mà tác giả rút khỏi khoá. Chúng vẫn là câu luyện tập tốt, nhưng nên rà những câu nói về domain đã bỏ ở v1.1 (Troubleshooting and Optimization) hoặc gọi tên model cụ thể.
+- Không câu nào đổi đáp án đúng: 359 câu cũ còn trong bộ mới vẫn đúng đáp án, đã làm giàu đủ, tiến độ học của người dùng gắn với id câu.
+- 451 câu "bị bỏ" không phải câu sai: 60 câu Purcell đến từ nguồn khác, còn Kane 1–3 và "Đề cũ" là đề theo exam guide v1.0 mà tác giả rút khỏi khoá. Chúng vẫn là câu luyện tập tốt, nhưng nên rà những câu nói về domain đã bỏ ở v1.1 (Troubleshooting and Optimization) hoặc gọi tên model cụ thể.
 - Phần thực sự mới là 271 câu: nên thêm vào Bộ đề chính.
 
 Đề xuất theo nhóm:
 
-1. **171 câu giống hệt**: giữ nguyên.
-2. **170 câu đã sửa**: giữ id `ccao-f-NNN`, cập nhật chữ tiếng Anh theo bản mới (đáp án không đổi) và sửa bản dịch, `why` của đáp án bị viết lại; ghi vào `original.notes`. Validator đang so với `ccao-f-810.json`, nên cần một file bản sửa riêng (ví dụ `data/source/ccao-f-810-udemy-2026-12.json`, mỗi câu `n` kèm đề và đáp án mới) và cho validator ưu tiên file đó. Làm trước 3 câu đổi nội dung (108, 710, 779), sau đó 86 câu khác có đáp án đúng bị viết lại, cuối cùng 81 câu chỉ sửa đáp án sai.
+1. **177 câu giống hệt**: giữ nguyên.
+2. **182 câu đã sửa**: giữ id `ccao-f-NNN`, cập nhật chữ tiếng Anh theo bản mới (đáp án không đổi) và sửa bản dịch, `why` của đáp án bị viết lại; ghi vào `original.notes`. Validator đang so với `ccao-f-810.json`, nên cần một file bản sửa riêng (ví dụ `data/source/ccao-f-810-udemy-2026-12.json`, mỗi câu `n` kèm đề và đáp án mới) và cho validator ưu tiên file đó. Làm trước 3 câu đổi nội dung (108, 710, 779), sau đó 86 câu khác có đáp án đúng bị viết lại, cuối cùng 81 câu chỉ sửa đáp án sai.
 3. **271 câu mới**: thêm như câu team, đánh số tiếp (mục dưới), làm giàu theo `docs/ENRICHMENT.md`. Sau đó cập nhật `src/data/examSets.json` để Maarek 1–6 và Kane 4–6 đủ 70 câu.
-4. **451 câu bị bỏ (cộng 18 câu chờ lấy lại)**: giữ trong Bộ đề chính; có thể để riêng trong bộ con "Đề cũ" hoặc gắn nhãn "Đề theo exam guide v1.0", không xoá.
-5. **Trước tất cả**: lấy lại Practice Exam 5 và 6, chạy lại script để chắc 18 câu thiếu là câu cũ.
+4. **451 câu bị bỏ**: giữ trong Bộ đề chính; có thể để riêng trong bộ con "Đề cũ" hoặc gắn nhãn "Đề theo exam guide v1.0", không xoá.
+5. ~~Lấy lại Practice Exam 5 và 6~~: đã xong 2026-12-21, 18 câu thiếu đều là câu cũ.
 
 ## Đánh số câu mới (theo `docs/NUMBERING.md`)
 
@@ -114,5 +116,5 @@ Không đánh số lại, không dùng lại số. Câu team thêm sau nối ti�
 | 210 câu của Exam Pack (Kane) | `ccao-f-872` … `ccao-f-999`, `ccao-f-1000` … `ccao-f-1081` | Theo đề 1, 2, 3 rồi theo vị trí câu |
 
 - File nguồn mới `data/source/ccao-f-811-1081.json`, cùng cấu trúc `ccao-f-810.json` (`n`, `type`, `question`, `options`, `correct`, `explanation`, `links`), thêm `udemy: { course, quizId, pos, id }` để truy lại. Câu đã làm giàu lưu ở `src/data/questions/ccao-f/team/0811-0835.json`...
-- Chỉ đánh số sau khi lấy lại Practice Exam 5 và 6: nếu trong 18 câu thiếu có câu mới thật thì nối tiếp từ `ccao-f-1082`, không chen vào giữa.
+- Đã lấy lại Practice Exam 5 và 6: 18 câu thiếu đều là câu cũ, nên số câu mới giữ nguyên 271 (`ccao-f-811` … `ccao-f-1081`).
 - Câu "đã sửa" giữ số cũ, không cấp số mới.

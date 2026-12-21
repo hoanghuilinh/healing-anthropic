@@ -88,12 +88,13 @@ Bộ câu chính của CCAR-P, lấy cùng cách như CCDV-F ngày 2026-12-16: 1
 
 ## `udemy/` (bộ đề Udemy mới, lấy ngày 2026-12-21)
 
-Bộ đề CCAO-F mới lấy từ 2 khoá Udemy Linh đã mua; Linh cho phép đưa lên repo công khai như bộ cũ (2026-12-21). Lấy bằng `scripts/udemy/udemy-harvest.js` chạy trong Console trình duyệt đã đăng nhập (xem `docs/UDEMY-HARVEST.md`). Dữ liệu thô từ API `api-2.0`, không sửa tay.
+Bộ đề mới lấy từ các khoá Udemy Linh đã mua (CCAO-F 2 khoá, CCAR-P 1 khoá; danh sách và trạng thái ở artifact "Theo dõi lấy đề Udemy"); Linh cho phép đưa lên repo công khai như bộ cũ (2026-12-21). Lấy bằng `scripts/udemy/udemy-harvest.js` chạy trong Console trình duyệt đã đăng nhập (xem `docs/UDEMY-HARVEST.md`). Dữ liệu thô từ API `api-2.0`, không sửa tay.
 
 | File | Khoá | Cập nhật trên Udemy | Đề | Câu |
 |---|---|---|---|---|
 | `udemy-practice-exams-claude-certified-associate-foundations-ccao-f.json` | Practice Exams Claude Certified Associate Foundations CCAO-F | 2026-12-04 | 6 | 420 (đủ 420 câu khác nhau sau khi lấy lại bằng script bản 6), 338 chọn 1 (4 đáp án), 82 chọn 2 (5 đáp án). Tác giả: Abhishek Singh, Stephane Maarek |
 | `udemy-claude-certified-associate-foundations-practice-exam-pack.json` | Claude Certified Associate - Foundations Practice Exam Pack ("CCAO-F version 1.1") | 2026-12-19 | 3 | 210, đều chọn 1 (4 đáp án) |
+| `udemy-practice-exams-claude-certified-architect-professional-ccarp.json` | **CCAR-P**: Practice Exams Claude Certified Architect Professional CCARP | 2026-12-05 | 6 | 420 (đủ 420 câu khác nhau), 312 chọn 1 (4 đáp án), 78 chọn 2 (5 đáp án), 30 chọn 3 (6 đáp án). Tác giả: Abhishek Singh, Stephane Maarek. `section` theo 7 domain CCAR-P |
 
 Cấu trúc: `{ harvestedAt, course, tests: [ { quiz, apiCount, questions: [ { id, assessment_type, prompt: { question, answers[], feedbacks[], explanation, links, relatedLectureIds }, correct_response, section } ] } ] }`. `question`, `answers`, `explanation` là HTML; `explanation` gồm đáp án đúng, lý do từng đáp án sai và link tài liệu. `correct_response` là chữ cái a, b, c… theo thứ tự `answers`. `section` là domain, ghi đúng tên 6 domain của exam guide v1.1 (trùng `src/data/certs.ts`); khớp domain app đã gán cho câu cũ ở 254/341 câu, nên vẫn rà lại khi làm giàu.
 

@@ -1,0 +1,2132 @@
+[
+  {
+    "id": "ccao-f-0276",
+    "source": "team",
+    "original": {
+      "n": 276,
+      "udemy": {
+        "course": "maarek",
+        "test": 4,
+        "pos": 66,
+        "id": 219414329
+      },
+      "explanationEn": "Correct option:\n\nLimit the request to the project label, then review the draft and its cited emails for any HR content before sharing the update with the team\n\nClaude mirrors the manager's own Gmail permissions, so it can read every thread the manager can, including the HR ones. Narrowing the request to the project label keeps the HR threads out of what Claude draws on.\n\nClaude's response cites the emails it used, which lets the manager check that no HR thread shaped the summary. Review happens before the update reaches anyone else.\n\nScoping the source and reviewing the output together protect the confidential matter while keeping the time savings of the connector.\n\nIncorrect options:\n\nRun the summary as usual, since Claude mirrors Gmail permissions and leaves out any thread that the team members could not open themselves - Mirroring permissions means Claude can reach what the manager can reach. It does not filter threads by what the team is allowed to see.\n\nThe HR threads are visible to the manager, so they are within Claude's reach. The manager has to scope the request and review the result.\n\nAsk the workspace owner to block the connector's send action, so that Claude cannot email or forward the confidential HR threads to anyone on the team - Blocking send controls actions, but the risk here is content. The manager would still paste or post a summary that may mention the grievance or medical leave.\n\nOwner restrictions suit action control. Keeping HR details out of the summary needs a scoped request and review.\n\nRun the summary in an incognito chat, so the HR details are not saved to chat history or to memory after the team update has been drafted - Incognito controls retention, not disclosure. The summary drafted in the chat could still include the HR details, and the team would then receive them.\n\nThe exposure happens when the update is shared. Scope the request to the project label and review the draft before it goes out.\n\nReferences:\n\nClaude Help Center: Use Google Workspace connectors\n\nClaude Help Center: Who can view my conversations when I input sensitive data?\n\nClaude Help Center: Use incognito chats",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "data-protection",
+    "type": "single",
+    "stem": {
+      "en": "A regional sales manager uses the Gmail connector to have Claude summarize the week's email into a short update for the whole team. The manager's inbox also holds confidential HR threads about a team member's grievance and medical leave. Company policy limits HR matters to the manager and HR. The project emails all carry the same label.\n\nWhat should the manager do?",
+      "vi": "Một quản lý bán hàng khu vực dùng Gmail connector để Claude tóm tắt email trong tuần thành một bản cập nhật ngắn cho cả nhóm. Hộp thư của quản lý còn có các chuỗi email HR bảo mật về khiếu nại và việc nghỉ ốm của một thành viên trong nhóm. Chính sách công ty chỉ cho quản lý và HR biết các vấn đề HR. Các email của dự án đều mang cùng một nhãn.\n\nQuản lý nên làm gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Limit the request to the project label, then review the draft and its cited emails for any HR content before sharing the update with the team",
+        "vi": "Giới hạn yêu cầu trong nhãn của dự án, rồi rà bản nháp và các email được trích dẫn xem có nội dung HR không trước khi chia sẻ cho nhóm",
+        "why": "Đúng. Claude đọc được mọi thứ quản lý đọc được, kể cả email HR; thu hẹp theo nhãn giữ email HR ngoài nguồn, còn rà trích dẫn trước khi gửi giúp chắc không có chi tiết HR lọt vào."
+      },
+      {
+        "key": "B",
+        "en": "Run the summary as usual, since Claude mirrors Gmail permissions and leaves out any thread that the team members could not open themselves",
+        "vi": "Chạy tóm tắt như bình thường, vì Claude theo đúng quyền Gmail và tự bỏ qua mọi chuỗi email mà các thành viên trong nhóm không tự mở được",
+        "why": "Sai. Theo quyền Gmail nghĩa là Claude thấy những gì quản lý thấy, không lọc theo quyền của người nhận; email HR vẫn nằm trong phạm vi Claude đọc."
+      },
+      {
+        "key": "C",
+        "en": "Ask the workspace owner to block the connector's send action, so that Claude cannot email or forward the confidential HR threads to anyone on the team",
+        "vi": "Nhờ chủ sở hữu workspace chặn thao tác gửi của connector, để Claude không thể gửi email hay chuyển tiếp các chuỗi email HR bảo mật cho ai trong nhóm",
+        "why": "Sai. Chặn thao tác gửi chỉ kiểm soát hành động, còn rủi ro ở đây là nội dung: bản tóm tắt quản lý dán hay đăng lên vẫn có thể nhắc tới khiếu nại hay việc nghỉ ốm."
+      },
+      {
+        "key": "D",
+        "en": "Run the summary in an incognito chat, so the HR details are not saved to chat history or to memory after the team update has been drafted",
+        "vi": "Chạy tóm tắt trong một incognito chat, để các chi tiết HR không được lưu vào lịch sử chat hay memory sau khi đã soạn xong bản cập nhật cho nhóm",
+        "why": "Sai. Incognito kiểm soát việc lưu giữ, không kiểm soát việc tiết lộ; bản tóm tắt vẫn có thể chứa chi tiết HR và nhóm sẽ nhận được khi nó được chia sẻ."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "confidential HR threads",
+        "option": "Limit the request to the project label"
+      }
+    ],
+    "tip": "Đề có \"connector đọc được cả dữ liệu bảo mật, kết quả gửi cho nhiều người\" thì chọn \"thu hẹp nguồn (nhãn, thư mục) rồi rà bản nháp và trích dẫn trước khi chia sẻ\".",
+    "asks": "Dùng connector an toàn khi hộp thư lẫn thông tin HR bảo mật mà bản tóm tắt lại gửi cho cả nhóm.",
+    "lessonRef": "features/connectors",
+    "trapTags": [
+      "plausible-but-unrelated",
+      "partial-fix",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: Use Google Workspace connectors",
+        "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+      },
+      {
+        "title": "Claude Help Center: Who can view my conversations when I input sensitive data?",
+        "url": "https://support.claude.com/en/articles/8325621-i-would-like-to-input-sensitive-data-into-my-chats-with-claude-who-can-view-my-conversations"
+      },
+      {
+        "title": "Claude Help Center: Use incognito chats",
+        "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0277",
+    "source": "team",
+    "original": {
+      "n": 277,
+      "udemy": {
+        "course": "maarek",
+        "test": 4,
+        "pos": 67,
+        "id": 219414331
+      },
+      "explanationEn": "Correct option:\n\nRevise the eight live adverts, report the issue and fix to HR leadership, and add an inclusive-language check to the review before posting\n\nLanguage that deters older applicants is an ethical and legal risk, and it is already public in eight adverts. Revising them first stops the harm that is still happening.\n\nReporting the issue and its fix to HR leadership keeps the problem visible to the people accountable for hiring practices, rather than handling it quietly.\n\nThe review step existed but checked only salary and location, which is a Diligence lapse. Adding an inclusive-language check closes the gap that let biased wording through, so future adverts are caught before posting.\n\nIncorrect options:\n\nAdd a line to each advert stating that it was drafted with AI, since disclosing AI involvement is the transparency step the policy calls for - Disclosing AI involvement does not change the biased wording. Applicants would still read adverts that discourage older candidates, now with a label attached.\n\nTransparency here means telling the accountable people about the problem. Fix the content and the review step as well. A label also does nothing to prevent the next biased advert.\n\nAdd an instruction asking Claude to avoid biased wording, check tone, and flag risky terms, and let the eight live adverts run until they close - Leaving the live adverts up keeps the biased wording in front of applicants for weeks. An instruction may help future drafts but does nothing for what is already posted.\n\nCorrect what is live first. Then strengthen both the instructions and the human review. Every week the adverts stay up, more qualified applicants may be discouraged.\n\nStop using Claude for recruiting adverts, emails, and job pages, since the biased wording shows the tool cannot be trusted with them - Stopping all use is over-correction. The failure was in the review step, which missed the wording, and a broader check would catch it.\n\nA proportionate fix keeps the drafting benefit while closing the gap. Banning the tool leaves the review weakness in place for any other drafting the team does.\n\nReferences:\n\nAnthropic research: Evaluating and mitigating discrimination in language model decisions\n\nAnthropic: Usage Policy\n\nClaude Academy: The 4 Ds of AI Fluency, Behavioral Indicators",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "policy-diligence",
+    "type": "single",
+    "stem": {
+      "en": "A recruiting team uses Claude to draft job adverts. A quarterly review finds that adverts for technical roles often ask for \"digital natives\" and \"recent graduates,\" wording that can deter older applicants. Eight of these adverts are live. The company's AI policy requires a human review of AI-drafted public content, but reviewers checked only salary and location details.\n\nWhich corrective action is BEST?",
+      "vi": "Một nhóm tuyển dụng dùng Claude soạn tin tuyển dụng. Đợt rà soát hằng quý phát hiện tin cho các vị trí kỹ thuật thường đòi \"digital natives\" và \"recent graduates\", cách viết có thể khiến ứng viên lớn tuổi nản lòng. Tám tin như vậy đang đăng. Chính sách AI của công ty yêu cầu con người duyệt nội dung công khai do AI soạn, nhưng người duyệt chỉ kiểm mức lương và địa điểm.\n\nHành động khắc phục nào là TỐT NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Add a line to each advert stating that it was drafted with AI, since disclosing AI involvement is the transparency step the policy calls for",
+        "vi": "Thêm vào mỗi tin một dòng cho biết tin được soạn bằng AI, vì công khai việc dùng AI là bước minh bạch mà chính sách yêu cầu",
+        "why": "Sai. Ghi nhãn AI không sửa được câu chữ thiên lệch; ứng viên vẫn đọc tin làm nản người lớn tuổi, chỉ là có thêm nhãn, và tin sau vẫn có thể lặp lại lỗi."
+      },
+      {
+        "key": "B",
+        "en": "Add an instruction asking Claude to avoid biased wording, check tone, and flag risky terms, and let the eight live adverts run until they close",
+        "vi": "Thêm chỉ dẫn bảo Claude tránh câu chữ thiên lệch, kiểm giọng văn và đánh dấu từ ngữ rủi ro, và để tám tin đang đăng chạy tới khi hết hạn",
+        "why": "Sai. Chỉ dẫn có thể giúp các bản nháp sau nhưng không xử lý những gì đã đăng; để tám tin chạy tiếp là tiếp tục làm nản ứng viên đủ năng lực trong nhiều tuần."
+      },
+      {
+        "key": "C",
+        "en": "Stop using Claude for recruiting adverts, emails, and job pages, since the biased wording shows the tool cannot be trusted with them",
+        "vi": "Ngừng dùng Claude cho tin tuyển dụng, email và trang việc làm, vì câu chữ thiên lệch cho thấy không thể tin công cụ này với các việc đó",
+        "why": "Sai. Đây là phản ứng quá mức: lỗi nằm ở bước duyệt bỏ sót câu chữ, cấm công cụ vẫn để nguyên lỗ hổng đó cho mọi việc soạn thảo khác của nhóm."
+      },
+      {
+        "key": "D",
+        "en": "Revise the eight live adverts, report the issue and fix to HR leadership, and add an inclusive-language check to the review before posting",
+        "vi": "Sửa tám tin đang đăng, báo vấn đề và cách khắc phục cho lãnh đạo HR, và thêm bước kiểm ngôn ngữ hoà nhập vào khâu duyệt trước khi đăng",
+        "why": "Đúng. Sửa tin đang đăng chặn tác hại còn tiếp diễn, báo lãnh đạo HR giữ minh bạch với người chịu trách nhiệm, và bước kiểm mới bịt đúng lỗ hổng Diligence của khâu duyệt."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "reviewers checked only salary and location details",
+        "option": "add an inclusive-language check to the review before posting"
+      }
+    ],
+    "tip": "Đề có \"nội dung AI thiên lệch đã đăng, khâu duyệt bỏ sót\" thì chọn \"sửa cái đang đăng, báo người chịu trách nhiệm, bổ sung bước duyệt\".",
+    "asks": "Chọn cách khắc phục cân xứng khi nội dung do AI soạn có thiên lệch đã đăng công khai vì khâu duyệt thiếu sót.",
+    "lessonRef": "responsible-use/ai-policy",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated",
+      "absolute-wording"
+    ],
+    "sources": [
+      {
+        "title": "Anthropic research: Evaluating and mitigating discrimination in language model decisions",
+        "url": "https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions"
+      },
+      {
+        "title": "Anthropic: Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      },
+      {
+        "title": "Claude Academy: The 4 Ds of AI Fluency, Behavioral Indicators",
+        "url": "https://academy.claude.com/tutorials/the-4-ds-of-ai-fluency-behavioral-indicators"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0278",
+    "source": "team",
+    "original": {
+      "n": 278,
+      "udemy": {
+        "course": "maarek",
+        "test": 4,
+        "pos": 68,
+        "id": 219414333
+      },
+      "explanationEn": "Correct option:\n\nSplit the work into two Projects, each with its own instructions, knowledge, and memory, so context from one campaign does not shape the other\n\nUnrelated work streams need isolation. In one shared Project, both campaigns' tone rules, research, and accumulated memory feed every chat, so mixing is likely.\n\nEach Project has its own instructions, knowledge, and memory, and Claude does not use memory from other Projects. Two Projects give each campaign a clean scope.\n\nIf the team wants the device Project fully separate from members' account memory as well, the team can turn off Use account memory on that Project's page.\n\nIncorrect options:\n\nKeep one Project, add an instruction telling Claude never to mix the two campaigns, and label every file, chat, and draft with its campaign - Both campaigns' knowledge and memory would still feed every chat. An instruction asks Claude to filter mixed context rather than removing the source of the mixing.\n\nLabels help people find files, but they do not scope what Claude draws on. Separate Projects do. Mixing would continue whenever the instruction is overlooked.\n\nKeep one Project and reset memory whenever the team switches from one campaign to the other, so earlier details no longer carry across - Reset memory permanently deletes all memories, including useful ones. Repeating it at every switch is disruptive, and both campaigns' knowledge files would still sit in the same Project.\n\nResetting treats a structural problem as a cleanup task. Isolate the campaigns instead. Each reset would also wipe memories the team wants to keep.\n\nKeep one Project, and do all device-client drafting, reviews, and edits in incognito chats, so snack details are not saved to memory - Incognito chats are not available inside Projects, so the team could not use them for Project work. They would also give up the device campaign's instructions and knowledge.\n\nScope belongs in the configuration itself. Give each campaign its own Project. The team would otherwise be working outside the setup it built for that client.\n\nReferences:\n\nClaude Help Center: How can I create and manage projects?\n\nClaude Help Center: Use Claude's chat search and memory to build on previous context\n\nClaude Help Center: Use incognito chats",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "project-configuration",
+    "type": "single",
+    "stem": {
+      "en": "A marketing team runs two unrelated campaigns from one shared Project: a playful consumer launch for a snack brand and a formal campaign for a medical-device client. Each campaign has its own tone rules, briefs, and audience research. Claude has started carrying the snack campaign's slang and audience details into drafts for the device client.\n\nWhich configuration BEST fixes this?",
+      "vi": "Một nhóm marketing chạy hai chiến dịch không liên quan trong cùng một Project dùng chung: một đợt ra mắt vui nhộn cho nhãn hàng snack và một chiến dịch trang trọng cho khách hàng thiết bị y tế. Mỗi chiến dịch có quy tắc giọng văn, brief và nghiên cứu khách hàng riêng. Claude bắt đầu đưa tiếng lóng và thông tin khách hàng của chiến dịch snack vào bản nháp cho khách hàng thiết bị y tế.\n\nCấu hình nào khắc phục vấn đề này TỐT NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Keep one Project, add an instruction telling Claude never to mix the two campaigns, and label every file, chat, and draft with its campaign",
+        "vi": "Giữ một Project, thêm chỉ dẫn bảo Claude không bao giờ trộn hai chiến dịch, và gắn nhãn chiến dịch cho mọi file, chat và bản nháp",
+        "why": "Sai. Knowledge và memory của cả hai chiến dịch vẫn đi vào mọi chat; chỉ dẫn bắt Claude tự lọc context đã trộn thay vì bỏ nguồn gây trộn, còn nhãn chỉ giúp người tìm file."
+      },
+      {
+        "key": "B",
+        "en": "Split the work into two Projects, each with its own instructions, knowledge, and memory, so context from one campaign does not shape the other",
+        "vi": "Tách thành hai Project, mỗi Project có instructions, knowledge và memory riêng, để context của chiến dịch này không chi phối chiến dịch kia",
+        "why": "Đúng. Mỗi Project có instructions, knowledge và memory riêng, và Claude không dùng memory của Project khác; hai mảng việc không liên quan được tách sạch."
+      },
+      {
+        "key": "C",
+        "en": "Keep one Project and reset memory whenever the team switches from one campaign to the other, so earlier details no longer carry across",
+        "vi": "Giữ một Project và reset memory mỗi khi nhóm chuyển từ chiến dịch này sang chiến dịch kia, để chi tiết trước đó không còn mang sang",
+        "why": "Sai. Reset memory xoá vĩnh viễn mọi memory, kể cả phần hữu ích; làm vậy mỗi lần chuyển rất phiền, và knowledge của hai chiến dịch vẫn nằm chung một Project."
+      },
+      {
+        "key": "D",
+        "en": "Keep one Project, and do all device-client drafting, reviews, and edits in incognito chats, so snack details are not saved to memory",
+        "vi": "Giữ một Project, và làm toàn bộ việc soạn, duyệt và sửa cho khách hàng thiết bị y tế trong incognito chat, để chi tiết snack không lưu vào memory",
+        "why": "Sai. Incognito chat không dùng được bên trong Project, nên nhóm sẽ mất luôn instructions và knowledge của chiến dịch thiết bị y tế mà mình đã dựng."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "two unrelated campaigns from one shared Project",
+        "option": "Split the work into two Projects"
+      }
+    ],
+    "tip": "Đề có \"hai mảng việc không liên quan chung một Project, context lẫn sang nhau\" thì chọn \"tách thành Project riêng\".",
+    "asks": "Chọn cấu hình tách bạch hai mảng việc không liên quan để context không lẫn sang nhau.",
+    "lessonRef": "projects-skills/what-are-projects",
+    "trapTags": [
+      "partial-fix",
+      "wrong-feature",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Claude Help Center: Use Claude's chat search and memory to build on previous context",
+        "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      },
+      {
+        "title": "Claude Help Center: Use incognito chats",
+        "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0279",
+    "source": "team",
+    "original": {
+      "n": 279,
+      "udemy": {
+        "course": "maarek",
+        "test": 4,
+        "pos": 69,
+        "id": 219414335
+      },
+      "explanationEn": "Correct option:\n\nAdd rules for each known edge case to the instructions, such as addressing all tenants and flagging a missing date, then test those cases\n\nPersistent instructions keep outputs uniform only when they cover the cases that actually occur. The standard case is handled, but the known exceptions are left to each coordinator, which is where the variation comes from.\n\nWriting explicit rules for several tenants, a missing date, and a language request means every chat handles them the same way. Flagging the missing date also stops Claude from filling it in.\n\nTesting drafts against those exact cases confirms the rules work before the team relies on them.\n\nIncorrect options:\n\nUpload a dozen past notices covering the unusual cases, such as multi-tenant leases and missing dates, as Project knowledge, so Claude infers the handling - Examples help, but Claude must infer the rule from them, and past notices may themselves handle the cases inconsistently. Uniform handling needs stated rules.\n\nUse examples to show format alongside clear instructions. Do not expect them to define how exceptions are handled. Past notices may also reflect the very variation the team wants to remove.\n\nWrite a team guide that tells coordinators how to describe each edge case in their own prompts, so per-request wording covers the gaps - Per-request wording is what produces the current variation, since each coordinator phrases things differently. A guide narrows the gap but still depends on every prompt.\n\nRules that apply to every request belong in the persistent instructions. Prompts should carry only details specific to one notice.\n\nRaise the effort level for all notice drafting, so Claude reasons more carefully about unusual leases, dates, and tenants and settles on one format - The variation comes from missing rules, not shallow reasoning. Higher effort would still leave each coordinator's prompt deciding how exceptions are handled.\n\nIt also adds time and usage to every notice. Define the edge cases in the instructions first. Effort changes how thoroughly Claude reasons, not which rules it follows.\n\nReferences:\n\nClaude Help Center: How can I create and manage projects?\n\nClaude Platform documentation: Prompting best practices\n\nClaude Platform documentation: Increase output consistency",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "persistent-instructions",
+    "type": "single",
+    "stem": {
+      "en": "A property-management firm uses a Project to draft tenant notices. Its instructions define the standard format, and most notices come out uniform. Outputs still vary when a lease lists several tenants, when the move-out date is missing, or when a tenant has asked for notices in Spanish. Each coordinator handles these cases differently in their prompts.\n\nWhat should the Project owner do?",
+      "vi": "Một công ty quản lý bất động sản dùng Project để soạn thông báo cho người thuê. Instructions quy định định dạng chuẩn, và phần lớn thông báo ra đồng đều. Kết quả vẫn khác nhau khi hợp đồng có nhiều người thuê, khi thiếu ngày dọn đi, hoặc khi người thuê xin nhận thông báo bằng tiếng Tây Ban Nha. Mỗi điều phối viên xử lý các trường hợp này khác nhau trong prompt của mình.\n\nChủ Project nên làm gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Add rules for each known edge case to the instructions, such as addressing all tenants and flagging a missing date, then test those cases",
+        "vi": "Thêm vào instructions quy tắc cho từng trường hợp đặc biệt đã biết, như gửi cho mọi người thuê và đánh dấu khi thiếu ngày, rồi thử các trường hợp đó",
+        "why": "Đúng. Instructions chỉ giữ output đồng đều khi bao được các trường hợp thực sự xảy ra; quy tắc rõ cho từng ngoại lệ, rồi thử đúng các ca đó, giúp mọi chat xử lý giống nhau."
+      },
+      {
+        "key": "B",
+        "en": "Upload a dozen past notices covering the unusual cases, such as multi-tenant leases and missing dates, as Project knowledge, so Claude infers the handling",
+        "vi": "Tải lên khoảng mười hai thông báo cũ có các trường hợp bất thường, như hợp đồng nhiều người thuê và thiếu ngày, làm Project knowledge để Claude tự suy ra cách xử lý",
+        "why": "Sai. Ví dụ có ích nhưng Claude phải tự suy ra quy tắc, và chính thông báo cũ có thể xử lý ngoại lệ không nhất quán; muốn đồng đều thì cần quy tắc nói rõ."
+      },
+      {
+        "key": "C",
+        "en": "Write a team guide that tells coordinators how to describe each edge case in their own prompts, so per-request wording covers the gaps",
+        "vi": "Viết hướng dẫn cho nhóm chỉ cách các điều phối viên mô tả từng trường hợp đặc biệt trong prompt của mình, để câu chữ mỗi lần yêu cầu lấp chỗ trống",
+        "why": "Sai. Câu chữ theo từng yêu cầu chính là nguồn gây khác biệt hiện nay; hướng dẫn thu hẹp khoảng cách nhưng vẫn phụ thuộc từng prompt, trong khi quy tắc chung thuộc về instructions."
+      },
+      {
+        "key": "D",
+        "en": "Raise the effort level for all notice drafting, so Claude reasons more carefully about unusual leases, dates, and tenants and settles on one format",
+        "vi": "Tăng mức effort cho mọi lần soạn thông báo, để Claude suy luận kỹ hơn về hợp đồng, ngày tháng và người thuê bất thường rồi chốt một định dạng",
+        "why": "Sai. Khác biệt đến từ thiếu quy tắc, không phải suy luận nông; effort cao hơn chỉ thêm thời gian và lượng dùng, còn cách xử lý ngoại lệ vẫn do từng prompt quyết."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "Each coordinator handles these cases differently in their prompts",
+        "option": "Add rules for each known edge case to the instructions"
+      }
+    ],
+    "tip": "Đề có \"output lệch ở vài trường hợp đặc biệt, mỗi người tự xử lý trong prompt\" thì chọn \"viết quy tắc cho từng ngoại lệ vào instructions rồi thử đúng các ca đó\".",
+    "asks": "Làm output của Project đồng đều ở các trường hợp đặc biệt đã biết.",
+    "lessonRef": "projects-skills/project-instructions",
+    "trapTags": [
+      "partial-fix",
+      "wrong-layer",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Platform documentation: Increase output consistency",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0280",
+    "source": "team",
+    "original": {
+      "n": 280,
+      "udemy": {
+        "course": "maarek",
+        "test": 4,
+        "pos": 70,
+        "id": 219414337
+      },
+      "explanationEn": "Correct option:\n\nGive the colleague Can edit on the Project, hand over the Skill files for them to upload as their own, and run one weekly cycle together with notes\n\nA handoff has to transfer ownership, not just access. Can edit lets the colleague modify the Project's instructions and knowledge, including the thresholds file.\n\nShared Skills are view-only, so the colleague needs their own copy of the Skill to change the layout later. Uploading the Skill files gives them that control.\n\nRunning one cycle together with written notes covers the inputs, the scoring step, and the review checks. The colleague then owns a workflow they have seen working, not just a set of files.\n\nvia - Claude Help Center: How can I create and manage projects? - To share a project\n\nvia - Claude Help Center: Use skills in Claude - Share a skill\n\nIncorrect options:\n\nShare the Project with the colleague at Can view and share the Skill with them, so the workflow keeps running exactly as the analyst originally designed it - Can view lets the colleague chat in the Project but not edit instructions or knowledge, and a shared Skill cannot be edited by recipients.\n\nThe colleague would own the workflow in name but be unable to update thresholds or layout. Grant edit rights and transfer the Skill.\n\nSend the colleague the chat history from recent weeks, so they can rebuild the instructions, thresholds, and layout in a Project of their own - Rebuilding from chat history is slow and error-prone, and the working configuration already exists. Details such as exact thresholds or Skill steps may never appear in the chats.\n\nTransfer the configuration itself. A handoff should move the working setup, not ask the colleague to recreate it.\n\nKeep the Project and Skill under the analyst's account, and have the colleague send update requests to the analyst whenever a change is needed - The analyst stays a bottleneck for a workflow they no longer run, and updates stall whenever the analyst is busy. The colleague owns the work but cannot change it.\n\nOwnership needs control. Move edit rights and the Skill to the person who now runs the workflow.\n\nReferences:\n\nClaude Help Center: Manage project visibility and sharing\n\nClaude Help Center: Use skills in Claude\n\nClaude Help Center: How can I create and manage projects?",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "repeatable-workflows",
+    "type": "single",
+    "stem": {
+      "en": "A procurement analyst built a weekly supplier-scorecard workflow: a Project with instructions and a thresholds file, a custom Skill the analyst authored for the scorecard layout, and code-executed scoring of an uploaded delivery file. The analyst is moving to another team, and a colleague will own the workflow, including future updates to thresholds and layout.\n\nWhich handoff is MOST appropriate?",
+      "vi": "Một chuyên viên mua hàng đã dựng quy trình chấm điểm nhà cung cấp hằng tuần: một Project có instructions và một file ngưỡng, một Skill tuỳ chỉnh do chính chuyên viên viết cho bố cục bảng điểm, và bước chấm điểm bằng code execution trên file giao hàng được tải lên. Chuyên viên sắp chuyển sang nhóm khác, và một đồng nghiệp sẽ phụ trách quy trình, kể cả việc cập nhật ngưỡng và bố cục sau này.\n\nCách bàn giao nào PHÙ HỢP NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Share the Project with the colleague at Can view and share the Skill with them, so the workflow keeps running exactly as the analyst originally designed it",
+        "vi": "Chia sẻ Project cho đồng nghiệp ở quyền Can view và chia sẻ Skill cho họ, để quy trình tiếp tục chạy đúng như chuyên viên đã thiết kế ban đầu",
+        "why": "Sai. Can view chỉ cho chat trong Project, không sửa được instructions hay knowledge, và người nhận Skill được chia sẻ cũng không sửa được; đồng nghiệp không cập nhật được ngưỡng hay bố cục."
+      },
+      {
+        "key": "B",
+        "en": "Send the colleague the chat history from recent weeks, so they can rebuild the instructions, thresholds, and layout in a Project of their own",
+        "vi": "Gửi cho đồng nghiệp lịch sử chat của mấy tuần gần đây, để họ tự dựng lại instructions, ngưỡng và bố cục trong một Project của riêng mình",
+        "why": "Sai. Dựng lại từ lịch sử chat chậm và dễ sai, trong khi cấu hình đang chạy tốt đã có sẵn; ngưỡng chính xác hay các bước của Skill có thể không hề xuất hiện trong chat."
+      },
+      {
+        "key": "C",
+        "en": "Keep the Project and Skill under the analyst's account, and have the colleague send update requests to the analyst whenever a change is needed",
+        "vi": "Giữ Project và Skill trong tài khoản của chuyên viên, và để đồng nghiệp gửi yêu cầu cập nhật cho chuyên viên mỗi khi cần thay đổi",
+        "why": "Sai. Chuyên viên thành điểm nghẽn cho quy trình mình không còn chạy, việc cập nhật bị treo khi họ bận; đồng nghiệp phụ trách nhưng không sửa được gì."
+      },
+      {
+        "key": "D",
+        "en": "Give the colleague Can edit on the Project, hand over the Skill files for them to upload as their own, and run one weekly cycle together with notes",
+        "vi": "Cấp cho đồng nghiệp quyền Can edit trên Project, giao file Skill để họ tải lên thành của mình, và cùng chạy một vòng hằng tuần kèm ghi chú",
+        "why": "Đúng. Can edit cho sửa instructions và file ngưỡng; Skill được chia sẻ chỉ xem được nên phải có bản riêng; chạy chung một vòng có ghi chú giúp đồng nghiệp thấy quy trình chạy thật."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "a colleague will own the workflow, including future updates to thresholds and layout",
+        "option": "Give the colleague Can edit on the Project"
+      }
+    ],
+    "tip": "Đề có \"bàn giao quy trình cho người khác sở hữu và tự cập nhật\" thì chọn \"cấp Can edit, giao file Skill để họ tải lên, cùng chạy một vòng\".",
+    "asks": "Bàn giao trọn quyền sở hữu một quy trình lặp lại gồm Project, Skill và bước code execution.",
+    "lessonRef": "projects-skills/shared-templates",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: How can I create and manage projects? - To share a project",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects#h_67b482d425"
+      },
+      {
+        "title": "Claude Help Center: Use skills in Claude - Share a skill",
+        "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude#h_db39f2bdf0"
+      },
+      {
+        "title": "Claude Help Center: Manage project visibility and sharing",
+        "url": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+      },
+      {
+        "title": "Claude Help Center: Use skills in Claude",
+        "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+      },
+      {
+        "title": "Claude Help Center: How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0281",
+    "source": "team",
+    "original": {
+      "n": 281,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 1,
+        "id": 219414843
+      },
+      "oldN": 691,
+      "explanationEn": "Correct option:\n\nRoute the misconduct allegations to the investigations team, then analyze themes from records with names and unneeded sensitive fields removed\n\nTwo policy rules apply. Misconduct allegations belong to the investigations team, so they are routed there rather than handled as theme data. That keeps a formal process in charge of claims that could affect named managers.\n\nThe theme analysis is permitted only on anonymized records. Removing names and any sensitive fields the analysis does not need, such as health disclosures, satisfies that rule before anything reaches Claude.\n\nThe specialist can then analyze exit themes in the approved workspace without exposing personal data or interfering with an investigation.\n\nIncorrect options:\n\nUpload the full records to the approved workspace, since anonymized analysis is permitted and Claude can strip names during the theme work - The policy permits anonymized analysis, which means the data must be anonymized before use. Uploading full records and relying on Claude to strip names during the work exposes the identifiers first.\n\nThe allegations would also stay in the analysis instead of going to investigations. Minimize the records and route the allegations before any upload.\n\nAnalyze the allegations with Claude first, organize them into a summary of each claim, and send it to the investigations team - Allegations against named managers must go to the investigations team, and summarizing them with Claude first bypasses that process. It also processes sensitive, identifiable claims outside the approved purpose.\n\nInvestigators decide how allegations are handled. Route them directly, and keep the theme analysis to anonymized records. Process ownership matters as much as data handling here.\n\nTreat the records as ordinary business data, since the interviews were collected by the company for its own use - Collecting data does not make it ordinary. Health disclosures, compensation details, and allegations remain sensitive, and the policy sets specific rules for them.\n\nApply the policy's handling rules: anonymize for analysis and send allegations to investigations. Ownership of data does not remove those obligations. Sensitivity follows the content, not who collected it.\n\nReferences:\n\nClaude Help Center: Who can view my conversations when I input sensitive data?\n\nClaude Help Center: Who owns and manages the data of my team?\n\nAnthropic: Usage Policy",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "data-protection",
+    "type": "single",
+    "stem": {
+      "en": "An HR specialist wants Claude to find themes in exit interviews. The records include names, health disclosures, compensation details, and allegations of misconduct against named managers. Policy permits anonymized HR analysis in the approved workspace, and misconduct allegations must go to the investigations team.\n\nWhat should the specialist do?",
+      "vi": "Một chuyên viên nhân sự muốn Claude tìm chủ đề trong các buổi phỏng vấn nghỉ việc. Hồ sơ có tên, thông tin sức khoẻ, chi tiết lương thưởng và cáo buộc sai phạm nhằm vào các quản lý có tên. Chính sách cho phép phân tích HR đã ẩn danh trong không gian đã duyệt, và cáo buộc sai phạm phải chuyển cho nhóm điều tra.\n\nChuyên viên nên làm gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Upload the full records to the approved workspace, since anonymized analysis is permitted and Claude can strip names during the theme work",
+        "vi": "Tải toàn bộ hồ sơ lên không gian làm việc đã được duyệt, vì phân tích ẩn danh được phép và Claude có thể bỏ tên trong lúc làm phần phân tích chủ đề",
+        "why": "Sai. Phải ẩn danh trước khi dùng; tải lên nguyên bản đã làm lộ định danh."
+      },
+      {
+        "key": "B",
+        "en": "Route the misconduct allegations to the investigations team, then analyze themes from records with names and unneeded sensitive fields removed",
+        "vi": "Chuyển các cáo buộc sai phạm cho nhóm điều tra, rồi phân tích các chủ đề từ những hồ sơ đã bỏ tên và các trường nhạy cảm không cần thiết",
+        "why": "Đúng. Tuân thủ cả hai quy tắc trước khi dữ liệu đến Claude."
+      },
+      {
+        "key": "C",
+        "en": "Analyze the allegations with Claude first, organize them into a summary of each claim, and send it to the investigations team",
+        "vi": "Dùng Claude phân tích các cáo buộc trước, sắp xếp chúng thành bản tóm tắt cho từng cáo buộc, rồi gửi bản đó cho nhóm điều tra",
+        "why": "Sai. Cáo buộc nhằm vào người có tên phải chuyển thẳng cho nhóm điều tra; đưa chúng qua Claude trước là xử lý dữ liệu định danh ngoài mục đích đã được duyệt."
+      },
+      {
+        "key": "D",
+        "en": "Treat the records as ordinary business data, since the interviews were collected by the company for its own use",
+        "vi": "Coi hồ sơ là dữ liệu kinh doanh thông thường, vì các cuộc phỏng vấn do công ty thu thập để dùng cho mục đích riêng",
+        "why": "Sai. Độ nhạy cảm theo nội dung, không theo ai thu thập."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "misconduct allegations must go to the investigations team",
+        "option": "Route the misconduct allegations to the investigations team"
+      }
+    ],
+    "tip": "Đề có \"dữ liệu nhạy cảm lẫn cáo buộc phải chuyển đi\" thì chọn \"chuyển cáo buộc đúng chỗ, ẩn danh trước rồi mới phân tích\".",
+    "asks": "Áp dụng nhiều quy tắc dữ liệu cùng lúc.",
+    "lessonRef": "responsible-use/data-minimization",
+    "trapTags": [
+      "skip-governance",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: Who can view my conversations when I input sensitive data?",
+        "url": "https://support.claude.com/en/articles/8325621-i-would-like-to-input-sensitive-data-into-my-chats-with-claude-who-can-view-my-conversations"
+      },
+      {
+        "title": "Claude Help Center: Who owns and manages the data of my team?",
+        "url": "https://support.claude.com/en/articles/9265372-who-owns-and-manages-the-data-of-my-team"
+      },
+      {
+        "title": "Anthropic: Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0282",
+    "source": "team",
+    "original": {
+      "n": 282,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 2,
+        "id": 219414841
+      },
+      "oldN": 347,
+      "explanationEn": "Correct option:\n\n2, 4, 1, 3, 5\n\nThe correct sequence is 2, 4, 1, 3, 5. Grouping the logged corrections confirms that figure mismatches are the main problem, which turns reviewer feedback into evidence. Identifying why the figures diverge explains the cause, such as each draft being produced separately.\n\nGenerating every version from one reviewed source addresses that cause directly. Comparing the next cycle's correction counts with the previous month shows whether the change worked.\n\nThe decision to keep or revise the approach comes last, based on those results rather than on expectations.\n\nIncorrect options:\n\n1, 5, 4, 2, 3 - This sequence switches to a single source as its first step, before the logged corrections are grouped or the cause of the divergence is known. It then decides whether to keep the new approach before any comparison has been run, which leaves the decision without evidence.\n\nAnalyze the feedback and find the cause first. Change, measure, and then decide.\n\n4, 5, 3, 1, 2 - This sequence identifies a cause before grouping the corrections that show where errors cluster, then decides to keep or revise an approach before it has been compared or even introduced. The new single-source setup is generated only near the end.\n\nGroup the corrections first, find the cause, change the approach, compare results, and then decide.\n\n3, 2, 5, 1, 4 - This sequence compares correction counts for a next cycle that has not happened yet, then decides on an approach before generating any new versions. The cause of the divergence is identified only at the end, after the change it should have guided.\n\nStart from the logged corrections. Diagnosis comes before any change or comparison.\n\nReferences:\n\nClaude Platform documentation: Define success criteria and build evaluations\n\nClaude Platform documentation: Prompting best practices\n\nClaude Platform documentation: Increase output consistency",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "repeatable-workflows",
+    "type": "single",
+    "stem": {
+      "en": "A team uses Claude to draft the same approved figures for an email, a report, and a slide deck. After a month, reviewer logs show that most corrections involve figures that differ between the three versions, not wording or tone.\n\nWhich is the correct order of steps for adjusting the approach?",
+      "vi": "Một nhóm dùng Claude soạn cùng các con số đã duyệt cho email, báo cáo và slide. Sau một tháng, nhật ký người duyệt cho thấy phần lớn chỉnh sửa là các con số khác nhau giữa ba phiên bản, không phải câu chữ hay giọng văn.\n\nThứ tự đúng các bước điều chỉnh là gì?"
+    },
+    "steps": [
+      {
+        "en": "Generate each channel's version from one reviewed source of figures.",
+        "vi": "Tạo phiên bản cho từng kênh từ một nguồn số liệu đã duyệt."
+      },
+      {
+        "en": "Group the logged corrections by type to confirm where errors cluster.",
+        "vi": "Phân nhóm các chỉnh sửa đã ghi theo loại để xác nhận lỗi tập trung ở đâu."
+      },
+      {
+        "en": "Compare correction counts for the next cycle with the previous month.",
+        "vi": "So số lượng chỉnh sửa của vòng kế tiếp với tháng trước."
+      },
+      {
+        "en": "Identify why the figures diverge across the three drafts.",
+        "vi": "Xác định vì sao số liệu lệch nhau giữa ba bản nháp."
+      },
+      {
+        "en": "Keep or revise the new approach based on that comparison.",
+        "vi": "Giữ hoặc sửa cách làm mới dựa trên phép so sánh đó."
+      }
+    ],
+    "options": [
+      {
+        "key": "A",
+        "en": "1, 5, 4, 2, 3",
+        "vi": "1, 5, 4, 2, 3",
+        "why": "Sai. Đổi sang một nguồn ngay đầu khi chưa biết nguyên nhân, và quyết định trước khi so sánh."
+      },
+      {
+        "key": "B",
+        "en": "2, 4, 1, 3, 5",
+        "vi": "2, 4, 1, 3, 5",
+        "why": "Đúng. Phân nhóm chỉnh sửa, tìm nguyên nhân, đổi sang một nguồn, so kết quả, rồi quyết định."
+      },
+      {
+        "key": "C",
+        "en": "4, 5, 3, 1, 2",
+        "vi": "4, 5, 3, 1, 2",
+        "why": "Sai. Tìm nguyên nhân trước khi phân nhóm chỉnh sửa, rồi quyết định giữ hay sửa trước khi có gì để so."
+      },
+      {
+        "key": "D",
+        "en": "3, 2, 5, 1, 4",
+        "vi": "3, 2, 5, 1, 4",
+        "why": "Sai. So số chỉnh sửa của vòng chưa diễn ra, quyết định trước khi tạo bản mới, và tìm nguyên nhân cuối cùng."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [],
+    "tip": "Câu sắp xếp điều chỉnh từ phản hồi: phân nhóm lỗi → tìm nguyên nhân → thay đổi → so sánh → quyết định.",
+    "asks": "Thứ tự dùng phản hồi để điều chỉnh quy trình.",
+    "lessonRef": "reliability/testing-prompts",
+    "trapTags": [
+      "change-everything"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Platform documentation: Increase output consistency",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0283",
+    "source": "team",
+    "original": {
+      "n": 283,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 3,
+        "id": 219414901
+      },
+      "oldN": 182,
+      "explanationEn": "Correct options:\n\nDraft the client brief only from approved findings, and route unresolved claims straight to the relevant expert\n\nDrafting only from approved findings means the brief does not need to be reworked after expert review. Routing unresolved claims straight to the relevant expert removes the delay of collecting them and sending them through a general queue.\n\nBoth changes cut waiting and rework without removing a control. Every claim in the brief is still approved, and every open question still reaches an expert.\n\nThis targets where the workflow loses time, not the checks that protect quality.\n\nReuse a maintained research template with standard questions, evidence fields, and built-in validation checkpoints\n\nAnalysts currently set up the research questions from scratch each cycle, which repeats work that rarely changes. A maintained template with standard questions removes that setup time.\n\nEvidence fields and validation checkpoints built into the template make each cycle consistent, so source checks and uncertainty records happen the same way every time. That can improve quality as well as speed.\n\nThe template should have an owner who updates it when the client's needs or the evidence standards change.\n\nIncorrect options:\n\nReplace expert approval with Claude's own confidence statement whenever the draft reads as internally consistent and well sourced - Claude's confidence is not a substitute for expert approval. A draft can read as consistent and well sourced while still containing errors that an expert would catch.\n\nKeep expert approval and make it faster by sending only unresolved claims. Speed should come from removing delay, not from removing review.\n\nDrop the source checks, rely on the citations Research attaches to the findings, and move straight to drafting each client brief - Citations show where a claim came from, not whether the source supports it. Dropping source checks removes the step that catches misread or weak sources.\n\nKeep source checks and standardize them in a template. Quality depends on the underlying sources, so checking them stays essential. Citations are pointers, not verification.\n\nRemove the uncertainty records, so that the final client brief reads more decisively and needs less editing - Uncertainty records tell the client which findings are firm and which are not. Removing them makes the brief look more certain than the evidence allows.\n\nDecisive wording is not worth misleading the client. Keep the records and make them part of the template. Honest uncertainty is part of quality.\n\nReferences:\n\nClaude Help Center: Use research on Claude\n\nClaude Platform documentation: Citations\n\nClaude Platform documentation: Define success criteria and build evaluations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "repeatable-workflows",
+    "type": "multi",
+    "stem": {
+      "en": "A consulting team wants to shorten a recurring research workflow. Today it checks sources, records uncertainties, obtains expert approval, and then writes a client brief, and each analyst sets up the research questions from scratch every cycle.\n\nWhich two changes improve efficiency without weakening quality? (Select two)",
+      "vi": "Một nhóm tư vấn muốn rút ngắn quy trình nghiên cứu định kỳ. Hiện nhóm kiểm tra nguồn, ghi lại các điểm chưa chắc chắn, xin chuyên gia duyệt, rồi viết bản tóm tắt cho khách hàng, và mỗi chuyên viên tự đặt câu hỏi nghiên cứu từ đầu mỗi kỳ.\n\nHai thay đổi nào tăng hiệu quả mà không làm giảm chất lượng? (Chọn hai)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Replace expert approval with Claude's own confidence statement whenever the draft reads as internally consistent and well sourced",
+        "vi": "Thay việc chuyên gia duyệt bằng tuyên bố về độ tin cậy của chính Claude bất cứ khi nào bản nháp đọc lên thống nhất nội bộ và có nguồn tốt",
+        "why": "Sai. Bản nháp đọc thống nhất vẫn có thể có lỗi chuyên gia sẽ bắt được."
+      },
+      {
+        "key": "B",
+        "en": "Drop the source checks, rely on the citations Research attaches to the findings, and move straight to drafting each client brief",
+        "vi": "Bỏ các bước kiểm tra nguồn, dựa vào trích dẫn mà Research gắn cho các phát hiện, rồi chuyển thẳng sang soạn từng bản tóm tắt cho khách hàng",
+        "why": "Sai. Trích dẫn chỉ cho biết nhận định lấy từ đâu, không cho biết nguồn có thực sự ủng hộ nhận định đó; bỏ kiểm tra nguồn là bớt một bước kiểm soát chất lượng."
+      },
+      {
+        "key": "C",
+        "en": "Draft the client brief only from approved findings, and route unresolved claims straight to the relevant expert",
+        "vi": "Chỉ soạn bản tóm tắt cho khách hàng từ các phát hiện đã được duyệt, và chuyển thẳng các nhận định chưa giải quyết tới chuyên gia liên quan",
+        "why": "Đúng. Bớt chờ đợi và làm lại mà không bỏ kiểm soát nào: mọi nhận định vẫn được duyệt, mọi câu hỏi mở vẫn tới chuyên gia."
+      },
+      {
+        "key": "D",
+        "en": "Remove the uncertainty records, so that the final client brief reads more decisively and needs less editing",
+        "vi": "Bỏ phần ghi lại các điểm chưa chắc chắn, để bản tóm tắt cuối cùng cho khách hàng đọc dứt khoát hơn và cần chỉnh sửa ít hơn",
+        "why": "Sai. Ghi chú chưa chắc chắn cho khách biết phát hiện nào vững; bỏ đi làm bản tóm tắt trông chắc hơn bằng chứng cho phép."
+      },
+      {
+        "key": "E",
+        "en": "Reuse a maintained research template with standard questions, evidence fields, and built-in validation checkpoints",
+        "vi": "Dùng lại một mẫu nghiên cứu được duy trì, có các câu hỏi chuẩn, các trường bằng chứng và các điểm kiểm tra xác thực tích hợp sẵn",
+        "why": "Đúng. Bỏ việc dựng lại câu hỏi mỗi kỳ, và các điểm kiểm tra sẵn còn làm chất lượng đồng đều hơn."
+      }
+    ],
+    "answer": [
+      "C",
+      "E"
+    ],
+    "keywords": [
+      {
+        "stem": "obtains expert approval",
+        "option": "route unresolved claims straight to the relevant expert"
+      },
+      {
+        "stem": "sets up the research questions from scratch every cycle",
+        "option": "Reuse a maintained research template with standard questions"
+      }
+    ],
+    "tip": "Đề có \"tăng hiệu quả mà không giảm chất lượng\" thì chọn cách bỏ việc lặp lại và thời gian chờ, không bỏ bước kiểm soát nào.",
+    "asks": "Tối ưu quy trình có Claude mà vẫn giữ các bước kiểm soát chất lượng.",
+    "lessonRef": "ai-fluency/delegation",
+    "trapTags": [
+      "remove-human-review",
+      "ai-self-check",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      },
+      {
+        "title": "Claude Platform documentation: Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      },
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0284",
+    "source": "team",
+    "original": {
+      "n": 284,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 4,
+        "id": 219414899
+      },
+      "oldN": 272,
+      "explanationEn": "Correct option:\n\nRecognize that the request requires distinct deliverables with different purposes, audiences, and review needs\n\nThe welcome guide, staff briefing, and feedback plan serve different audiences and functions. Separating those deliverables helps the associate define appropriate inputs and success criteria for each.\n\nThe associate can establish the shared orientation goals first, develop the related outputs in a sensible sequence, and check that the final package remains coherent. This makes a broad request more manageable.\n\nDecomposition should preserve the links among the deliverables rather than fragment every sentence into a separate task. The indication here is meaningful differences in outputs and their dependencies.\n\nIncorrect options:\n\nRecognize that the request is long and detailed, so a single prompt might exceed what Claude can handle well - Length alone does not establish the structure of the work. A long request can describe one bounded output, while a short request can hide several distinct deliverables.\n\nLook at the goals, outputs, and dependencies. Those features give a stronger basis for decomposition than how much text the request contains. Here, the three different deliverables are the real signal.\n\nRecognize that all three deliverables share one subject, so a single comprehensive prompt covering everything at once keeps their messaging aligned and consistent - A shared subject does not give the guide, briefing, and feedback plan the same purpose or audience. Combining them in one prompt can blur those differences in content, evidence, and review.\n\nKeep alignment by agreeing the shared orientation goals first. Then develop each deliverable as its own task and check that the package stays coherent.\n\nRecognize that the welcome guide will be drafted, reviewed, and revised several times and that working on it in stages will save effort - Expecting revisions describes iteration on one document, not a reason to split the overall request. It does not address the three different deliverables in the request.\n\nDecomposition helps when outputs have distinct goals or dependencies. Plan revision cycles within each deliverable once the work has been divided. Revision planning belongs inside each deliverable after the work is divided.\n\nReferences:\n\nClaude Platform documentation: Prompting best practices\n\nClaude Help Center: My prompt isn't giving me a helpful answer\n\nClaude: Prompt engineering best practices for 2026",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "task-decomposition",
+    "type": "single",
+    "stem": {
+      "en": "A regional archive asks a Claude associate to redesign visitor orientation. The request may include a welcome guide, a staff briefing, and a feedback plan.\n\nWhich feature most strongly indicates that task decomposition would help?",
+      "vi": "Một kho lưu trữ khu vực nhờ một chuyên viên dùng Claude thiết kế lại chương trình định hướng cho khách tham quan. Yêu cầu có thể gồm sổ tay chào mừng, bản tóm tắt cho nhân viên và kế hoạch thu thập phản hồi.\n\nĐặc điểm nào cho thấy rõ nhất việc chia nhỏ nhiệm vụ sẽ có ích?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Recognize that the request requires distinct deliverables with different purposes, audiences, and review needs",
+        "vi": "Nhận ra rằng yêu cầu đòi hỏi các sản phẩm đầu ra riêng biệt với mục đích, người đọc và nhu cầu duyệt khác nhau",
+        "why": "Đúng. Ba sản phẩm phục vụ người đọc và chức năng khác nhau; đó mới là tín hiệu để chia nhỏ."
+      },
+      {
+        "key": "B",
+        "en": "Recognize that the request is long and detailed, so a single prompt might exceed what Claude can handle well",
+        "vi": "Nhận ra rằng yêu cầu dài và chi tiết, nên một prompt duy nhất có thể vượt quá mức mà Claude xử lý tốt được",
+        "why": "Sai. Độ dài không cho biết cấu trúc công việc; một yêu cầu dài vẫn có thể chỉ cần một đầu ra, còn tín hiệu thật là các sản phẩm khác mục đích và người đọc."
+      },
+      {
+        "key": "C",
+        "en": "Recognize that all three deliverables share one subject, so a single comprehensive prompt covering everything at once keeps their messaging aligned and consistent",
+        "vi": "Nhận ra rằng cả ba sản phẩm đầu ra cùng chung một chủ đề, nên một prompt toàn diện bao quát tất cả cùng lúc sẽ giữ thông điệp của chúng thống nhất và nhất quán",
+        "why": "Sai. Cùng chủ đề không có nghĩa cùng mục đích hay người đọc; gộp lại làm mờ khác biệt."
+      },
+      {
+        "key": "D",
+        "en": "Recognize that the welcome guide will be drafted, reviewed, and revised several times and that working on it in stages will save effort",
+        "vi": "Nhận ra rằng sổ tay chào mừng sẽ được soạn, duyệt và sửa nhiều lần, và làm nó theo từng giai đoạn sẽ tiết kiệm công sức",
+        "why": "Sai. Soạn, duyệt, sửa nhiều vòng là lặp lại trên một tài liệu, không phải lý do để chia cả yêu cầu gồm ba sản phẩm khác nhau."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "a welcome guide, a staff briefing, and a feedback plan",
+        "option": "distinct deliverables with different purposes, audiences, and review needs"
+      }
+    ],
+    "tip": "Đề có \"nhiều sản phẩm khác người đọc, khác mục đích\" thì chọn \"chia nhỏ theo từng sản phẩm\".",
+    "asks": "Nhận biết tín hiệu thật sự cho thấy nên chia nhỏ nhiệm vụ.",
+    "lessonRef": "prompting/prompt-chaining",
+    "trapTags": [
+      "plausible-but-unrelated",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Help Center: My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      },
+      {
+        "title": "Claude: Prompt engineering best practices for 2026",
+        "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0285",
+    "source": "team",
+    "original": {
+      "n": 285,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 5,
+        "id": 219414897
+      },
+      "oldN": 82,
+      "explanationEn": "Correct option:\n\nProvide the current glossary and instruct Claude to use its approved terms consistently throughout the guide\n\nThe glossary supplies the specific vocabulary the draft missed. An explicit instruction connects that reference with the observed terminology problem rather than relying on the model to know local preferences.\n\nAsk for targeted replacements and inspect whether meaning stays intact. Approved domain terms should guide the specialized wording without being interpreted as a ban on ordinary language not listed in the glossary.\n\nReview the revised guide against the authoritative terms and its original factual requirements. For recurring work, the museum can maintain the glossary and its use instructions in an appropriate Project.\n\nIncorrect options:\n\nSwitch to a more capable model that is more likely to recognize specialist museum terminology - A more capable model still does not know this museum's private glossary. The unofficial terms reflect a missing reference, not a capability gap.\n\nProvide the approved vocabulary and test the revision. Evaluate model choice only once the terminology requirement is clear. The museum's glossary is internal and must be supplied.\n\nAsk Claude to replace informal wording with more formal, professional museum language throughout the guide - Formal language is not the same as the museum's approved terms. Claude could produce professional-sounding vocabulary that still differs from the glossary.\n\nSupply the glossary itself and ask for targeted replacements. Check that the facts stay intact. The facts are already correct, so the problem is vocabulary, not register. Only the glossary defines the approved terms.\n\nTell Claude that the guide must follow the museum's approved glossary, naming the glossary and its version in the instruction - Naming the glossary does not give Claude its contents. Claude would have to guess the museum's definitions, and common industry usage may differ from the approved terms.\n\nSupply the actual glossary and validate the replacements against it. A name and version number do not convey a single definition. Claude needs the glossary content itself.\n\nReferences:\n\nClaude Platform documentation: Prompting best practices\n\nClaude Help Center: My prompt isn't giving me a helpful answer\n\nClaude: Prompt engineering best practices for 2026",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "prompt-construction",
+    "type": "single",
+    "stem": {
+      "en": "A Claude-drafted visitor guide is factually accurate but uses several unofficial terms instead of the museum's approved glossary.\n\nWhich refinement most directly addresses the problem?",
+      "vi": "Một bản hướng dẫn khách tham quan do Claude soạn chính xác về dữ kiện nhưng dùng một số thuật ngữ không chính thức thay vì bảng thuật ngữ đã duyệt của bảo tàng. Cách chỉnh nào giải quyết trực tiếp nhất vấn đề?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Provide the current glossary and instruct Claude to use its approved terms consistently throughout the guide",
+        "vi": "Cung cấp bảng thuật ngữ hiện hành và yêu cầu Claude dùng nhất quán các thuật ngữ đã duyệt trong toàn bộ bản hướng dẫn",
+        "why": "Đúng. Bảng thuật ngữ đưa đúng từ vựng còn thiếu, và instruction nối tài liệu đó với lỗi đã thấy."
+      },
+      {
+        "key": "B",
+        "en": "Switch to a more capable model that is more likely to recognize specialist museum terminology",
+        "vi": "Chuyển sang model mạnh hơn, dễ nhận ra thuật ngữ chuyên ngành bảo tàng hơn",
+        "why": "Sai. Model mạnh hơn vẫn không biết bảng thuật ngữ nội bộ của bảo tàng này; đây là thiếu tài liệu, không phải thiếu năng lực."
+      },
+      {
+        "key": "C",
+        "en": "Ask Claude to replace informal wording with more formal, professional museum language throughout the guide",
+        "vi": "Bảo Claude thay cách diễn đạt thân mật bằng ngôn ngữ bảo tàng trang trọng, chuyên nghiệp hơn trong toàn bộ bản hướng dẫn",
+        "why": "Sai. Trang trọng không đồng nghĩa với thuật ngữ đã duyệt; Claude có thể viết rất chuyên nghiệp mà vẫn khác bảng thuật ngữ."
+      },
+      {
+        "key": "D",
+        "en": "Tell Claude that the guide must follow the museum's approved glossary, naming the glossary and its version in the instruction",
+        "vi": "Bảo Claude rằng bản hướng dẫn phải theo bảng thuật ngữ đã duyệt của bảo tàng, nêu tên và phiên bản của bảng trong instruction",
+        "why": "Sai. Nêu tên không cho Claude biết nội dung; nó sẽ phải đoán định nghĩa của bảo tàng."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "uses several unofficial terms instead of the museum's approved glossary",
+        "option": "Provide the current glossary"
+      }
+    ],
+    "tip": "Đề có \"dùng sai thuật ngữ nội bộ\" thì chọn \"đưa chính bảng thuật ngữ cho Claude\", không chỉ nêu tên hay đổi model.",
+    "asks": "Cách khiến Claude dùng đúng thuật ngữ riêng của tổ chức.",
+    "lessonRef": "prompting/audience-and-context",
+    "trapTags": [
+      "wrong-layer",
+      "partial-fix",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Help Center: My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      },
+      {
+        "title": "Claude: Prompt engineering best practices for 2026",
+        "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0286",
+    "source": "team",
+    "original": {
+      "n": 286,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 6,
+        "id": 219414895
+      },
+      "oldN": 279,
+      "explanationEn": "Correct options:\n\nCompare the main claim across independent sources and note where their methods, samples, or customer populations differ\n\nA vendor survey and two analyst reports may reach similar conclusions for different reasons. Comparing the main claim across independent sources shows whether the shift is real or an artifact of one study.\n\nNoting differences in methods, samples, and customer populations explains why the sources disagree, and whether they describe the company's own customers at all. A vendor survey may also reflect the vendor's commercial interest.\n\nThis is triangulation: a claim supported by independent sources with comparable methods is much stronger than one source alone.\n\nvia - Claude Platform documentation: Prompting best practices - Research and information gathering\n\nTest the external findings against recent internal sales patterns before recommending any change to the pricing model\n\nExternal studies describe the market, but the pricing decision is about this company's customers. Internal sales notes from the last two quarters show whether the shift is happening here.\n\nIf internal patterns agree with the external findings, the case for a pricing change is stronger. If they disagree, the team has found an important limit on how far the external evidence applies.\n\nTesting against internal data before recommending a change protects the company from acting on a trend that does not apply to its own customers.\n\nIncorrect options:\n\nTreat every source as equally reliable, since Research presented each one with a citation that links back to the original publication - A citation shows where a claim came from, not how reliable it is. A vendor survey and an independent analyst report can differ greatly in method and bias.\n\nJudge each source on its method, sample, and independence. Research collects sources; the team still has to weigh them.\n\nAsk Claude to average the percentages into one figure, present it as the overall trend, and treat the different customer groups as comparable - Averaging percentages from studies of different customer groups produces a number that describes none of them. The result would look precise but mean little.\n\nCompare the studies and explain their differences instead. Different populations need separate interpretation, not a blended figure. A blended figure would hide exactly the differences that matter for a pricing decision.\n\nPick the most optimistic source, since a clear recommendation helps leadership more than a qualified conclusion - Choosing the most optimistic source is selection bias. Leadership would get a clear recommendation built on the weakest basis for confidence.\n\nA qualified conclusion that reflects all the evidence is more useful than a confident one that ignores it. Cherry-picking undermines the whole analysis, because leadership would act on the one source that best fits a hoped-for answer.\n\nReferences:\n\nClaude Help Center: Use research on Claude\n\nClaude Platform documentation: Citations\n\nClaude Help Center: Claude is providing incorrect or misleading responses. What's going on?\n\nClaude Platform documentation: Prompting best practices",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "hallucination-verification",
+    "type": "multi",
+    "stem": {
+      "en": "A team uses Claude Research to judge whether customers are shifting toward subscription pricing. The sources include a vendor survey, two analyst reports with different customer populations, and the company's own sales notes from the last two quarters.\n\nWhich two validation actions are MOST appropriate? (Select two)",
+      "vi": "Một nhóm dùng Claude Research để đánh giá khách hàng có đang chuyển sang mô hình giá thuê bao không. Nguồn gồm một khảo sát của nhà cung cấp, hai báo cáo phân tích với nhóm khách hàng khác nhau, và ghi chú bán hàng của chính công ty trong hai quý gần nhất.\n\nHAI hành động kiểm chứng nào PHÙ HỢP NHẤT? (Chọn hai)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Treat every source as equally reliable, since Research presented each one with a citation that links back to the original publication",
+        "vi": "Coi mọi nguồn đáng tin cậy như nhau, vì Research đã trình bày từng nguồn kèm một trích dẫn liên kết về ấn phẩm gốc",
+        "why": "Sai. Trích dẫn cho biết nguồn gốc, không cho biết độ tin cậy."
+      },
+      {
+        "key": "B",
+        "en": "Compare the main claim across independent sources and note where their methods, samples, or customer populations differ",
+        "vi": "So sánh nhận định chính giữa các nguồn độc lập, và ghi rõ những chỗ khác nhau về phương pháp, mẫu hoặc nhóm khách hàng",
+        "why": "Đúng. Đối chiếu nhiều nguồn cho thấy xu hướng là thật hay chỉ do một nghiên cứu."
+      },
+      {
+        "key": "C",
+        "en": "Ask Claude to average the percentages into one figure, present it as the overall trend, and treat the different customer groups as comparable",
+        "vi": "Nhờ Claude lấy trung bình các tỷ lệ phần trăm thành một con số, trình bày nó như xu hướng chung, và coi các nhóm khách hàng khác nhau là so sánh được",
+        "why": "Sai. Các nghiên cứu đo những nhóm khách hàng khác nhau, nên con số trộn không mô tả nhóm nào; nó trông chính xác nhưng thật ra vô nghĩa."
+      },
+      {
+        "key": "D",
+        "en": "Test the external findings against recent internal sales patterns before recommending any change to the pricing model",
+        "vi": "Đối chiếu các phát hiện bên ngoài với các xu hướng bán hàng nội bộ gần đây trước khi khuyến nghị bất kỳ thay đổi nào với mô hình giá",
+        "why": "Đúng. Nghiên cứu bên ngoài mô tả thị trường; dữ liệu nội bộ cho biết xu hướng có xảy ra với khách của công ty không."
+      },
+      {
+        "key": "E",
+        "en": "Pick the most optimistic source, since a clear recommendation helps leadership more than a qualified conclusion",
+        "vi": "Chọn nguồn lạc quan nhất, vì một khuyến nghị rõ ràng giúp ích cho lãnh đạo hơn là một kết luận có điều kiện",
+        "why": "Sai. Đó là thiên lệch chọn lọc; khuyến nghị rõ ràng nhưng dựa trên căn cứ yếu nhất."
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "the company's own sales notes from the last two quarters",
+        "option": "Test the external findings against recent internal sales patterns"
+      },
+      {
+        "stem": "two analyst reports with different customer populations",
+        "option": "Compare the main claim across independent sources"
+      }
+    ],
+    "tip": "Đề có \"nhiều nguồn khác phương pháp + dữ liệu nội bộ\" thì chọn \"đối chiếu chéo các nguồn + kiểm với dữ liệu nội bộ\".",
+    "asks": "Kiểm chứng kết quả Research bằng đối chiếu chéo và dữ liệu nội bộ.",
+    "lessonRef": "reliability/verify-against-source",
+    "trapTags": [
+      "skip-governance",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Prompting best practices - Research and information gathering",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+      },
+      {
+        "title": "Claude Help Center: Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      },
+      {
+        "title": "Claude Platform documentation: Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      },
+      {
+        "title": "Claude Help Center: Claude is providing incorrect or misleading responses. What's going on?",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0287",
+    "source": "team",
+    "original": {
+      "n": 287,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 7,
+        "id": 219414893
+      },
+      "oldN": 74,
+      "explanationEn": "Correct option:\n\nThe everyday speed-and-capability tier, as a default with strong synthesis and clear writing at a practical speed, confirmed on sample summaries\n\nThe task sits in the middle of the range. It needs more synthesis and writing quality than simple extraction, but it rarely needs deep multi-step reasoning.\n\nThe model selection guidance positions the everyday speed-and-capability tier for this kind of routine professional work, such as content creation and analysis, with speed and cost suited to a weekly same-day task. The page notes that most workloads start with Claude Opus 5.5 as a general default, but this task's stated needs match the everyday tier.\n\nThe lowest-cost tier may fall short on synthesis, and the most capable tier would add cost and time with no matching benefit. Testing the default on representative summaries confirms it meets the team's standard.\n\nvia - Claude Platform documentation: Choosing the right model - Model selection matrix\n\nIncorrect options:\n\nThe most capable model for every summary, since professional readers expect output from the highest tier the organization can access - Readers care about the quality of the summary, not the tier of the model. The most capable model adds cost and latency for reasoning depth this task rarely needs.\n\nChoose the model that meets the task's requirements. Reserve the most capable model for work that genuinely requires it. Tier is not a quality requirement.\n\nThe fastest, lowest-cost model for every summary, since a recurring weekly task should always prioritize speed over the quality of synthesis - Speed matters for recurring work, but this task needs careful synthesis across several documents. Prioritizing speed over synthesis risks summaries that miss key points.\n\nMatch the model to the task's demands. Here, quality of synthesis is a real requirement, not an extra. Synthesis quality is the core need here.\n\nRotate between the available model tiers each week, so that the team avoids developing a habit or preference for any one of them - Rotating models makes the summaries inconsistent from week to week and avoids the decision rather than making it. There is no quality benefit to rotation itself.\n\nChoose a default based on the task's needs, and change it only if results show a reason to. Consistency helps readers and reviewers alike.\n\nReferences:\n\nClaude Academy: Choosing the right Claude model\n\nClaude Platform documentation: Choosing the right model\n\nClaude Platform documentation: Models overview",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "model-effort",
+    "type": "single",
+    "stem": {
+      "en": "A policy team needs weekly summaries that require careful synthesis across several documents and clear writing, delivered within the same day. The work is more demanding than simple extraction but rarely involves deep multi-step reasoning.\n\nWhich model is the BEST default?",
+      "vi": "Một nhóm chính sách cần bản tóm tắt hằng tuần đòi hỏi tổng hợp cẩn thận từ nhiều tài liệu và viết rõ ràng, giao trong ngày. Việc này khó hơn trích xuất đơn giản nhưng hiếm khi cần suy luận sâu nhiều bước.\n\nModel nào là mặc định TỐT NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "The everyday speed-and-capability tier, as a default with strong synthesis and clear writing at a practical speed, confirmed on sample summaries",
+        "vi": "Tầng model hằng ngày cân bằng tốc độ và năng lực, làm mặc định vì tổng hợp tốt, viết rõ ở tốc độ thực tế, đã thử trên bản tóm tắt mẫu",
+        "why": "Đúng. Việc nằm ở mức giữa: cần tổng hợp và viết tốt hơn trích xuất nhưng hiếm khi cần suy luận sâu; thử trên bản tóm tắt mẫu xác nhận model đạt chuẩn của nhóm."
+      },
+      {
+        "key": "B",
+        "en": "The most capable model for every summary, since professional readers expect output from the highest tier the organization can access",
+        "vi": "Model mạnh nhất cho mọi bản tóm tắt, vì người đọc chuyên nghiệp mong đợi kết quả từ tầng model cao nhất mà tổ chức có thể dùng",
+        "why": "Sai. Người đọc quan tâm chất lượng bản tóm tắt, không phải tầng model; model mạnh nhất thêm chi phí và độ trễ cho độ sâu suy luận mà việc này hiếm khi cần."
+      },
+      {
+        "key": "C",
+        "en": "The fastest, lowest-cost model for every summary, since a recurring weekly task should always prioritize speed over the quality of synthesis",
+        "vi": "Model nhanh và rẻ nhất cho mọi bản tóm tắt, vì một việc định kỳ hằng tuần luôn nên ưu tiên tốc độ hơn chất lượng tổng hợp",
+        "why": "Sai. Việc này cần tổng hợp cẩn thận từ nhiều tài liệu; đặt tốc độ lên trên chất lượng tổng hợp dễ cho ra bản tóm tắt sót ý chính."
+      },
+      {
+        "key": "D",
+        "en": "Rotate between the available model tiers each week, so that the team avoids developing a habit or preference for any one of them",
+        "vi": "Luân phiên giữa các tầng model hiện có mỗi tuần, để nhóm tránh hình thành thói quen hay sự ưa chuộng với bất kỳ tầng nào trong số đó",
+        "why": "Sai. Luân phiên làm bản tóm tắt thiếu nhất quán giữa các tuần, và là né việc chọn chứ không phải chọn; bản thân việc luân phiên không cải thiện chất lượng."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "rarely involves deep multi-step reasoning",
+        "option": "The everyday speed-and-capability tier"
+      }
+    ],
+    "tip": "Đề có \"việc chuyên môn hằng tuần, cần tổng hợp tốt nhưng hiếm khi suy luận sâu\" thì chọn \"tầng model cân bằng tốc độ và năng lực cho việc hằng ngày, thử trên mẫu\".",
+    "asks": "Chọn model mặc định cho việc tổng hợp ở mức trung bình.",
+    "lessonRef": "models-context/choosing-a-model",
+    "trapTags": [
+      "model-mismatch",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Choosing the right model - Model selection matrix",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#model-selection-matrix"
+      },
+      {
+        "title": "Claude Academy: Choosing the right Claude model",
+        "url": "https://academy.claude.com/tutorials/choosing-the-right-claude-model"
+      },
+      {
+        "title": "Claude Platform documentation: Choosing the right model",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+      },
+      {
+        "title": "Claude Platform documentation: Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0288",
+    "source": "team",
+    "original": {
+      "n": 288,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 8,
+        "id": 219414891
+      },
+      "oldN": 540,
+      "explanationEn": "Correct option:\n\nState the Project's purpose, name the final standards as authoritative, and say how drafts and older files may be used\n\nProject instructions act as standing guidance for every conversation in the Project, so they should settle questions that would otherwise be decided case by case. Stating the purpose tells Claude what the Project is for.\n\nNaming the final standards as authoritative sets precedence when files disagree, which is exactly what went wrong in earlier Projects. Saying how drafts and older files may be used, for example as ideas but never as requirements, keeps them useful without letting them override the standards.\n\nClear, specific instructions like these make the Project's behavior predictable for every teacher who uses it.\n\nIncorrect options:\n\nTell Claude to use any uploaded file it finds relevant, since the teachers know which materials belong in the Project - Leaving relevance to Claude is what allowed drafts to mix with approved standards before. Without stated precedence, a draft note can look as relevant as a final standard.\n\nInstructions should tell Claude which sources are authoritative and how the others may be used. Relevance is not the same as authority.\n\nWrite a single line asking Claude to be accurate and follow the curriculum, add no other guidance, and leave the rest to the uploaded files - A one-line instruction gives Claude no guidance on purpose, precedence, or how to treat drafts. \"Be accurate\" does not tell it which file to trust when files conflict.\n\nEffective instructions are specific. State the purpose and the rules that resolve conflicts between sources. Vague instructions leave every conflict to chance, so lessons would keep mixing drafts with approved standards.\n\nCopy every standard in full into the instructions, add each outcome and assessment rule, and tell Claude it never needs to consult the uploaded files - Copying every standard into the instructions makes them long and hard to maintain, and they must be updated whenever a standard changes. Uploaded knowledge is designed to hold reference material.\n\nKeep instructions for purpose and rules, and keep the standards as knowledge files the instructions point to.\n\nReferences:\n\nClaude Help Center: How can I create and manage projects?\n\nClaude Platform documentation: Prompting best practices\n\nClaude Help Center: Retrieval augmented generation (RAG) for projects",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "config-knowledge",
+    "skill": "persistent-instructions",
+    "type": "single",
+    "stem": {
+      "en": "An education team is writing the instructions for a new curriculum Project. Teachers will upload final standards, draft notes, and older course files, and earlier Projects produced lessons that mixed draft ideas with approved standards.\n\nWhich instruction approach is BEST?",
+      "vi": "Một nhóm giáo dục đang viết instructions cho Project chương trình học mới. Giáo viên sẽ tải lên chuẩn chính thức, ghi chú nháp và file khoá học cũ, và các Project trước từng tạo bài học trộn ý nháp với chuẩn đã duyệt.\n\nCách viết instructions nào TỐT NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Tell Claude to use any uploaded file it finds relevant, since the teachers know which materials belong in the Project",
+        "vi": "Bảo Claude dùng bất kỳ file đã tải lên nào mà nó thấy liên quan, vì giáo viên biết tài liệu nào thuộc về Project",
+        "why": "Sai. Chính điều này đã để nháp trộn với chuẩn; liên quan không phải thẩm quyền."
+      },
+      {
+        "key": "B",
+        "en": "State the Project's purpose, name the final standards as authoritative, and say how drafts and older files may be used",
+        "vi": "Nêu mục đích Project, chỉ định các chuẩn chính thức là nguồn có thẩm quyền, và nói rõ cách dùng bản nháp và file cũ",
+        "why": "Đúng. Đặt thứ tự ưu tiên khi các file mâu thuẫn, đúng lỗi của các Project trước."
+      },
+      {
+        "key": "C",
+        "en": "Write a single line asking Claude to be accurate and follow the curriculum, add no other guidance, and leave the rest to the uploaded files",
+        "vi": "Viết một dòng duy nhất bảo Claude chính xác và theo đúng chương trình học, không thêm hướng dẫn nào khác, phần còn lại để các file đã tải lên lo",
+        "why": "Sai. Một dòng chung chung không cho Claude biết file nào có thẩm quyền khi các file mâu thuẫn, đúng lỗi đã làm các Project trước trộn nháp với chuẩn."
+      },
+      {
+        "key": "D",
+        "en": "Copy every standard in full into the instructions, add each outcome and assessment rule, and tell Claude it never needs to consult the uploaded files",
+        "vi": "Chép toàn văn mọi chuẩn vào instructions, thêm từng mục tiêu đầu ra và quy tắc đánh giá, và bảo Claude không bao giờ cần xem các file đã tải lên",
+        "why": "Sai. Instructions sẽ rất dài và khó duy trì, trong khi knowledge mới là chỗ chứa tài liệu tham khảo; instructions nên nêu nguồn nào có thẩm quyền."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "earlier Projects produced lessons that mixed draft ideas with approved standards",
+        "option": "name the final standards as authoritative"
+      }
+    ],
+    "tip": "Đề có \"knowledge lẫn bản nháp và bản chính thức\" thì chọn \"instructions nêu nguồn nào có thẩm quyền\".",
+    "asks": "Viết Project instructions xử lý nguồn mâu thuẫn.",
+    "lessonRef": "projects-skills/project-instructions",
+    "trapTags": [
+      "wrong-layer",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: How can I create and manage projects?",
+        "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Help Center: Retrieval augmented generation (RAG) for projects",
+        "url": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0289",
+    "source": "team",
+    "original": {
+      "n": 289,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 9,
+        "id": 219414889
+      },
+      "oldN": 475,
+      "explanationEn": "Correct option:\n\nResearch the five providers using consistent pricing fields and source references, and clearly mark any price or plan detail that cannot be verified as uncertain\n\nThe clarified task requires factual research with consistent fields across providers. A structured, sourced approach supports comparison while preserving the origin and limits of each finding.\n\nThe associate should specify the relevant plan features, period, and conditions, and distinguish confirmed prices from unavailable or ambiguous information. Uncertainty should reflect evidence coverage rather than an unsupported confidence score.\n\nCheck important findings against current authoritative provider information before use. The prompting strategy should serve the confirmed research deliverable instead of drifting into pricing ideation.\n\nvia - Claude Platform documentation: Reduce hallucinations - Basic hallucination minimization strategies\n\nIncorrect options:\n\nDiscuss coworking prices with Claude in an open-ended conversation, and let the structure of the comparison develop naturally as the discussion explores each provider - Open conversation helps during discovery, but discovery is already complete. Without set fields and providers, coverage can become inconsistent across the five competitors.\n\nState the established requirements directly. Use conversation to resolve uncertainties, not as a substitute for the agreed comparison format. The team would also lose a consistent basis for comparing the five providers side by side.\n\nAsk Claude to recommend a membership price for the team's own space based on what the five competitors charge for similar plans - A pricing recommendation is a different task from the competitor summary the team asked for. Discovery showed that the team needs a sourced comparison, not ideas for setting its own prices.\n\nKeep the request aligned with the clarified goal. A pricing exercise could follow later, once the comparison is complete and reviewed.\n\nAsk Claude to compile the five providers' prices from what it already knows and note each provider's plan names, the features included in each plan, and any discounts it remembers from earlier sources - Prices from Claude's training data may be outdated and come without sources the team can check. Membership prices and plans change often.\n\nResearch current provider information, keep the source for each price, and mark anything that cannot be confirmed. A comparison built on unverifiable figures could mislead the team's pricing decisions. Current, sourced prices are what the team asked for.\n\nReferences:\n\nClaude Help Center: Use research on Claude\n\nClaude Help Center: Enable and use web search\n\nClaude Platform documentation: Reduce hallucinations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "prompt-construction",
+    "type": "single",
+    "stem": {
+      "en": "An associate receives a vague request to examine coworking membership prices. Discovery clarifies that the team needs a structured, sourced summary of five competing providers, rather than ideas for setting its own prices.\n\nWhich prompting strategy fits?",
+      "vi": "Một nhân viên nhận yêu cầu mơ hồ là xem giá thành viên coworking. Sau khi làm rõ, nhóm cần một bản tóm tắt có cấu trúc, có nguồn về năm nhà cung cấp cạnh tranh, chứ không phải ý tưởng định giá cho chính mình.\n\nChiến lược prompt nào phù hợp?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Research the five providers using consistent pricing fields and source references, and clearly mark any price or plan detail that cannot be verified as uncertain",
+        "vi": "Nghiên cứu năm nhà cung cấp với các trường giá thống nhất và tham chiếu nguồn, đánh dấu rõ là chưa chắc mọi chi tiết giá hay gói không xác minh được",
+        "why": "Đúng. Đúng yêu cầu đã làm rõ: so sánh có cấu trúc, có nguồn, ghi rõ điểm chưa chắc."
+      },
+      {
+        "key": "B",
+        "en": "Discuss coworking prices with Claude in an open-ended conversation, and let the structure of the comparison develop naturally as the discussion explores each provider",
+        "vi": "Bàn về giá coworking với Claude trong một cuộc trò chuyện mở, và để cấu trúc của bản so sánh tự hình thành khi cuộc thảo luận đi qua từng nhà cung cấp",
+        "why": "Sai. Giai đoạn làm rõ đã xong; thiếu trường cố định thì độ phủ không đều."
+      },
+      {
+        "key": "C",
+        "en": "Ask Claude to recommend a membership price for the team's own space based on what the five competitors charge for similar plans",
+        "vi": "Nhờ Claude đề xuất mức giá thành viên cho không gian riêng của nhóm dựa trên giá năm đối thủ tính cho các gói tương tự",
+        "why": "Sai. Đây là việc khác với bản so sánh nhóm yêu cầu."
+      },
+      {
+        "key": "D",
+        "en": "Ask Claude to compile the five providers' prices from what it already knows and note each provider's plan names, the features included in each plan, and any discounts it remembers from earlier sources",
+        "vi": "Nhờ Claude tổng hợp giá của năm nhà cung cấp từ những gì nó đã biết, ghi lại tên các gói, các tính năng có trong mỗi gói và mọi khoản giảm giá mà nó còn nhớ được từ các nguồn trước đó",
+        "why": "Sai. Giá trong dữ liệu huấn luyện có thể đã cũ và không kèm nguồn để kiểm, trong khi nhóm cần một bản tóm tắt có nguồn."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "a structured, sourced summary of five competing providers",
+        "option": "Research the five providers using consistent pricing fields and source references"
+      }
+    ],
+    "tip": "Đề có \"cần so sánh có nguồn, thông tin hay thay đổi\" thì chọn \"nghiên cứu với trường thống nhất, có nguồn, đánh dấu điểm chưa chắc\".",
+    "asks": "Chọn chiến lược prompt khớp yêu cầu đã làm rõ.",
+    "lessonRef": "features/research-vs-web-search",
+    "trapTags": [
+      "misread-constraint",
+      "outdated-practice"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations - Basic hallucination minimization strategies",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+      },
+      {
+        "title": "Claude Help Center: Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      },
+      {
+        "title": "Claude Help Center: Enable and use web search",
+        "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      },
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0290",
+    "source": "team",
+    "original": {
+      "n": 290,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 10,
+        "id": 219414887
+      },
+      "oldN": 649,
+      "explanationEn": "Correct option:\n\nRecognize that the draft has every required heading but lacks sufficient continuity-risk analysis, and require funding and access risk coverage alongside the staffing discussion\n\nThis assessment distinguishes structural presence from substantive completeness. The continuity-risk topic appears, but its discussion does not cover all three dimensions required by the specification.\n\nThe reviewer should request funding and access analysis grounded in the relevant sources, while preserving the staffing material that already meets its requirements. The correction can target the identified scope gap.\n\nVerify the revised section against all three dimensions before delivery. A useful completeness check goes beyond counting headings and asks whether the content fulfills the actual agreed requirements.\n\nIncorrect options:\n\nScore the review as a partial pass, since five of the six sections are complete and the continuity-risk section still covers its main staffing topic - A partial pass treats the continuity-risk gap as minor. The specification requires staffing, funding, and access risks, and two of those three are missing.\n\nApply the specification's acceptance conditions to each section. The review needs funding and access analysis before it meets its requirements. A partial pass could let the review circulate with two of three required risk areas missing.\n\nApprove the review as meeting its specification because it includes every required heading and contains a continuity-risk section alongside the other five required topics, each with substantive written content - Heading presence does not establish substantive coverage. A section can exist while omitting most of the analysis the specification requires.\n\nCheck the content under each heading against its required dimensions. The review is not ready merely because its visible structure matches the deliverable list. Here, the structure is complete while the substance is not.\n\nAsk Claude to expand the continuity-risk section so that its length and depth match the other five sections of the partnership review - A longer section is not necessarily a complete one. Claude could add more staffing detail or generic risks without covering funding and access.\n\nState the missing dimensions explicitly and supply the relevant sources. Then check the expanded section against all three requirements. The two missing dimensions need to be named in the request.\n\nReferences:\n\nClaude Platform documentation: Define success criteria and build evaluations\n\nAnthropic research: Challenges in evaluating AI systems\n\nClaude Platform documentation: Increase output consistency",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "fitness-for-purpose",
+    "type": "single",
+    "stem": {
+      "en": "A Claude-generated partnership review contains all six required headings. Its continuity-risk section discusses only staffing, although the specification requires staffing, funding, and access risks.\n\nWhich assessment is best supported?",
+      "vi": "Bản đánh giá quan hệ đối tác do Claude tạo có đủ sáu tiêu đề bắt buộc. Phần rủi ro gián đoạn chỉ bàn về nhân sự, dù đặc tả yêu cầu cả rủi ro nhân sự, tài chính và quyền truy cập.\n\nNhận định nào có cơ sở nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Score the review as a partial pass, since five of the six sections are complete and the continuity-risk section still covers its main staffing topic",
+        "vi": "Chấm bản đánh giá là đạt một phần, vì năm trong sáu phần đã đầy đủ và phần rủi ro gián đoạn vẫn bao quát chủ đề chính là nhân sự",
+        "why": "Sai. Coi nhẹ khoảng trống: thiếu hai trên ba loại rủi ro bắt buộc."
+      },
+      {
+        "key": "B",
+        "en": "Approve the review as meeting its specification because it includes every required heading and contains a continuity-risk section alongside the other five required topics, each with substantive written content",
+        "vi": "Duyệt bản đánh giá là đạt đặc tả vì nó có mọi tiêu đề bắt buộc và có một phần rủi ro gián đoạn bên cạnh năm chủ đề bắt buộc khác, mỗi phần đều có nội dung viết thực chất",
+        "why": "Sai. Có tiêu đề không chứng minh nội dung bao phủ đủ."
+      },
+      {
+        "key": "C",
+        "en": "Recognize that the draft has every required heading but lacks sufficient continuity-risk analysis, and require funding and access risk coverage alongside the staffing discussion",
+        "vi": "Nhận ra bản nháp có mọi tiêu đề bắt buộc nhưng thiếu phân tích rủi ro gián đoạn đầy đủ, yêu cầu bổ sung rủi ro tài chính và quyền truy cập bên cạnh phần nhân sự",
+        "why": "Đúng. Phân biệt có tiêu đề với nội dung đủ; nêu đúng hai phần thiếu."
+      },
+      {
+        "key": "D",
+        "en": "Ask Claude to expand the continuity-risk section so that its length and depth match the other five sections of the partnership review",
+        "vi": "Nhờ Claude mở rộng phần rủi ro gián đoạn để độ dài và độ sâu của nó bằng năm phần còn lại của bản đánh giá quan hệ đối tác",
+        "why": "Sai. Dài hơn chưa chắc đủ; Claude có thể chỉ thêm chi tiết nhân sự."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "the specification requires staffing, funding, and access risks",
+        "option": "require funding and access risk coverage alongside the staffing discussion"
+      }
+    ],
+    "tip": "Đề có \"đủ tiêu đề nhưng một phần thiếu nội dung theo đặc tả\" thì chọn \"nhận ra thiếu và yêu cầu bổ sung đúng phần thiếu\".",
+    "asks": "Đánh giá độ đầy đủ của đầu ra theo đặc tả.",
+    "lessonRef": "ai-fluency/four-ds",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "title": "Anthropic research: Challenges in evaluating AI systems",
+        "url": "https://www.anthropic.com/research/evaluating-ai-systems"
+      },
+      {
+        "title": "Claude Platform documentation: Increase output consistency",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0291",
+    "source": "team",
+    "original": {
+      "n": 291,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 11,
+        "id": 219414885
+      },
+      "oldN": 644,
+      "explanationEn": "Correct option:\n\nAs inappropriate in its current form, since it hands a consequential decision about students to Claude with no human review\n\nCourse placement affects students' educational opportunities, which makes it a consequential decision about individuals. Anthropic's Usage Policy calls for human oversight when AI is used in decisions like this, and the design has none.\n\nThe pilot already shows the risk: the shortlist rewards a speaking style that is unrelated to the course criteria. Without staff review, that bias would decide who gets in.\n\nThe use case can be redesigned so Claude summarizes evidence against the analytical criteria while qualified staff make and review every placement decision.\n\nvia - Anthropic: Usage Policy - High-risk Use Case Requirements\n\nIncorrect options:\n\nAs appropriate once Claude is told to disregard speaking style, so that the scores reflect only analytical ability - Telling Claude to disregard speaking style may reduce one visible bias, but the design still removes human review from a consequential decision. Other biases in the comments could remain undetected.\n\nThe core problem is the lack of accountable human decision-making, not only the prompt. Fix the design, not just the wording.\n\nAs appropriate, since teacher comments are written by professionals, so the shortlist simply inherits their professional judgment - Teacher comments can carry their own biases, and the pilot shows Claude amplifying one of them. Being written by people does not make the input neutral.\n\nHuman authorship of the inputs is not the same as human review of the decision. Staff must review the final placements.\n\nAs inappropriate for any school, since Claude should never be used to help with any part of course placement - Claude can help with placement, for example by organizing evidence against the course criteria. The problem is the specific design, not every possible use.\n\nDistinguish appropriate assistance from inappropriate delegation. Redesign the workflow so staff make the decisions. Blanket bans waste legitimate value that a well-designed workflow could provide safely.\n\nReferences:\n\nAnthropic: Usage Policy\n\nClaude Academy: The 4 Ds of AI Fluency, Behavioral Indicators\n\nClaude: Anthropic's approach to teaching and learning AI",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "responsible-governance",
+    "skill": "use-case-appropriateness",
+    "type": "single",
+    "stem": {
+      "en": "A school wants Claude to select which students enter an advanced course by scoring teacher comments, with no staff review of the final list. A pilot shortlist favored students described as confident speakers, although the course criteria focus on analytical work.\n\nHow should the school treat this use case?",
+      "vi": "Một trường muốn Claude chọn học sinh vào khoá nâng cao bằng cách chấm nhận xét của giáo viên, không có nhân viên duyệt danh sách cuối. Danh sách thí điểm ưu ái học sinh được mô tả là nói tự tin, dù tiêu chí khoá học tập trung vào khả năng phân tích.\n\nTrường nên xử lý use case này thế nào?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "As appropriate once Claude is told to disregard speaking style, so that the scores reflect only analytical ability",
+        "vi": "Phù hợp khi Claude được bảo bỏ qua phong cách nói, để điểm số chỉ phản ánh khả năng phân tích",
+        "why": "Sai. Giảm một thiên lệch thấy được nhưng vẫn không có người duyệt."
+      },
+      {
+        "key": "B",
+        "en": "As inappropriate in its current form, since it hands a consequential decision about students to Claude with no human review",
+        "vi": "Không phù hợp ở dạng hiện tại, vì nó giao một quyết định hệ trọng về học sinh cho Claude mà không có người duyệt",
+        "why": "Đúng. Quyết định ảnh hưởng cơ hội học tập cần người chịu trách nhiệm; thí điểm đã lộ thiên lệch."
+      },
+      {
+        "key": "C",
+        "en": "As appropriate, since teacher comments are written by professionals, so the shortlist simply inherits their professional judgment",
+        "vi": "Phù hợp, vì nhận xét của giáo viên do các chuyên gia viết, nên danh sách chọn chỉ đơn giản thừa hưởng phán đoán chuyên môn của họ",
+        "why": "Sai. Người viết đầu vào không phải người duyệt quyết định."
+      },
+      {
+        "key": "D",
+        "en": "As inappropriate for any school, since Claude should never be used to help with any part of course placement",
+        "vi": "Không phù hợp với bất kỳ trường nào, vì Claude không bao giờ nên được dùng để giúp bất kỳ phần nào của việc xếp lớp",
+        "why": "Sai. Claude có thể giúp, như sắp xếp bằng chứng theo tiêu chí; vấn đề là thiết kế này."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "with no staff review of the final list",
+        "option": "hands a consequential decision about students to Claude with no human review"
+      }
+    ],
+    "tip": "Đề có \"AI tự chọn người cho cơ hội quan trọng, không ai duyệt\" thì chọn \"không phù hợp ở dạng hiện tại\".",
+    "asks": "Phân loại use case quyết định hệ trọng về con người.",
+    "lessonRef": "responsible-use/human-oversight",
+    "trapTags": [
+      "absolute-wording",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Anthropic: Usage Policy - High-risk Use Case Requirements",
+        "url": "https://www.anthropic.com/legal/aup#high-risk-use-case-requirements"
+      },
+      {
+        "title": "Anthropic: Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      },
+      {
+        "title": "Claude Academy: The 4 Ds of AI Fluency, Behavioral Indicators",
+        "url": "https://academy.claude.com/tutorials/the-4-ds-of-ai-fluency-behavioral-indicators"
+      },
+      {
+        "title": "Claude: Anthropic's approach to teaching and learning AI",
+        "url": "https://claude.com/resources/articles/anthropics-approach-to-teaching-and-learning-ai"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0292",
+    "source": "team",
+    "original": {
+      "n": 292,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 12,
+        "id": 219414883
+      },
+      "oldN": 325,
+      "explanationEn": "Correct option:\n\nHave Claude draft role-specific questions mapped to the approved competencies, with recruiters reviewing each pack\n\nDrafting role-specific questions for twelve roles is time-consuming preparation that Claude can speed up. Mapping each question to the approved competencies keeps the framework intact, as required.\n\nRecruiters review each pack before it is used, so they can correct questions that miss the mark. They also keep full judgment over candidate evaluations, which Claude never touches.\n\nThis augments the existing workflow: Claude handles preparation, and recruiters keep the decisions about people. It also gives every candidate for a role questions built on the same framework.\n\nIncorrect options:\n\nLet Claude score candidates from interview notes, send rejection messages for low scores, and leave recruiters to review only the offers - Scoring candidates and sending rejections hands employment decisions to Claude, which the team said recruiters must keep. Reviewing only offers leaves every rejection unchecked.\n\nKeep Claude in preparation and recruiters in evaluation. Decisions about candidates need accountable human judgment. Rejections affect candidates as much as offers do.\n\nAsk Claude to design new competency criteria for each candidate, so that every interview pack is fully tailored to that person - The approved competency framework cannot change for individual roles, let alone individual candidates. Tailored criteria would also make candidates impossible to compare fairly.\n\nUse Claude to draft questions within the approved framework. Personalization belongs in the questions, not the criteria. Fixed criteria are what make candidates comparable.\n\nAvoid Claude for recruitment entirely, since any assistance with interview packs would remove recruiters' accountability - Helping prepare interview packs does not remove recruiters' accountability, as long as they review the packs and keep the evaluations. Avoiding Claude entirely gives up a useful time saving.\n\nDistinguish assistance from delegation. Claude can prepare materials while recruiters make every judgment about candidates. Assistance and accountability can coexist.\n\nReferences:\n\nClaude Academy: The 4 Ds of AI Fluency, Behavioral Indicators\n\nClaude Academy: AI Fluency, Framework and foundations\n\nAnthropic: Usage Policy",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "delegation-redesign",
+    "type": "single",
+    "stem": {
+      "en": "A recruiting team wants Claude to help prepare interview packs for twelve open roles. Recruiters must keep judgment over every candidate evaluation, and the approved competency framework cannot be changed for individual roles.\n\nWhich workflow is MOST appropriate?",
+      "vi": "Một nhóm tuyển dụng muốn Claude giúp chuẩn bị bộ câu hỏi phỏng vấn cho 12 vị trí. Nhân viên tuyển dụng phải giữ quyền đánh giá mọi ứng viên, và khung năng lực đã duyệt không được thay đổi theo từng vị trí.\n\nQuy trình nào PHÙ HỢP NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Let Claude score candidates from interview notes, send rejection messages for low scores, and leave recruiters to review only the offers",
+        "vi": "Để Claude chấm điểm ứng viên từ ghi chú phỏng vấn, gửi thư từ chối cho người điểm thấp, và nhân viên tuyển dụng chỉ xem lại các lời mời",
+        "why": "Sai. Giao quyết định về ứng viên cho Claude, trái với yêu cầu nhân viên giữ quyền đánh giá; mọi thư từ chối được gửi đi mà không ai kiểm."
+      },
+      {
+        "key": "B",
+        "en": "Ask Claude to design new competency criteria for each candidate, so that every interview pack is fully tailored to that person",
+        "vi": "Nhờ Claude thiết kế tiêu chí năng lực mới cho từng ứng viên để mỗi bộ câu hỏi phù hợp hoàn toàn",
+        "why": "Sai. Khung không được đổi theo vị trí, càng không theo ứng viên; tiêu chí riêng khiến không so sánh công bằng được."
+      },
+      {
+        "key": "C",
+        "en": "Avoid Claude for recruitment entirely, since any assistance with interview packs would remove recruiters' accountability",
+        "vi": "Không dùng Claude cho tuyển dụng, vì mọi hỗ trợ đều làm mất trách nhiệm của nhân viên tuyển dụng",
+        "why": "Sai. Hỗ trợ chuẩn bị không làm mất trách nhiệm nếu nhân viên duyệt và giữ việc đánh giá."
+      },
+      {
+        "key": "D",
+        "en": "Have Claude draft role-specific questions mapped to the approved competencies, with recruiters reviewing each pack",
+        "vi": "Để Claude soạn câu hỏi riêng cho từng vị trí gắn với khung năng lực đã duyệt, nhân viên tuyển dụng duyệt từng bộ",
+        "why": "Đúng. Claude lo phần chuẩn bị, con người giữ quyết định về ứng viên, khung năng lực giữ nguyên."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "Recruiters must keep judgment over every candidate evaluation",
+        "option": "mapped to the approved competencies, with recruiters reviewing each pack"
+      }
+    ],
+    "tip": "Đề có \"con người giữ đánh giá, khung cố định\" thì chọn \"Claude soạn trong khung, con người duyệt\".",
+    "asks": "Phân biệt hỗ trợ chuẩn bị với giao quyết định về con người.",
+    "lessonRef": "ai-fluency/delegation",
+    "trapTags": [
+      "remove-human-review",
+      "absolute-wording",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Academy: The 4 Ds of AI Fluency, Behavioral Indicators",
+        "url": "https://academy.claude.com/tutorials/the-4-ds-of-ai-fluency-behavioral-indicators"
+      },
+      {
+        "title": "Claude Academy: AI Fluency, Framework and foundations",
+        "url": "https://academy.claude.com/courses/ai-fluency-framework-foundations"
+      },
+      {
+        "title": "Anthropic: Usage Policy",
+        "url": "https://www.anthropic.com/legal/aup"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0293",
+    "source": "team",
+    "original": {
+      "n": 293,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 13,
+        "id": 219414881
+      },
+      "oldN": 231,
+      "explanationEn": "Correct options:\n\nDefine and review the issue taxonomy first, before Claude classifies the full set of 240 comments against it\n\nOverlapping categories show that the taxonomy was never settled before classification began. Defining and reviewing it first gives every comment a clear place to go.\n\nOnce the team agrees on the categories, Claude can classify the full set against them consistently. Splitting the work this way means each stage starts from a confirmed result instead of a guess.\n\nThis is task decomposition: a complex request is broken into steps, and each step is checked before the next one builds on it.\n\nCheck the classifications and frequency totals against the comments before asking Claude for process recommendations\n\nCounts that do not add up show that the classification or the arithmetic went wrong. Checking classifications and frequency totals against the comments catches those errors before they shape recommendations.\n\nProcess changes based on wrong frequencies could target minor issues and miss major ones. Validation at this checkpoint protects the most consequential part of the output.\n\nWith a reviewed taxonomy and verified counts, Claude's recommendations rest on a reliable picture of what customers actually said.\n\nIncorrect options:\n\nRepeat the same one-pass request, adding a sentence that tells Claude every count and category must be accurate this time - Repeating the same one-pass request with a demand for accuracy changes nothing about how the work is structured. The same overlapping categories and miscounts are likely to return.\n\nBreak the work into stages and check each one. Structure, not insistence, improves reliability. Insistence does not fix structure.\n\nBuild the management presentation first, and revise the analysis behind it only if leaders raise objections in the meeting - Building the presentation first puts unverified results in front of leaders. Revising only if they object means errors that go unnoticed will shape decisions.\n\nValidate the analysis before presenting it. Leaders should see conclusions built on checked data. Presentation should follow validation, not precede it, because leaders cannot spot errors hidden inside polished slides.\n\nAnalyze a convenient sample of the comments, count its categories, and treat those counts as representative of all 240 - A convenient sample may not represent all 240 comments, so its counts could misstate how common each issue is. The full set is available and small enough to analyze.\n\nClassify the full set against a reviewed taxonomy, then verify the totals. Sampling adds error where none is needed.\n\nReferences:\n\nClaude Platform documentation: Prompting best practices\n\nClaude Help Center: My prompt isn't giving me a helpful answer\n\nClaude Platform documentation: Increase output consistency",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "task-decomposition",
+    "type": "multi",
+    "stem": {
+      "en": "An operations team asks Claude, in one request, to analyze 240 customer comments, build an issue taxonomy, count how often each issue appears, and recommend process changes. The results contain overlapping categories and counts that do not add up.\n\nWhich two actions should the team take? (Select two)",
+      "vi": "Một nhóm vận hành nhờ Claude, trong một yêu cầu, phân tích 240 bình luận khách hàng, xây bộ phân loại vấn đề, đếm tần suất mỗi vấn đề và đề xuất thay đổi quy trình. Kết quả có các nhóm chồng chéo và số đếm không cộng khớp.\n\nHai hành động nào nhóm nên làm? (Chọn hai)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Define and review the issue taxonomy first, before Claude classifies the full set of 240 comments against it",
+        "vi": "Xác định và duyệt bộ phân loại vấn đề trước, rồi mới để Claude phân loại toàn bộ 240 bình luận theo bộ đó",
+        "why": "Đúng. Nhóm chồng chéo cho thấy bộ phân loại chưa được chốt; chốt trước để mỗi bình luận có chỗ rõ ràng."
+      },
+      {
+        "key": "B",
+        "en": "Repeat the same one-pass request, adding a sentence that tells Claude every count and category must be accurate this time",
+        "vi": "Lặp lại cùng yêu cầu một lượt đó, thêm một câu bảo Claude rằng lần này mọi số đếm và nhóm phân loại đều phải chính xác",
+        "why": "Sai. Đòi chính xác không đổi cấu trúc công việc, nên cùng lỗi sẽ quay lại."
+      },
+      {
+        "key": "C",
+        "en": "Build the management presentation first, and revise the analysis behind it only if leaders raise objections in the meeting",
+        "vi": "Làm bài trình bày cho ban quản lý trước, và chỉ sửa lại phần phân tích phía sau nếu lãnh đạo phản đối trong cuộc họp",
+        "why": "Sai. Đưa kết quả chưa kiểm chứng tới lãnh đạo; lỗi không ai thấy sẽ định hướng quyết định."
+      },
+      {
+        "key": "D",
+        "en": "Check the classifications and frequency totals against the comments before asking Claude for process recommendations",
+        "vi": "Kiểm tra cách phân loại và tổng tần suất so với các bình luận trước khi xin Claude đề xuất thay đổi quy trình",
+        "why": "Đúng. Số không khớp cho thấy phân loại hoặc phép tính sai; kiểm tra ở điểm này trước khi đề xuất dựa vào nó."
+      },
+      {
+        "key": "E",
+        "en": "Analyze a convenient sample of the comments, count its categories, and treat those counts as representative of all 240",
+        "vi": "Phân tích một mẫu bình luận lấy cho tiện, đếm số theo nhóm của mẫu đó, và coi các số đếm này là đại diện cho cả 240 bình luận",
+        "why": "Sai. Mẫu lấy cho tiện có thể không đại diện, trong khi 240 bình luận đủ ít để phân tích hết; cách này còn không sửa được bộ phân loại chồng chéo."
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "The results contain overlapping categories",
+        "option": "Define and review the issue taxonomy first"
+      },
+      {
+        "stem": "counts that do not add up",
+        "option": "Check the classifications and frequency totals against the comments"
+      }
+    ],
+    "tip": "Đề có \"một yêu cầu nhiều bước, kết quả chồng chéo và số không khớp\" thì chọn \"chốt bộ phân loại trước\" và \"kiểm tra số trước khi đề xuất\".",
+    "asks": "Chia nhỏ việc phân tích và đặt điểm kiểm tra giữa các bước.",
+    "lessonRef": "prompting/prompt-chaining",
+    "trapTags": [
+      "partial-fix",
+      "skip-governance"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Help Center: My prompt isn't giving me a helpful answer",
+        "url": "https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer"
+      },
+      {
+        "title": "Claude Platform documentation: Increase output consistency",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0294",
+    "source": "team",
+    "original": {
+      "n": 294,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 14,
+        "id": 219414879
+      },
+      "oldN": 676,
+      "explanationEn": "Correct options:\n\nCheck the note's structure and length against the office's agreed format and length limit\n\nThe second criterion explicitly defines the required output form. Checking structure and length determines whether the draft complies with that instruction.\n\nInspect substantive use of required sections rather than counting headings alone. If the note exceeds a stated limit, refine it without dropping evidence necessary for the task.\n\nFormat compliance complements factual checking. Neither criterion substitutes for the other, so the reviewer should assess both before accepting the note.\n\nCompare the factual claims with the supplied sources and investigate unsupported statements\n\nThe first criterion explicitly concerns factual support. Comparing the note with its sources tests whether Claude preserved the evidence accurately rather than adding plausible but undocumented assertions.\n\nInspect important qualifications, figures, and conclusions as well as isolated facts. A note can repeat correct details while drawing a conclusion that the material does not support.\n\nUse the actual evidence as the benchmark. Fluency, confidence, and the number of citations do not establish compliance with this criterion.\n\nIncorrect options:\n\nCheck whether the note includes an executive summary and follows the office's house style for evidence notes - The office has not required an executive summary or a house style. Checking for them tests standards the office did not agree, and it could fail a note that meets both real criteria.\n\nTest the note against the two agreed criteria: source support for factual claims, and the requested format and length.\n\nAsk Claude to confirm whether the note meets both criteria and list any problems it finds - Claude's self-check can repeat the assumptions behind the original draft and does not test the note against the sources directly. Its confirmation is not the reviewer's assessment.\n\nClaude can help flag possible issues. Acceptance still requires checking the note against the evidence and the agreed format.\n\nCheck the note's length against typical industry norms for evidence notes - The office set its own length requirement. An industry norm may differ from it, so this check would test a different standard from the one agreed.\n\nCheck the requested format and length directly, and clarify ambiguous requirements with the task owner. The office's own limit is the one that counts.\n\nReferences:\n\nClaude Platform documentation: Define success criteria and build evaluations\n\nAnthropic research: Challenges in evaluating AI systems\n\nClaude Platform documentation: Reduce hallucinations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "fitness-for-purpose",
+    "type": "multi",
+    "stem": {
+      "en": "A research office defines two acceptance criteria for a Claude-generated evidence note: factual claims must match the supplied sources, and the note must use the requested format and length. The office has not required a house style or an executive summary.\n\nWhich two checks directly test those agreed criteria? (Select two)",
+      "vi": "Một văn phòng nghiên cứu đặt hai tiêu chí chấp nhận cho ghi chú bằng chứng do Claude tạo: nhận định dữ kiện phải khớp nguồn được cung cấp, và ghi chú phải đúng định dạng và độ dài yêu cầu. Văn phòng không yêu cầu văn phong nội bộ hay phần tóm tắt điều hành.\n\nHai bước kiểm nào kiểm trực tiếp các tiêu chí đã thống nhất? (Chọn hai)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Check the note's structure and length against the office's agreed format and length limit",
+        "vi": "Kiểm cấu trúc và độ dài ghi chú theo định dạng và giới hạn độ dài văn phòng đã thống nhất.",
+        "why": "Đúng. Kiểm trực tiếp tiêu chí thứ hai."
+      },
+      {
+        "key": "B",
+        "en": "Check whether the note includes an executive summary and follows the office's house style for evidence notes",
+        "vi": "Kiểm ghi chú có phần tóm tắt điều hành và theo văn phong nội bộ cho ghi chú bằng chứng không.",
+        "why": "Sai. Kiểm chuẩn mà văn phòng không yêu cầu."
+      },
+      {
+        "key": "C",
+        "en": "Compare the factual claims with the supplied sources and investigate unsupported statements",
+        "vi": "So các nhận định dữ kiện với nguồn được cung cấp và điều tra những câu không có căn cứ.",
+        "why": "Đúng. Kiểm trực tiếp tiêu chí thứ nhất."
+      },
+      {
+        "key": "D",
+        "en": "Ask Claude to confirm whether the note meets both criteria and list any problems it finds",
+        "vi": "Nhờ Claude xác nhận ghi chú có đạt cả hai tiêu chí không và liệt kê vấn đề tìm thấy.",
+        "why": "Sai. Claude tự kiểm không thay được đánh giá của người rà soát."
+      },
+      {
+        "key": "E",
+        "en": "Check the note's length against typical industry norms for evidence notes",
+        "vi": "Kiểm độ dài ghi chú theo thông lệ chung của ngành cho ghi chú bằng chứng.",
+        "why": "Sai. Văn phòng đã đặt giới hạn riêng."
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "factual claims must match the supplied sources",
+        "option": "Compare the factual claims with the supplied sources"
+      },
+      {
+        "stem": "the note must use the requested format and length",
+        "option": "Check the note's structure and length against the office's agreed format and length limit"
+      }
+    ],
+    "tip": "Đề có \"kiểm theo tiêu chí đã thống nhất\" thì chọn \"đúng từng tiêu chí đó\", bỏ chuẩn không được yêu cầu.",
+    "asks": "Kiểm đầu ra theo đúng tiêu chí chấp nhận.",
+    "lessonRef": "reliability/testing-prompts",
+    "trapTags": [
+      "misread-constraint",
+      "ai-self-check"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "title": "Anthropic research: Challenges in evaluating AI systems",
+        "url": "https://www.anthropic.com/research/evaluating-ai-systems"
+      },
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0295",
+    "source": "team",
+    "original": {
+      "n": 295,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 15,
+        "id": 219414877
+      },
+      "oldN": 615,
+      "explanationEn": "Correct option:\n\n4, 2, 5, 1, 3\n\nThe correct sequence is 4, 2, 5, 1, 3. Identifying the audience and the consequences of an error comes first, because it sets how thorough the review must be. A wrong eligibility statement could lead members to rely on a service they cannot use.\n\nThe accuracy and completeness assessment then checks the statement against that context, including whether members would miss a condition they need to know. Comparing the resulting risk with the club's escalation criteria determines whether the issue exceeds what the reviewer may resolve.\n\nThe use, revise, or escalate decision follows that comparison, and documenting it last records a decision that has actually been made.\n\nIncorrect options:\n\n3, 5, 2, 4, 1 - This sequence documents the final decision as its first step, before the statement is assessed or any decision is made. It then compares risk with escalation criteria before identifying the audience or the consequences of an error.\n\nIdentify the audience and consequences first, then assess and compare risk. Deciding and documenting come last.\n\n2, 3, 1, 4, 5 - This sequence assesses the statement before identifying who will read it and what an error would cost, then documents a decision before making it. Without the audience and consequences, the review has no basis for judging how serious a flaw is.\n\nIdentify audience and consequences first. Document only after the decision is made.\n\n1, 5, 4, 3, 2 - This sequence decides whether to use, revise, or escalate the statement as its first step, before any assessment. The comparison with escalation criteria and the accuracy check come afterward, so they cannot shape the decision.\n\nIdentify, assess, and compare before deciding. The documented rationale should reflect that analysis.\n\nReferences:\n\nClaude Help Center: Claude is providing incorrect or misleading responses. What's going on?\n\nClaude Platform documentation: Reduce hallucinations\n\nClaude Platform documentation: Define success criteria and build evaluations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "review-depth",
+    "type": "single",
+    "stem": {
+      "en": "You are deciding whether a Claude-drafted statement about service eligibility can be sent to members of a recreation club. The club maintains an escalation policy for consequential or unverified claims.\n\nWhich is the correct order of escalation-decision steps?",
+      "vi": "Bạn đang quyết định một thông báo do Claude soạn về điều kiện được dùng dịch vụ có thể gửi cho hội viên câu lạc bộ thể thao không. Câu lạc bộ có chính sách chuyển cấp cho các nhận định hệ trọng hoặc chưa kiểm chứng.\n\nThứ tự đúng các bước quyết định chuyển cấp là gì?"
+    },
+    "steps": [
+      {
+        "en": "Decide whether to use the statement, revise it further, or escalate it.",
+        "vi": "Quyết định dùng thông báo, sửa tiếp hay chuyển cấp."
+      },
+      {
+        "en": "Assess the statement's accuracy, completeness, and any unverified claims.",
+        "vi": "Đánh giá độ chính xác, đầy đủ và các nhận định chưa kiểm chứng của thông báo."
+      },
+      {
+        "en": "Document the final use, revision, or escalation decision and its rationale.",
+        "vi": "Ghi lại quyết định dùng, sửa hay chuyển cấp cùng lý do."
+      },
+      {
+        "en": "Identify the audience and the consequences if the eligibility statement is incorrect.",
+        "vi": "Xác định người đọc và hậu quả nếu thông báo về điều kiện sai."
+      },
+      {
+        "en": "Compare the statement's risk with the club's escalation criteria.",
+        "vi": "So mức rủi ro của thông báo với tiêu chí chuyển cấp của câu lạc bộ."
+      }
+    ],
+    "options": [
+      {
+        "key": "A",
+        "en": "3, 5, 2, 4, 1",
+        "vi": "3, 5, 2, 4, 1",
+        "why": "Sai. Ghi lại quyết định ngay bước đầu, trước khi đánh giá hay quyết định."
+      },
+      {
+        "key": "B",
+        "en": "2, 3, 1, 4, 5",
+        "vi": "2, 3, 1, 4, 5",
+        "why": "Sai. Đánh giá trước khi biết người đọc và hậu quả, và ghi lại trước khi quyết định."
+      },
+      {
+        "key": "C",
+        "en": "1, 5, 4, 3, 2",
+        "vi": "1, 5, 4, 3, 2",
+        "why": "Sai. Quyết định trước khi đánh giá gì."
+      },
+      {
+        "key": "D",
+        "en": "4, 2, 5, 1, 3",
+        "vi": "4, 2, 5, 1, 3",
+        "why": "Đúng. Người đọc và hậu quả, đánh giá, so với tiêu chí, quyết định, rồi ghi lại."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [],
+    "tip": "Câu sắp xếp chuyển cấp: người đọc, hậu quả → đánh giá → so tiêu chí → quyết định → ghi lại.",
+    "asks": "Thứ tự quyết định chuyển cấp.",
+    "lessonRef": "responsible-use/human-oversight",
+    "trapTags": [
+      "skip-governance"
+    ],
+    "sources": [
+      {
+        "title": "Claude Help Center: Claude is providing incorrect or misleading responses. What's going on?",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      },
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      },
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0296",
+    "source": "team",
+    "original": {
+      "n": 296,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 16,
+        "id": 219414875
+      },
+      "oldN": 488,
+      "explanationEn": "Correct option:\n\nTrace the figure to the original survey and check its sample, date, and question wording before keeping or qualifying the claim\n\nThe citation leads to a secondary source, and the number actually comes from a survey the article does not describe. Tracing the figure to the original survey is the only way to know what it measures.\n\nThe sample shows whether \"small businesses\" means the population the briefing implies. The date shows whether the figure is current, and the question wording shows whether \"plan to adopt\" matches what respondents were asked.\n\nWith those checks done, the briefing can keep the claim, qualify it with its limits, or drop it if the survey does not support it.\n\nIncorrect options:\n\nAccept the statistic, note that the news article went through editorial review before Claude cited it, and publish the briefing as drafted - Editorial review of a news article does not verify the survey behind it. Journalists often report survey figures without examining the method, and the article itself gives no methodology.\n\nA public briefing needs the original source. Secondary reporting is a pointer to the evidence, not the evidence itself.\n\nAsk Claude to search the web again, look for a second news article that repeats the 62 percent figure, and keep the figure if one does - Several articles often repeat the same survey figure from one press release. A second article repeating 62 percent shows the number has spread, not that it is sound.\n\nRepetition is not independent confirmation. Go to the original survey and check what it actually measured. Ten copies of one unverified number are still unverified.\n\nRound the statistic to about 60 percent, so that minor differences between the sources cannot easily be challenged - Rounding the figure does not make it more accurate. It hides the original source while still presenting an unverified claim to the public.\n\nVerify the claim at its source, then report it accurately with any limits it needs. Vagueness is not a substitute for checking. Publication raises the bar for evidence.\n\nReferences:\n\nClaude Platform documentation: Citations\n\nClaude Help Center: Use research on Claude\n\nClaude Help Center: Claude is providing incorrect or misleading responses. What's going on?",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "hallucination-verification",
+    "type": "single",
+    "stem": {
+      "en": "A public briefing drafted with Claude Research states that \"62 percent of small businesses\" plan to adopt a new payment standard. The citation points to a news article, which in turn quotes an industry survey whose methodology the article does not describe.\n\nWhat is the BEST fact-checking step before publication?",
+      "vi": "Một bản tóm tắt công khai soạn bằng Claude Research nêu \"62% doanh nghiệp nhỏ\" dự định áp dụng chuẩn thanh toán mới. Trích dẫn trỏ tới một bài báo, bài báo đó trích một khảo sát ngành mà không mô tả phương pháp.\n\nBước kiểm chứng TỐT NHẤT trước khi xuất bản là gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Accept the statistic, note that the news article went through editorial review before Claude cited it, and publish the briefing as drafted",
+        "vi": "Chấp nhận con số thống kê, ghi chú rằng bài báo đã qua khâu biên tập trước khi Claude trích dẫn, và xuất bản bản tóm tắt như đã soạn",
+        "why": "Sai. Biên tập của tờ báo không kiểm khảo sát đằng sau con số; phương pháp khảo sát vẫn chưa ai biết khi bản tóm tắt được công bố."
+      },
+      {
+        "key": "B",
+        "en": "Ask Claude to search the web again, look for a second news article that repeats the 62 percent figure, and keep the figure if one does",
+        "vi": "Nhờ Claude tìm kiếm web lại, tìm một bài báo thứ hai lặp lại con số 62 phần trăm, và giữ con số nếu có bài như vậy",
+        "why": "Sai. Bài báo thứ hai lặp lại con số thường trích cùng khảo sát; lặp lại không phải xác nhận độc lập và vẫn chưa kiểm được phương pháp."
+      },
+      {
+        "key": "C",
+        "en": "Trace the figure to the original survey and check its sample, date, and question wording before keeping or qualifying the claim",
+        "vi": "Truy con số về khảo sát gốc, kiểm tra mẫu, thời gian và cách đặt câu hỏi trước khi giữ hoặc thêm điều kiện cho nhận định",
+        "why": "Đúng. Chỉ nguồn gốc mới cho biết con số thực sự đo gì."
+      },
+      {
+        "key": "D",
+        "en": "Round the statistic to about 60 percent, so that minor differences between the sources cannot easily be challenged",
+        "vi": "Làm tròn con số thống kê thành khoảng 60 phần trăm, để những chênh lệch nhỏ giữa các nguồn không dễ bị chất vấn",
+        "why": "Sai. Mơ hồ không thay được việc kiểm."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "quotes an industry survey whose methodology the article does not describe",
+        "option": "Trace the figure to the original survey"
+      }
+    ],
+    "tip": "Đề có \"số liệu trích qua nguồn thứ cấp\" thì chọn \"truy về nguồn gốc, kiểm phương pháp\".",
+    "asks": "Kiểm chứng số liệu tới nguồn gốc.",
+    "lessonRef": "reliability/verify-against-source",
+    "trapTags": [
+      "partial-fix",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      },
+      {
+        "title": "Claude Help Center: Use research on Claude",
+        "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+      },
+      {
+        "title": "Claude Help Center: Claude is providing incorrect or misleading responses. What's going on?",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0297",
+    "source": "team",
+    "original": {
+      "n": 297,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 17,
+        "id": 219414871
+      },
+      "oldN": 87,
+      "explanationEn": "Correct options:\n\nClaude speeds up drafting, but conflicts between source systems must be resolved before a report is authoritative\n\nSponsors want faster updates, and Claude can deliver faster drafting. Setting that expectation honestly shows the value they will get.\n\nThe limitation matters just as much. When source systems disagree, Claude cannot know which one is right, so a person must resolve the conflict before the report is treated as authoritative.\n\nStating both together prevents sponsors from assuming that speed means the content is already settled. That keeps trust intact when a draft later changes.\n\nvia - Claude Academy: The 4 Ds of AI Fluency, Behavioral Indicators - Delegation\n\nMilestones that need owner confirmation will still pass through a human approval step before they are reported\n\nSome milestones count as complete only when their owners confirm them. That rule does not change because Claude drafts the report.\n\nTelling sponsors that these milestones still pass through a human approval step explains why a report may wait for confirmation. It also shows that accountability for milestone status stays with the owners.\n\nClear expectations about where people stay involved help sponsors trust the reports, and they reduce pressure to skip confirmations when updates are needed quickly.\n\nIncorrect options:\n\nEach generated report will be final as soon as it is drafted, since Claude reconciles the differences between source systems itself - Claude cannot reliably decide which source system is correct when they disagree. Treating drafts as final would report unresolved conflicts as fact.\n\nSet the expectation that conflicts are resolved by people before reports are authoritative. Speed does not replace reconciliation. Unresolved conflicts would surface later as corrections that sponsors notice and remember.\n\nSuccess will be measured only by how many minutes the drafting step takes, compared with the old manual process - Drafting time is one measure, but it ignores accuracy and the reconciliation that still takes time. A fast report with wrong milestones is not a success.\n\nMeasure end-to-end time and report quality together, so sponsors see the full picture. Speed without accuracy is not the value sponsors are paying for.\n\nSponsors can rely on Claude to estimate milestone completion from the wording of team updates when confirmations are missing - The wording of an update is not evidence that a milestone is complete. Estimating completion from tone would bypass the owners whose confirmation the rule requires.\n\nMissing confirmations should be shown as pending, not filled in by Claude. Guessed status would erode trust quickly once a single reported milestone turned out to be incomplete.\n\nReferences:\n\nClaude Academy: AI Fluency, Framework and foundations\n\nClaude Academy: The 4 Ds of AI Fluency, Behavioral Indicators\n\nClaude Platform documentation: Define success criteria and build evaluations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "workflow-design",
+    "skill": "capability-communication",
+    "type": "multi",
+    "stem": {
+      "en": "A project manager is introducing Claude-drafted status reports to sponsors. Sponsors expect faster updates, but the source systems often disagree, and several milestones count as complete only after their owners confirm them.\n\nWhich two expectations should the manager set? (Select two)",
+      "vi": "Một quản lý dự án đang giới thiệu báo cáo tình trạng do Claude soạn cho các nhà tài trợ dự án. Nhà tài trợ mong cập nhật nhanh hơn, nhưng các hệ thống nguồn thường không khớp nhau, và một số mốc chỉ được tính là xong khi người phụ trách xác nhận.\n\nHai kỳ vọng nào quản lý nên đặt ra? (Chọn hai)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Each generated report will be final as soon as it is drafted, since Claude reconciles the differences between source systems itself",
+        "vi": "Mỗi báo cáo là bản cuối ngay khi soạn xong, vì Claude tự đối chiếu chênh lệch giữa các hệ thống nguồn",
+        "why": "Sai. Claude không thể biết chắc hệ thống nào đúng khi chúng mâu thuẫn; coi bản nháp là bản cuối sẽ báo cáo mâu thuẫn như sự thật."
+      },
+      {
+        "key": "B",
+        "en": "Claude speeds up drafting, but conflicts between source systems must be resolved before a report is authoritative",
+        "vi": "Claude giúp soạn nhanh hơn, nhưng mâu thuẫn giữa các hệ thống nguồn phải được giải quyết trước khi báo cáo được coi là chính thức",
+        "why": "Đúng. Nêu cả giá trị (nhanh hơn) lẫn giới hạn (mâu thuẫn cần con người xử lý) để nhà tài trợ không tưởng nhanh là đã chắc."
+      },
+      {
+        "key": "C",
+        "en": "Success will be measured only by how many minutes the drafting step takes, compared with the old manual process",
+        "vi": "Thành công chỉ được đo bằng số phút của bước soạn thảo so với cách làm tay trước đây",
+        "why": "Sai. Bỏ qua độ chính xác và thời gian đối chiếu; báo cáo nhanh mà sai mốc không phải thành công."
+      },
+      {
+        "key": "D",
+        "en": "Milestones that need owner confirmation will still pass through a human approval step before they are reported",
+        "vi": "Các mốc cần người phụ trách xác nhận vẫn phải qua bước con người phê duyệt trước khi được báo cáo",
+        "why": "Đúng. Quy tắc xác nhận không đổi chỉ vì Claude soạn báo cáo; nói rõ điều này giải thích vì sao báo cáo có thể phải chờ."
+      },
+      {
+        "key": "E",
+        "en": "Sponsors can rely on Claude to estimate milestone completion from the wording of team updates when confirmations are missing",
+        "vi": "Nhà tài trợ có thể dựa vào Claude ước tính mốc đã xong từ câu chữ trong cập nhật của nhóm khi thiếu xác nhận",
+        "why": "Sai. Câu chữ không phải bằng chứng hoàn thành; mốc thiếu xác nhận phải hiển thị là đang chờ."
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "several milestones count as complete only after their owners confirm them",
+        "option": "Milestones that need owner confirmation will still pass through a human approval step"
+      },
+      {
+        "stem": "the source systems often disagree",
+        "option": "conflicts between source systems must be resolved"
+      }
+    ],
+    "tip": "Đề có \"đặt kỳ vọng khi giới thiệu quy trình có AI\" thì chọn \"nói cả lợi ích lẫn giới hạn, và chỗ con người vẫn phê duyệt\".",
+    "asks": "Đặt kỳ vọng đúng cho người dùng báo cáo do Claude soạn.",
+    "lessonRef": "responsible-use/disclosure",
+    "trapTags": [
+      "remove-human-review",
+      "ai-self-check",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Academy: The 4 Ds of AI Fluency, Behavioral Indicators - Delegation",
+        "url": "https://academy.claude.com/tutorials/the-4-ds-of-ai-fluency-behavioral-indicators"
+      },
+      {
+        "title": "Claude Academy: AI Fluency, Framework and foundations",
+        "url": "https://academy.claude.com/courses/ai-fluency-framework-foundations"
+      },
+      {
+        "title": "Claude Platform documentation: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0298",
+    "source": "team",
+    "original": {
+      "n": 298,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 18,
+        "id": 219414873
+      },
+      "oldN": 532,
+      "explanationEn": "Correct option:\n\nState the customer audience and the email's goal, set its tone and length limit, and give the key facts about the change\n\nThe one-line request left Claude to guess the audience, and it guessed developers. Stating the customer audience removes that guess.\n\nThe email's goal and key facts tell Claude what small-business customers need to know about next month's change. The required tone replaces the technical style, and a length limit keeps the email focused.\n\nEach element addresses a specific gap in the original request. Clear, specific instructions are the most reliable way to get a draft that fits its purpose the first time.\n\nvia - Claude: Best practices for prompt engineering for 2026 - Be specific\n\nIncorrect options:\n\nAsk Claude for three very different versions first, and decide afterward what the launch email is actually meant to achieve - Generating versions before deciding the email's purpose means none of them is aimed at the right goal. The associate would still need to define the audience and message afterward.\n\nDecide what the email must achieve first, then ask for drafts. Variation is useful only within a clear brief.\n\nAsk Claude to make the email better and more customer-friendly, while keeping the original one-line request as is - \"Better and more customer-friendly\" does not say which customers, what they need to know, or how long the email should be. Claude would still be guessing.\n\nAdd the missing context to the prompt. Vague requests for improvement produce vague improvements. The original request is the problem being fixed.\n\nGive Claude only the feature name next time, let it choose the audience and tone, and leave the structure and length to it as well - Giving Claude even less information makes the problem worse. The first draft already shows what happens when Claude chooses the audience on its own.\n\nSpecify the audience, goal, tone, facts, and length. More context, not less, fixes a draft aimed at the wrong reader. Less context means more guessing.\n\nReferences:\n\nClaude: Prompt engineering best practices for 2026\n\nClaude Platform documentation: Prompting best practices\n\nClaude Platform documentation: Prompt engineering overview",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "task-prompting",
+    "skill": "prompt-construction",
+    "type": "single",
+    "stem": {
+      "en": "A marketing associate asks Claude to \"write a launch email for our new scheduling feature.\" The draft addresses developers in a technical tone, but the email is meant for existing small-business customers who need to know what changes for them next month.\n\nWhich prompt revision is MOST appropriate?",
+      "vi": "Một chuyên viên marketing nhờ Claude \"viết email ra mắt tính năng lên lịch mới của chúng tôi.\" Bản nháp hướng tới lập trình viên với giọng kỹ thuật, nhưng email dành cho khách hàng doanh nghiệp nhỏ hiện tại, cần biết điều gì thay đổi với họ tháng sau.\n\nCách sửa prompt nào PHÙ HỢP NHẤT?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "State the customer audience and the email's goal, set its tone and length limit, and give the key facts about the change",
+        "vi": "Nêu rõ đối tượng khách hàng và mục tiêu của email, đặt giọng điệu và giới hạn độ dài, và đưa các dữ kiện chính về thay đổi",
+        "why": "Đúng. Mỗi yếu tố lấp một khoảng trống của yêu cầu một dòng: khách nào, email nhằm gì, giọng và độ dài ra sao, điều gì thay đổi với họ."
+      },
+      {
+        "key": "B",
+        "en": "Ask Claude for three very different versions first, and decide afterward what the launch email is actually meant to achieve",
+        "vi": "Trước hết nhờ Claude viết ba phiên bản thật khác nhau, rồi sau đó mới quyết định email này thực sự nhằm đạt mục đích gì",
+        "why": "Sai. Chưa rõ mục đích thì không phiên bản nào nhắm đúng."
+      },
+      {
+        "key": "C",
+        "en": "Ask Claude to make the email better and more customer-friendly, while keeping the original one-line request as is",
+        "vi": "Nhờ Claude làm email hay hơn và thân thiện với khách hàng hơn, trong khi giữ nguyên yêu cầu một dòng ban đầu",
+        "why": "Sai. Không nói khách nào, họ cần biết gì, dài bao nhiêu."
+      },
+      {
+        "key": "D",
+        "en": "Give Claude only the feature name next time, let it choose the audience and tone, and leave the structure and length to it as well",
+        "vi": "Lần sau chỉ đưa cho Claude tên tính năng, để nó tự chọn đối tượng và giọng điệu, và cũng để nó tự quyết cấu trúc lẫn độ dài",
+        "why": "Sai. Ít thông tin hơn chỉ khiến Claude phải đoán nhiều hơn, đúng nguyên nhân làm bản nháp đầu nhắm sai người đọc."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "the email is meant for existing small-business customers",
+        "option": "State the customer audience"
+      }
+    ],
+    "tip": "Đề có \"bản nháp sai đối tượng vì prompt một dòng\" thì chọn \"nêu đối tượng, mục tiêu, giọng, dữ kiện, độ dài\".",
+    "asks": "Bổ sung ngữ cảnh cho prompt quá ngắn.",
+    "lessonRef": "prompting/audience-and-context",
+    "trapTags": [
+      "partial-fix",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude: Best practices for prompt engineering for 2026 - Be specific",
+        "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering#how-to-use-prompt-engineering"
+      },
+      {
+        "title": "Claude: Prompt engineering best practices for 2026",
+        "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Platform documentation: Prompt engineering overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0299",
+    "source": "team",
+    "original": {
+      "n": 299,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 19,
+        "id": 219414845
+      },
+      "oldN": 608,
+      "explanationEn": "Correct option:\n\nCan I trace each consequential factual claim to a credible source or the supplied project material?\n\nVerification concerns whether evidence supports the claims. Tracing a statement to the supplied material or a credible authoritative source checks its basis rather than its presentation.\n\nInspect whether the source actually supports the wording and scope. A citation alone is insufficient if the briefing changes a qualification or draws an unsupported conclusion.\n\nResolve unsupported claims before relying on the briefing. Claude's confidence can help produce readable prose, but the reviewer must establish the factual support.\n\nvia - Claude Platform documentation: Reduce hallucinations - Basic hallucination minimization strategies\n\nIncorrect options:\n\nDoes the briefing use decisive language throughout and avoid expressions of uncertainty? - Decisive language is not a verification method. Removing qualifiers can make uncertain information appear more reliable than the evidence allows.\n\nMatch confidence to source support. Keep relevant uncertainty visible rather than treating it as a stylistic flaw. A confident tone is exactly what the reviewer should not rely on.\n\nDoes the briefing have enough sections and pages to appear comprehensive? - Length and section count do not establish coverage or factual correctness. A long briefing can repeat unsupported claims while omitting important evidence.\n\nCompare the actual content with the task requirements and sources. Apparent breadth is not a substitute for evidence-based review. Length is not evidence that any claim is supported.\n\nDoes the briefing use the same terminology, section structure, and narrative style as the previous approved project reports that leadership already accepted? - Matching previous reports shows consistency of presentation, not that the facts are correct. A briefing can follow the usual structure and still misstate dates, costs, or conclusions.\n\nTrace consequential claims to evidence. Use prior reports as style references only. Familiar style can make unverified claims seem more trustworthy.\n\nReferences:\n\nClaude Platform documentation: Reduce hallucinations\n\nClaude Help Center: Claude is providing incorrect or misleading responses. What's going on?\n\nClaude Platform documentation: Citations",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "output-quality",
+    "skill": "hallucination-verification",
+    "type": "single",
+    "stem": {
+      "en": "Claude produces a confident briefing on an archive digitization project.\n\nWhich review question most directly distinguishes a plausible account from a verified one?",
+      "vi": "Claude tạo một bản brief tự tin về dự án số hoá kho lưu trữ.\n\nCâu hỏi rà soát nào phân biệt trực tiếp nhất một bản trình bày nghe hợp lý với một bản đã được kiểm chứng?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Does the briefing use decisive language throughout and avoid expressions of uncertainty?",
+        "vi": "Bản brief có dùng ngôn ngữ dứt khoát xuyên suốt và tránh các diễn đạt thể hiện sự không chắc chắn không?",
+        "why": "Sai. Giọng tự tin là thứ người duyệt không nên dựa vào."
+      },
+      {
+        "key": "B",
+        "en": "Does the briefing have enough sections and pages to appear comprehensive?",
+        "vi": "Bản brief có đủ số mục và số trang để trông có vẻ toàn diện không?",
+        "why": "Sai. Độ dài không phải bằng chứng nhận định nào được hỗ trợ."
+      },
+      {
+        "key": "C",
+        "en": "Can I trace each consequential factual claim to a credible source or the supplied project material?",
+        "vi": "Tôi có thể truy được từng nhận định thực tế quan trọng về một nguồn đáng tin cậy hoặc tài liệu dự án đã cung cấp không?",
+        "why": "Đúng. Kiểm chứng là xem bằng chứng có hỗ trợ nhận định không, không phải cách trình bày."
+      },
+      {
+        "key": "D",
+        "en": "Does the briefing use the same terminology, section structure, and narrative style as the previous approved project reports that leadership already accepted?",
+        "vi": "Bản brief có dùng cùng thuật ngữ, cấu trúc mục và văn phong tường thuật như các báo cáo dự án đã được duyệt trước đây mà lãnh đạo đã chấp nhận không?",
+        "why": "Sai. Nhất quán về trình bày không nói dữ kiện đúng."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "distinguishes a plausible account from a verified one",
+        "option": "trace each consequential factual claim to a credible source"
+      }
+    ],
+    "tip": "Đề có \"phân biệt nghe hợp lý với đã kiểm chứng\" thì chọn \"truy từng nhận định về nguồn\".",
+    "asks": "Tiêu chí kiểm chứng đầu ra.",
+    "lessonRef": "reliability/verify-against-source",
+    "trapTags": [
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations - Basic hallucination minimization strategies",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+      },
+      {
+        "title": "Claude Platform documentation: Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      },
+      {
+        "title": "Claude Help Center: Claude is providing incorrect or misleading responses. What's going on?",
+        "url": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      },
+      {
+        "title": "Claude Platform documentation: Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      }
+    ]
+  },
+  {
+    "id": "ccao-f-0300",
+    "source": "team",
+    "original": {
+      "n": 300,
+      "udemy": {
+        "course": "maarek",
+        "test": 5,
+        "pos": 20,
+        "id": 219414847
+      },
+      "oldN": 555,
+      "explanationEn": "Correct option:\n\nSupply the relevant sections and definitions from both venue manuals with clear source labels, leaving out unrelated chapters\n\nThe coordinator already knows which sections matter to the comparison. Including those sections preserves the relevant evidence while reducing the unrelated material competing for the context window. Claude does not need the full manuals to answer this narrowly defined request.\n\nSource labels help Claude distinguish one venue's rules from the other's. Necessary definitions and referenced conditions should remain with the excerpts, since removing them could change the meaning of an entry requirement or hide an exception that affects the comparison.\n\nThe goal is relevant, sufficient context rather than the shortest possible input. The coordinator should retain what Claude needs to interpret and support its answer, then check the comparison against the supplied passages before relying on it.\n\nvia - Claude Platform documentation: Context windows - How the context window works\n\nIncorrect options:\n\nPaste both complete manuals and let Claude select whichever sections it considers relevant to comparison - Complete manuals include many chapters that do not apply to the current request. Supplying all of that material uses context capacity the coordinator could preserve by selecting the already-identified relevant sections.\n\nLarge context windows can accommodate substantial inputs, but capacity alone does not make irrelevant material useful. Curating the evidence makes the task clearer and reduces the burden of finding the pertinent rules within unrelated content.\n\nSupply the tables of contents and relevant section headings from both manuals, and ask Claude to compare the entry requirements - Headings identify where the rules are, but they do not contain the rules, definitions, or exceptions. Claude would have to infer the requirements, which makes a detailed comparison unreliable.\n\nUse the headings to locate the relevant passages, then supply those passages with source labels as the basis for the answer.\n\nWrite a plain-language summary of each relevant section for Claude to compare - A summary may help organization, but paraphrasing can drop conditions, definitions, and cross-references that decide when a rule applies. The coordinator's summary would become the only authority for the comparison.\n\nKeep the relevant source wording and the definitions it depends on, even if the excerpts are somewhat longer. A rule's exact wording often matters when entry conditions are compared.\n\nReferences:\n\nClaude Platform documentation: Context windows\n\nClaude Platform documentation: Prompting best practices\n\nClaude Help Center: How large is the context window on paid Claude plans?",
+      "notes": []
+    },
+    "cert": "CCAO-F",
+    "domain": "capability-selection",
+    "skill": "context-memory",
+    "type": "single",
+    "stem": {
+      "en": "A facilities coordinator is preparing a Claude comparison of entry requirements in two 160-page venue manuals. Only the sections covering accessible entrances and timed admissions apply to the current task. The coordinator wants to preserve context capacity while supplying enough source evidence for an accurate comparison.\n\nWhich approach best meets these requirements?",
+      "vi": "Một điều phối viên cơ sở vật chất chuẩn bị nhờ Claude so sánh yêu cầu ra vào trong hai sổ tay địa điểm dài 160 trang. Chỉ các phần về lối vào cho người khuyết tật và vào cửa theo giờ liên quan tới việc hiện tại. Người này muốn tiết kiệm dung lượng ngữ cảnh mà vẫn đủ bằng chứng nguồn để so sánh chính xác.\n\nCách nào đáp ứng tốt nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Paste both complete manuals and let Claude select whichever sections it considers relevant to comparison",
+        "vi": "Dán toàn bộ cả hai sổ tay và để Claude tự chọn những phần nó cho là liên quan đến việc so sánh",
+        "why": "Sai. Tốn dung lượng cho nội dung không liên quan dù đã biết phần nào cần."
+      },
+      {
+        "key": "B",
+        "en": "Supply the tables of contents and relevant section headings from both manuals, and ask Claude to compare the entry requirements",
+        "vi": "Đưa các mục lục và tiêu đề của những phần liên quan từ cả hai sổ tay, và nhờ Claude so sánh các yêu cầu về việc vào cửa",
+        "why": "Sai. Tiêu đề chỉ chỗ quy định nằm, không chứa quy định."
+      },
+      {
+        "key": "C",
+        "en": "Write a plain-language summary of each relevant section for Claude to compare",
+        "vi": "Tự viết một bản tóm tắt bằng ngôn ngữ đơn giản cho mỗi phần liên quan để Claude so sánh",
+        "why": "Sai. Diễn giải có thể làm rơi điều kiện, định nghĩa quyết định khi nào quy định áp dụng."
+      },
+      {
+        "key": "D",
+        "en": "Supply the relevant sections and definitions from both venue manuals with clear source labels, leaving out unrelated chapters",
+        "vi": "Đưa các phần liên quan và định nghĩa từ cả hai sổ tay địa điểm, ghi rõ nguồn, và bỏ qua các chương không liên quan",
+        "why": "Đúng. Ngữ cảnh liên quan và đủ, giữ nguyên văn và định nghĩa cần thiết."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "preserve context capacity while supplying enough source evidence",
+        "option": "Supply the relevant sections and definitions from both venue manuals with clear source labels"
+      }
+    ],
+    "tip": "Đề có \"tiết kiệm ngữ cảnh nhưng cần đủ bằng chứng\" thì chọn \"trích đúng phần liên quan, giữ nguyên văn, gắn nhãn nguồn\".",
+    "asks": "Chọn ngữ cảnh vừa đủ cho tài liệu dài.",
+    "lessonRef": "models-context/long-conversations",
+    "trapTags": [
+      "partial-fix",
+      "overengineering"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Context windows - How the context window works",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows#how-the-context-window-works"
+      },
+      {
+        "title": "Claude Platform documentation: Context windows",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+      },
+      {
+        "title": "Claude Platform documentation: Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "title": "Claude Help Center: How large is the context window on paid Claude plans?",
+        "url": "https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans"
+      }
+    ]
+  }
+]

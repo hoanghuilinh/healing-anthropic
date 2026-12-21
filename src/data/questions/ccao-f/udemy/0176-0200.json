@@ -1423,7 +1423,7 @@
     ],
     "tip": "Đề có \"trước khi chọn tính năng\" thì chọn \"xác định mục tiêu, đầu vào, người dùng, tiêu chí thành công\".",
     "asks": "Mô tả vấn đề trước khi chọn công cụ.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "overengineering",
       "partial-fix"

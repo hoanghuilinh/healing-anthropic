@@ -307,7 +307,7 @@
     ],
     "tip": "Đề có \"đầu ra trau chuốt nên bỏ duyệt\" thì chọn \"ghi nhận lợi ích + ví dụ cụ thể vì sao vẫn cần người kiểm tra\".",
     "asks": "Phản hồi khi lãnh đạo muốn bỏ duyệt vì đầu ra trông trau chuốt.",
-    "lessonRef": "ai-fluency/delegation",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "remove-human-review",
       "ai-self-check",
@@ -405,7 +405,7 @@
     "keywords": [],
     "tip": "Câu sắp xếp phân tích yêu cầu: gắn nhãn nguồn → trích xuất → nhóm, đánh dấu mâu thuẫn → đối chiếu nguồn → ghi lại.",
     "asks": "Thứ tự các bước phân tích yêu cầu với Claude.",
-    "lessonRef": "prompting/prompt-chaining",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "plausible-but-unrelated"
     ],
@@ -484,7 +484,7 @@
     ],
     "tip": "Đề có \"instructions mâu thuẫn, đầu ra thất thường\" thì chọn \"viết lại với thứ tự ưu tiên rõ\".",
     "asks": "Gỡ mâu thuẫn trong instructions.",
-    "lessonRef": "prompting/structure-and-format",
+    "lessonRef": "projects-skills/project-instructions",
     "trapTags": [
       "model-mismatch",
       "change-everything"
@@ -1018,7 +1018,7 @@
     ],
     "tip": "Đề có \"nghiên cứu lớn, cần truy nguồn và ghi chỗ chưa chắc\" thì chọn \"lập kế hoạch câu hỏi, Research theo chủ đề, ghi nguồn và chỗ thiếu\".",
     "asks": "Lên kế hoạch dự án nghiên cứu nhiều phần với Research.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "partial-fix",
       "ai-self-check"

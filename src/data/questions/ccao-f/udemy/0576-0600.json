@@ -658,7 +658,7 @@
     ],
     "tip": "Đề có \"đổi lời, gán vai trò mà vẫn sai cùng một dữ kiện\" thì chọn \"đưa dữ kiện từ nguồn chính thức vào và bảo chỉ dùng nó\", không đổi lời lần nữa, không dùng nguồn cũ.",
     "asks": "Cách sửa khi hai lần đổi câu chữ vẫn để lịch trình xếp buổi thăm vào ngày địa điểm đóng cửa.",
-    "lessonRef": "prompting/audience-and-context",
+    "lessonRef": "reliability/reducing-hallucinations",
     "trapTags": [
       "emphasis-over-clarity",
       "outdated-practice",

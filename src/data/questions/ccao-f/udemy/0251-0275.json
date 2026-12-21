@@ -494,7 +494,7 @@
     ],
     "tip": "Đặt kỳ vọng đúng về AI = nói rõ giới hạn + cách kiểm tra + phần việc con người giữ. Loại các thông điệp chỉ nói lợi ích hoặc lấy ví dụ đẹp nhất làm chuẩn.",
     "asks": "Cách giới thiệu một quy trình có AI để người dùng có kỳ vọng thực tế.",
-    "lessonRef": "ai-fluency/delegation",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "remove-human-review",
       "plausible-but-unrelated"
@@ -991,7 +991,7 @@
     ],
     "tip": "Đề có \"đã có phỏng vấn và tài liệu, cần phân tích yêu cầu\" thì chọn \"tổng hợp từ bằng chứng sẵn có, giữ nguồn, đưa các bên xem xét\".",
     "asks": "Dùng Claude tổng hợp yêu cầu từ bằng chứng có nguồn truy được.",
-    "lessonRef": "reliability/verify-against-source",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "plausible-but-unrelated",
       "partial-fix"
@@ -1620,7 +1620,7 @@
     ],
     "tip": "Đề có \"thông tin bên ngoài mới\" và \"tiêu chí nội bộ ổn định\" thì chọn \"Research + kiểm nguồn\" và \"Project chứa tiêu chí\".",
     "asks": "Kết hợp Research cho thông tin bên ngoài với Project cho bối cảnh nội bộ.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "skip-governance",
       "partial-fix"

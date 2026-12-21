@@ -69,7 +69,7 @@ export const RESPONSIBLE_USE: Lesson[] = [
     recap: [
       "Xem kỹ file, bỏ trường không cần, gộp khi đủ dùng.",
     ],
-    terms: ["data-minimization", "sensitive-data", "upload", "de-identification"],
+    terms: ["data-minimization", "sensitive-data", "upload", "de-identification", "data-retention"],
     sources: [S.sensitive],
   },
   {

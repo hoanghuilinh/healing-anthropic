@@ -202,7 +202,7 @@
     ],
     "tip": "Đề có \"kế hoạch đọc hay nhưng số liệu lệch bảng tính\" thì chọn \"code execution tính và kiểm số trước, rồi mới đề xuất\", không dặn thêm \"chính xác\", không đẩy việc sửa số cho người khác.",
     "asks": "Bước tiếp theo khi một kế hoạch Claude viết một lần có số liệu không khớp bảng tính.",
-    "lessonRef": "features/code-execution-and-files",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "burden-on-user",
       "partial-fix",
@@ -1405,7 +1405,7 @@
     ],
     "tip": "Đề có \"mọi ca cứ sửa tay cùng một lỗi\" thì chọn \"ghi lỗi chung, một người phụ trách đưa vào Project instructions\", không dán đoạn mẫu, không ghi vào một chat.",
     "asks": "Cách biến việc sửa tay lặp lại ở mọi ca thành cải tiến lâu dài của quy trình.",
-    "lessonRef": "projects-skills/project-instructions",
+    "lessonRef": "projects-skills/shared-templates",
     "trapTags": [
       "partial-fix",
       "blunt-removal",

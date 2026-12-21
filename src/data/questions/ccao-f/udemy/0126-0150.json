@@ -1392,7 +1392,7 @@
     ],
     "tip": "Đề có \"tài liệu nội bộ ổn định + thông tin bên ngoài đổi liên tục\" thì chọn \"Project cho phần nội bộ, Research có trích dẫn cho phần bên ngoài, rồi đối chiếu\".",
     "asks": "Kết hợp Project và Research cho một kế hoạch cần cả nguồn nội bộ lẫn thông tin hiện tại.",
-    "lessonRef": "features/research-vs-web-search",
+    "lessonRef": "ai-fluency/end-to-end-workflows",
     "trapTags": [
       "wrong-feature",
       "partial-fix",
@@ -2118,7 +2118,7 @@
     ],
     "tip": "Đề có \"agent sửa file, gửi tin qua công cụ\" thì chọn \"giới hạn quyền + thử trên bản sao\" và \"duyệt trước hành động hệ trọng\".",
     "asks": "Kiểm soát an toàn cho quy trình Cowork.",
-    "lessonRef": "responsible-use/prompt-injection",
+    "lessonRef": "responsible-use/human-oversight",
     "trapTags": [
       "overengineering",
       "remove-human-review"

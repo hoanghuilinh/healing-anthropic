@@ -522,7 +522,7 @@
     ],
     "tip": "Đề có \"người duyệt mất công tìm nguồn cho từng nhận định\" thì chọn \"giữ nguyên câu chữ sẽ phát hành, ghi mục nguồn cạnh từng nhận định\", không viết lại, không tóm tắt, không cắt nội dung.",
     "asks": "Nên nhờ Claude chuẩn bị bản duyệt thế nào để consultant ký nhanh hơn mà vẫn duyệt đúng văn bản bệnh nhân sẽ đọc.",
-    "lessonRef": "prompting/audience-and-context",
+    "lessonRef": "reliability/verify-against-source",
     "trapTags": [
       "unguarded-path",
       "blunt-removal",

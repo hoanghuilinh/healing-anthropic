@@ -1261,7 +1261,7 @@
     "keywords": [],
     "tip": "Đề có \"lỗi xuất hiện ngay sau khi chính sách đổi, prompt không đổi\" thì chọn \"xác nhận → kiểm nguồn → sửa nguồn → thử lại → thông báo\".",
     "asks": "Tìm nguyên nhân gốc trước khi sửa.",
-    "lessonRef": "reliability/testing-prompts",
+    "lessonRef": "projects-skills/config-lifecycle",
     "trapTags": [
       "model-mismatch",
       "change-everything"
@@ -2119,7 +2119,7 @@
     ],
     "tip": "Đề có \"người duyệt chỉ ra vài chỗ cụ thể\" thì chọn \"sửa đúng chỗ, giữ phần đã duyệt, ghi lại thay đổi\".",
     "asks": "Sửa theo đúng phạm vi phản hồi.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "prompting/iterative-refinement",
     "trapTags": [
       "change-everything",
       "overengineering"

@@ -478,7 +478,7 @@
     ],
     "tip": "Đề có \"báo cáo kết quả thí điểm cho người quyết định\" thì chọn \"lợi ích đo được + giới hạn + phạm vi\".",
     "asks": "Truyền đạt trung thực năng lực và giới hạn.",
-    "lessonRef": "ai-fluency/four-ds",
+    "lessonRef": "ai-fluency/capability-communication",
     "trapTags": [
       "absolute-wording",
       "remove-human-review"

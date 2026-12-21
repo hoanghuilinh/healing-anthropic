@@ -4,9 +4,11 @@ import type { Question } from "@/lib/types.ts";
 import lot0001 from "./0001-0025.json";
 import lot0026 from "./0026-0050.json";
 import lot0051 from "./0051-0075.json";
+import lot0076 from "./0076-0100.json";
 
 export const CCAO_F_UDEMY: Question[] = [
   lot0001,
   lot0026,
   lot0051,
+  lot0076,
 ].flat() as Question[];

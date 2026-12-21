@@ -85,3 +85,16 @@ Bộ câu chính của CCAR-F, lấy cùng cách như CCDV-F ngày 2026-12-16: 9
 ## `ccar-p-nxskillup.json`
 
 Bộ câu chính của CCAR-P, lấy cùng cách như CCDV-F ngày 2026-12-16: 1556 câu sau khoảng 39 lượt (lượt chạy bị ngắt một lần do lỗi phía NxSkillUp, chạy lại thì tiếp từ chỗ dừng). Kho CCAR-P trên NxSkillUp có 1581 câu, 7 domain đều chỉ có chủ đề "General" (không có chủ đề "AI Generated", nên không có câu do AI tạo). Còn thiếu 25 câu: các lượt cuối không ra câu mới nên dừng lại; cần thì chạy thêm sau. Gồm 1338 câu chọn 1 (4 đáp án), 172 câu chọn 2 (79 câu 4 đáp án, 93 câu 5 đáp án) và 46 câu chọn 3 (36 câu 6 đáp án, 10 câu 5 đáp án; giao diện cần nhãn "Chọn 3 đáp án" khi làm giàu tới). 1013 câu có link, 543 câu không có link. 205 câu mở đầu bằng "SCENARIO: ...".
+
+## `udemy/` (bộ đề Udemy mới, lấy ngày 2026-12-21)
+
+Bộ đề CCAO-F mới lấy từ 2 khoá Udemy Linh đã mua; Linh cho phép đưa lên repo công khai như bộ cũ (2026-12-21). Lấy bằng `scripts/udemy/udemy-harvest.js` chạy trong Console trình duyệt đã đăng nhập (xem `docs/UDEMY-HARVEST.md`). Dữ liệu thô từ API `api-2.0`, không sửa tay.
+
+| File | Khoá | Cập nhật trên Udemy | Đề | Câu |
+|---|---|---|---|---|
+| `udemy-practice-exams-claude-certified-associate-foundations-ccao-f.json` | Practice Exams Claude Certified Associate Foundations CCAO-F | 2026-12-04 | 6 | 420 (402 câu khác nhau: 18 câu lặp lại giữa các đề), 340 chọn 1 (4 đáp án), 80 chọn 2 (5 đáp án) |
+| `udemy-claude-certified-associate-foundations-practice-exam-pack.json` | Claude Certified Associate - Foundations Practice Exam Pack ("CCAO-F version 1.1") | 2026-12-19 | 3 | 210, đều chọn 1 (4 đáp án) |
+
+Cấu trúc: `{ harvestedAt, course, tests: [ { quiz, apiCount, questions: [ { id, assessment_type, prompt: { question, answers[], feedbacks[], explanation, links, relatedLectureIds }, correct_response, section } ] } ] }`. `question`, `answers`, `explanation` là HTML; `explanation` gồm đáp án đúng, lý do từng đáp án sai và link tài liệu. `correct_response` là chữ cái a, b, c… theo thứ tự `answers`. `section` là domain theo tên 7 domain của exam guide v1.0 (cả khoá ghi "version 1.1"); app dùng 6 domain v1.1, nên xếp lại domain khi làm giàu.
+
+Lưu ý khi lấy lại: gọi `assessments/` **không** kèm `version=1`; có tham số đó API chỉ trả 60/70 câu mỗi đề (bản cũ của đề).

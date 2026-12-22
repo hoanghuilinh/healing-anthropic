@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils.ts";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
@@ -203,6 +203,10 @@ export function Flashcards({ cert }: { cert: Cert }) {
             <SelectGroup>
               <SelectItem value="all">Tất cả domain ({SORTED_TERMS.length} thẻ)</SelectItem>
               <SelectItem value={WEAK_FILTER}>Chưa nắm ({weak.length})</SelectItem>
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>Theo domain</SelectLabel>
               {cert.domains.map((d) => (
                 <SelectItem key={d.id} value={d.id}>
                   {d.name.vi} ({SORTED_TERMS.filter((x) => x.domain === d.id).length})

@@ -18,7 +18,7 @@ import { SetNote, SetPicker, useQuestionSet } from "./SetPicker.tsx";
 import { filterBySet } from "@/data/questionSets.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { LangToggle } from "./LangToggle.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 
@@ -139,6 +139,10 @@ export function Practice({
             <SelectContent>
               <SelectGroup>
                 <SelectItem value="all">Tất cả domain ({allQuestions.length} câu)</SelectItem>
+              </SelectGroup>
+              <SelectSeparator />
+              <SelectGroup>
+                <SelectLabel>Theo domain</SelectLabel>
                 {cert.domains.map((d) => (
                   <SelectItem key={d.id} value={d.id}>
                     {d.name.vi} ({allQuestions.filter((x) => x.domain === d.id).length} câu)

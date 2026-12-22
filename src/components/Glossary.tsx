@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent } from "@/components/ui/card.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx";
 import { Input } from "@/components/ui/input.tsx";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 import { PageHeader } from "./PageHeader.tsx";
@@ -154,6 +154,10 @@ export function Glossary({ cert }: { cert: Cert }) {
               <SelectGroup>
                 <SelectItem value="all">Tất cả domain ({GLOSSARY.length})</SelectItem>
                 <SelectItem value={WEAK_FILTER}>Chưa nắm ({weak.length})</SelectItem>
+              </SelectGroup>
+              <SelectSeparator />
+              <SelectGroup>
+                <SelectLabel>Theo domain</SelectLabel>
                 {cert.domains.map((d) => (
                   <SelectItem key={d.id} value={d.id}>
                     {d.name.vi} ({GLOSSARY.filter((t) => t.domain === d.id).length})

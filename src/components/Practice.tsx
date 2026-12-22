@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck, CircleX, Grid3x3, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, CircleX, Grid3x3, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { certSlug } from "@/data/certs.ts";
 import { getLesson } from "@/data/lessons/index.ts";
 import { recordAttempt, useHydrated, useStoredState, useStoredValue, type Attempt, type LangMode } from "@/lib/storage.ts";
@@ -14,7 +14,7 @@ import { QuestionCard, type PracticeLayout } from "./QuestionCard.tsx";
 import { QuestionLoading } from "./QuestionLoading.tsx";
 import { QuestionList } from "./QuestionList.tsx";
 import { LoginNudge } from "./LoginNudge.tsx";
-import { SetNote, SetPicker, useQuestionSet } from "./SetPicker.tsx";
+import { SetNote, SetPicker, setName, useQuestionSet } from "./SetPicker.tsx";
 import { filterBySet } from "@/data/questionSets.ts";
 import {
   AlertDialog,
@@ -225,7 +225,8 @@ export function Practice({
   if (layout) {
     const focus = layout === "focus";
     const answeredNow = !!q && justAnswered?.id === q.id;
-    const panel = (
+    // Ô chọn nằm trong bảng (bản 2 và điện thoại) hoặc ở thanh trên (bản 3 từ lg).
+    const renderPanel = (withFilters: boolean) => (
       <PracticePanel
         ids={ids}
         index={index}
@@ -241,15 +242,71 @@ export function Practice({
           setConfirmReset(true);
         }}
       >
-        <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} />
-        {domainSelect}
-        <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
+        {withFilters ? (
+          <>
+            <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} />
+            <SetNote value={qset} />
+            {domainSelect}
+            <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
+          </>
+        ) : undefined}
       </PracticePanel>
     );
     return (
       <div className="flex min-h-0 flex-1" data-frame>
         <h1 className="sr-only">Luyện tập {cert.code}</h1>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {/* Thanh công cụ: luôn thấy bộ đề, domain, ngôn ngữ. Dưới lg gộp vào Sheet; bản 2 từ lg đã có bảng bên phải. */}
+          <div className={cn("flex shrink-0 items-center gap-2 border-b px-4 py-2 sm:px-6", !focus && "lg:hidden")}>
+            <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="lg:hidden">
+                  <Grid3x3 data-icon="inline-start" aria-hidden />
+                  Danh sách câu
+                </Button>
+              </SheetTrigger>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="min-w-0 flex-1 justify-start lg:hidden" aria-label="Cài đặt: bộ đề, domain, ngôn ngữ">
+                  <SlidersHorizontal data-icon="inline-start" aria-hidden />
+                  <span className="truncate">
+                    {setName(qset)}, {domain?.name.vi ?? "tất cả domain"}
+                  </span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="gap-0 data-[side=bottom]:h-5/6 data-[side=bottom]:rounded-t-2xl">
+                <SheetHeader className="pb-0">
+                  <SheetTitle>Cài đặt và danh sách câu</SheetTitle>
+                  <SheetDescription className="sr-only">Đổi bộ đề, domain, ngôn ngữ hoặc nhảy tới một câu.</SheetDescription>
+                </SheetHeader>
+                {renderPanel(true)}
+              </SheetContent>
+            </Sheet>
+            {focus && (
+              <div className="hidden min-w-0 flex-1 items-center gap-2 lg:flex">
+                <Popover open={gridOpen} onOpenChange={setGridOpen}>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline">
+                      <Grid3x3 data-icon="inline-start" aria-hidden />
+                      Danh sách câu
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    aria-label="Danh sách câu"
+                    className="h-144 max-h-(--radix-popover-content-available-height) w-96 gap-0 p-0"
+                  >
+                    {renderPanel(false)}
+                  </PopoverContent>
+                </Popover>
+                <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} className="w-52" />
+                <div className="w-72 min-w-0">{domainSelect}</div>
+                <LangToggle value={lang} onChange={setLang} />
+                <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                  Đã làm {answered.length}/{questions.length}
+                </span>
+              </div>
+            )}
+          </div>
           <div className="flex flex-col gap-2 px-4 pt-4 empty:hidden sm:px-6">
             <LoginNudge />
             {(lesson || skill) && filterNotice}
@@ -307,38 +364,9 @@ export function Practice({
               </p>
             )}
             </div>
-            {focus ? (
-              <Popover open={gridOpen} onOpenChange={setGridOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="lg" className="hidden tabular-nums lg:inline-flex">
-                    <Grid3x3 data-icon="inline-start" aria-hidden />
-                    Câu {index + 1}/{questions.length}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent side="top" sideOffset={16} aria-label="Chọn câu" className="h-144 max-h-(--radix-popover-content-available-height) w-96 gap-0 p-0">
-                  {panel}
-                </PopoverContent>
-              </Popover>
-            ) : (
-              <span className="hidden text-sm font-medium tabular-nums lg:inline">
-                Câu {index + 1}/{questions.length}
-              </span>
-            )}
-            <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="lg" className="tabular-nums lg:hidden">
-                  <Grid3x3 data-icon="inline-start" aria-hidden />
-                  Câu {index + 1}/{questions.length}
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="bottom" className="gap-0 data-[side=bottom]:h-5/6 data-[side=bottom]:rounded-t-2xl">
-                <SheetHeader className="pb-0">
-                  <SheetTitle>Chọn câu</SheetTitle>
-                  <SheetDescription className="sr-only">Đổi bộ đề, domain, ngôn ngữ hoặc nhảy tới một câu.</SheetDescription>
-                </SheetHeader>
-                {panel}
-              </SheetContent>
-            </Sheet>
+            <span className="text-sm font-medium tabular-nums">
+              Câu {index + 1}/{questions.length}
+            </span>
             <div className="flex items-center justify-end gap-2">
               <div ref={setActionSlot} className="contents" />
               {/* Chưa trả lời thì "Câu tiếp" là bỏ qua (nút phụ); trả lời xong mới là hành động chính. */}
@@ -358,7 +386,7 @@ export function Practice({
         </div>
         {!focus && (
           <aside aria-label="Bảng câu hỏi" className="hidden min-h-0 w-80 shrink-0 flex-col border-l lg:flex">
-            {panel}
+            {renderPanel(true)}
           </aside>
         )}
         {resetDialog}

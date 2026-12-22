@@ -5,6 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { statusOf, type LastResult, type QuestionStatus } from "@/lib/practice.ts";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
 
@@ -46,13 +47,31 @@ export function PracticePanel({
   onPick: (index: number) => void;
   /** Bấm "Làm lại từ đầu" (nơi gọi hỏi xác nhận). */
   onReset: () => void;
-  /** Các ô chọn bộ đề, domain, ngôn ngữ. */
-  children: React.ReactNode;
+  /** Các ô chọn bộ đề, domain, ngôn ngữ (khi chúng không nằm sẵn ở thanh trên). */
+  children?: React.ReactNode;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const currentRef = useRef<HTMLButtonElement>(null);
   const statuses = useMemo(() => ids.map((id) => statusOf(last, id)), [ids, last]);
-  const done = statuses.filter((s) => s !== "todo").length;
+  const counts = useMemo(() => {
+    const c = { todo: 0, correct: 0, wrong: 0 };
+    for (const s of statuses) c[s]++;
+    return c;
+  }, [statuses]);
+  const done = counts.correct + counts.wrong;
+
+  // Câu chưa làm tiếp theo: tính từ sau câu đang xem, hết danh sách thì quay lại đầu.
+  const nextTodo = useMemo(() => {
+    for (let k = 1; k <= ids.length; k++) {
+      const i = (index + k) % ids.length;
+      if (statuses[i] === "todo") return i;
+    }
+    return -1;
+  }, [ids.length, index, statuses]);
+
+  const [goto, setGoto] = useState("");
+  const gotoNumber = Number(goto);
+  const gotoValid = Number.isInteger(gotoNumber) && gotoNumber >= 1 && gotoNumber <= ids.length;
 
   const groups = useMemo(() => {
     const out: { from: number; to: number; items: number[] }[] = [];
@@ -71,7 +90,7 @@ export function PracticePanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-2 border-b p-4">{children}</div>
+      {children && <div className="flex flex-col gap-2 border-b p-4">{children}</div>}
 
       <div className="flex flex-col gap-3 px-4 pt-4 pb-3">
         <div className="flex items-baseline justify-between gap-2">
@@ -81,6 +100,9 @@ export function PracticePanel({
           </span>
         </div>
         <Progress value={ids.length ? (done / ids.length) * 100 : 0} aria-label="Số câu đã làm trong bộ lọc" />
+        <p className="m-0 text-xs text-muted-foreground tabular-nums">
+          Đúng {counts.correct}, sai {counts.wrong}, chưa làm {counts.todo}
+        </p>
         <ToggleGroup
           type="single"
           variant="outline"
@@ -97,6 +119,30 @@ export function PracticePanel({
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!gotoValid) return;
+            setGoto("");
+            onPick(gotoNumber - 1);
+          }}
+        >
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={ids.length}
+            placeholder={`Tới câu số (1 đến ${ids.length})`}
+            aria-label="Tới câu số"
+            value={goto}
+            onChange={(e) => setGoto(e.target.value)}
+            className="min-w-0 flex-1"
+          />
+          <Button type="submit" variant="outline" disabled={!gotoValid}>
+            Tới câu
+          </Button>
+        </form>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-1 pb-4">
@@ -139,8 +185,13 @@ export function PracticePanel({
       </div>
 
       {done > 0 && (
-        <div className="border-t p-4">
-          <Button variant="outline" className="w-full" onClick={onReset}>
+        <div className="flex flex-col gap-2 border-t p-4">
+          {nextTodo >= 0 && (
+            <Button variant="outline" className="w-full" onClick={() => onPick(nextTodo)}>
+              Tới câu chưa làm tiếp theo (câu {nextTodo + 1})
+            </Button>
+          )}
+          <Button variant={nextTodo < 0 ? "outline" : "ghost"} className="w-full" onClick={onReset}>
             <RotateCcw data-icon="inline-start" aria-hidden />
             Làm lại từ đầu
           </Button>

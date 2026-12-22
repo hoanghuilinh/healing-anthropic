@@ -23,16 +23,33 @@ export function savePosition(key: string, id: string): void {
   writeJSON(POS_KEY, { ...all, [key]: { id, at: Date.now() } });
 }
 
+/**
+ * Mốc "Làm lại từ đầu" của từng câu (ms): Luyện tập coi các lần trả lời trước mốc này như chưa làm.
+ * Lịch sử trả lời vẫn giữ nguyên cho Thống kê, Lộ trình và Ôn câu sai.
+ */
+export type PracticeResets = Record<string, number>;
+
+export const RESET_KEY = "practice:reset";
+
+export function resetPractice(ids: string[]): void {
+  const at = Date.now();
+  writeJSON(RESET_KEY, { ...readJSON<PracticeResets>(RESET_KEY, {}), ...Object.fromEntries(ids.map((id) => [id, at])) });
+}
+
 export interface LastResult {
   correct: boolean;
   picked: string[];
   at: number;
 }
 
-/** Lần trả lời gần nhất của mỗi câu (mọi chế độ: Luyện tập, Thi thử, Ôn câu sai). */
-export function lastResults(attempts: { qid: string; correct: boolean; picked?: string[]; at: number }[]): Map<string, LastResult> {
+/** Lần trả lời gần nhất của mỗi câu (mọi chế độ: Luyện tập, Thi thử, Ôn câu sai). Có `resets` thì bỏ các lần trước mốc làm lại. */
+export function lastResults(
+  attempts: { qid: string; correct: boolean; picked?: string[]; at: number }[],
+  resets: PracticeResets = {},
+): Map<string, LastResult> {
   const out = new Map<string, LastResult>();
   for (const a of attempts) {
+    if (a.at <= (resets[a.qid] ?? 0)) continue;
     const prev = out.get(a.qid);
     if (!prev || a.at >= prev.at) out.set(a.qid, { correct: a.correct, picked: a.picked ?? [], at: a.at });
   }

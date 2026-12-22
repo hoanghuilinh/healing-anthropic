@@ -7,6 +7,7 @@
  * - review, cards (lịch ôn): mỗi mục lấy bản có updatedAt mới hơn.
  * - lessons:read: hợp hai danh sách.
  * - practice:pos (vị trí Luyện tập theo bộ lọc): mỗi bộ lọc lấy vị trí có `at` mới hơn.
+ * - practice:reset (mốc làm lại từ đầu): mỗi câu lấy mốc muộn hơn.
  * - review:init: đã dựng ở một máy là đủ.
  * - Còn lại (cài đặt, bài thi đang làm dở): lấy bản sửa sau cùng (theo thời điểm sửa của khoá).
  * Sau khi gộp, bỏ tiến độ của bộ CCAO-F cũ (pruneRetired).
@@ -55,6 +56,11 @@ function mergeValue(key: string, a: unknown, b: unknown, ma: number, mb: number)
     const out: Rec = { ...a };
     const t = (x: unknown) => (isObj(x) ? Number(x.at) || 0 : -1);
     for (const [k, pos] of Object.entries(b)) if (t(pos) > t(out[k])) out[k] = pos;
+    return out;
+  }
+  if (key === "practice:reset" && isObj(a) && isObj(b)) {
+    const out: Rec = { ...a };
+    for (const [id, at] of Object.entries(b)) if ((Number(at) || 0) > (Number(out[id]) || 0)) out[id] = at;
     return out;
   }
   if (key === "lessons:read" && Array.isArray(a) && Array.isArray(b)) {

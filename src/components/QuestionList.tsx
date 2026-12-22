@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Grid3x3 } from "lucide-react";
+import { Grid3x3, RotateCcw } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { statusOf, type LastResult, type QuestionStatus } from "@/lib/practice.ts";
 import { cn } from "@/lib/utils.ts";
@@ -38,11 +38,14 @@ export function QuestionList({
   index,
   last,
   onPick,
+  onReset,
 }: {
   ids: string[];
   index: number;
   last: Map<string, LastResult>;
   onPick: (index: number) => void;
+  /** Bấm "Làm lại từ đầu" (nơi gọi hỏi xác nhận). */
+  onReset: () => void;
 }) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
@@ -115,7 +118,6 @@ export function QuestionList({
             <Legend className={CELL.todo}>Chưa làm {counts.todo}</Legend>
             <Legend className={CELL.correct}>Đúng {counts.correct}</Legend>
             <Legend className={CELL.wrong}>Sai {counts.wrong}</Legend>
-            <Legend className="border-border ring-2 ring-foreground">Đang xem</Legend>
           </ul>
           <ToggleGroup
             type="single"
@@ -151,7 +153,7 @@ export function QuestionList({
               onChange={(e) => setGoto(e.target.value)}
               className="min-w-0 flex-1"
             />
-            <Button type="submit" variant="outline" size="sm" disabled={!gotoValid}>
+            <Button type="submit" variant="outline" disabled={!gotoValid}>
               Tới câu
             </Button>
           </form>
@@ -195,9 +197,21 @@ export function QuestionList({
         </div>
 
         <SheetFooter className="border-t pt-4">
-          <Button disabled={nextTodo < 0} onClick={() => pick(nextTodo)}>
-            {nextTodo < 0 ? "Đã làm hết các câu" : `Tới câu chưa làm tiếp theo (câu ${nextTodo + 1})`}
-          </Button>
+          {nextTodo >= 0 && (
+            <Button onClick={() => pick(nextTodo)}>Tới câu chưa làm tiếp theo (câu {nextTodo + 1})</Button>
+          )}
+          {counts.todo < ids.length && (
+            <Button
+              variant={nextTodo < 0 ? "default" : "outline"}
+              onClick={() => {
+                setOpen(false);
+                onReset();
+              }}
+            >
+              <RotateCcw data-icon="inline-start" aria-hidden />
+              Làm lại từ đầu
+            </Button>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>

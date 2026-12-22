@@ -364,23 +364,25 @@
     "source": "team",
     "original": {
       "n": 156,
-      "explanationEn": "Subagents in the Claude Agent SDK are **separate agent instances** with their own context windows. They are not views into the parent's conversation. A subagent that is not a fork starts *fresh but not empty*. Its initial context contains its own system prompt and the delegation prompt that the parent wrote when it called the `Agent` tool. It also contains shared environment material, such as `CLAUDE.md` files and a git status snapshot. By design, it does not contain the parent's conversation history, the parent's system prompt, or any files and tool results that the parent collected.\n\nThis design is the tradeoff that makes subagents valuable. Nothing is copied in automatically. Because of this, a documentation or exploration subagent can read dozens of files without adding all that content to the main conversation. Intermediate tool calls stay inside the subagent, and only its final report goes back to the parent. The cost of this isolation is that the parent must explicitly pass everything the subagent needs in the delegation prompt, such as file paths, earlier decisions, and error messages. The documented exception is a **fork**. A fork copies the conversation so far instead of starting fresh.\n\nThe two incorrect actions both assume that agents share data at the session level, but they do not. Neither tool results nor the transcript pass from one agent instance to another. The two correct actions describe both sides of the real behavior. The subagent is isolated from the parent's prompt and history, and project-level configuration such as CLAUDE.md is loaded automatically. See [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the full details of what a subagent inherits.",
-      "notes": []
+      "explanationEn": "Subagents in the Claude Agent SDK are **separate agent instances** with their own context windows. They are not views into the parent's conversation. A subagent that is not a fork starts *fresh but not empty*. Its initial context contains its own system prompt and the delegation prompt that the parent wrote when it called the `Agent` tool. It also contains shared environment material, such as `CLAUDE.md` files and a git status snapshot. By design, it does not contain the parent's conversation history, the parent's system prompt, or any files and tool results that the parent collected.\n\nThis design is the tradeoff that makes subagents valuable. Nothing is copied in automatically. Because of this, a documentation or exploration subagent can read dozens of files without adding all that content to the main conversation. Intermediate tool calls stay inside the subagent, and only its final report goes back to the parent. The cost of this isolation is that the parent must explicitly pass everything the subagent needs in the delegation prompt, such as file paths, earlier decisions, and error messages. The documented exception is a **fork**. A fork copies the conversation so far instead of starting fresh.\n\nThe incorrect actions all assume that the subagent receives something from the main agent automatically, but it does not. Neither the system prompt, nor tool results, nor the transcript pass from one agent instance to another. Specialized instructions must be written in the subagent's own definition. The correct action describes the real behavior. Project-level configuration such as CLAUDE.md is loaded automatically, and the findings from the conversation must be passed in the delegation prompt. See [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the full details of what a subagent inherits.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "subagent-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: A developer is designing how a main agent delegates to a documentation subagent (not a fork) that summarizes a legacy module. Which two actions make sure the subagent starts with the context it needs? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một lập trình viên đang thiết kế cách agent chính giao việc cho một subagent viết tài liệu (không phải fork) để tóm tắt một module cũ. Hai hành động nào bảo đảm subagent bắt đầu với đủ context nó cần? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: A developer is designing how a main agent delegates to a documentation subagent (not a fork) that summarizes a legacy module. Which action makes sure the subagent starts with the context it needs?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một lập trình viên đang thiết kế cách agent chính giao việc cho một subagent viết tài liệu (không phải fork) để tóm tắt một module cũ. Hành động nào bảo đảm subagent bắt đầu với đủ context nó cần?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Omit prior findings from the delegation prompt, since the main agent's full conversation history is copied into the subagent automatically.",
-        "vi": "Bỏ các phát hiện trước đó khỏi prompt giao việc, vì toàn bộ lịch sử hội thoại của agent chính được tự động chép sang subagent.",
-        "why": "Sai. Subagent không phải fork bắt đầu với context mới, không có lịch sử hội thoại của agent chính; bỏ phát hiện khỏi prompt giao việc thì subagent không biết gì về chúng."
+        "en": "Leave specialized instructions out of the subagent's definition, since it inherits the main agent's system prompt.",
+        "vi": "Không đưa chỉ dẫn chuyên biệt vào định nghĩa của subagent, vì nó kế thừa system prompt của agent chính.",
+        "why": "Sai. System prompt của agent chính không được chuyển sang subagent; chỉ dẫn chuyên biệt phải được viết trong chính định nghĩa của subagent."
       },
       {
         "key": "B",
@@ -390,9 +392,9 @@
       },
       {
         "key": "C",
-        "en": "Put the subagent's specialized instructions in its own system prompt, since the main agent's system prompt is not carried over.",
-        "vi": "Đặt chỉ dẫn chuyên biệt của subagent trong system prompt riêng của nó, vì system prompt của agent chính không được chuyển sang.",
-        "why": "Đúng. System prompt của agent chính không được chuyển sang subagent; chỉ dẫn chuyên biệt cho việc viết tài liệu phải nằm trong system prompt riêng của subagent."
+        "en": "Omit prior findings from the delegation prompt, since the main agent's full conversation history is copied into the subagent automatically.",
+        "vi": "Bỏ các phát hiện trước đó khỏi prompt giao việc, vì toàn bộ lịch sử hội thoại của agent chính được tự động chép sang subagent.",
+        "why": "Sai. Subagent không phải fork bắt đầu với context mới, không có lịch sử hội thoại của agent chính; bỏ phát hiện khỏi prompt giao việc thì subagent không biết gì về chúng."
       },
       {
         "key": "D",
@@ -402,20 +404,15 @@
       }
     ],
     "answer": [
-      "C",
       "D"
     ],
     "keywords": [
       {
-        "stem": "not a fork",
-        "option": "the main agent's system prompt is not carried over"
-      },
-      {
-        "stem": "Which two actions make sure the subagent starts with the context it needs",
+        "stem": "documentation subagent (not a fork)",
         "option": "pass prior findings in the delegation prompt"
       }
     ],
-    "tip": "Đề có subagent không phải fork cần context thì chọn system prompt riêng và truyền phát hiện qua prompt giao việc; CLAUDE.md tự nạp.",
+    "tip": "Đề có subagent không phải fork cần context thì chọn truyền phát hiện trước đó qua prompt giao việc; CLAUDE.md của dự án tự nạp.",
     "asks": "Subagent không phải fork nhận được context nào tự động và context nào phải truyền rõ.",
     "lessonRef": "",
     "trapTags": [
@@ -662,58 +659,55 @@
     "source": "team",
     "original": {
       "n": 160,
-      "explanationEn": "This question tests the difference between **explicit, validated routing criteria** and **unreliable proxies** (indirect measures) for case difficulty. Two proxies fail in predictable ways. The first is *sentiment*. The emotional tone of a document says nothing about how hard it is to extract data from it. Anthropic's routing guidance explicitly documents the **emotion-over-intent** failure mode, where a model gives priority to a customer's expressed feelings instead of the actual information need. The guidance recommends routing on explicit factors like intent and required expertise, not tone. The second proxy is *self-reported confidence*. When you ask the model to rate itself, that number is only generated text, not a probability provided by the API (the Messages API response has no confidence field). Models are often confident and wrong on the hardest inputs, and that is where human review matters most.\n\nThe reliable pattern adds measurement on top of model output. Per-field confidence scores cannot be trusted by default. They deserve a role in routing only when **evaluation against a labeled validation set** shows that they actually predict extraction errors for this specific task. At that point, thresholds can be set where the scores clearly separate good extractions from bad ones. This matches Anthropic's broader evaluation guidance, which bases production decisions on measured accuracy against expected outcomes, not on the model's self-report. Routing on **source-document ambiguity** works for a related reason. It is an explicit, observable property that correlates with where extraction errors actually occur, so limited reviewer capacity goes where it adds the most value.\n\nAnything the model claims about its own reliability must itself be validated before it drives an automated decision. Signals checked against measured data (validated thresholds, error rates by document type) can be trusted. Signals that the model invents about itself (unvalidated confidence ratings), or that only correlate with mood (sentiment), cannot. See the [Ticket Routing guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) and [evaluation guidance](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) for the documented approaches based on criteria and on measurement.",
-      "notes": []
+      "explanationEn": "This question tests the difference between **explicit, validated routing criteria** and **unreliable proxies** (indirect measures) for case difficulty. Two proxies fail in predictable ways. The first is *sentiment*. The emotional tone of a document says nothing about how hard it is to extract data from it. Anthropic's routing guidance explicitly documents the **emotion-over-intent** failure mode, where a model gives priority to a customer's expressed feelings instead of the actual information need. The guidance recommends routing on explicit factors like intent and required expertise, not tone. The second proxy is *self-reported confidence*. When you ask the model to rate itself, that number is only generated text, not a probability provided by the API (the Messages API response has no confidence field). Models are often confident and wrong on the hardest inputs, and that is where human review matters most.\n\nThe reliable pattern adds measurement on top of model output. Per-field confidence scores cannot be trusted by default. They deserve a role in routing only when **evaluation against a labeled validation set** shows that they actually predict extraction errors for this specific task. At that point, thresholds can be set where the scores clearly separate good extractions from bad ones. This matches Anthropic's broader evaluation guidance, which bases production decisions on measured accuracy against expected outcomes, not on the model's self-report. **Random sampling** has a different job. It measures error rates (for example, inside high-confidence extractions), but it gives every extraction the same chance of review. It does not target the cases most likely to be wrong, so limited reviewer capacity is not spent where it adds the most value.\n\nAnything the model claims about its own reliability must itself be validated before it drives an automated decision. Signals checked against measured data (validated thresholds, error rates by document type) can be trusted. Signals that the model invents about itself (unvalidated confidence ratings), or that only correlate with mood (sentiment), cannot. See the [Ticket Routing guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) and [evaluation guidance](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) for the documented approaches based on criteria and on measurement.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "human-review-calibration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: Reviewer capacity is limited, so only a subset of extractions can receive human review before results flow to downstream systems. Which TWO routing approaches best target review at the extractions most likely to contain errors? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Năng lực của người review có hạn, nên chỉ một phần kết quả trích xuất được người xem trước khi chuyển xuống hệ thống phía sau. HAI cách định tuyến nào nhắm việc review đúng vào các kết quả dễ có lỗi nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: Reviewer capacity is limited, so only a subset of extractions can receive human review before results flow to downstream systems. Which routing approach best targets review at the extractions most likely to contain errors?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Năng lực của người review có hạn, nên chỉ một phần kết quả trích xuất được người xem trước khi chuyển xuống hệ thống phía sau. Cách định tuyến nào nhắm việc review đúng nhất vào các kết quả dễ có lỗi nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Analyze the emotional tone of each incoming document's language and route strongly negative documents to review.",
-        "vi": "Phân tích sắc thái cảm xúc trong ngôn ngữ của từng tài liệu đầu vào và chuyển các tài liệu tiêu cực mạnh đi review.",
-        "why": "Sai. Sắc thái cảm xúc của tài liệu không nói gì về độ khó trích xuất; đây là tín hiệu gián tiếp không liên quan tới khả năng có lỗi."
+        "en": "Use per-field confidence scores for routing only after tests on labeled data show they predict errors.",
+        "vi": "Định tuyến theo điểm tin cậy từng trường, nhưng chỉ sau khi test trên dữ liệu có nhãn cho thấy nó đoán được lỗi.",
+        "why": "Đúng. Điểm tin cậy theo trường chỉ đáng dùng khi đánh giá trên tập có nhãn chứng minh nó dự đoán lỗi; khi đó nó là tiêu chí định tuyến đã kiểm chứng."
       },
       {
         "key": "B",
+        "en": "Send a random sample of all extractions to review so every document type is reviewed at the same rate.",
+        "vi": "Gửi một mẫu ngẫu nhiên từ toàn bộ kết quả trích xuất đi review để mọi loại tài liệu được review với cùng tỷ lệ.",
+        "why": "Sai. Lấy mẫu ngẫu nhiên dùng để đo tỷ lệ lỗi; nó cho mọi kết quả cơ hội được review như nhau nên không nhắm vào những ca dễ sai nhất."
+      },
+      {
+        "key": "C",
         "en": "Ask the model to rate its own overall confidence and auto-approve extractions rated above a fixed cutoff.",
         "vi": "Yêu cầu model tự chấm độ tin cậy tổng thể và tự động duyệt các kết quả có điểm trên một ngưỡng cố định.",
         "why": "Sai. Độ tin cậy tự chấm chỉ là văn bản model sinh ra, chưa hiệu chỉnh; model thường tự tin mà sai ở đúng những ca khó nhất."
       },
       {
-        "key": "C",
-        "en": "Use per-field confidence scores for routing only after tests on labeled data show they predict errors.",
-        "vi": "Dùng điểm tin cậy theo từng trường để định tuyến, nhưng chỉ sau khi test trên dữ liệu có nhãn cho thấy nó dự đoán được lỗi.",
-        "why": "Đúng. Điểm tin cậy theo trường chỉ đáng dùng khi đánh giá trên tập có nhãn chứng minh nó dự đoán lỗi; khi đó nó là tiêu chí định tuyến đã kiểm chứng."
-      },
-      {
         "key": "D",
-        "en": "Route extractions from ambiguous or poorly structured source documents to human review.",
-        "vi": "Chuyển kết quả trích xuất từ các tài liệu nguồn mơ hồ hoặc cấu trúc kém sang cho người review.",
-        "why": "Đúng. Tài liệu mơ hồ hay cấu trúc kém là yếu tố rõ ràng làm trích xuất dễ sai, nên là tiêu chí hợp lý để dồn người review vào đó."
+        "en": "Analyze the emotional tone of each incoming document's language and route strongly negative documents to review.",
+        "vi": "Phân tích sắc thái cảm xúc trong ngôn ngữ của từng tài liệu đầu vào và chuyển các tài liệu tiêu cực mạnh đi review.",
+        "why": "Sai. Sắc thái cảm xúc của tài liệu không nói gì về độ khó trích xuất; đây là tín hiệu gián tiếp không liên quan tới khả năng có lỗi."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "A"
     ],
     "keywords": [
       {
-        "stem": "target review at the extractions most likely to contain errors",
+        "stem": "the extractions most likely to contain errors",
         "option": "only after tests on labeled data show they predict errors"
-      },
-      {
-        "stem": "Reviewer capacity is limited",
-        "option": "ambiguous or poorly structured source documents"
       }
     ],
-    "tip": "Đề có người review có hạn cần dồn vào ca dễ lỗi thì chọn điểm tin cậy đã kiểm chứng trên dữ liệu có nhãn và tài liệu nguồn mơ hồ.",
+    "tip": "Đề có người review có hạn cần dồn vào ca dễ lỗi thì chọn điểm tin cậy theo trường đã kiểm chứng trên dữ liệu có nhãn.",
     "asks": "Tiêu chí định tuyến nào thật sự nhắm vào các kết quả trích xuất dễ sai.",
     "lessonRef": "",
     "trapTags": [

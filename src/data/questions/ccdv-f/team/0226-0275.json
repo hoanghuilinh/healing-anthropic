@@ -390,8 +390,10 @@
     "source": "team",
     "original": {
       "n": 231,
-      "explanationEn": "Correct options:\n\n**Retrieve documents using the client ID from the authenticated session on the server, not from text in the user's message, so only that client's documents enter the request**\n\nKeeping clients apart is an application responsibility. Retrieval must be scoped by the client identity established by authentication on the server, not by anything a user types, so that a request can only ever contain that client's documents.\n\nThat gives auditors a clear boundary: no other client's data reaches the model in the first place.\n\nLogging which client's documents were retrieved for each request also gives auditors concrete evidence that the boundary holds in practice.\n\n**Put the shared instructions and tool definitions first with a cache breakpoint, and add each client's retrieved documents after it, so the common prefix is reused**\n\nPrompt caching matches identical prefixes up to a cache breakpoint. Placing the shared instructions and tools first, with a breakpoint after them, lets every client's requests reuse that prefix, while client documents follow it.\n\nThis cuts the repeated input cost without mixing client data, because each client's documents sit after the shared, cached portion.\n\nUsage fields such as cache_read_input_tokens then show how much of each request was served from the cache, so the team can confirm the savings.\n\nIncorrect options:\n\n**Place all clients' documents in one shared cached prefix and instruct Claude to use only the documents that belong to the client who is currently asking the question** - Putting all clients' documents into every request sends each client's data in other clients' requests. An instruction to ignore them is not a boundary.\n\nThis creates exactly the cross-client exposure the auditors want ruled out. It also wastes input tokens on documents that are irrelevant to each request. Auditors would reject it immediately.\n\n**Issue a new API key for each incoming request, so that each request is isolated and documents from different clients cannot be mixed by the API itself** - API keys authenticate the application; they do not decide what content goes into a request. A new key per request adds overhead without separating client data.\n\nSeparation depends on what the application retrieves and sends, which this option leaves unchanged. Keys control access to the API, not the content of prompts.\n\n**Rely on prompt-cache isolation between workspaces to keep clients apart, as cached content is not reused across separate requests within one workspace** - Cache isolation is per workspace (or per organization on some platforms), and all clients here share one workspace. Cache matching also does not decide what the application sends.\n\nThe data boundary must come from scoped retrieval, not from caching behavior. Workspace isolation separates workspaces, not the clients inside one. The boundary must be explicit.\n\nReferences:\n\n[Claude Platform documentation: Prompt caching – Cache storage and sharing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-storage-and-sharing)\n\n[Claude Platform documentation: Prompt caching – Structuring your prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#structuring-your-prompt)\n\n[Claude Platform documentation: Mitigate jailbreaks and prompt injections – Indirect prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#indirect-prompt-injection)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Retrieve documents using the client ID from the authenticated session on the server, not from text in the user's message, so only that client's documents enter the request**\n\nKeeping clients apart is an application responsibility. Retrieval must be scoped by the client identity established by authentication on the server, not by anything a user types, so that a request can only ever contain that client's documents.\n\nThat gives auditors a clear boundary: no other client's data reaches the model in the first place.\n\nLogging which client's documents were retrieved for each request also gives auditors concrete evidence that the boundary holds in practice.\n\n**Put the shared instructions and tool definitions first with a cache breakpoint, and add each client's retrieved documents after it, so the common prefix is reused**\n\nPrompt caching matches identical prefixes up to a cache breakpoint. Placing the shared instructions and tools first, with a breakpoint after them, lets every client's requests reuse that prefix, while client documents follow it.\n\nThis cuts the repeated input cost without mixing client data, because each client's documents sit after the shared, cached portion.\n\nUsage fields such as `cache_read_input_tokens` then show how much of each request was served from the cache, so the team can confirm the savings.\n\nIncorrect options:\n\n**Place all clients' documents in one shared cached prefix and instruct Claude to use only the documents that belong to the client who is currently asking the question** - Putting all clients' documents into every request sends each client's data in other clients' requests. An instruction to ignore them is not a boundary.\n\nThis creates exactly the cross-client exposure the auditors want ruled out. It also wastes input tokens on documents that are irrelevant to each request. Auditors would reject it immediately.\n\n**Issue a new API key for each incoming request, labeled with the client's ID, so that documents from different clients cannot be mixed by the API itself** - API keys authenticate requests and scope them to a workspace; they do not decide which documents the application puts into a request. Labeling a new key with the client's ID leaves content selection unchanged.\n\nMinting a key per request also adds overhead and key sprawl for no isolation benefit. Separation has to come from retrieval scoped to the authenticated client on the server.\n\n**Rely on prompt-cache isolation between workspaces to keep clients apart, as cached content is not reused across separate requests within one workspace** - Cache isolation is per workspace (or per organization on some platforms), and all clients here share one workspace. Cache matching also does not decide what the application sends.\n\nThe data boundary must come from scoped retrieval, not from caching behavior. Workspace isolation separates workspaces, not the clients inside one. The boundary must be explicit.\n\nReferences:\n\n[Claude Platform documentation: Prompt caching – Cache storage and sharing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-storage-and-sharing)\n\n[Claude Platform documentation: Prompt caching – Structuring your prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#structuring-your-prompt)\n\n[Claude Platform documentation: Mitigate jailbreaks and prompt injections – Indirect prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#indirect-prompt-injection)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -410,9 +412,9 @@
       },
       {
         "key": "B",
-        "en": "Rely on prompt-cache isolation between workspaces to keep clients apart, as cached content is not reused across separate requests within one workspace",
-        "vi": "Dựa vào việc cách ly prompt cache giữa các workspace để tách khách hàng, vì nội dung đã cache không được dùng lại giữa các request riêng trong cùng một workspace",
-        "why": "Sai. Cache cách ly theo workspace mà mọi khách hàng ở chung một workspace; hơn nữa cache không quyết định ứng dụng gửi gì, ranh giới phải đến từ truy xuất có phạm vi."
+        "en": "Place all clients' documents in one shared cached prefix and instruct Claude to use only the documents that belong to the client who is currently asking the question",
+        "vi": "Đặt tài liệu của mọi khách hàng vào một tiền tố cache dùng chung và dặn Claude chỉ dùng tài liệu thuộc khách hàng đang đặt câu hỏi",
+        "why": "Sai. Cách này gửi dữ liệu của mọi khách hàng trong request của người khác; một chỉ dẫn bảo bỏ qua không phải là ranh giới, đúng điều kiểm toán viên muốn loại trừ."
       },
       {
         "key": "C",
@@ -422,15 +424,15 @@
       },
       {
         "key": "D",
-        "en": "Place all clients' documents in one shared cached prefix and instruct Claude to use only the documents that belong to the client who is currently asking the question",
-        "vi": "Đặt tài liệu của mọi khách hàng vào một tiền tố cache dùng chung và dặn Claude chỉ dùng tài liệu thuộc khách hàng đang đặt câu hỏi",
-        "why": "Sai. Cách này gửi dữ liệu của mọi khách hàng trong request của người khác; một chỉ dẫn bảo bỏ qua không phải là ranh giới, đúng điều kiểm toán viên muốn loại trừ."
+        "en": "Issue a new API key for each incoming request, labeled with the client's ID, so that documents from different clients cannot be mixed by the API itself",
+        "vi": "Cấp một API key mới cho mỗi request đến, gắn nhãn ID của khách hàng, để chính API không thể trộn tài liệu của các khách hàng khác nhau",
+        "why": "Sai. API key xác thực ứng dụng chứ không quyết định nội dung đi vào request; key mới mỗi request chỉ thêm việc mà không tách dữ liệu khách hàng."
       },
       {
         "key": "E",
-        "en": "Issue a new API key for each incoming request, so that each request is isolated and documents from different clients cannot be mixed by the API itself",
-        "vi": "Cấp một API key mới cho mỗi request đến, để mỗi request được cách ly và chính API không thể trộn tài liệu của các khách hàng khác nhau",
-        "why": "Sai. API key xác thực ứng dụng chứ không quyết định nội dung đi vào request; key mới mỗi request chỉ thêm việc mà không tách dữ liệu khách hàng."
+        "en": "Rely on prompt-cache isolation between workspaces to keep clients apart, as cached content is not reused across separate requests within one workspace",
+        "vi": "Dựa vào việc cách ly prompt cache giữa các workspace để tách khách hàng, vì nội dung đã cache không được dùng lại giữa các request riêng trong cùng một workspace",
+        "why": "Sai. Cache cách ly theo workspace mà mọi khách hàng ở chung một workspace; hơn nữa cache không quyết định ứng dụng gửi gì, ranh giới phải đến từ truy xuất có phạm vi."
       }
     ],
     "answer": [
@@ -2059,8 +2061,10 @@
     "source": "team",
     "original": {
       "n": 254,
-      "explanationEn": "Correct options:\n\n**Check each feature the service uses against Bedrock's supported-feature list, and redesign around gaps such as structured outputs, the Files API, and batches**\n\nClaude in Amazon Bedrock does not support every Claude API feature.\n\nIts documentation lists structured outputs, Files API input sources, and the Message Batches API among features not supported.\n\nAll three are in use here, so the service needs a redesign for each gap before cutover, for example validating JSON in code and sending documents inline. A feature-by-feature check turns the migration into a concrete list of changes to make and test.\n\n**Run the existing evaluation set against the Bedrock deployment with the platform's model ID, and compare quality before moving traffic**\n\nModel IDs on Bedrock carry an anthropic. prefix, and the redesigned requests differ from the current ones.\n\nRunning the existing evaluation set on the Bedrock deployment checks that quality survives those changes.\n\nComparing results with the current service before moving traffic protects the thousands of applications in the queue. The comparison gives the agency evidence to approve the cutover rather than an assumption.\n\nIncorrect options:\n\n**Change only the client constructor to the Bedrock client and keep all request parameters unchanged, on the view that the Bedrock endpoint accepts the same features as the Claude API** - The Bedrock endpoint does not accept the same feature set: structured outputs, the Files API, and batches are listed as unsupported. Requests that depend on them would fail or behave differently.\n\nA constructor swap is not a migration plan for this service. Several requests would fail on the first day. The supported-feature list exists to prevent exactly this.\n\n**Switch all traffic in one cutover on a quiet weekend, as extraction quality was already validated on the Claude API and the underlying model version stays exactly the same** - The model may be the same, but the requests are not: several features must be redesigned. Those changes are exactly what could cause regressions.\n\nA single cutover also removes any chance to compare the two platforms on live work. Without a comparison on the new platform, regressions would reach every application at once. A measured cutover is safer.\n\n**Measure only average latency on Bedrock during the first week, on the view that output quality depends on the model and not on the platform** - Average latency says nothing about extraction quality, which is what a regression would damage. Platform changes alter request structure, not just speed.\n\nQuality has to be measured on the new platform before traffic moves. Request changes can affect quality even with the same model. The evaluation set has to run on Bedrock itself.\n\nReferences:\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Features not supported](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#features-not-supported)\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Supported models](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#supported-models)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Check each feature the service uses against Bedrock's supported-feature list, and redesign around gaps such as Files API input sources and the Message Batches API**\n\nClaude in Amazon Bedrock does not support every Claude API feature.\n\nIts documentation lists Files API input sources and the Message Batches API among features not supported, while structured outputs are supported.\n\nBoth gaps are in use here, so the service needs a redesign for each before cutover, for example sending scanned forms inline and replacing overnight batches. A feature-by-feature check turns the migration into a concrete list of changes to make and test.\n\n**Run the existing evaluation set against the Bedrock deployment with the platform's model ID, and compare quality with the current service before moving traffic**\n\nModel IDs on Bedrock carry an anthropic. prefix, and the redesigned requests differ from the current ones.\n\nRunning the existing evaluation set on the Bedrock deployment checks that quality survives those changes.\n\nComparing results with the current service before moving traffic protects the thousands of applications in the queue. The comparison gives the agency evidence to approve the cutover rather than an assumption.\n\nIncorrect options:\n\n**Change only the client constructor to the Bedrock client and keep all request parameters unchanged, on the view that the Bedrock endpoint accepts the same features as the Claude API** - The Bedrock endpoint does not accept the same feature set: the Files API and Message Batches are listed as unsupported. Requests that depend on them would fail or behave differently.\n\nA constructor swap is not a migration plan for this service. Several requests would fail on the first day. The supported-feature list exists to prevent exactly this.\n\n**Switch all traffic in one cutover on a quiet weekend, as extraction quality was already validated on the Claude API and the underlying model version stays exactly the same** - The model may be the same, but the requests are not: several features must be redesigned. Those changes are exactly what could cause regressions.\n\nA single cutover also removes any chance to compare the two platforms on live work. Without a comparison on the new platform, regressions would reach every application at once. A measured cutover is safer.\n\n**Measure only average latency on Bedrock during the first week, on the view that output quality depends on the model and not on the platform** - Average latency says nothing about extraction quality, which is what a regression would damage. Platform changes alter request structure, not just speed.\n\nQuality has to be measured on the new platform before traffic moves. Request changes can affect quality even with the same model. The evaluation set has to run on Bedrock itself.\n\nReferences:\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Features not supported](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#features-not-supported)\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Supported models](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#supported-models)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -2073,42 +2077,42 @@
     "options": [
       {
         "key": "A",
-        "en": "Check each feature the service uses against Bedrock's supported-feature list, and redesign around gaps such as structured outputs, the Files API, and batches",
-        "vi": "Đối chiếu từng tính năng dịch vụ dùng với danh sách tính năng Bedrock hỗ trợ, và thiết kế lại quanh các chỗ thiếu như structured outputs, Files API và batch",
-        "why": "Đúng. Claude in Amazon Bedrock không hỗ trợ mọi tính năng của Claude API; structured outputs, Files API và Message Batches API đều được liệt kê là chưa hỗ trợ, nên phải thiết kế lại."
+        "en": "Change only the client constructor to the Bedrock client and keep all request parameters unchanged, on the view that the Bedrock endpoint accepts the same features as the Claude API",
+        "vi": "Chỉ đổi constructor của client sang client Bedrock và giữ nguyên mọi tham số request, với nhận định endpoint Bedrock nhận cùng các tính năng như Claude API",
+        "why": "Sai. Endpoint Bedrock không nhận cùng bộ tính năng như Claude API; request dựa vào nguồn input Files API hay Message Batches API sẽ lỗi ngay ngày đầu nếu giữ nguyên tham số."
       },
       {
         "key": "B",
-        "en": "Change only the client constructor to the Bedrock client and keep all request parameters unchanged, on the view that the Bedrock endpoint accepts the same features as the Claude API",
-        "vi": "Chỉ đổi constructor của client sang client Bedrock và giữ nguyên mọi tham số request, với nhận định endpoint Bedrock nhận cùng các tính năng như Claude API",
-        "why": "Sai. Endpoint Bedrock không nhận cùng bộ tính năng; request dựa vào structured outputs, Files API hay batch sẽ lỗi hoặc chạy khác ngay ngày đầu."
+        "en": "Check each feature the service uses against Bedrock's supported-feature list, and redesign around gaps such as Files API input sources and the Message Batches API",
+        "vi": "Đối chiếu từng tính năng dịch vụ dùng với danh sách tính năng Bedrock hỗ trợ, và thiết kế lại quanh các chỗ thiếu như nguồn input từ Files API và Message Batches API",
+        "why": "Đúng. Tài liệu ghi Claude in Amazon Bedrock không hỗ trợ nguồn input từ Files API và Message Batches API, còn structured outputs thì có; dịch vụ dùng cả hai thứ thiếu nên phải thiết kế lại."
       },
       {
         "key": "C",
-        "en": "Run the existing evaluation set against the Bedrock deployment with the platform's model ID, and compare quality before moving traffic",
-        "vi": "Chạy bộ đánh giá hiện có trên bản triển khai Bedrock với model ID của nền tảng, và so chất lượng trước khi chuyển lưu lượng",
-        "why": "Đúng. Model ID trên Bedrock có tiền tố anthropic. và request đã thiết kế lại khác bản cũ; chạy bộ đánh giá và so với dịch vụ hiện tại cho bằng chứng để duyệt việc chuyển."
-      },
-      {
-        "key": "D",
         "en": "Switch all traffic in one cutover on a quiet weekend, as extraction quality was already validated on the Claude API and the underlying model version stays exactly the same",
         "vi": "Chuyển toàn bộ lưu lượng trong một lần vào một cuối tuần vắng, vì chất lượng trích xuất đã được kiểm chứng trên Claude API và phiên bản model bên dưới vẫn y nguyên",
         "why": "Sai. Model có thể giống nhưng request thì không, vì nhiều tính năng phải thiết kế lại; chuyển một lần không so sánh thì lỗi hồi quy tới mọi hồ sơ cùng lúc."
       },
       {
-        "key": "E",
+        "key": "D",
         "en": "Measure only average latency on Bedrock during the first week, on the view that output quality depends on the model and not on the platform",
         "vi": "Chỉ đo độ trễ trung bình trên Bedrock trong tuần đầu, với nhận định chất lượng output phụ thuộc vào model chứ không phụ thuộc vào nền tảng",
         "why": "Sai. Độ trễ trung bình không nói gì về chất lượng trích xuất, thứ lỗi hồi quy làm hỏng; thay đổi request có thể ảnh hưởng chất lượng dù cùng model."
+      },
+      {
+        "key": "E",
+        "en": "Run the existing evaluation set against the Bedrock deployment with the platform's model ID, and compare quality with the current service before moving traffic",
+        "vi": "Chạy bộ đánh giá hiện có trên bản triển khai Bedrock với model ID của nền tảng, và so chất lượng với dịch vụ hiện tại trước khi chuyển lưu lượng",
+        "why": "Đúng. Model ID trên Bedrock có tiền tố anthropic. và request đã thiết kế lại khác bản cũ; chạy bộ đánh giá và so với dịch vụ hiện tại cho bằng chứng để duyệt việc chuyển."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "B",
+      "E"
     ],
     "keywords": [
       {
-        "stem": "structured outputs, the Files API for scanned forms, and the Message Batches API",
+        "stem": "the Files API for scanned forms, and the Message Batches API",
         "option": "Bedrock's supported-feature list"
       },
       {

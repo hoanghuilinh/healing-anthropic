@@ -855,59 +855,56 @@
     "source": "team",
     "original": {
       "n": 113,
-      "explanationEn": "In the Claude Agent SDK, a **session** is the saved conversation history: the prompt, every tool call, every tool result, and every response. It is written to disk so that an agent can get that context back later. Three options manage that history. `continue` picks up the most recent session in the current directory. `resume` targets a specific session ID. `fork` starts a *new* session that begins with a copy of the original transcript. In Python this is `ClaudeAgentOptions(resume=session_id, fork_session=True)`. In TypeScript it is `options: { resume: sessionId, forkSession: true }`.\n\nThe important point is that a fork **copies the history, then after that, each session changes independently**. The fork gets its own session ID. Anything the replay does under the revised escalation prompt is written to the fork's transcript and nowhere else. The production session is unchanged and can still be resumed by its original ID, so the team should keep that ID on record. This is why forking is the right tool for experimenting with a real case without changing the record. But a fork is cheap only because it copies text. It does not take a snapshot of anything outside the conversation. The documentation says this clearly for the filesystem: a fork that edits files in a shared directory affects every session that uses that directory. The same logic applies to backend side effects caused through MCP tools. The original session called `process_refund`, so the fork inherits the record that the refund happened. But the refund itself is not reversed, and the money has already been paid. The replay may re-run turns that use tools. If the fork is connected to the production backend, it could repeat that write. So teams should connect the fork to a staging backend or make the write tools idempotent (safe to run more than once).\n\nThe other two actions misunderstand how sessions work. Forked sessions do not stay linked. After the fork, the two transcripts change independently. Turns added in the fork never appear in the original, so there is nothing to review in the production record afterward. Also, sessions are saved files, not running processes. A session that ended long ago can still be resumed or forked, if its transcript exists on the current machine or can be reached through a session store. There is no deadline tied to the end of the original session. Note also that Python has a separate `fork_session()` helper that can copy a transcript only up to a chosen message ID. This is useful when the replay should start right after verification instead of at the end of the recorded case. However, the fork does not carry over the original's file checkpoints.\n\nSee [Agent SDK Sessions](https://code.claude.com/docs/en/agent-sdk/sessions) and the [Python Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/python) for the full fork behavior.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, a **session** is the saved conversation history: the prompt, every tool call, every tool result, and every response. It is written to disk so that an agent can get that context back later. Three options manage that history. `continue` picks up the most recent session in the current directory. `resume` targets a specific session ID. `fork` starts a *new* session that begins with a copy of the original transcript. In Python this is `ClaudeAgentOptions(resume=session_id, fork_session=True)`. In TypeScript it is `options: { resume: sessionId, forkSession: true }`.\n\nThe important point is that a fork **copies the history, then after that, each session changes independently**. The fork gets its own session ID. Anything the replay does under the revised escalation prompt is written to the fork's transcript and nowhere else. The production session is unchanged and can still be resumed by its original ID. This is why forking is the right tool for experimenting with a real case without changing the record. But a fork is cheap only because it copies text. It does not take a snapshot of anything outside the conversation. The documentation says this clearly for the filesystem: a fork that edits files in a shared directory affects every session that uses that directory. The same logic applies to backend side effects caused through MCP tools. The original session called `process_refund`, so the fork inherits the record that the refund happened. But the refund itself is not reversed, and the money has already been paid. The replay may re-run turns that use tools. If the fork is connected to the production backend, it could repeat that write. So teams should connect the fork to a staging backend or make the write tools idempotent (safe to run more than once).\n\nThe other actions misunderstand how sessions work. Forked sessions do not stay linked. After the fork, the two transcripts change independently. Turns added in the fork never appear in the original, so there is nothing to review in the production record afterward. Also, sessions are saved files, not running processes. A session that ended long ago can still be resumed or forked, if its transcript exists on the current machine or can be reached through a session store. There is no deadline tied to the end of the original session. Note also that Python has a separate `fork_session()` helper that can copy a transcript only up to a chosen message ID. This is useful when the replay should start right after verification instead of at the end of the recorded case. File checkpointing does not help with the refund either. It restores files to an earlier state, and a refund in a backend system is not a file change. The fork also does not carry over the original's file checkpoints.\n\nSee [Agent SDK Sessions](https://code.claude.com/docs/en/agent-sdk/sessions) and the [Python Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/python) for the full fork behavior.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "session-management",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team wants to test a revised escalation prompt on a recorded billing-dispute session. In that session, the agent called \"process_refund\" against production and issued a real refund. The revised prompt may re-run turns that call tools. Which TWO actions should they plan for when they resume that session with \"fork_session\" enabled? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm muốn thử một prompt chuyển cấp đã sửa trên một phiên tranh chấp thanh toán đã ghi lại. Trong phiên đó, agent đã gọi \"process_refund\" trên production và hoàn một khoản tiền thật. Prompt đã sửa có thể chạy lại các lượt có gọi tool. Họ nên chuẩn bị HAI việc nào khi resume phiên đó với \"fork_session\" được bật? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team wants to test a revised escalation prompt on a recorded billing-dispute session. In that session, the agent called \"process_refund\" against production and issued a real refund. The revised prompt may re-run turns that call tools. Which action should they plan for when they resume that session with \"fork_session\" enabled?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm muốn thử một prompt chuyển cấp đã sửa trên một phiên tranh chấp thanh toán đã ghi lại. Trong phiên đó, agent đã gọi \"process_refund\" trên production và hoàn một khoản tiền thật. Prompt đã sửa có thể chạy lại các lượt có gọi tool. Họ nên chuẩn bị việc nào khi resume phiên đó với \"fork_session\" được bật?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Keep the original session ID on record so production can still resume it after the fork is created.",
-        "vi": "Lưu lại session ID gốc để production vẫn có thể resume phiên đó sau khi bản fork được tạo.",
-        "why": "Đúng. Fork tạo một session ID mới và để nguyên phiên gốc; giữ ID gốc thì production vẫn resume được đúng hội thoại của mình."
-      },
-      {
-        "key": "B",
         "en": "Run the fork against a staging backend, since forking does not reverse a refund already processed.",
         "vi": "Chạy bản fork trên backend staging, vì fork không đảo ngược được khoản hoàn tiền đã xử lý.",
         "why": "Đúng. Fork chỉ sao chép lịch sử hội thoại, không sao chép hay đảo ngược tác động ngoài; tool gọi lại sẽ tác động hệ thật, nên phải trỏ sang staging."
       },
       {
-        "key": "C",
-        "en": "Create the fork before the original session ends, since a finished session can no longer be branched.",
-        "vi": "Tạo bản fork trước khi phiên gốc kết thúc, vì phiên đã xong thì không thể rẽ nhánh được nữa.",
-        "why": "Sai. Phiên được lưu xuống đĩa và có thể resume hay fork sau khi đã kết thúc; không cần tạo fork khi phiên gốc còn chạy."
+        "key": "B",
+        "en": "Rely on file checkpointing in the fork to undo any refund the replay issues through \"process_refund\".",
+        "vi": "Dựa vào file checkpointing trong bản fork để hoàn tác mọi khoản hoàn tiền mà lần chạy lại thực hiện qua \"process_refund\".",
+        "why": "Sai. File checkpointing chỉ khôi phục file về trạng thái trước đó; khoản hoàn tiền trong hệ thống backend không phải thay đổi file nên không hoàn tác được."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Review the production transcript afterward for the fork's new turns, since both sessions share one history.",
         "vi": "Sau đó review transcript production để tìm các lượt mới của bản fork, vì hai phiên dùng chung một lịch sử.",
         "why": "Sai. Sau khi fork, hai phiên thay đổi độc lập; các lượt mới của bản fork không ghi vào transcript của phiên gốc."
+      },
+      {
+        "key": "D",
+        "en": "Create the fork before the original session ends, since a finished session can no longer be branched.",
+        "vi": "Tạo bản fork trước khi phiên gốc kết thúc, vì phiên đã xong thì không thể rẽ nhánh được nữa.",
+        "why": "Sai. Phiên được lưu xuống đĩa và có thể resume hay fork sau khi đã kết thúc; không cần tạo fork khi phiên gốc còn chạy."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "resume that session with \"fork_session\" enabled",
-        "option": "Keep the original session ID on record"
-      },
       {
         "stem": "issued a real refund",
         "option": "Run the fork against a staging backend"
       }
     ],
-    "tip": "Đề có fork một phiên từng gọi tool có tác động thật thì chọn giữ session ID gốc và chạy bản fork trên staging.",
-    "asks": "Hai việc cần chuẩn bị khi fork một phiên production từng hoàn tiền thật để thử prompt mới.",
+    "tip": "Đề có fork một phiên từng gọi tool có tác động thật thì chọn chạy bản fork trên staging, vì fork chỉ sao chép lịch sử hội thoại.",
+    "asks": "Việc cần chuẩn bị khi fork một phiên production từng hoàn tiền thật để thử prompt mới.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -1772,59 +1769,56 @@
     "source": "team",
     "original": {
       "n": 126,
-      "explanationEn": "A self-reported **confidence** field is a routing signal. It only works as one when two conditions are met. First, the finding step must produce the full set of findings, so the signal has something to act on. Second, the signal must be checked against real results before any thresholds are set on it.\n\nThe first condition is why Anthropic's code review guidance recommends *separating coverage from filtering*. When the review prompt tells the model to be cautious or to report only high-confidence findings, the model reports less. The uncertain cases are dropped without any notice instead of being labeled. If the prompt instead asks for every issue, each with a confidence level and an estimated severity, a later verification stage can decide three things: what developers see right away, what gets a second independent check, and what is logged for later analysis. That stage can also do real verification work, such as asking a new instance to confirm a finding against the code, instead of relying on the number alone. See [Prompting Claude Opus 4.8](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8).\n\nThe second condition follows from what confidence actually is. In a structured output or tool schema, `confidence` is just another field that the model fills in. Structured outputs are designed to return valid JSON that matches the schema on a normal successful completion. But that is only a constraint on format and shape. It does not make the value a calibrated probability. The documented exceptions (a refusal, or output cut off by `max_tokens`) can still produce a response that does not match the schema, and code must handle that case. A model can be overconfident on every finding in one category and underconfident in another. Checking the reported values against a labeled set of findings (ones that developers have already marked as real or dismissed) shows where the thresholds should be. It also shows which categories need prompt work before their confidence can be trusted. See [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).\n\nThe incorrect options fail on these two points. Putting a threshold into the review prompt brings back filtering in the finding step, and the verification stage no longer receives the findings it needs. Averaging confidence across repeated runs reduces variance but not bias. Three overconfident scores average to an overconfident score. The routing thresholds are still not based on any observed accuracy, and the review costs three times as much.",
-      "notes": []
+      "explanationEn": "A self-reported **confidence** field is a routing signal. It only works as one after it has been checked against real results. Thresholds should be set from that check, not from the raw numbers the model reports.\n\nCalibration is needed because of what confidence actually is. In a structured output or tool schema, `confidence` is just another field that the model fills in. Structured outputs are designed to return valid JSON that matches the schema on a normal successful completion. But that is only a constraint on format and shape. A strict schema removes syntax errors, not errors in the values, so it does not make the value a calibrated probability. The documented exceptions (a refusal, or output cut off by `max_tokens`) can still produce a response that does not match the schema, and code must handle that case. A model can be overconfident on every finding in one category and underconfident in another. Checking the reported values against a labeled set of findings (ones that developers have already marked as real or dismissed) shows where the thresholds should be. It also shows which categories need prompt work before their confidence can be trusted. See [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).\n\nWhere any threshold is applied also matters. Anthropic's code review guidance recommends *separating coverage from filtering*. When the review prompt tells the model to be cautious or to report only high-confidence findings, the model reports less. The uncertain cases are dropped without any notice instead of being labeled. When the finding step reports every issue, each with a confidence level and an estimated severity, a later verification stage can decide three things: what developers see right away, what gets a second independent check, and what is logged for later analysis. That stage can also do real verification work, such as asking a new instance to confirm a finding against the code, instead of relying on the number alone. See [Prompting Claude Opus 4.8](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8).\n\nThe incorrect options fail for these reasons. Putting a threshold into the review prompt brings back filtering in the finding step, and the verification stage no longer receives the findings it needs. Averaging confidence across repeated runs reduces variance but not bias. Three overconfident scores average to an overconfident score. The routing thresholds are still not based on any observed accuracy, and the review costs three times as much. Making confidence a required number in a strict JSON schema guarantees that the field is present and well formed. It does not make the number accurate.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "human-review-calibration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: This team wants every automated review finding to carry a confidence value so a separate verification stage can route findings for a second look. Which TWO practices make that confidence useful for routing? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Nhóm này muốn mọi phát hiện của review tự động đều kèm một giá trị độ tin cậy để một bước kiểm chứng riêng có thể chuyển các phát hiện đi xem lại lần hai. HAI cách làm nào khiến độ tin cậy đó hữu ích cho việc chuyển tiếp? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: This team wants every automated review finding to carry a confidence value so a separate verification stage can route findings for a second look. Which practice makes that confidence useful for routing?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Nhóm này muốn mọi phát hiện của review tự động đều kèm một giá trị độ tin cậy để một bước kiểm chứng riêng có thể chuyển các phát hiện đi xem lại lần hai. Cách làm nào khiến độ tin cậy đó hữu ích cho việc chuyển tiếp?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Ask the review to report every finding, including uncertain ones, and filter by confidence in a later pass.",
-        "vi": "Yêu cầu bước review báo mọi phát hiện, kể cả những cái chưa chắc, rồi lọc theo độ tin cậy ở một lượt sau.",
-        "why": "Đúng. Tách phần bao quát khỏi phần lọc: bước tìm báo đủ mọi phát hiện kèm độ tin cậy, nên bước sau có đủ dữ liệu để chuyển tiếp thay vì mất ca chưa chắc."
+        "en": "Check the reported confidence against a labeled set of findings before using it to set routing thresholds.",
+        "vi": "Đối chiếu độ tin cậy được báo với một tập phát hiện có nhãn trước khi dùng nó để đặt ngưỡng chuyển tiếp.",
+        "why": "Đúng. Độ tin cậy tự báo chỉ là tín hiệu khi đã đối chiếu với kết quả thật; hiệu chỉnh trên tập có nhãn mới cho biết nên đặt ngưỡng ở đâu."
       },
       {
         "key": "B",
-        "en": "Run the review three times and average each finding's confidence so routing uses a smoother signal.",
-        "vi": "Chạy review ba lần rồi lấy trung bình độ tin cậy của mỗi phát hiện để việc chuyển tiếp dùng tín hiệu mượt hơn.",
-        "why": "Sai. Lấy trung bình ba lần chạy chỉ làm tín hiệu ổn định hơn, không làm nó đúng hơn; độ tin cậy chưa hiệu chỉnh vẫn có thể lệch có hệ thống."
-      },
-      {
-        "key": "C",
         "en": "Instruct the review prompt to withhold any finding whose confidence falls below a fixed threshold before output.",
         "vi": "Dặn prompt review giữ lại mọi phát hiện có độ tin cậy dưới một ngưỡng cố định, không đưa ra output.",
         "why": "Sai. Lọc ngay trong prompt làm các ca chưa chắc biến mất không dấu vết, trong khi đó chính là những ca bước kiểm chứng cần xem."
       },
       {
+        "key": "C",
+        "en": "Run the review three times and average each finding's confidence so routing uses a smoother signal.",
+        "vi": "Chạy review ba lần rồi lấy trung bình độ tin cậy của mỗi phát hiện để việc chuyển tiếp dùng tín hiệu mượt hơn.",
+        "why": "Sai. Lấy trung bình ba lần chạy chỉ làm tín hiệu ổn định hơn, không làm nó đúng hơn; độ tin cậy chưa hiệu chỉnh vẫn có thể lệch có hệ thống."
+      },
+      {
         "key": "D",
-        "en": "Check the reported confidence against a labeled set of findings before using it to set routing thresholds.",
-        "vi": "Đối chiếu độ tin cậy được báo với một tập phát hiện có nhãn trước khi dùng nó để đặt ngưỡng chuyển tiếp.",
-        "why": "Đúng. Độ tin cậy tự báo chỉ là tín hiệu khi đã đối chiếu với kết quả thật; hiệu chỉnh trên tập có nhãn mới cho biết nên đặt ngưỡng ở đâu."
+        "en": "Define confidence as a required number in a strict JSON schema so the API returns a calibrated value.",
+        "vi": "Khai báo độ tin cậy là một trường số bắt buộc trong JSON schema strict để API trả về giá trị đã hiệu chỉnh.",
+        "why": "Sai. Schema strict chỉ bảo đảm trường độ tin cậy có mặt và đúng định dạng; con số vẫn do model tự điền, không vì thế mà chính xác hay được hiệu chỉnh."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "so a separate verification stage can route findings",
-        "option": "report every finding, including uncertain ones"
-      },
       {
         "stem": "carry a confidence value",
         "option": "Check the reported confidence against a labeled set"
       }
     ],
-    "tip": "Đề có dùng độ tin cậy tự báo để chuyển tiếp phát hiện thì chọn báo đủ mọi phát hiện rồi lọc sau, và hiệu chỉnh độ tin cậy trên tập có nhãn.",
-    "asks": "Hai cách làm để độ tin cậy của phát hiện review dùng được cho việc chuyển đi xem lại.",
+    "tip": "Đề có dùng độ tin cậy tự báo để chuyển tiếp phát hiện thì chọn đối chiếu nó với tập có nhãn trước khi đặt ngưỡng.",
+    "asks": "Cách làm nào để độ tin cậy của phát hiện review dùng được cho việc chuyển đi xem lại.",
     "lessonRef": "",
     "trapTags": [
       "unverified-judge",

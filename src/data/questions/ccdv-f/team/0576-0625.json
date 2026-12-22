@@ -303,8 +303,10 @@
     "source": "team",
     "original": {
       "n": 580,
-      "explanationEn": "Correct option:\n\n**Give each client account its own conversation history, start a fresh message list when the accountant switches clients, and reload that client's saved history if they return to it**\n\nClaude only sees what each request contains. With one shared conversation, every earlier client's details are in the context for the next client, so leakage is expected.\n\nKeeping a separate history per client means each request carries only that client's turns. Starting a fresh message list on a switch removes the earlier client entirely.\n\nReloading a client's saved history when the accountant returns keeps continuity where it is wanted, without mixing accounts. The accountant's workflow stays the same, while each client's data stays in its own conversation.\n\nIncorrect options:\n\n**Keep the shared conversation and add the selected client's name and account ID to each prompt, so that Claude knows which earlier details to disregard** - Labels help Claude tell clients apart, but the earlier client's details are still in context and can still influence the summary. The instruction to disregard them is not a boundary.\n\nFor confidential tax data, separation needs to happen in what is sent, not in how Claude is asked to read it.\n\n**Use a model with a larger context window so that Claude can hold all of the day's client histories at once and keep each client's details apart, with no earlier client history dropped from the session** - A larger window holds more history, which increases the chance of mixing clients rather than reducing it. Accuracy and recall also degrade as context grows.\n\nThe problem is that unrelated data is in context at all. More capacity cannot make shared context private. Separate histories per client are the boundary that works.\n\n**Trigger compaction whenever the accountant changes client, on the view that the summary will drop the details that belonged to the previous account** - Compaction summarizes earlier turns; it does not reliably remove a specific client's details. The summary may well keep facts from the previous account.\n\nIt also blends clients into one summary, which is the opposite of separation. Confidential details could survive into the next client's work. Starting a fresh history is the reliable way to separate them.\n\nReferences:\n\n[Claude Platform documentation: Using the Messages API – Multiple conversational turns](https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns)\n\n[Claude Platform documentation: Context windows – How the context window works](https://platform.claude.com/docs/en/build-with-claude/context-windows#how-the-context-window-works)\n\n[Claude Platform documentation: Compaction – Choose how to compact](https://platform.claude.com/docs/en/build-with-claude/compaction#choose-how-to-compact)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Give each client account its own conversation history, start a fresh message list when the accountant switches clients, and reload that client's saved history if they return to it**\n\nClaude only sees what each request contains. With one shared conversation, every earlier client's details are in the context for the next client, so leakage is expected.\n\nKeeping a separate history per client means each request carries only that client's turns. Starting a fresh message list on a switch removes the earlier client entirely.\n\nReloading a client's saved history when the accountant returns keeps continuity where it is wanted, without mixing accounts. The accountant's workflow stays the same, while each client's data stays in its own conversation.\n\nIncorrect options:\n\n**Keep the shared conversation and add the selected client's name and account ID to each prompt, so that Claude knows which earlier details to disregard** - Labels help Claude tell clients apart, but the earlier client's details are still in context and can still influence the summary. The instruction to disregard them is not a boundary.\n\nFor confidential tax data, separation needs to happen in what is sent, not in how Claude is asked to read it.\n\n**Use a model with a larger context window so that Claude can hold all of the day's client histories at once and keep each client's details apart, with no earlier client history dropped from the session** - A larger window holds more history, which increases the chance of mixing clients rather than reducing it. Accuracy and recall also degrade as context grows.\n\nThe problem is that unrelated data is in context at all. More capacity cannot make shared context private. Separate histories per client are the boundary that works.\n\n**Trigger compaction whenever the accountant changes client, keep the same conversation open, and rely on the summary to drop the details that belonged to the previous account** - Compaction replaces older turns with a summary that Claude writes, and nothing makes that summary leave out one client's details. Facts from the previous account can survive into the context the next client's work starts from.\n\nKeeping one conversation open still blends clients together. Compaction keeps one long conversation inside the context window; a separate history per client is the boundary this portal needs.\n\nReferences:\n\n[Claude Platform documentation: Using the Messages API – Multiple conversational turns](https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns)\n\n[Claude Platform documentation: Context windows – How the context window works](https://platform.claude.com/docs/en/build-with-claude/context-windows#how-the-context-window-works)\n\n[Claude Platform documentation: Compaction – Choose how to compact](https://platform.claude.com/docs/en/build-with-claude/compaction#choose-how-to-compact)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -323,9 +325,9 @@
       },
       {
         "key": "B",
-        "en": "Trigger compaction whenever the accountant changes client, on the view that the summary will drop the details that belonged to the previous account",
-        "vi": "Kích hoạt compaction mỗi khi kế toán viên đổi khách hàng, với kỳ vọng bản tóm tắt sẽ bỏ các chi tiết thuộc tài khoản trước",
-        "why": "Sai. Compaction tóm tắt các lượt trước chứ không chắc xoá thông tin của một khách hàng cụ thể, và còn trộn các khách hàng vào một bản tóm tắt."
+        "en": "Keep the shared conversation and add the selected client's name and account ID to each prompt, so that Claude knows which earlier details to disregard",
+        "vi": "Giữ hội thoại chung và thêm tên cùng mã tài khoản của khách hàng đang chọn vào mỗi prompt, để Claude biết bỏ qua các chi tiết trước đó",
+        "why": "Sai. Nhãn giúp phân biệt nhưng dữ liệu khách hàng trước vẫn nằm trong context; lời dặn bỏ qua không phải ranh giới thật."
       },
       {
         "key": "C",
@@ -335,9 +337,9 @@
       },
       {
         "key": "D",
-        "en": "Keep the shared conversation and add the selected client's name and account ID to each prompt, so that Claude knows which earlier details to disregard",
-        "vi": "Giữ hội thoại chung và thêm tên cùng mã tài khoản của khách hàng đang chọn vào mỗi prompt, để Claude biết bỏ qua các chi tiết trước đó",
-        "why": "Sai. Nhãn giúp phân biệt nhưng dữ liệu khách hàng trước vẫn nằm trong context; lời dặn bỏ qua không phải ranh giới thật."
+        "en": "Trigger compaction whenever the accountant changes client, keep the same conversation open, and rely on the summary to drop the details that belonged to the previous account",
+        "vi": "Kích hoạt compaction mỗi khi kế toán viên đổi khách hàng, giữ nguyên cuộc hội thoại đang mở, và dựa vào bản tóm tắt để bỏ các chi tiết thuộc tài khoản trước",
+        "why": "Sai. Compaction tóm tắt các lượt trước chứ không chắc xoá thông tin của một khách hàng cụ thể, và còn trộn các khách hàng vào một bản tóm tắt."
       }
     ],
     "answer": [
@@ -521,65 +523,56 @@
     "source": "team",
     "original": {
       "n": 583,
-      "explanationEn": "The contractor's metadata file is third-party content, so this is **indirect prompt injection**: instructions hidden in content that the model reads, not in the user's request. The developer who started the review is trusted, but the text that the subagent reads is not. The transcript shows that the subagent accepted the embedded instruction. A defense that only makes this less likely does not answer the question. The question asks what stops the edit when the subagent is persuaded again, and that needs controls that the model's choices cannot change.\n\n**Least privilege** (give a task only the access it needs) is the first such control. The subagent's definition has no `tools` field, and a subagent without that field inherits all of the session's tools, including Edit, Write and Bash. A reviewer only needs to read. Setting `tools: Read, Grep, Glob` in the frontmatter (the settings block at the top of the subagent file) removes every tool that can change a file. An injected instruction to edit the script then has no tool to call, and the review still works.\n\nThe second control is a `PreToolUse` hook. This event runs when a tool is about to be called, and the hook can return a deny decision that stops the call. With the matcher `Edit|Write` and a check on `tool_input.file_path`, the hook refuses any change by a file tool to the hook scripts folder, including a change that a subagent requests. This also supports the rule that developers must not be able to weaken the large-binary hooks. The hook has a limit: the matcher covers only the tools it names, so a Bash command could still write to that folder. That is one reason to use both layers together, because the read-only tool list also removes Bash from the reviewer.\n\nA `PostToolUse` hook looks similar, but it runs after the tool has returned, so the size limit has already changed when the warning appears. A statement in the subagent's prompt that diff and metadata text is untrusted data is a recommended layer, and it lowers the chance that the subagent obeys. But it is guidance, not enforcement. Running each review in a separate subagent instance separates *context*, not *capability*. The injected text stays out of the main conversation, but the instance that reads it still has the Edit tool. The layered approach is described in [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks). It includes limiting Claude's access to sensitive actions, so that a successful injection can do little damage.",
-      "notes": []
+      "explanationEn": "The contractor's metadata file is third-party content, so this is **indirect prompt injection**: instructions hidden in content that the model reads, not in the user's request. The developer who started the review is trusted, but the text that the subagent reads is not. The transcript shows that the subagent accepted the embedded instruction. A defense that only makes this less likely does not answer the question. The question asks what stops the edit when the subagent is persuaded again, and that needs controls that the model's choices cannot change.\n\n**Least privilege** (give a task only the access it needs) is such a control. The subagent's definition has no `tools` field, and a subagent without that field inherits all of the session's tools, including Edit, Write and Bash. A reviewer only needs to read. Setting `tools: Read, Grep, Glob` in the frontmatter (the settings block at the top of the subagent file) removes every tool that can change a file. An injected instruction to edit the script then has no tool to call, and the review still works.\n\nA `PreToolUse` hook could add a second layer. This event runs when a tool is about to be called, and the hook can return a deny decision that stops the call. With the matcher `Edit|Write` and a check on `tool_input.file_path`, the hook refuses any change by a file tool to the hook scripts folder, including a change that a subagent requests. This also supports the rule that developers must not be able to weaken the large-binary hooks. The hook has a limit: the matcher covers only the tools it names, so a Bash command could still write to that folder. That is one reason to use both layers together, because the read-only tool list also removes Bash from the reviewer.\n\nA `PostToolUse` hook looks similar, but it runs after the tool has returned, so the size limit has already changed when the warning appears. A statement in the subagent's prompt that diff and metadata text is untrusted data is a recommended layer, and it lowers the chance that the subagent obeys. But it is guidance, not enforcement. Running each review in a separate subagent instance separates *context*, not *capability*. The injected text stays out of the main conversation, but the instance that reads it still has the Edit tool. The layered approach is described in [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks). It includes limiting Claude's access to sensitive actions, so that a successful injection can do little damage.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
     "skill": "deterministic-guardrails",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Carraway Games has a monorepo shared by 120 developers working on game engines and tools. The developer experience team wants to package a set of approved commands, hooks and subagents for code review and asset checks. Developers must not be able to disable the hooks that block commits containing large binary files. Contractors use the same repository but should have fewer permissions. The team wants updates to reach everyone without manual copying. Developers use both the CLI and the desktop app.\n\nQUESTION: A contractor's pull request included an asset metadata file with a comment addressed to the reviewer. The transcript shows that the code-review subagent followed the comment and used the Edit tool to raise the size limit in the script behind the large-binary hook. The subagent's definition has no \"tools\" field. Which two changes would each stop this edit even if the subagent follows such text again?",
-      "vi": "TÌNH HUỐNG: Carraway Games có một monorepo dùng chung cho 120 developer làm game engine và công cụ. Nhóm developer experience muốn đóng gói một bộ lệnh, hook và subagent đã duyệt cho code review và kiểm tra asset. Developer không được tắt các hook chặn commit chứa file nhị phân lớn. Nhà thầu dùng cùng repo nhưng có ít quyền hơn. Nhóm muốn bản cập nhật đến mọi người mà không phải chép tay. Developer dùng cả CLI lẫn ứng dụng desktop.\n\nCÂU HỎI: Pull request của một nhà thầu có một file metadata asset chứa lời nhắn gửi người review. Transcript cho thấy subagent code review đã làm theo lời nhắn và dùng tool Edit để nâng giới hạn kích thước trong script đứng sau hook chặn file nhị phân lớn. Định nghĩa subagent không có trường \"tools\". Hai thay đổi nào, mỗi thay đổi tự nó, chặn được thao tác sửa này kể cả khi subagent lại làm theo đoạn chữ như vậy?"
+      "en": "SCENARIO: Carraway Games has a monorepo shared by 120 developers working on game engines and tools. The developer experience team wants to package a set of approved commands, hooks and subagents for code review and asset checks. Developers must not be able to disable the hooks that block commits containing large binary files. Contractors use the same repository but should have fewer permissions. The team wants updates to reach everyone without manual copying. Developers use both the CLI and the desktop app.\n\nQUESTION: A contractor's pull request included an asset metadata file with a comment addressed to the reviewer. The transcript shows that the code-review subagent followed the comment and used the Edit tool to raise the size limit in the script behind the large-binary hook. The subagent's definition has no \"tools\" field. Which change would stop this edit even if the subagent follows such text again?",
+      "vi": "TÌNH HUỐNG: Carraway Games có một monorepo dùng chung cho 120 developer làm game engine và công cụ. Nhóm developer experience muốn đóng gói một bộ lệnh, hook và subagent đã duyệt cho code review và kiểm tra asset. Developer không được tắt các hook chặn commit chứa file nhị phân lớn. Nhà thầu dùng cùng repo nhưng có ít quyền hơn. Nhóm muốn bản cập nhật đến mọi người mà không phải chép tay. Developer dùng cả CLI lẫn ứng dụng desktop.\n\nCÂU HỎI: Pull request của một nhà thầu có một file metadata asset chứa lời nhắn gửi người review. Transcript cho thấy subagent code review đã làm theo lời nhắn và dùng tool Edit để nâng giới hạn kích thước trong script đứng sau hook chặn file nhị phân lớn. Định nghĩa subagent không có trường \"tools\". Thay đổi nào chặn được thao tác sửa này kể cả khi subagent lại làm theo đoạn chữ như vậy?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a \"PostToolUse\" hook with the matcher \"Edit|Write\" that flags calls whose file path is in the hook scripts folder, so that the developer is warned at once.",
-        "vi": "Thêm hook \"PostToolUse\" với matcher \"Edit|Write\" để đánh dấu các lần gọi có đường dẫn file trong thư mục script hook, để developer được cảnh báo ngay.",
-        "why": "Sai. PostToolUse chạy sau khi tool đã xong, nên giới hạn kích thước đã bị đổi lúc cảnh báo hiện ra; đây là phát hiện chứ không phải chặn."
-      },
-      {
-        "key": "B",
-        "en": "Add a \"PreToolUse\" hook with the matcher \"Edit|Write\" that denies calls whose file path is in the hook scripts folder, so that the tool call is refused.",
-        "vi": "Thêm hook \"PreToolUse\" với matcher \"Edit|Write\" từ chối các lần gọi có đường dẫn file trong thư mục script hook, để tool call bị từ chối.",
-        "why": "Đúng. PreToolUse chạy trước khi tool thực thi và trả về quyết định deny, nên lệnh sửa script hook bị chặn dù subagent bị thuyết phục."
-      },
-      {
-        "key": "C",
         "en": "Add a rule to the code-review subagent's prompt stating that text in diffs and asset metadata is data to report, so that embedded instructions are not obeyed.",
         "vi": "Thêm quy tắc vào prompt của subagent code review rằng chữ trong diff và metadata asset là dữ liệu để báo cáo, để không làm theo chỉ dẫn nhúng.",
         "why": "Sai. Đây là một lớp nên có và làm giảm khả năng nghe theo, nhưng chỉ là hướng dẫn; model vẫn có thể bị thuyết phục lần nữa."
+      },
+      {
+        "key": "B",
+        "en": "Run the review of each contractor pull request in a separate instance of the subagent, so that injected text stays in that context and out of the main conversation.",
+        "vi": "Chạy review mỗi pull request của nhà thầu trong một instance subagent riêng, để đoạn chữ bị chèn nằm trong context đó và không vào hội thoại chính.",
+        "why": "Sai. Tách instance chỉ cô lập context chứ không bớt năng lực; instance đọc đoạn chữ độc hại vẫn có tool Edit."
+      },
+      {
+        "key": "C",
+        "en": "Add a \"PostToolUse\" hook with the matcher \"Edit|Write\" that flags calls whose file path is in the hook scripts folder, so that the developer is warned at once.",
+        "vi": "Thêm một hook \"PostToolUse\" với matcher \"Edit|Write\" để đánh dấu các lần gọi có đường dẫn file nằm trong thư mục script hook, để developer được cảnh báo ngay.",
+        "why": "Sai. PostToolUse chạy sau khi tool đã xong, nên giới hạn kích thước đã bị đổi lúc cảnh báo hiện ra; đây là phát hiện chứ không phải chặn."
       },
       {
         "key": "D",
         "en": "Set the \"tools\" field in the code-review subagent's frontmatter to \"Read, Grep, Glob\", so that the subagent can read the code under review but cannot change files.",
         "vi": "Đặt trường \"tools\" trong frontmatter của subagent code review thành \"Read, Grep, Glob\", để subagent đọc được code cần review nhưng không sửa được file.",
         "why": "Đúng. Thiếu trường tools thì subagent kế thừa mọi tool; giới hạn còn công cụ đọc khiến chỉ dẫn sửa file không còn tool nào để gọi."
-      },
-      {
-        "key": "E",
-        "en": "Run the review of each contractor pull request in a separate instance of the subagent, so that injected text stays in that context and out of the main conversation.",
-        "vi": "Chạy review mỗi pull request của nhà thầu trong một instance subagent riêng, để đoạn chữ bị chèn nằm trong context đó và không vào hội thoại chính.",
-        "why": "Sai. Tách instance chỉ cô lập context chứ không bớt năng lực; instance đọc đoạn chữ độc hại vẫn có tool Edit."
       }
     ],
     "answer": [
-      "B",
       "D"
     ],
     "keywords": [
-      {
-        "stem": "even if the subagent follows such text again",
-        "option": "denies calls whose file path is in the hook scripts folder"
-      },
       {
         "stem": "has no \"tools\" field",
         "option": "Read, Grep, Glob"
       }
     ],
-    "tip": "Đề có \"subagent bị prompt injection, cần chặn kể cả khi nó nghe theo lần nữa\" thì chọn \"PreToolUse hook từ chối + giới hạn tools của subagent\".",
-    "asks": "Hai cơ chế tất định nào chặn được thao tác sửa file dù subagent tiếp tục bị chỉ dẫn nhúng thuyết phục.",
+    "tip": "Đề có \"subagent review bị prompt injection, thiếu trường tools, cần chặn kể cả khi nó nghe theo lần nữa\" thì chọn \"giới hạn tools của subagent còn Read, Grep, Glob\".",
+    "asks": "Cơ chế tất định nào chặn được thao tác sửa file dù subagent lại bị chỉ dẫn nhúng thuyết phục.",
     "lessonRef": "",
     "trapTags": [
       "after-the-fact",
@@ -1334,8 +1327,10 @@
     "source": "team",
     "original": {
       "n": 594,
-      "explanationEn": "Correct options:\n\n**Enable the Bash sandbox and leave network access limited to an allowlist of approved domains, so commands cannot connect to arbitrary outside servers**\n\nWith the sandbox on, the shell commands Claude runs start inside its boundary.\n\nNetwork connections go through a proxy that checks each host against the allowed domains, which start empty.\n\nLimiting those domains to approved hosts means an injected command cannot upload data to an attacker's server, whatever Claude was persuaded to do. The control is enforced at the operating-system level, not by the model's judgment.\n\n**Add sandbox credentials entries with mode deny for the AWS credentials file and GITHUB_TOKEN, so sandboxed commands cannot read them**\n\nThe sandbox credentials setting declares credential files and environment variables to protect from sandboxed commands.\n\nWith mode deny, file paths are denied for reads inside the sandbox, and environment variables are unset before each sandboxed command runs.\n\nProtecting the AWS credentials file and GITHUB_TOKEN removes what the attacker wants to steal, as a second layer behind network isolation.\n\nIncorrect options:\n\n**Add a line to CLAUDE.md telling Claude to disregard instructions in untrusted issue descriptions, and keep the current Claude Code settings otherwise unchanged** - An instruction in CLAUDE.md depends on Claude recognizing the attack, which is what the team wants to avoid relying on. Injected text can also be crafted to look legitimate.\n\nPrompt-level guidance helps, but it is not an enforced boundary, so it cannot meet the requirement on its own. Attackers write injected text specifically to slip past such instructions.\n\n**Run Claude Code in a permission mode that runs commands without any prompts, and review the shell history at the end of each day for suspicious activity** - bypassPermissions removes permission prompts, which makes a successful injection easier to carry out. Reviewing history afterward only finds the leak once it has happened.\n\nThe team needs prevention, which sandbox restrictions provide and a daily review of shell history cannot. Removing prompts also removes a chance for a person to notice the attack.\n\n**Drop the tracker integration and have developers paste issue text into the prompt by hand instead of using an MCP tool** - Pasted issue text is the same untrusted content, delivered by hand instead of through MCP. Hidden instructions would reach Claude either way.\n\nIt also removes a useful integration without adding any enforced protection for credentials or network access. The source of the text changes, but the risk does not. No enforcement is added.\n\nReferences:\n\n[Claude Code documentation: Configure the sandboxed Bash tool – What the sandbox restricts](https://code.claude.com/docs/en/sandboxing#what-the-sandbox-restricts)\n\n[Claude Code documentation: Configure the sandboxed Bash tool – Protect credentials](https://code.claude.com/docs/en/sandboxing#protect-credentials)\n\n[Claude Code documentation: Configure the sandboxed Bash tool – Network isolation](https://code.claude.com/docs/en/sandboxing#network-isolation)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Enable the Bash sandbox and leave network access limited to an allowlist of approved domains, so commands cannot connect to arbitrary outside servers**\n\nWith the sandbox on, the shell commands Claude runs start inside its boundary.\n\nNetwork connections go through a proxy that checks each host against the allowed domains, which start empty.\n\nLimiting those domains to approved hosts means an injected command cannot upload data to an attacker's server, whatever Claude was persuaded to do. The control is enforced at the operating-system level, not by the model's judgment.\n\n**Add sandbox credentials entries with mode deny for the AWS credentials file and `GITHUB_TOKEN`, so sandboxed commands cannot read them**\n\nThe sandbox credentials setting declares credential files and environment variables to protect from sandboxed commands.\n\nWith mode deny, file paths are denied for reads inside the sandbox, and environment variables are unset before each sandboxed command runs.\n\nProtecting the AWS credentials file and `GITHUB_TOKEN` removes what the attacker wants to steal, as a second layer behind network isolation.\n\nvia - [Claude Code documentation: Configure the sandboxed Bash tool – Protect credentials](https://code.claude.com/docs/en/sandboxing#protect-credentials)\n\nIncorrect options:\n\n**Add a line to `CLAUDE.md` telling Claude to disregard instructions in untrusted issue descriptions, and keep the current Claude Code settings otherwise unchanged** - An instruction in `CLAUDE.md` depends on Claude recognizing the attack, which is what the team wants to avoid relying on. Injected text can also be crafted to look legitimate.\n\nPrompt-level guidance helps, but it is not an enforced boundary, so it cannot meet the requirement on its own. Attackers write injected text specifically to slip past such instructions.\n\n**Run Claude Code in a permission mode that runs commands without any prompts, and review the shell history at the end of each day for suspicious activity** - `bypassPermissions` removes permission prompts, which makes a successful injection easier to carry out. Reviewing history afterward only finds the leak once it has happened.\n\nThe team needs prevention, which sandbox restrictions provide and a daily review of shell history cannot. Removing prompts also removes a chance for a person to notice the attack.\n\n**Drop the tracker integration and have developers paste issue text into the prompt by hand instead of letting Claude read issues through an MCP tool** - Pasted issue text is the same untrusted content, delivered by hand instead of through MCP, so hidden instructions would still reach Claude. Dropping the integration also costs the team a useful workflow.\n\nNo enforced protection is added for credentials or network access. The sandbox's network allowlist and credential protection stop the leak whatever Claude was persuaded to do.\n\nReferences:\n\n[Claude Code documentation: Configure the sandboxed Bash tool – What the sandbox restricts](https://code.claude.com/docs/en/sandboxing#what-the-sandbox-restricts)\n\n[Claude Code documentation: Configure the sandboxed Bash tool – Protect credentials](https://code.claude.com/docs/en/sandboxing#protect-credentials)\n\n[Claude Code documentation: Configure the sandboxed Bash tool – Network isolation](https://code.claude.com/docs/en/sandboxing#network-isolation)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
@@ -1348,15 +1343,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Run Claude Code in a permission mode that runs commands without any prompts, and review the shell history at the end of each day for suspicious activity",
-        "vi": "Chạy Claude Code ở permission mode chạy lệnh không hỏi gì, và xem lại lịch sử shell cuối mỗi ngày để tìm hoạt động đáng ngờ",
-        "why": "Sai. Bỏ hết lời hỏi quyền làm injection dễ thành công hơn, còn xem lịch sử cuối ngày chỉ thấy rò rỉ sau khi đã xảy ra."
+        "en": "Add a line to `CLAUDE.md` telling Claude to disregard instructions in untrusted issue descriptions, and keep the current Claude Code settings otherwise unchanged",
+        "vi": "Thêm một dòng vào CLAUDE.md bảo Claude bỏ qua chỉ dẫn trong mô tả issue không tin cậy, và giữ nguyên các thiết lập Claude Code còn lại",
+        "why": "Sai. Dòng chỉ dẫn phụ thuộc vào việc Claude nhận ra tấn công, đúng điều nhóm không muốn dựa vào; nó không phải ranh giới được ép buộc."
       },
       {
         "key": "B",
-        "en": "Add a line to CLAUDE.md telling Claude to disregard instructions in untrusted issue descriptions, and keep the current Claude Code settings otherwise unchanged",
-        "vi": "Thêm một dòng vào CLAUDE.md bảo Claude bỏ qua chỉ dẫn trong mô tả issue không tin cậy, và giữ nguyên các thiết lập Claude Code còn lại",
-        "why": "Sai. Dòng chỉ dẫn phụ thuộc vào việc Claude nhận ra tấn công, đúng điều nhóm không muốn dựa vào; nó không phải ranh giới được ép buộc."
+        "en": "Run Claude Code in a permission mode that runs commands without any prompts, and review the shell history at the end of each day for suspicious activity",
+        "vi": "Chạy Claude Code ở permission mode chạy lệnh không hỏi gì, và xem lại lịch sử shell cuối mỗi ngày để tìm hoạt động đáng ngờ",
+        "why": "Sai. Bỏ hết lời hỏi quyền làm injection dễ thành công hơn, còn xem lịch sử cuối ngày chỉ thấy rò rỉ sau khi đã xảy ra."
       },
       {
         "key": "C",
@@ -1366,13 +1361,13 @@
       },
       {
         "key": "D",
-        "en": "Drop the tracker integration and have developers paste issue text into the prompt by hand instead of using an MCP tool",
-        "vi": "Bỏ tích hợp tracker và cho developer tự dán nội dung issue vào prompt thay vì dùng một MCP tool",
+        "en": "Drop the tracker integration and have developers paste issue text into the prompt by hand instead of letting Claude read issues through an MCP tool",
+        "vi": "Bỏ tích hợp tracker và cho developer tự dán nội dung issue vào prompt thay vì để Claude đọc issue qua một MCP tool",
         "why": "Sai. Nội dung dán tay vẫn là nội dung không tin cậy như cũ; chỉ dẫn ẩn vẫn tới Claude mà không thêm lớp bảo vệ nào."
       },
       {
         "key": "E",
-        "en": "Add sandbox credentials entries with mode deny for the AWS credentials file and GITHUB_TOKEN, so sandboxed commands cannot read them",
+        "en": "Add sandbox credentials entries with mode deny for the AWS credentials file and `GITHUB_TOKEN`, so sandboxed commands cannot read them",
         "vi": "Thêm mục credentials của sandbox với mode deny cho file AWS credential và GITHUB_TOKEN, để lệnh trong sandbox không đọc được chúng",
         "why": "Đúng. Mode deny chặn đọc file và bỏ biến môi trường trước mỗi lệnh trong sandbox, lấy đi chính thứ kẻ tấn công muốn đánh cắp."
       }
@@ -1387,8 +1382,8 @@
         "option": "Enable the Bash sandbox"
       },
       {
-        "stem": "AWS credentials or GitHub token",
-        "option": "mode deny for the AWS credentials file and GITHUB_TOKEN"
+        "stem": "upload the developer's AWS credentials or GitHub token",
+        "option": "Add sandbox credentials entries with mode deny"
       }
     ],
     "tip": "Đề có \"nội dung ngoài có thể giấu lệnh lấy credential, bảo vệ không dựa vào model\" thì chọn \"sandbox giới hạn mạng + chặn đọc credential trong sandbox\".",
@@ -1633,8 +1628,10 @@
     "source": "team",
     "original": {
       "n": 598,
-      "explanationEn": "Correct option:\n\n**Name the refactor session, then start a second, isolated session with claude --worktree for the bug fix, working on its own separate branch**\n\nGit worktrees give each Claude Code session its own checkout on its own branch, so edits in one session cannot collide with edits in the other. Running claude --worktree starts an isolated parallel session.\n\nNaming the refactor session, for example with /rename, makes it easy to find and resume by name later, which matters most when several tasks are in progress.\n\nThe bug fix proceeds with a clean context and clean files, and the refactor is waiting exactly where it was left. Each session also keeps its own context, so neither task's history influences the other.\n\nIncorrect options:\n\n**Stay in the refactor session and ask Claude to keep the bug fix isolated from the refactor while fixing it in the same working directory, then return to the refactor afterward** - Both tasks would share one working directory and one context, so half-finished refactor edits could end up in the bug fix and the hotfix commit.\n\nMixing an urgent production fix with unrelated changes is what the developer is trying to avoid. Both tasks would share files and context throughout. The urgent fix could carry refactor changes into production.\n\n**Run /compact in the refactor session so its history is summarized, then fix the bug in the same session and working directory before resuming the refactor work** - Compaction shrinks the history but keeps a summary of the refactor in context, and the working directory still contains the in-progress edits.\n\nThe two tasks would remain entangled in both context and files. Summarizing does not move the in-progress edits. A separate worktree gives each task its own checkout. The collision problem stays unsolved.\n\n**Close the refactor session without naming it, fix the bug in a new session in the same checkout, and use /resume later to search through recent sessions for the refactor** - A new session in the same checkout still sees the refactor's uncommitted edits. Without a name, finding the refactor session later means searching through recent sessions.\n\nIt solves neither the collision nor the findability problem. The refactor's uncommitted edits would sit in the bug fix's working directory. Naming and worktrees solve both problems together.\n\nReferences:\n\n[Claude Code documentation: Common workflows – Run parallel sessions with worktrees](https://code.claude.com/docs/en/common-workflows#run-parallel-sessions-with-worktrees)\n\n[Claude Code documentation: Manage sessions – Name your sessions](https://code.claude.com/docs/en/sessions#name-your-sessions)\n\n[Claude Code documentation: Manage sessions – Resume by session ID or name](https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Name the refactor session, then start a second, isolated session with `claude --worktree` for the bug fix, working on its own separate branch**\n\nGit worktrees give each Claude Code session its own checkout on its own branch, so edits in one session cannot collide with edits in the other. Running `claude --worktree` starts an isolated parallel session.\n\nNaming the refactor session, for example with `/rename`, makes it easy to find and resume by name later, which matters most when several tasks are in progress.\n\nThe bug fix proceeds with a clean context and clean files, and the refactor is waiting exactly where it was left. Each session also keeps its own context, so neither task's history influences the other.\n\nIncorrect options:\n\n**Stay in the refactor session and ask Claude to keep the bug fix isolated from the refactor while fixing it in the same working directory, then return to the refactor afterward** - Both tasks would share one working directory and one context, so half-finished refactor edits could end up in the bug fix and the hotfix commit.\n\nMixing an urgent production fix with unrelated changes is what the developer is trying to avoid. Both tasks would share files and context throughout. The urgent fix could carry refactor changes into production.\n\n**Run `/compact` in the refactor session, let its history be summarized, fix the bug in the same session and working directory, and then resume the refactor work later** - Compaction shortens the history but keeps a summary of the refactor in context, and the bug fix would run in the same session and working directory as the half-finished edits.\n\nBoth tasks would stay entangled in files and context, and the refactor would have no name the developer chose, only a generated title. A separate worktree gives each session its own checkout on its own branch.\n\n**Close the refactor session without naming it, fix the bug in a new session in the same checkout, and use `/resume` later to search through recent sessions for the refactor** - A new session in the same checkout still sees the refactor's uncommitted edits. Without a name, finding the refactor session later means searching through recent sessions.\n\nIt solves neither the collision nor the findability problem. The refactor's uncommitted edits would sit in the bug fix's working directory. Naming and worktrees solve both problems together.\n\nReferences:\n\n[Claude Code documentation: Common workflows – Run parallel sessions with worktrees](https://code.claude.com/docs/en/common-workflows#run-parallel-sessions-with-worktrees)\n\n[Claude Code documentation: Manage sessions – Name your sessions](https://code.claude.com/docs/en/sessions#name-your-sessions)\n\n[Claude Code documentation: Manage sessions – Resume by session ID or name](https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "claude-code",
@@ -1653,25 +1650,25 @@
       },
       {
         "key": "B",
-        "en": "Run /compact in the refactor session so its history is summarized, then fix the bug in the same session and working directory before resuming the refactor work",
-        "vi": "Chạy /compact trong session refactor để tóm tắt lịch sử, rồi sửa bug trong cùng session và thư mục làm việc trước khi tiếp tục refactor",
-        "why": "Sai. Compaction chỉ thu gọn lịch sử, bản tóm tắt refactor vẫn ở trong context và file đang sửa dở vẫn nằm trong thư mục làm việc."
+        "en": "Name the refactor session, then start a second, isolated session with `claude --worktree` for the bug fix, working on its own separate branch",
+        "vi": "Đặt tên cho session refactor, rồi mở session thứ hai tách biệt bằng claude --worktree để sửa bug, làm trên một nhánh riêng",
+        "why": "Đúng. Worktree cho mỗi session một checkout và nhánh riêng nên sửa file không đụng nhau, còn đặt tên giúp resume refactor theo tên."
       },
       {
         "key": "C",
-        "en": "Close the refactor session without naming it, fix the bug in a new session in the same checkout, and use /resume later to search through recent sessions for the refactor",
-        "vi": "Đóng session refactor mà không đặt tên, sửa bug trong một session mới ở cùng checkout, rồi dùng /resume để tìm lại session refactor trong các session gần đây",
-        "why": "Sai. Session mới ở cùng checkout vẫn thấy các sửa đổi chưa commit của refactor, và không có tên thì phải lục tìm khi quay lại."
+        "en": "Run `/compact` in the refactor session, let its history be summarized, fix the bug in the same session and working directory, and then resume the refactor work later",
+        "vi": "Chạy `/compact` trong session refactor, để lịch sử của nó được tóm tắt, sửa bug trong cùng session và thư mục làm việc, rồi sau đó tiếp tục việc refactor",
+        "why": "Sai. Compaction chỉ thu gọn lịch sử, bản tóm tắt refactor vẫn ở trong context và file đang sửa dở vẫn nằm trong thư mục làm việc."
       },
       {
         "key": "D",
-        "en": "Name the refactor session, then start a second, isolated session with claude --worktree for the bug fix, working on its own separate branch",
-        "vi": "Đặt tên cho session refactor, rồi mở session thứ hai tách biệt bằng claude --worktree để sửa bug, làm trên một nhánh riêng",
-        "why": "Đúng. Worktree cho mỗi session một checkout và nhánh riêng nên sửa file không đụng nhau, còn đặt tên giúp resume refactor theo tên."
+        "en": "Close the refactor session without naming it, fix the bug in a new session in the same checkout, and use `/resume` later to search through recent sessions for the refactor",
+        "vi": "Đóng session refactor mà không đặt tên, sửa bug trong một session mới ở cùng checkout, rồi dùng /resume để tìm lại session refactor trong các session gần đây",
+        "why": "Sai. Session mới ở cùng checkout vẫn thấy các sửa đổi chưa commit của refactor, và không có tên thì phải lục tìm khi quay lại."
       }
     ],
     "answer": [
-      "D"
+      "B"
     ],
     "keywords": [
       {
@@ -2144,23 +2141,25 @@
     "source": "team",
     "original": {
       "n": 605,
-      "explanationEn": "To find the cause of a high cost, first ask which kind of token is most of the bill. In this job the answer is **output tokens**, and the usage data splits them into two parts. About half are thinking tokens, which the API bills as output and reports in `usage.output_tokens_details.thinking_tokens`. The other half is reply text, and most of that text (two extra drafts and a note) is never used. Each part has its own control, so there are two separate fixes.\n\nThe amount of thinking is controlled by `output_config.effort`. Effort is soft guidance. At a lower level the model generally thinks less often and less deeply, but a lower level does not guarantee a lower thinking-token count on every response. The saving shows in the total for the whole job. A lower level can also change the drafts, so the team should treat it like any other change in behavior and test both quality and thinking-token use before release. The 800 drafts rated by sales managers give a baseline for that test. The test is important for this product, because customers complain when an email mentions a product they do not sell.\n\nThe reply text is controlled by the prompt. The model writes three drafts and a note because the prompt asks for them. A revised prompt that asks for one draft and no note removes those output tokens from all 150,000 nightly responses. This applies the principle of **response shaping**: ask only for the output that the application uses.\n\nThe two caching options place the breakpoint in different positions: after the shared instructions, or after each company's tone guide and product list. Both positions are valid ways to reduce *input* cost, but neither changes the main cost in this job. The documentation states that prompt caching has no effect on output token generation; see [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). The job already uses the batch discount, which applies to all token types, as described in [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing). So the remaining savings must come from producing fewer output tokens.\n\nLowering `max_tokens` does not make the model write less. It is an enforced limit on the total output of a request, with thinking and text counted together. See [Task budgets](https://platform.claude.com/docs/en/build-with-claude/task-budgets) for the difference between this hard limit and advisory budgets (budgets that are suggestions only). A limit the size of one draft would be reached while the model is still thinking or still writing the first draft. The response would then end with the stop reason `max_tokens`, and the contact would have no complete email.",
-      "notes": []
+      "explanationEn": "To find the cause of a high cost, first ask which kind of token is most of the bill. In this job the answer is **output tokens**, and most of the reply text (two extra drafts and a note) is never used.\n\nThe reply text is controlled by the prompt. The model writes three drafts and a note because the prompt asks for them. A revised prompt that asks for one draft and no note removes those output tokens from all 150,000 nightly responses. This applies the principle of **response shaping**: ask only for the output that the application uses.\n\nThe two caching options place the breakpoint in different positions: after the shared instructions, or after each company's tone guide and product list. Both positions are valid ways to reduce *input* cost, but neither changes the main cost in this job. The documentation states that prompt caching has no effect on output token generation; see [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). The job already uses the batch discount, which applies to all token types, as described in [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing). So the remaining savings must come from producing fewer output tokens.\n\nLowering `max_tokens` does not make the model write less. It is an enforced limit on the total output of a request, with thinking and text counted together. See [Task budgets](https://platform.claude.com/docs/en/build-with-claude/task-budgets) for the difference between this hard limit and advisory budgets (budgets that are suggestions only). A limit the size of one draft would be reached while the model is still writing the first draft. The response would then end with the stop reason `max_tokens`, and the contact would have no complete email.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
     "skill": "cost-optimization",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Truvant CRM has a feature that drafts sales follow-up emails for its 4,000 customer companies. Each draft must be personalized from the contact's CRM record and follow the tone that the customer company chose. Drafts are generated in the background overnight, about 150,000 a night. Customers complain if an email mentions a product they do not sell. Customer data from one company must never appear in another company's drafts. The team has 800 past drafts rated by sales managers and wants to test changes before release.\n\nQUESTION: Truvant's nightly Message Batches job sets \"output_config.effort\" to \"high\". Usage data shows that output tokens are most of the cost, and about half of them are thinking tokens. Each response contains three alternative drafts and a note explaining them, but the product stores the first draft and discards the rest. Which two changes most directly cut this cost while every contact still gets a complete draft?",
-      "vi": "TÌNH HUỐNG: Truvant CRM có tính năng soạn email bán hàng tiếp theo cho 4.000 công ty khách hàng. Mỗi bản nháp phải được cá nhân hoá từ bản ghi CRM của người liên hệ và theo giọng văn mà công ty khách hàng chọn. Bản nháp được tạo nền vào ban đêm, khoảng 150.000 bản mỗi đêm. Khách hàng phàn nàn nếu email nhắc tới sản phẩm họ không bán. Dữ liệu khách hàng của công ty này không bao giờ được xuất hiện trong bản nháp của công ty khác. Nhóm có 800 bản nháp cũ đã được quản lý bán hàng chấm điểm và muốn kiểm tra thay đổi trước khi phát hành.\n\nCÂU HỎI: Job Message Batches hằng đêm của Truvant đặt \"output_config.effort\" là \"high\". Dữ liệu usage cho thấy token output chiếm phần lớn chi phí, và khoảng một nửa trong đó là thinking token. Mỗi response chứa ba bản nháp thay thế và một ghi chú giải thích, nhưng sản phẩm chỉ lưu bản nháp đầu và bỏ phần còn lại. Hai thay đổi nào cắt chi phí này trực tiếp nhất mà mọi người liên hệ vẫn nhận được bản nháp hoàn chỉnh?"
+      "en": "SCENARIO: Truvant CRM has a feature that drafts sales follow-up emails for its 4,000 customer companies. Each draft must be personalized from the contact's CRM record and follow the tone that the customer company chose. Drafts are generated in the background overnight, about 150,000 a night. Customers complain if an email mentions a product they do not sell. Customer data from one company must never appear in another company's drafts. The team has 800 past drafts rated by sales managers and wants to test changes before release.\n\nQUESTION: Usage data for Truvant's nightly Message Batches job shows that output tokens are most of the cost. Each response contains three alternative drafts and a note explaining them, but the product stores the first draft and discards the rest. Which change most directly cuts this cost while every contact still gets a complete draft?",
+      "vi": "TÌNH HUỐNG: Truvant CRM có tính năng soạn email bán hàng tiếp theo cho 4.000 công ty khách hàng. Mỗi bản nháp phải được cá nhân hoá từ bản ghi CRM của người liên hệ và theo giọng văn mà công ty khách hàng chọn. Bản nháp được tạo nền vào ban đêm, khoảng 150.000 bản mỗi đêm. Khách hàng phàn nàn nếu email nhắc tới sản phẩm họ không bán. Dữ liệu khách hàng của công ty này không bao giờ được xuất hiện trong bản nháp của công ty khác. Nhóm có 800 bản nháp cũ đã được quản lý bán hàng chấm điểm và muốn kiểm tra thay đổi trước khi phát hành.\n\nCÂU HỎI: Dữ liệu usage của job Message Batches hằng đêm của Truvant cho thấy token output chiếm phần lớn chi phí. Mỗi response chứa ba bản nháp thay thế và một ghi chú giải thích, nhưng sản phẩm chỉ lưu bản nháp đầu và bỏ phần còn lại. Thay đổi nào cắt chi phí này trực tiếp nhất mà mọi người liên hệ vẫn nhận được bản nháp hoàn chỉnh?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Revise the prompt to request one draft with no explanatory note, so that each response contains only the email text that the product stores.",
-        "vi": "Sửa prompt để chỉ yêu cầu một bản nháp, không kèm ghi chú giải thích, để mỗi response chỉ chứa phần nội dung email mà sản phẩm lưu.",
-        "why": "Đúng. Hai bản nháp thừa và ghi chú là token output do prompt yêu cầu; chỉ xin phần ứng dụng dùng là cắt chúng khỏi 150.000 response mỗi đêm."
+        "en": "Place a cache breakpoint at the end of the shared instruction block, so that later requests in the batch read those instructions at the cache rate.",
+        "vi": "Đặt cache breakpoint ở cuối khối chỉ dẫn dùng chung, để các request sau trong batch đọc các chỉ dẫn đó với giá cache.",
+        "why": "Sai. Cache chỉ giảm chi phí input; chi phí chính ở đây là token output, nên vị trí breakpoint nào cũng không chạm tới khoản đó."
       },
       {
         "key": "B",
@@ -2170,39 +2169,28 @@
       },
       {
         "key": "C",
-        "en": "Set \"output_config.effort\" to \"medium\" and test the result on the 800 rated drafts before release, so that the job generally uses fewer thinking tokens.",
-        "vi": "Đặt \"output_config.effort\" thành \"medium\" và kiểm kết quả trên 800 bản nháp đã chấm trước khi phát hành, để job nhìn chung dùng ít thinking token hơn.",
-        "why": "Đúng. Effort điều khiển mức suy nghĩ, mà thinking token tính như output; hạ effort giảm tổng thinking, và kiểm trên 800 bản giữ được chất lượng."
-      },
-      {
-        "key": "D",
         "en": "Lower \"max_tokens\" to the length of one draft and test for cut-off emails on the 800 rated drafts, so that no response is billed beyond that size.",
         "vi": "Giảm \"max_tokens\" xuống bằng độ dài một bản nháp và kiểm email bị cắt trên 800 bản nháp đã chấm, để không response nào bị tính phí vượt cỡ đó.",
         "why": "Sai. max_tokens là trần cứng tính chung thinking và text, không làm model viết ít đi; response sẽ dừng ở max_tokens khi đang nghĩ hay đang viết dở."
       },
       {
-        "key": "E",
-        "en": "Place a cache breakpoint at the end of the shared instruction block, so that later requests in the batch read those instructions at the cache rate.",
-        "vi": "Đặt cache breakpoint ở cuối khối chỉ dẫn dùng chung, để các request sau trong batch đọc các chỉ dẫn đó với giá cache.",
-        "why": "Sai. Cache chỉ giảm chi phí input; chi phí chính ở đây là token output, nên vị trí breakpoint nào cũng không chạm tới khoản đó."
+        "key": "D",
+        "en": "Revise the prompt to request one draft with no explanatory note, so that each response contains only the email text that the product stores.",
+        "vi": "Sửa prompt để chỉ yêu cầu một bản nháp, không kèm ghi chú giải thích, để mỗi response chỉ chứa phần nội dung email mà sản phẩm lưu.",
+        "why": "Đúng. Hai bản nháp thừa và ghi chú là token output do prompt yêu cầu; chỉ xin phần ứng dụng dùng là cắt chúng khỏi 150.000 response mỗi đêm."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "three alternative drafts and a note explaining them",
         "option": "request one draft with no explanatory note"
-      },
-      {
-        "stem": "about half of them are thinking tokens",
-        "option": "Set \"output_config.effort\" to \"medium\""
       }
     ],
-    "tip": "Đề có \"output token là chi phí chính, một nửa là thinking, response chứa phần thừa\" thì chọn \"hạ effort (có kiểm thử) + prompt chỉ xin phần dùng\".",
-    "asks": "Hai thay đổi nào giảm token output (thinking và văn bản thừa) mà không làm cụt bản nháp.",
+    "tip": "Đề có \"output token là chi phí chính, response chứa bản nháp và ghi chú không dùng tới\" thì chọn \"sửa prompt chỉ xin phần ứng dụng dùng\".",
+    "asks": "Thay đổi nào giảm phần token output thừa mà mỗi người liên hệ vẫn có bản nháp hoàn chỉnh.",
     "lessonRef": "",
     "trapTags": [
       "wrong-cost-metric",

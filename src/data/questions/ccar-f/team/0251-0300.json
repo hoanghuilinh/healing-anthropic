@@ -74,23 +74,25 @@
     "source": "team",
     "original": {
       "n": 252,
-      "explanationEn": "In a coordinator-subagent (orchestrator-worker) architecture, the coordinator's **task decomposition** sets the outer limit of what the system can discover. Subagents are separate agent instances with *isolated context*. Each one sees only the prompt it was given, works within it, and returns a final summary. If every subagent succeeds but whole subsystems are missing from the output, the failure happened earlier, in how the work was divided. Nothing in a subagent's design lets it notice that an assignment for another subagent was never created.\n\nAnthropic's engineering write-up on its multi-agent research system says this directly. The lead agent must give each subagent an objective, an output format, guidance on tools, and **clear task boundaries**. Otherwise, subagents will duplicate work, leave gaps, or fail to find necessary information. The two effective fixes act at the two points where the coordinator has control. Before delegation, the coordinator should design the subtasks so that their boundaries together cover the entire target, the way a surveyor divides an area of land into parts. After the results return, it should run an **iterative refinement loop**. It compares the combined findings against the original goal, finds gaps, and starts more subagents for the missed areas. The documented orchestrator pattern includes this step: the lead agent combines the findings and may create more subagents or change its strategy if coverage is incomplete.\n\nThe other options fix the wrong layer. Telling subagents to go beyond their assignments replaces a coverage problem with a duplication problem. It still leaves unassigned areas to chance, because no single worker can see the full scope. A larger context window for each subagent increases how much it can process within its task. But the breadth of the survey is set by what the coordinator asks for, not by the capacity of each agent.\n\nSee [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the details of delegation and context isolation.",
-      "notes": []
+      "explanationEn": "In a coordinator-subagent (orchestrator-worker) architecture, the coordinator's **task decomposition** sets the outer limit of what the system can discover. Subagents are separate agent instances with *isolated context*. Each one sees only the prompt it was given, works within it, and returns a final summary. If every subagent succeeds but whole subsystems are missing from the output, the failure happened earlier, in how the work was divided. Nothing in a subagent's design lets it notice that an assignment for another subagent was never created.\n\nAnthropic's engineering write-up on its multi-agent research system says this directly. The lead agent must give each subagent an objective, an output format, guidance on tools, and **clear task boundaries**. Otherwise, subagents will duplicate work, leave gaps, or fail to find necessary information. The effective fix acts at the point where the coordinator has control: the decomposition. Before delegation, the coordinator should design the subtasks so that their boundaries together cover the entire target. Then every subsystem belongs to some subagent's assignment, and no area is left unassigned.\n\nThe other options fix the wrong layer. Rerunning each subagent on the same assignment repeats the same scope, so it cannot reach subsystems that no subtask included. Telling subagents to go beyond their assignments replaces a coverage problem with a duplication problem. It still leaves unassigned areas to chance, because no single worker can see the full scope. A larger context window for each subagent increases how much it can process within its task. But the breadth of the survey is set by what the coordinator asks for, not by the capacity of each agent.\n\nSee [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the details of delegation and context isolation.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "multi-agent-orchestration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The coordinator delegates codebase survey subtasks to parallel subagents, but completed surveys repeatedly omit entire subsystems even though every subagent finishes its assignment successfully. Which two changes most effectively address this coverage problem? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Coordinator giao các phần khảo sát codebase cho các subagent chạy song song, nhưng các bản khảo sát hoàn chỉnh liên tục bỏ sót nguyên cả subsystem dù subagent nào cũng hoàn thành phần việc được giao. Hai thay đổi nào khắc phục vấn đề độ phủ này hiệu quả nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The coordinator delegates codebase survey subtasks to parallel subagents, but completed surveys repeatedly omit entire subsystems even though every subagent finishes its assignment successfully. Which change most effectively addresses this coverage problem?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Coordinator giao các phần khảo sát codebase cho các subagent chạy song song, nhưng các bản khảo sát hoàn chỉnh liên tục bỏ sót nguyên cả subsystem dù subagent nào cũng hoàn thành phần việc được giao. Thay đổi nào khắc phục vấn đề độ phủ này hiệu quả nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the coordinator give each subagent an explicit objective and boundaries so the subtasks together span the codebase.",
-        "vi": "Để coordinator giao cho mỗi subagent mục tiêu và ranh giới rõ ràng, sao cho các phần việc cộng lại phủ hết codebase.",
-        "why": "Đúng. Lỗ hổng nằm ở cách chia việc: subagent chỉ thấy phần được giao. Mục tiêu và ranh giới rõ giúp các phần việc cộng lại phủ toàn bộ codebase."
+        "en": "Move the subagents to a model with a larger context window so each one can analyze more files per task.",
+        "vi": "Chuyển các subagent sang model có context window lớn hơn để mỗi subagent phân tích được nhiều file hơn mỗi lượt.",
+        "why": "Sai. Context lớn hơn giúp mỗi subagent đọc nhiều hơn trong phần của mình, nhưng không tạo ra phần việc cho subsystem chưa ai được giao."
       },
       {
         "key": "B",
@@ -100,33 +102,28 @@
       },
       {
         "key": "C",
-        "en": "Move the subagents to a model with a larger context window so each one can analyze more files per task.",
-        "vi": "Chuyển các subagent sang model có context window lớn hơn để mỗi subagent phân tích được nhiều file hơn mỗi lượt.",
-        "why": "Sai. Context lớn hơn giúp mỗi subagent đọc nhiều hơn trong phần của mình, nhưng không tạo ra phần việc cho subsystem chưa ai được giao."
+        "en": "Have the coordinator rerun each subagent on the same assignment to catch any files it missed.",
+        "vi": "Để coordinator chạy lại từng subagent trên đúng phần việc cũ để bắt các file mà nó đã bỏ sót.",
+        "why": "Sai. Chạy lại cùng phần việc là lặp lại cùng phạm vi, nên không chạm tới được những subsystem chưa có trong phần việc nào."
       },
       {
         "key": "D",
-        "en": "Have the coordinator review the aggregated findings for coverage gaps and delegate follow-up subtasks to fill them.",
-        "vi": "Để coordinator rà kết quả tổng hợp tìm chỗ hổng độ phủ và giao thêm phần việc tiếp theo để lấp các chỗ đó.",
-        "why": "Đúng. Vòng lặp tinh chỉnh: coordinator so kết quả gộp với mục tiêu ban đầu, tìm vùng thiếu và tạo thêm subagent để lấp, đúng mẫu orchestrator đã mô tả."
+        "en": "Have the coordinator give each subagent an explicit objective and boundaries so the subtasks together span the codebase.",
+        "vi": "Để coordinator giao cho mỗi subagent mục tiêu và ranh giới rõ ràng, sao cho các phần việc cộng lại phủ hết codebase.",
+        "why": "Đúng. Lỗ hổng nằm ở cách chia việc: subagent chỉ thấy phần được giao. Mục tiêu và ranh giới rõ giúp các phần việc cộng lại phủ toàn bộ codebase."
       }
     ],
     "answer": [
-      "A",
       "D"
     ],
     "keywords": [
       {
         "stem": "omit entire subsystems",
         "option": "explicit objective and boundaries"
-      },
-      {
-        "stem": "Which two changes most effectively address this coverage problem",
-        "option": "review the aggregated findings for coverage gaps"
       }
     ],
-    "tip": "Đề có subagent đều xong việc mà kết quả vẫn sót cả vùng thì chọn chia việc có ranh giới rõ và coordinator rà lỗ hổng rồi giao thêm.",
-    "asks": "Hai thay đổi ở coordinator để các bản khảo sát song song không bỏ sót subsystem.",
+    "tip": "Đề có subagent đều xong việc mà kết quả vẫn sót cả vùng thì chọn để coordinator chia việc có mục tiêu và ranh giới rõ, cộng lại phủ hết.",
+    "asks": "Thay đổi nào ở coordinator để các bản khảo sát song song không bỏ sót subsystem.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",
@@ -361,23 +358,25 @@
     "source": "team",
     "original": {
       "n": 256,
-      "explanationEn": "In the Claude Agent SDK, a **subagent** runs in its own isolated conversation. Every document it reads and every tool result it receives stays inside that context. The parent receives only the subagent's final message. This design keeps verbose research out of the main agent's context window. But it also means that anything *not* in the final message is lost. When a policy subagent returns free-form text, the model naturally compresses several documents into a single narrative. The link from each statement to the document and section it came from is the first thing to disappear. The main agent then writes a fluent refund explanation that cites the wrong policy version, because it never received a reliable source for the claim.\n\nThe fix is to treat attribution as data, not as something the model should remember. In the input, wrap each policy document in structured tags with separate content and source subtags. Anthropic recommends this pattern for prompts with multiple documents. The subagent then has a clear identifier for each document, and it does not have to guess one from a heading hidden in the text. In the output, require the subagent to return findings as a structured record that pairs each claim with its source document and section. The **claim-to-source mapping** is kept through the handoff because it has its own field in the payload. The same structure can be passed directly into an escalation summary. A human reviewer then sees which policy clause supports a recommended refund.\n\nThe other approaches address different problems. A system prompt instruction to remember sources depends on probabilistic compliance. It leaves the output format unchanged, so claims and sources still merge in free-form text. A confidence score for each statement tells the main agent how sure the subagent is. That is unrelated to where a claim came from. A confident citation of the wrong version is still wrong, and model self-ratings are a weak signal on their own. Separating content from metadata in a structured format is the mechanism that keeps provenance (the record of where each claim came from) across agent boundaries.\n\nSee [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for document structuring guidance and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how subagent context isolation works.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, a **subagent** runs in its own isolated conversation. Every document it reads and every tool result it receives stays inside that context. The parent receives only the subagent's final message. This design keeps verbose research out of the main agent's context window. But it also means that anything *not* in the final message is lost. When a policy subagent returns free-form text, the model naturally compresses several documents into a single narrative. The link from each statement to the document and section it came from is the first thing to disappear. The main agent then writes a fluent refund explanation that cites the wrong policy version, because it never received a reliable source for the claim.\n\nThe fix is to treat attribution as data, not as something the model should remember. The key change is in the output. Require the subagent to return findings as a structured record that pairs each claim with its source document and section. The **claim-to-source mapping** is kept through the handoff because it has its own field in the payload. The same structure can be passed directly into an escalation summary. A human reviewer then sees which policy clause supports a recommended refund. It also helps to wrap each policy document in the input in structured tags with separate content and source subtags. Anthropic recommends this pattern for prompts with multiple documents. The subagent then has a clear identifier for each document to put in its records.\n\nThe other approaches address different problems. Picking the most recent version when claims disagree is a rule for resolving conflicts, not a record of sources. The summary still does not say which document each claim came from, and a claim from an old version that conflicts with nothing passes through unchanged. A system prompt instruction to remember sources depends on probabilistic compliance. It leaves the output format unchanged, so claims and sources still merge in free-form text. A confidence score for each statement tells the main agent how sure the subagent is. That is unrelated to where a claim came from. A confident citation of the wrong version is still wrong, and model self-ratings are a weak signal on their own. Separating content from metadata in a structured format is the mechanism that keeps provenance (the record of where each claim came from) across agent boundaries.\n\nSee [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for document structuring guidance and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how subagent context isolation works.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "provenance-uncertainty",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent delegates policy research to a subagent that reads several returns-policy documents and returns a prose summary. Refund explanations then cite the wrong policy version. Which TWO changes keep each claim linked to its source document, from the subagent's input through to its report? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent giao việc nghiên cứu chính sách cho một subagent; subagent đọc nhiều tài liệu chính sách đổi trả và trả về một bản tóm tắt dạng văn xuôi. Sau đó các lời giải thích hoàn tiền trích dẫn sai phiên bản chính sách. HAI thay đổi nào giữ mỗi nhận định gắn với tài liệu nguồn của nó, từ đầu vào của subagent tới báo cáo của nó? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent delegates policy research to a subagent that reads several returns-policy documents and returns a prose summary. Refund explanations then cite the wrong policy version. Which change keeps each claim linked to its source document when the subagent reports back?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent giao việc nghiên cứu chính sách cho một subagent; subagent đọc nhiều tài liệu chính sách đổi trả và trả về một bản tóm tắt dạng văn xuôi. Sau đó các lời giải thích hoàn tiền trích dẫn sai phiên bản chính sách. Thay đổi nào giữ mỗi nhận định gắn với tài liệu nguồn của nó khi subagent báo cáo lại?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a system prompt instruction telling the subagent to remember which policy document every statement came from.",
-        "vi": "Thêm chỉ dẫn vào system prompt dặn subagent ghi nhớ mỗi phát biểu đến từ tài liệu chính sách nào.",
-        "why": "Sai. Ghi nhớ là việc model tự làm theo xác suất; khi gộp nhiều tài liệu thành văn xuôi, liên kết nguồn vẫn mất trước tiên."
+        "en": "Have the subagent attach a confidence score to each statement so the main agent can discount unsupported claims.",
+        "vi": "Để subagent gắn điểm tin cậy cho từng phát biểu để agent chính giảm trọng số các nhận định thiếu căn cứ.",
+        "why": "Sai. Điểm tin cậy không cho biết nhận định đến từ tài liệu nào, nên không sửa được việc trích dẫn nhầm phiên bản chính sách."
       },
       {
         "key": "B",
@@ -387,33 +386,28 @@
       },
       {
         "key": "C",
-        "en": "Have the subagent attach a confidence score to each statement so the main agent can discount unsupported claims.",
-        "vi": "Để subagent gắn điểm tin cậy cho từng phát biểu để agent chính giảm trọng số các nhận định thiếu căn cứ.",
-        "why": "Sai. Điểm tin cậy không cho biết nhận định đến từ tài liệu nào, nên không sửa được việc trích dẫn nhầm phiên bản chính sách."
+        "en": "Add a system prompt instruction telling the subagent to remember which policy document every statement came from.",
+        "vi": "Thêm chỉ dẫn vào system prompt dặn subagent ghi nhớ mỗi phát biểu đến từ tài liệu chính sách nào.",
+        "why": "Sai. Ghi nhớ là việc model tự làm theo xác suất; khi gộp nhiều tài liệu thành văn xuôi, liên kết nguồn vẫn mất trước tiên."
       },
       {
         "key": "D",
-        "en": "In the subagent's prompt, wrap each policy document in tags that keep its content and its source separate.",
-        "vi": "Trong prompt của subagent, bọc mỗi tài liệu chính sách trong các tag tách riêng nội dung và nguồn của nó.",
-        "why": "Đúng. Ở đầu vào, tag tách nội dung và nguồn cho mỗi tài liệu một định danh rõ ràng, subagent không phải đoán nguồn từ tiêu đề trong văn bản."
+        "en": "Have the main agent pick the most recent policy version whenever two claims in the summary disagree.",
+        "vi": "Để agent chính chọn phiên bản chính sách mới nhất mỗi khi hai nhận định trong bản tóm tắt không khớp nhau.",
+        "why": "Sai. Đây là quy tắc xử lý mâu thuẫn, không phải cách lưu nguồn. Bản tóm tắt vẫn không cho biết nhận định đến từ tài liệu nào, và nhận định cũ không mâu thuẫn với gì vẫn lọt qua."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "keep each claim linked to its source document",
-        "option": "structured record pairing the claim with its source document"
-      },
-      {
-        "stem": "reads several returns-policy documents",
-        "option": "wrap each policy document in tags"
+        "stem": "keeps each claim linked to its source document",
+        "option": "structured record pairing the claim with its source document and section"
       }
     ],
-    "tip": "Đề cần giữ liên kết nhận định với nguồn qua subagent thì chọn bọc tài liệu đầu vào bằng tag và trả phát hiện dạng bản ghi có cấu trúc.",
-    "asks": "Hai thay đổi ở đầu vào và đầu ra của subagent để giữ nguồn cho từng nhận định.",
+    "tip": "Đề cần giữ liên kết nhận định với nguồn khi subagent báo cáo thì chọn trả phát hiện dạng bản ghi có cấu trúc, ghép nhận định với nguồn.",
+    "asks": "Thay đổi nào ở báo cáo của subagent để giữ nguồn cho từng nhận định.",
     "lessonRef": "",
     "trapTags": [
       "detached-provenance",
@@ -1006,35 +1000,37 @@
     "source": "team",
     "original": {
       "n": 265,
-      "explanationEn": "A brand-new Claude Code session does not automatically include the context of earlier sessions. Everything Claude learned during a debugging session is stored in the conversation context: which functions are dead, where a value is changed, which hypothesis was already ruled out. A new session starts without it. Compaction and resume can bring back summarized conversation history. However, **the filesystem is the more reliable place to keep task state across a context boundary**. That boundary can be a new session, a compaction or a handoff to a subagent. A **scratchpad file** is the practice of having Claude write its key findings to disk as it works, so the knowledge remains after the context that produced it is gone.\n\nAnthropic's prompting guidance for long-horizon work describes this pattern. Keep structured state, such as test or task status, in a file like `tests.json`. Keep freeform progress notes in a file like `progress.txt`. When a new context window starts, tell Claude to review those files and the git log before it does anything else. The two practices only work together. If Claude writes the scratchpad but the next session is not told to read it, the notes go unused. If Claude is told to read a scratchpad that was never kept up to date, it has nothing to read. Reading recent git history together with the notes matters in this scenario because teammates change the module every day. Claude can then compare yesterday's conclusions with today's code instead of trusting the notes without checking them.\n\nResuming the previous session is tempting because it does restore the conversation. But the Agent SDK and Claude Code session docs state clearly that sessions save *conversation history*, not filesystem state. When the code has changed since that history was recorded, the old `Read` and `Grep` results become out-of-date evidence, and Claude may reason from them as if they were current. When the codebase keeps changing, starting a new session from a short scratchpad and the git log is the more reliable choice. Putting the findings into the project `CLAUDE.md` fails for a different reason. `CLAUDE.md` is guidance that always loads, every line competes with every other line for attention, and it is shared with the team. Temporary notes from one investigation make it larger for everyone and weaken the conventions it is meant to hold. Long-term memory features like `CLAUDE.md` and auto memory hold stable preferences and project facts. A scratchpad holds the working state of one task, and it is read when that task continues.\n\nSee [Prompting best practices](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-templates-and-variables) for the multi-window state-tracking pattern, [Claude Code memory](https://code.claude.com/docs/en/memory) for what belongs in CLAUDE.md, and [Agent SDK sessions](https://code.claude.com/docs/en/agent-sdk/sessions) for the distinction between persisted conversation and filesystem state.",
-      "notes": []
+      "explanationEn": "A brand-new Claude Code session does not automatically include the context of earlier sessions. Everything Claude learned during a debugging session is stored in the conversation context: which functions are dead, where a value is changed, which hypothesis was already ruled out. A new session starts without it. Compaction and resume can bring back summarized conversation history. However, **the filesystem is the more reliable place to keep task state across a context boundary**. That boundary can be a new session, a compaction or a handoff to a subagent. A **scratchpad file** is the practice of having Claude write its key findings to disk as it works, so the knowledge remains after the context that produced it is gone.\n\nAnthropic's prompting guidance for long-horizon work describes this pattern. Keep structured state, such as test or task status, in a file like `tests.json`. Keep freeform progress notes in a file like `progress.txt`. When a new context window starts, tell Claude to review those files and the git log before it does anything else. The notes must be written while the work happens. A scratchpad that was never kept up to date gives the next session nothing to read. Reading recent git history together with the notes matters in this scenario because teammates change the module every day. Claude can then compare yesterday's conclusions with today's code instead of trusting the notes without checking them.\n\nResuming the previous session is tempting because it does restore the conversation. But the Agent SDK and Claude Code session docs state clearly that sessions save *conversation history*, not filesystem state. When the code has changed since that history was recorded, the old `Read` and `Grep` results become out-of-date evidence, and Claude may reason from them as if they were current. When the codebase keeps changing, starting a new session from a short scratchpad and the git log is the more reliable choice. Starting each session in plan mode also fails. Plan mode lets Claude read and plan without editing source files. It changes what Claude may do in a session, not what the session knows, so yesterday's conclusions are still missing. Putting the findings into the project `CLAUDE.md` fails for a different reason. `CLAUDE.md` is guidance that always loads, every line competes with every other line for attention, and it is shared with the team. Temporary notes from one investigation make it larger for everyone and weaken the conventions it is meant to hold. Long-term memory features like `CLAUDE.md` and auto memory hold stable preferences and project facts. A scratchpad holds the working state of one task, and it is read when that task continues.\n\nSee [Prompting best practices](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-templates-and-variables) for the multi-window state-tracking pattern, [Claude Code memory](https://code.claude.com/docs/en/memory) for what belongs in CLAUDE.md, and [Agent SDK sessions](https://code.claude.com/docs/en/agent-sdk/sessions) for the distinction between persisted conversation and filesystem state.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "context-preservation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A developer is debugging a legacy billing module across several daily Claude Code sessions while teammates keep committing changes to it. Each new session, Claude repeats earlier discovery work and no longer knows the conclusions reached the day before. Which TWO practices address this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một lập trình viên gỡ lỗi module thanh toán cũ qua nhiều phiên Claude Code mỗi ngày trong khi đồng đội liên tục commit thay đổi vào nó. Mỗi phiên mới, Claude lặp lại việc khám phá đã làm và không còn biết các kết luận đã đạt được hôm trước. HAI cách làm nào giải quyết việc này? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A developer is debugging a legacy billing module across several daily Claude Code sessions while teammates keep committing changes to it. Each new session, Claude repeats earlier discovery work and no longer knows the conclusions reached the day before. Which practice addresses this?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một lập trình viên gỡ lỗi module thanh toán cũ qua nhiều phiên Claude Code, mỗi ngày một phiên, trong khi đồng đội liên tục commit thay đổi vào nó. Mỗi phiên mới, Claude lặp lại việc khám phá đã làm và không còn biết các kết luận đã đạt được hôm trước. Cách làm nào giải quyết việc này?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Append each session's findings to the project CLAUDE.md so they load automatically for every developer in every session.",
+        "vi": "Nối phát hiện của mỗi phiên vào CLAUDE.md của dự án để chúng tự động nạp cho mọi lập trình viên trong mọi phiên làm việc.",
+        "why": "Sai. CLAUDE.md dành cho hướng dẫn lâu dài của cả nhóm; dồn ghi chú gỡ lỗi tạm vào đó làm phình context mọi phiên của mọi người."
+      },
+      {
+        "key": "B",
         "en": "Resume the prior day's session with \"--resume\" so its accumulated tool results stay available for the next round of debugging.",
         "vi": "Resume phiên của hôm trước bằng \"--resume\" để các tool result đã tích luỹ vẫn còn sẵn cho vòng gỡ lỗi tiếp theo.",
         "why": "Sai. Đồng đội liên tục commit nên tool result của phiên cũ đã lỗi thời; resume mang theo bằng chứng cũ như thể vẫn đúng."
       },
       {
-        "key": "B",
-        "en": "Begin each new session by directing Claude to read the scratchpad file and recent git history before any further exploration.",
-        "vi": "Bắt đầu mỗi phiên mới bằng việc yêu cầu Claude đọc file scratchpad và lịch sử git gần đây trước khi khám phá thêm.",
-        "why": "Đúng. Đọc scratchpad khôi phục các kết luận đã có, còn lịch sử git cho biết thay đổi mới của đồng đội trước khi khám phá tiếp."
-      },
-      {
         "key": "C",
-        "en": "Append each session's findings to the project CLAUDE.md so they load automatically for every developer in every session.",
-        "vi": "Nối phát hiện của mỗi phiên vào CLAUDE.md của dự án để chúng tự động nạp cho mọi lập trình viên trong mọi phiên làm việc.",
-        "why": "Sai. CLAUDE.md dành cho hướng dẫn lâu dài của cả nhóm; dồn ghi chú gỡ lỗi tạm vào đó làm phình context mọi phiên của mọi người."
+        "en": "Begin each new session in plan mode so Claude explores the module read-only before making any further changes.",
+        "vi": "Bắt đầu mỗi phiên mới ở plan mode để Claude khám phá module ở chế độ chỉ đọc trước khi thay đổi thêm bất cứ điều gì.",
+        "why": "Sai. Plan mode chỉ đổi việc Claude được phép làm trong phiên, không đổi điều phiên đó biết; kết luận của hôm trước vẫn không có."
       },
       {
         "key": "D",
@@ -1044,21 +1040,16 @@
       }
     ],
     "answer": [
-      "B",
       "D"
     ],
     "keywords": [
-      {
-        "stem": "no longer knows the conclusions reached the day before",
-        "option": "read the scratchpad file and recent git history"
-      },
       {
         "stem": "Claude repeats earlier discovery work",
         "option": "record confirmed findings in a scratchpad file"
       }
     ],
-    "tip": "Đề có việc kéo dài nhiều phiên mà Claude quên kết luận cũ thì chọn ghi phát hiện vào file scratchpad và đọc lại nó cùng git log ở phiên mới.",
-    "asks": "Hai cách giữ kết luận gỡ lỗi qua nhiều phiên khi code liên tục thay đổi.",
+    "tip": "Đề có việc kéo dài nhiều phiên mà Claude quên kết luận cũ thì chọn ghi phát hiện đã xác nhận vào file scratchpad trong lúc làm.",
+    "asks": "Cách giữ kết luận gỡ lỗi qua nhiều phiên khi code liên tục thay đổi.",
     "lessonRef": "",
     "trapTags": [
       "summary-loses-state",
@@ -1803,59 +1794,56 @@
     "source": "team",
     "original": {
       "n": 276,
-      "explanationEn": "When a subagent uses a built-in tool such as **Grep** instead of a more capable MCP tool, the model is making a selection decision with the information it has at that moment. That information is almost entirely the set of tool definitions it can see. Anthropic describes the tool `description` as by far the most important factor in tool performance. It recommends that the description explain what the tool does, when to use it, what each parameter means, and what it returns. A description that says only \"Queries findings\", with no parameter guidance, does not tell the model how to call the tool. It also does not say why the tool is better than searching the scratchpad files. So the model falls back to the tool it already understands.\n\nAdding the query parameter's format and concrete example queries to the description fixes the *how*. The model now knows what a valid call looks like and what kinds of requests the tool is meant for. The same principle makes input formats and example queries effective when requests go to the wrong one of two overlapping tools. In this scenario, the overlap is between an MCP tool and a built-in tool. The second fix is architectural, not descriptive. Each subagent should get only the tools its role needs. A synthesis agent's job is to combine attributed findings into clear output, not to search raw files. Removing Grep from its tool set removes the competing path deterministically. This is why availability controls are the documented complement to good descriptions when a built-in tool keeps being chosen.\n\nThe other approaches fall short for related reasons. A general system prompt rule to always prefer MCP tools is probabilistic guidance added on top of a tool that is still not explained. Broad \"always use\" wording also tends to make the model call the MCP tool too often, including in cases where a built-in tool is appropriate. Reordering tool definitions depends on position effects, and these are not a reliable mechanism. The model still sees the same vague description next to a Grep tool it understands well. The reliable pattern has two parts. Make the MCP tool easy to understand through its description. And when the role does not need the built-in alternative, remove that alternative from the subagent's tool set.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices and [Claude Code MCP](https://code.claude.com/docs/en/mcp) for how MCP tools are shown to the model.",
-      "notes": []
+      "explanationEn": "When a subagent uses a built-in tool such as **Grep** instead of a more capable MCP tool, the model is making a selection decision with the information it has at that moment. That information is almost entirely the set of tool definitions it can see. Anthropic describes the tool `description` as by far the most important factor in tool performance. It recommends that the description explain what the tool does, when to use it, what each parameter means, and what it returns. A description that says only \"Queries findings\", with no parameter guidance, does not tell the model how to call the tool. It also does not say why the tool is better than searching the scratchpad files. So the model falls back to the tool it already understands.\n\nAdding the query parameter's format and concrete example queries to the description fixes the *how*. The model now knows what a valid call looks like and what kinds of requests the tool is meant for. The same principle makes input formats and example queries effective when requests go to the wrong one of two overlapping tools. In this scenario, the overlap is between an MCP tool and a built-in tool.\n\nThe other approaches fall short for related reasons. A general system prompt rule to always prefer MCP tools is probabilistic guidance added on top of a tool that is still not explained. Broad \"always use\" wording also tends to make the model call the MCP tool too often, including in cases where a built-in tool is appropriate. Reordering tool definitions depends on position effects, and these are not a reliable mechanism. The model still sees the same vague description next to a Grep tool it understands well. Setting `tool_choice` to `any` forces the model to call a tool, but the model still chooses which tool, so Grep remains a valid choice. The reliable fix is to make the MCP tool easy to understand through its description.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices and [Claude Code MCP](https://code.claude.com/docs/en/mcp) for how MCP tools are shown to the model.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: In this system, the synthesis subagent has an MCP tool \"query_findings\" that returns findings with source attribution from the shared store, but its description reads only \"Queries findings\" and documents no parameters. The subagent instead Greps the raw scratchpad files. Which TWO changes most directly fix this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Trong hệ thống này, subagent tổng hợp có MCP tool \"query_findings\" trả về các phát hiện kèm nguồn từ kho dùng chung, nhưng description của nó chỉ ghi \"Queries findings\" và không mô tả tham số nào. Subagent thay vào đó dùng Grep trên các file scratchpad thô. HAI thay đổi nào sửa trực tiếp nhất việc này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: In this system, the synthesis subagent has an MCP tool \"query_findings\" that returns findings with source attribution from the shared store, but its description reads only \"Queries findings\" and documents no parameters. The subagent instead Greps the raw scratchpad files. Which change most directly fixes this?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Trong hệ thống này, subagent tổng hợp có MCP tool \"query_findings\" trả về các phát hiện kèm nguồn từ kho dùng chung, nhưng description của nó chỉ ghi \"Queries findings\" và không mô tả tham số nào. Subagent thay vào đó dùng Grep trên các file scratchpad thô. Thay đổi nào sửa trực tiếp nhất việc này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Expand the description with the query parameter's expected format and example queries the tool should handle.",
-        "vi": "Mở rộng description với định dạng mong đợi của tham số truy vấn và các ví dụ truy vấn tool nên xử lý.",
-        "why": "Đúng. Description là yếu tố quan trọng nhất cho việc chọn tool; nêu định dạng tham số và ví dụ cho model biết cách gọi và khi nào nên dùng."
-      },
-      {
-        "key": "B",
         "en": "Add a blanket system prompt rule telling the subagent to always prefer MCP tools over built-in tools.",
         "vi": "Thêm quy tắc chung vào system prompt dặn subagent luôn ưu tiên dùng MCP tool hơn các tool có sẵn.",
         "why": "Sai. Quy tắc chung chung không cho model biết cách gọi query_findings hay vì sao nó tốt hơn; ưu tiên mù quáng còn có thể áp sai chỗ."
       },
       {
-        "key": "C",
-        "en": "Drop Grep from the synthesis subagent's tool list so only role-relevant tools remain available.",
-        "vi": "Bỏ Grep khỏi danh sách tool của subagent tổng hợp để chỉ còn những tool hợp với vai trò.",
-        "why": "Đúng. Phân bổ tool theo vai trò: subagent tổng hợp không cần Grep trên file thô, bỏ nó đi thì không còn đường tắt để né MCP tool."
-      },
-      {
-        "key": "D",
+        "key": "B",
         "en": "Reorder the tool definitions so the MCP tool appears before Grep in the list sent to the model.",
         "vi": "Sắp xếp lại thứ tự định nghĩa tool để MCP tool đứng trước Grep trong danh sách gửi cho model.",
         "why": "Sai. Thứ tự định nghĩa tool không phải tín hiệu chọn tool; description mơ hồ vẫn khiến model không biết dùng query_findings thế nào."
+      },
+      {
+        "key": "C",
+        "en": "Set \"tool_choice\" to \"any\" so the subagent must call one of its tools on every turn.",
+        "vi": "Đặt \"tool_choice\" là \"any\" để subagent phải gọi một trong các tool của nó ở mỗi lượt.",
+        "why": "Sai. \"any\" buộc model gọi một tool nhưng model vẫn tự chọn tool nào, nên Grep vẫn là lựa chọn hợp lệ và query_findings vẫn khó hiểu."
+      },
+      {
+        "key": "D",
+        "en": "Expand the description with the query parameter's expected format and example queries the tool should handle.",
+        "vi": "Mở rộng description với định dạng mong đợi của tham số truy vấn và các ví dụ truy vấn tool nên xử lý.",
+        "why": "Đúng. Description là yếu tố quan trọng nhất cho việc chọn tool; nêu định dạng tham số và ví dụ cho model biết cách gọi và khi nào nên dùng."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "its description reads only \"Queries findings\"",
         "option": "Expand the description with the query parameter's expected format"
-      },
-      {
-        "stem": "The subagent instead Greps the raw scratchpad files",
-        "option": "Drop Grep from the synthesis subagent's tool list"
       }
     ],
-    "tip": "Đề có agent né MCP tool tốt hơn để dùng Grep thì chọn viết description rõ tham số kèm ví dụ và bỏ tool không hợp vai trò.",
-    "asks": "Hai thay đổi khiến subagent dùng MCP tool thay vì Grep trên file thô.",
+    "tip": "Đề có agent né MCP tool tốt hơn để dùng Grep thì chọn viết description rõ định dạng tham số kèm ví dụ truy vấn.",
+    "asks": "Thay đổi nào khiến subagent dùng MCP tool thay vì Grep trên file thô.",
     "lessonRef": "",
     "trapTags": [
       "non-effective-field",
@@ -2167,16 +2155,18 @@
     "source": "team",
     "original": {
       "n": 281,
-      "explanationEn": "The Messages API is stateless. Every request carries the full transcript, including each earlier assistant `tool_use` block and every `tool_result` block that the application added. So a vendor record with more than forty fields does not cost its tokens only once. It is sent again on every later turn of the session, and a dozen invoices means a dozen such records piled up in the context window. Anthropic's tool-use guidance clearly states that **accumulated tool results consume the context window**, and that long-running agents can use it all up before they finish. That is why *tool outputs grow disproportionately to their relevance* (they grow much faster than their usefulness) is listed as a reliability risk, not as a small note about cost.\n\nThe two effective responses address the problem at different layers. **Trimming the tool response** to the three fields that the extraction step uses is the fix at the source. Tool-design best practice says that responses should contain only the information the next step needs, because large responses waste context and make it harder for Claude to find what matters. In a Claude Agent SDK pipeline, this is usually done in a `PostToolUse` hook or in the MCP tool itself. **Server-side context editing** is the fix later in the process. The `clear_tool_uses_20250919` strategy clears older tool results once a configured threshold is exceeded and replaces them with placeholder text. By default it keeps the tool call parameters, unless `clear_tool_inputs` is set. Together, the two changes reduce what enters the context window and limit how much of it stays there.\n\nThe other options look reasonable, but they misunderstand what takes up context. Applying `cache_control` to tool results lowers the price of repeated tokens. But Anthropic clearly documents that **prompt caching is not context reduction**. Cached prefixes still fill the context window, and the loss of accuracy continues as before. A system prompt instruction to ignore irrelevant fields is a probabilistic hint added on top of the same overloaded context. The fields are still there, still use tokens, and still compete for attention. The instruction treats the symptom and leaves the cause in place.\n\nRead more at [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context), [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing), and [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).",
-      "notes": []
+      "explanationEn": "The Messages API is stateless. Every request carries the full transcript, including each earlier assistant `tool_use` block and every `tool_result` block that the application added. So a vendor record with more than forty fields does not cost its tokens only once. It is sent again on every later turn of the session, and a dozen invoices means a dozen such records piled up in the context window. Anthropic's tool-use guidance clearly states that **accumulated tool results consume the context window**, and that long-running agents can use it all up before they finish. That is why \"*tool outputs grow disproportionately to their relevance*\" (meaning they grow much faster than their usefulness) is listed as a reliability risk, not as a small note about cost.\n\n**Trimming the tool response** to the three fields that the extraction step uses is the fix at the source. Tool-design best practice says that responses should contain only the information the next step needs, because large responses waste context and make it harder for Claude to find what matters. In a Claude Agent SDK pipeline, this is usually done in a `PostToolUse` hook or in the MCP tool itself. Server-side context editing works later in the process. Its `clear_tool_uses_20250919` strategy clears older tool results once a configured threshold is exceeded and replaces them with placeholder text. By default it keeps the tool call parameters, unless `clear_tool_inputs` is set. Context editing limits how long results stay, while trimming reduces what enters the context window.\n\nThe other options look reasonable, but they misunderstand what takes up context. Raising `max_tokens` changes only the maximum length of the model's response. It does not make the context window larger, and the records keep piling up in the input. Applying `cache_control` to tool results lowers the price of repeated tokens. But Anthropic clearly documents that **prompt caching is not context reduction**. Cached prefixes still fill the context window, and the loss of accuracy continues as before. A system prompt instruction to ignore irrelevant fields is a probabilistic hint added on top of the same overloaded context. The fields are still there, still use tokens, and still compete for attention. The instruction treats the symptom and leaves the cause in place.\n\nRead more at [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context), [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing), and [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "context-preservation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: The extraction agent calls a vendor lookup tool for every invoice in a session; each call returns more than 40 fields, but extraction needs only three. Accuracy drops by the twelfth invoice. Which TWO changes address this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Agent trích xuất gọi tool tra cứu nhà cung cấp cho mọi hoá đơn trong một phiên; mỗi lần gọi trả về hơn 40 trường, nhưng việc trích xuất chỉ cần ba. Độ chính xác giảm từ hoá đơn thứ mười hai. HAI thay đổi nào giải quyết việc này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: The extraction agent calls a vendor lookup tool for every invoice in a session; each call returns more than 40 fields, but extraction needs only three. Accuracy drops by the twelfth invoice. Which change addresses this?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Agent trích xuất gọi tool tra cứu nhà cung cấp cho mọi hoá đơn trong một phiên; mỗi lần gọi trả về hơn 40 trường, nhưng việc trích xuất chỉ cần ba. Độ chính xác giảm từ hoá đơn thứ mười hai. Thay đổi nào giải quyết việc này?"
     },
     "options": [
       {
@@ -2187,39 +2177,34 @@
       },
       {
         "key": "B",
-        "en": "Mark the vendor lookup results with \"cache_control\" so the repeated fields stop counting against the context window.",
-        "vi": "Đánh dấu kết quả tra cứu nhà cung cấp bằng \"cache_control\" để các trường lặp lại thôi tính vào context window.",
-        "why": "Sai. Prompt caching giảm chi phí và độ trễ cho phần đầu lặp lại, nhưng token được cache vẫn chiếm chỗ trong context window."
-      },
-      {
-        "key": "C",
         "en": "Trim the vendor lookup response to only the fields the extraction step actually uses before it enters context.",
         "vi": "Cắt phản hồi tra cứu nhà cung cấp chỉ còn các trường bước trích xuất thực sự dùng trước khi nó vào context.",
         "why": "Đúng. Lọc phản hồi của tool chỉ còn ba trường cần dùng ngăn dữ liệu thừa vào context ngay từ đầu, mỗi lượt tốn ít token hơn hẳn."
       },
       {
+        "key": "C",
+        "en": "Raise \"max_tokens\" on each request so the model has more room to hold the growing vendor records.",
+        "vi": "Tăng \"max_tokens\" cho mỗi request để model có thêm chỗ chứa các bản ghi nhà cung cấp ngày càng nhiều.",
+        "why": "Sai. max_tokens chỉ đổi độ dài tối đa của response, không làm context window lớn hơn; các bản ghi vẫn tiếp tục dồn lại trong input."
+      },
+      {
         "key": "D",
-        "en": "Enable server-side context editing so older tool results are cleared once a configured token threshold is exceeded.",
-        "vi": "Bật context editing phía server để các tool result cũ được xoá khi vượt một ngưỡng token đã cấu hình.",
-        "why": "Đúng. Context editing xoá các tool result cũ khi vượt ngưỡng, giữ context gọn suốt phiên dài nhiều hoá đơn."
+        "en": "Mark the vendor lookup results with \"cache_control\" so the repeated fields stop counting against the context window.",
+        "vi": "Đánh dấu kết quả tra cứu nhà cung cấp bằng \"cache_control\" để các trường lặp lại thôi tính vào context window.",
+        "why": "Sai. Prompt caching giảm chi phí và độ trễ cho phần đầu lặp lại, nhưng token được cache vẫn chiếm chỗ trong context window."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "B"
     ],
     "keywords": [
       {
         "stem": "each call returns more than 40 fields, but extraction needs only three",
         "option": "Trim the vendor lookup response"
-      },
-      {
-        "stem": "Accuracy drops by the twelfth invoice",
-        "option": "Enable server-side context editing"
       }
     ],
-    "tip": "Đề có tool trả quá nhiều trường làm chất lượng giảm dần trong phiên dài thì chọn cắt phản hồi tool và bật context editing.",
-    "asks": "Hai cách giảm tool result tích luỹ trong context của một phiên dài.",
+    "tip": "Đề có tool trả quá nhiều trường làm chất lượng giảm dần trong phiên dài thì chọn cắt phản hồi tool còn đúng trường cần trước khi vào context.",
+    "asks": "Cách ngăn tool result thừa tích luỹ trong context của một phiên dài.",
     "lessonRef": "",
     "trapTags": [
       "oversized-tool-result",
@@ -2470,35 +2455,37 @@
     "source": "team",
     "original": {
       "n": 285,
-      "explanationEn": "No transcript goes with an escalation unless your application sends one. The Messages API is **stateless**. Your code must explicitly collect and pass every piece of context that Claude or a person sees, as described in [Working with Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages). When the engineer who receives the case has no access to the session, the agent must produce a **self-contained handoff artifact**. It contains task identifiers, the root cause analysis done so far, relevant evidence, and a recommended next action. This lets the engineer continue the case from where it stopped, instead of running the whole investigation again.\n\nThe same logic applies to subagents. A subagent runs in its own isolated context, and only its final message goes back to the parent. Its intermediate exploration cannot be seen afterward. A handoff that says \"see the subagent's work\" points to something that no one can read. So the subagent's *conclusions and evidence* must be included in the summary directly. Many teams enforce this shape with Structured Outputs. They define a JSON schema with required fields (identifiers, root cause, recommended action), and this helps produce and validate handoff JSON that can be parsed. This helps, but it is not a guarantee in every case. A response with a `stop_reason` of `refusal` or `max_tokens` may not match the schema. So a reliable flow checks the stop reason and the validation results before it puts the handoff in the human queue. See [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).\n\nThe incorrect options fail in opposite directions. Forwarding every raw tool output passes on volume, not understanding. The [context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) documentation notes that accuracy and recall get worse as inputs grow, and a human reviewer has the same problem. Selected findings are better than a large amount of raw output with no interpretation. Sending only an identifier and a category goes too far in the other direction. It throws away the completed analysis, so the person who receives the escalation (the engineer) must find everything again. This defeats the purpose of escalating a case that was already partly investigated.",
-      "notes": []
+      "explanationEn": "No transcript goes with an escalation unless your application sends one. The Messages API is **stateless**. Your code must explicitly collect and pass every piece of context that Claude or a person sees, as described in [Working with Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages). When the engineer who receives the case has no access to the session, the agent must produce a **self-contained handoff artifact**. It contains task identifiers, the root cause analysis done so far, relevant evidence, and a recommended next action. This lets the engineer continue the case from where it stopped, instead of running the whole investigation again.\n\nThe same logic applies to subagents. A subagent runs in its own isolated context, and only its final message goes back to the parent. Its intermediate exploration cannot be seen afterward. A handoff that says \"see the subagent's work\" points to something that no one can read. So the subagent's *conclusions and evidence* must be included in the summary directly. Many teams enforce this shape with Structured Outputs. They define a JSON schema with required fields (identifiers, root cause, recommended action), and this helps produce and validate handoff JSON that can be parsed. This helps, but it is not a guarantee in every case. A response with a `stop_reason` of `refusal` or `max_tokens` may not match the schema. So a reliable flow checks the stop reason and the validation results before it puts the handoff in the human queue. See [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).\n\nThe incorrect options fail in different ways. A reference to the subagents' session IDs points to work that the engineer cannot open, for the reason above. Forwarding every raw tool output passes on volume, not understanding. The [context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) documentation notes that accuracy and recall get worse as inputs grow, and a human reviewer has the same problem. Selected findings are better than a large amount of raw output with no interpretation. Sending only an identifier and a category goes too far in the other direction. It throws away the completed analysis, so the person who receives the escalation (the engineer) must find everything again. This defeats the purpose of escalating a case that was already partly investigated.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "escalation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An agent running an automated migration fails partway through. The agent used subagents to investigate parts of the failure, and it must now escalate to an on-call engineer who has no access to the session transcript or the subagents' sessions. Which two practices produce an effective handoff? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một agent chạy migration tự động thất bại giữa chừng. Agent đã dùng subagent để điều tra từng phần của sự cố, và giờ phải chuyển cấp cho một kỹ sư trực, người không truy cập được transcript của phiên hay các phiên của subagent. Hai cách làm nào tạo ra một lần bàn giao hiệu quả? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An agent running an automated migration fails partway through. The agent used subagents to investigate parts of the failure, and it must now escalate to an on-call engineer who has no access to the session transcript or the subagents' sessions. Which practice produces an effective handoff?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một agent chạy migration tự động thất bại giữa chừng. Agent đã dùng subagent để điều tra từng phần của sự cố, và giờ phải chuyển cấp cho một kỹ sư trực, người không truy cập được transcript của phiên hay các phiên của subagent. Cách làm nào tạo ra một lần bàn giao hiệu quả?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Include subagent findings and evidence directly in the handoff instead of referencing those subagents' isolated sessions.",
-        "vi": "Đưa thẳng phát hiện và bằng chứng của subagent vào bản bàn giao thay vì tham chiếu tới các phiên cô lập của chúng.",
-        "why": "Đúng. Subagent chạy trong context cô lập và kỹ sư không vào được các phiên đó; tham chiếu \"xem subagent\" là vô dụng, phát hiện phải nằm ngay trong bản bàn giao."
-      },
-      {
-        "key": "B",
         "en": "Compile a self-contained summary with the task identifiers, the root cause analysis so far, and a recommended next action.",
         "vi": "Soạn bản tóm tắt tự đủ gồm định danh task, phân tích nguyên nhân gốc tới lúc này và hành động tiếp theo đề xuất.",
         "why": "Đúng. Bản bàn giao tự đủ với định danh, nguyên nhân gốc và bước đề xuất cho kỹ sư làm tiếp từ chỗ dừng thay vì điều tra lại từ đầu."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Attach every raw tool output the agent collected so the engineer can inspect all underlying evidence directly.",
         "vi": "Đính kèm mọi tool output thô mà agent đã thu để kỹ sư tự xem trực tiếp toàn bộ bằng chứng gốc.",
         "why": "Sai. Đổ toàn bộ output thô bắt kỹ sư tự lọc lại khối dữ liệu lớn, chậm việc xử lý sự cố mà không nêu được kết luận đã có."
+      },
+      {
+        "key": "C",
+        "en": "Reference the subagents' session IDs in the handoff so the engineer can review their intermediate work.",
+        "vi": "Dẫn session ID của các subagent trong bản bàn giao để kỹ sư xem lại phần việc trung gian của chúng.",
+        "why": "Sai. Kỹ sư không mở được phiên của subagent, nên session ID chỉ trỏ tới thứ không ai đọc được; kết luận và bằng chứng phải nằm ngay trong bản tóm tắt."
       },
       {
         "key": "D",
@@ -2508,21 +2495,16 @@
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "has no access to the session transcript or the subagents' sessions",
-        "option": "Include subagent findings and evidence directly in the handoff"
-      },
       {
         "stem": "it must now escalate to an on-call engineer",
         "option": "self-contained summary"
       }
     ],
-    "tip": "Đề có chuyển cấp cho người không xem được phiên thì chọn bản bàn giao tự đủ, đưa thẳng phát hiện của subagent vào.",
-    "asks": "Hai cách làm cho bản bàn giao cho kỹ sư trực dùng được mà không cần transcript.",
+    "tip": "Đề có chuyển cấp cho người không xem được phiên thì chọn bản tóm tắt tự đủ gồm định danh, nguyên nhân gốc và hành động đề xuất.",
+    "asks": "Cách làm cho bản bàn giao cho kỹ sư trực dùng được mà không cần transcript.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -3513,61 +3495,56 @@
     "source": "team",
     "original": {
       "n": 299,
-      "explanationEn": "Error reporting from a tool is not just logging. It is an input to the model's next decision. When a custom MCP tool fails, Anthropic's guidance is to catch the exception yourself and return an error result that the model can see, marked with `isError`. This result should carry enough context for Claude to understand what failed and what to try instead. Do not let a raw exception or a bare status pass through. (For client-side Messages API tools, the equivalent is a `tool_result` block with `is_error` set to true.) The content of that error payload decides whether Claude can recover intelligently or must recover blindly.\n\nTwo properties matter most in this scenario. First, the tool must **separate access failures from valid empty results**. A registry timeout means the question was never answered, and a retry or another approach may succeed. A successful query that matched nothing is a finding in itself. If both look the same to Claude, Claude either wastes loops retrying real empty results, or, much more dangerously, treats an outage as evidence that no code depends on a package. Second, the error should **include any partial results** that were retrieved before the failure, together with details of what was attempted. This keeps completed work and lets Claude decide between retrying, narrowing the query, or continuing with what it already has, instead of starting over with no information.\n\nThe two rejected behaviors damage recovery in different ways. *Silent suppression*, which returns an empty list marked as successful, turns a failure into a wrong fact that looks certain. In a refactoring workflow, this can lead directly to deleting code that is still used. *Generic statuses* keep the error-handling code simple. But they throw away the context that recovery decisions depend on: the failure type, the attempted query, and the partial results. This goes against the documented guidance that error results should give Claude enough context to decide whether to retry, change the query, or continue with partial information.\n\nSee [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) for the Agent SDK recommendation to catch exceptions and return `isError` results with context instead of raw failures, and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for returning errors from client-side tools with `is_error` tool results.",
+      "explanationEn": "Error reporting from a tool is not just logging. It is an input to the model's next decision. When a custom MCP tool fails, Anthropic's guidance is to catch the exception yourself and return an error result that the model can see, marked with `isError`. This result should carry enough context for Claude to understand what failed and what to try instead. Do not let a raw exception or a bare status pass through. (For client-side Messages API tools, the equivalent is a `tool_result` block with `is_error` set to true.) The content of that error payload decides whether Claude can recover intelligently or must recover blindly.\n\nThe most important property in this scenario is that the tool must **separate access failures from valid empty results**. A registry timeout means the question was never answered, and a retry or another approach may succeed. A successful query that matched nothing is a finding in itself. If both look the same to Claude, Claude either wastes loops retrying real empty results, or, much more dangerously, treats an outage as evidence that no code depends on a package. The error details should also describe the failure accurately: its type, what was attempted, and whether a retry can help. A retryable flag is useful only when it is true for that specific error.\n\nThe rejected behaviors damage recovery in different ways. *Silent suppression*, which returns an empty list marked as successful, turns a failure into a wrong fact that looks certain. In a refactoring workflow, this can lead directly to deleting code that is still used. Marking every failure as retryable removes the difference between transient errors, such as timeouts, and errors that fail every time, such as an invalid query. Claude then repeats calls that cannot succeed. *Generic statuses* keep the error-handling code simple. But they throw away the context that recovery decisions depend on: the failure type, the attempted query, and any partial results. This goes against the documented guidance that error results should give Claude enough context to decide whether to retry, change the query, or continue with partial information.\n\nSee [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) for the Agent SDK recommendation to catch exceptions and return `isError` results with context instead of raw failures, and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for returning errors from client-side tools with `is_error` tool results.",
       "notes": [
-        "2026-12-16: Cùng ý với câu 291 trong nguồn (tách lỗi truy cập khỏi kết quả rỗng hợp lệ), khác cách hỏi."
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
       ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-error-responses",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your team adds a custom MCP tool that searches an internal package registry during refactoring sessions, and you are designing how the tool reports failures. Which TWO behaviors enable Claude to make good recovery decisions? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm của bạn thêm một MCP tool tự viết để tìm trong registry package nội bộ trong các phiên refactor, và bạn đang thiết kế cách tool báo lỗi. HAI hành vi nào giúp Claude đưa ra quyết định phục hồi tốt? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your team adds a custom MCP tool that searches an internal package registry during refactoring sessions, and you are designing how the tool reports failures. Which behavior enables Claude to make good recovery decisions?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm của bạn thêm một MCP tool tự viết để tìm trong registry package nội bộ trong các phiên refactor, và bạn đang thiết kế cách tool báo lỗi. Hành vi nào giúp Claude đưa ra quyết định phục hồi tốt?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Return a distinct error when the registry times out, separate from a successful search with no matches.",
-        "vi": "Trả một lỗi riêng khi registry bị timeout, tách biệt với một lần tìm thành công mà không có kết quả khớp.",
-        "why": "Đúng. Timeout nghĩa là câu hỏi chưa được trả lời và có thể thử lại, còn không khớp là kết luận; tách hai trường hợp để Claude chọn đúng."
-      },
-      {
-        "key": "B",
-        "en": "Include any matches retrieved before the failure in the error details sent back to Claude.",
-        "vi": "Đưa các kết quả khớp đã lấy được trước khi lỗi vào chi tiết lỗi gửi lại cho Claude.",
-        "why": "Đúng. Kết quả một phần cho Claude tiếp tục với những gì đã có, chỉ thử lại phần thiếu thay vì làm lại hay bỏ toàn bộ."
-      },
-      {
-        "key": "C",
         "en": "Normalize every failure into a single generic unavailable status so Claude's error handling stays simple.",
         "vi": "Chuẩn hoá mọi lỗi về một trạng thái chung \"không khả dụng\" để việc xử lý lỗi của Claude đơn giản.",
         "why": "Sai. Gộp mọi lỗi làm mất thông tin Claude cần để biết nên thử lại, đổi cách hay dừng; đơn giản nhưng phục hồi mù."
       },
       {
-        "key": "D",
+        "key": "B",
         "en": "Return an empty match list marked as successful when the registry is unreachable, so the session continues smoothly.",
         "vi": "Trả danh sách khớp rỗng đánh dấu thành công khi registry không truy cập được, để phiên tiếp tục trơn tru.",
         "why": "Sai. Giả thành công với danh sách rỗng khiến Claude kết luận sai rằng không có package nào khớp trong lúc registry đang lỗi."
+      },
+      {
+        "key": "C",
+        "en": "Mark every failure as retryable in the error details so Claude always tries the search again.",
+        "vi": "Đánh dấu mọi lỗi là có thể thử lại trong chi tiết lỗi để Claude luôn thử tìm kiếm lại.",
+        "why": "Sai. Đánh dấu mọi lỗi như vậy xoá khác biệt giữa lỗi tạm thời như timeout và lỗi lần nào cũng xảy ra như truy vấn sai, khiến Claude lặp lại lời gọi không thể thành công."
+      },
+      {
+        "key": "D",
+        "en": "Return a distinct error when the registry times out, separate from a successful search with no matches.",
+        "vi": "Trả một lỗi riêng khi registry bị timeout, tách biệt với một lần tìm thành công mà không có kết quả khớp.",
+        "why": "Đúng. Timeout nghĩa là câu hỏi chưa được trả lời và có thể thử lại, còn không khớp là kết luận; tách hai trường hợp để Claude chọn đúng."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "D"
     ],
     "keywords": [
       {
         "stem": "you are designing how the tool reports failures",
         "option": "Return a distinct error when the registry times out"
-      },
-      {
-        "stem": "enable Claude to make good recovery decisions",
-        "option": "Include any matches retrieved before the failure"
       }
     ],
-    "tip": "Đề hỏi tool nên báo lỗi thế nào để Claude phục hồi tốt thì chọn tách timeout khỏi kết quả rỗng và trả kèm kết quả một phần.",
-    "asks": "Hai đặc điểm của phản hồi lỗi giúp Claude phục hồi đúng.",
+    "tip": "Đề hỏi tool nên báo lỗi thế nào để Claude phục hồi tốt thì chọn tách lỗi timeout khỏi kết quả tìm thành công nhưng rỗng.",
+    "asks": "Hành vi báo lỗi nào của tool giúp Claude phục hồi đúng.",
     "lessonRef": "",
     "trapTags": [
       "fabricate-on-failure",

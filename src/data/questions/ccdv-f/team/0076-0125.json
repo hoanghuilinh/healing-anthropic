@@ -217,8 +217,10 @@
     "source": "team",
     "original": {
       "n": 79,
-      "explanationEn": "Correct option:\n\n**Haiku 5.5 prices requests whose prompt exceeds 100,000 tokens at higher rates, counting cache reads, while Sonnet 5.5 uses standard pricing across its window**\n\nClaude 4.6 and later models, except Claude Haiku 5.5, include the full context window at standard pricing. Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices.\n\nPrompt length counts all input tokens, including cache reads and cache writes, so cache hits do not keep a long request below the threshold.\n\nThat explains the invoices for requests over 100,000 tokens. Sonnet 5.5 bills a 900,000-token request at the same per-token rate as a short one, so the comparison should include both per-token prices. Finance can then compare the two options on real traffic.\n\nIncorrect options:\n\n**Cache reads are excluded when the API measures prompt length, so the higher prices must come from output tokens that exceed a separate long-response threshold** - The pricing documentation states that prompt length counts all input tokens, including cache reads and cache writes.\n\nThere is no separate output-length threshold behind these prices. The requests over 100,000 prompt tokens are the ones paying more. Cache reads count toward the prompt length that sets the price tier for each request.\n\n**All current models charge higher prices above 200,000 input tokens, so moving to Sonnet 5.5 would raise the bill for these long prompts** - Claude 4.6 and later models other than Haiku 5.5 bill the full context window at standard rates, with no 200,000-token threshold.\n\nMoving to Sonnet 5.5 would remove the long-prompt premium, although its base per-token prices differ from Haiku's and still need comparing. The threshold applies to Haiku 5.5 only.\n\n**The higher prices apply to the whole conversation once any request crosses the threshold, including earlier requests billed at standard rates** - Each request is priced on its own. A request over the threshold pays the higher prices, and earlier requests keep the prices they were billed at.\n\nPricing does not carry across a conversation. Only the individual requests over 100,000 prompt tokens are affected. Billing is per request, not per conversation.\n\nReferences:\n\n[Claude Platform documentation: Pricing – Long context pricing](https://platform.claude.com/docs/en/about-claude/pricing#long-context-pricing)\n\n[Claude Platform documentation: Pricing – Model pricing](https://platform.claude.com/docs/en/about-claude/pricing#model-pricing)\n\n[Claude Platform documentation: Pricing – Prompt caching](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Haiku 5.5 prices requests whose prompt exceeds 100,000 tokens at higher rates, counting cache reads, while Sonnet 5.5 uses standard pricing across its window**\n\nClaude 4.6 and later models, except Claude Haiku 5.5, include the full context window at standard pricing. Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices.\n\nPrompt length counts all input tokens, including cache reads and cache writes, so cache hits do not keep a long request below the threshold.\n\nThat explains the invoices for requests over 100,000 tokens. Sonnet 5.5 bills a 900,000-token request at the same per-token rate as a short one, so the comparison should include both per-token prices. Finance can then compare the two options on real traffic.\n\nIncorrect options:\n\n**Cache reads, cache writes, and tool definitions are excluded from prompt length, so the higher prices must come from output tokens over a separate long-response threshold** - The pricing documentation states that a request's prompt length counts all of its input tokens, including cache reads and cache writes. Tool definitions in the `tools` parameter are also billed as input tokens.\n\nThere is no separate output-length threshold behind these prices. The Haiku 5.5 requests whose prompts exceed 100,000 tokens are the ones paying the higher rates.\n\n**All current models charge higher prices above 200,000 input tokens, so moving to Sonnet 5.5 would raise the bill for these long prompts** - Claude 4.6 and later models other than Haiku 5.5 bill the full context window at standard rates, with no 200,000-token threshold.\n\nMoving to Sonnet 5.5 would remove the long-prompt premium, although its base per-token prices differ from Haiku's and still need comparing. The threshold applies to Haiku 5.5 only.\n\n**The higher prices apply to the whole conversation once any request crosses the threshold, including earlier requests billed at standard rates** - Each request is priced on its own. A request over the threshold pays the higher prices, and earlier requests keep the prices they were billed at.\n\nPricing does not carry across a conversation. Only the individual requests over 100,000 prompt tokens are affected. Billing is per request, not per conversation.\n\nReferences:\n\n[Claude Platform documentation: Pricing – Long context pricing](https://platform.claude.com/docs/en/about-claude/pricing#long-context-pricing)\n\n[Claude Platform documentation: Pricing – Model pricing](https://platform.claude.com/docs/en/about-claude/pricing#model-pricing)\n\n[Claude Platform documentation: Pricing – Prompt caching](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -237,21 +239,21 @@
       },
       {
         "key": "B",
-        "en": "The higher prices apply to the whole conversation once any request crosses the threshold, including earlier requests billed at standard rates",
-        "vi": "Giá cao hơn áp dụng cho cả cuộc hội thoại khi có một request vượt ngưỡng, kể cả các request trước đó đã được tính theo giá chuẩn",
-        "why": "Sai. Mỗi request được tính giá riêng; chỉ request vượt ngưỡng phải trả giá cao hơn, các request trước giữ nguyên mức giá đã tính."
-      },
-      {
-        "key": "C",
-        "en": "Cache reads are excluded when the API measures prompt length, so the higher prices must come from output tokens that exceed a separate long-response threshold",
-        "vi": "Cache read không được tính khi API đo độ dài prompt, nên giá cao hơn phải đến từ output token vượt một ngưỡng riêng dành cho câu trả lời dài",
+        "en": "Cache reads, cache writes, and tool definitions are excluded from prompt length, so the higher prices must come from output tokens over a separate long-response threshold",
+        "vi": "Cache read, cache write và định nghĩa tool không được tính vào độ dài prompt, nên giá cao hơn phải đến từ output token vượt một ngưỡng riêng dành cho câu trả lời dài",
         "why": "Sai. Tài liệu giá ghi rõ độ dài prompt tính mọi input token, kể cả cache read và cache write; cũng không có ngưỡng riêng nào cho độ dài output."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "All current models charge higher prices above 200,000 input tokens, so moving to Sonnet 5.5 would raise the bill for these long prompts",
         "vi": "Mọi model hiện hành đều tính giá cao hơn khi input vượt 200.000 token, nên chuyển sang Sonnet 5.5 sẽ làm hoá đơn cho các prompt dài này tăng lên",
         "why": "Sai. Các model từ Claude 4.6 trở đi, trừ Haiku 5.5, tính giá chuẩn cho toàn bộ context window, không có ngưỡng 200.000 token."
+      },
+      {
+        "key": "D",
+        "en": "The higher prices apply to the whole conversation once any request crosses the threshold, including earlier requests billed at standard rates",
+        "vi": "Giá cao hơn áp dụng cho cả cuộc hội thoại khi có một request vượt ngưỡng, kể cả các request trước đó đã được tính theo giá chuẩn",
+        "why": "Sai. Mỗi request được tính giá riêng; chỉ request vượt ngưỡng phải trả giá cao hơn, các request trước giữ nguyên mức giá đã tính."
       }
     ],
     "answer": [
@@ -877,65 +879,56 @@
     "source": "team",
     "original": {
       "n": 88,
-      "explanationEn": "Compaction replaces the conversation history with a summary written by the model, so that a long session can continue. Anything the summary leaves out is no longer available to the agent. In this session the summaries kept conclusions but dropped two kinds of **task state**: the list of news searches already run, and the link between each figure and its source document. Without the first, the agent cannot know that a search was done, so it runs the search again and uses time from the four-hour limit. Without the second, it cannot meet the rule that every figure comes from a named document.\n\nTwo separate techniques keep this state, and each one is enough alone. The first controls what the summary contains. Compaction accepts custom instructions; in Claude Code, for example, `/compact` takes optional focus instructions, as the [commands reference](https://code.claude.com/docs/en/commands) describes. An instruction to list the completed searches and keep each figure with its document name makes every summary much more likely to keep them, although the model still writes the summary. The second technique stores the state outside the context window. The agent appends each search and each figure with its document name to a **progress file** as it works, and reads the file again after each compaction. A file is not summarized, so it stays complete however many times the conversation is compacted. The file should be kept in the firm's own cloud account, because it holds figures from confidential data-room documents.\n\nThe other changes each have some value, but they do not give the lost state back to the agent. Writing the same record to an audit file that only analysts read is logging: it helps people check the report later, but *the agent* still works without the record. A system prompt rule does remain after compaction (the [context window guide](https://code.claude.com/docs/en/context-window) lists what remains and what is summarized), but a rule is an instruction and does not contain the facts. The agent would need to search and read again to follow it. Raising the compaction threshold only delays the first compaction. A session of this size still reaches the threshold, and the threshold cannot be higher than the model's context window.",
-      "notes": []
+      "explanationEn": "Compaction replaces the conversation history with a summary written by the model, so that a long session can continue. Anything the summary leaves out is no longer available to the agent. In this session the summaries kept conclusions but dropped two kinds of **task state**: the list of news searches already run, and the link between each figure and its source document. Without the first, the agent cannot know that a search was done, so it runs the search again and uses time from the four-hour limit. Without the second, it cannot meet the rule that every figure comes from a named document.\n\nThe direct fix controls what the summary contains. Compaction accepts custom instructions; in Claude Code, for example, `/compact` takes optional focus instructions, as the [commands reference](https://code.claude.com/docs/en/commands) describes. An instruction to list the completed searches and keep each figure with its document name makes every summary much more likely to keep them, although the model still writes the summary. A second technique, not among these options, stores the state outside the context window. The agent appends each search and each figure with its document name to a **progress file** as it works, and reads the file again after each compaction. A file is not summarized, so it stays complete however many times the conversation is compacted. The file should be kept in the firm's own cloud account, because it holds figures from confidential data-room documents.\n\nThe other changes each have some value, but they do not give the lost state back to the agent. Writing the same record to an audit file that only analysts read is logging: it helps people check the report later, but *the agent* still works without the record. A system prompt rule does remain after compaction (the [context window guide](https://code.claude.com/docs/en/context-window) lists what remains and what is summarized), but a rule is an instruction and does not contain the facts. The agent would need to search and read again to follow it. Raising the compaction threshold only delays the first compaction. A session of this size still reaches the threshold, and the threshold cannot be higher than the model's context window.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
     "skill": "long-session-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Ashby Partners, an investment firm, uses an agent to prepare due-diligence reports on companies it may buy. The agent reads documents from the target company's data room (a secure online folder of its business documents), searches news and compares financials. A report session may use 100 tool calls and read hundreds of pages. Analysts need the report within four hours. Every figure must come from a named document. Data-room documents are confidential and may not leave the firm's cloud account. Partners make every deal decision, and the firm runs about 20 reports a week.\n\nQUESTION: Traces from Ashby Partners' agent show that the harness compacts the conversation several times in a report session. Each summary keeps the agent's conclusions but not the list of news searches it ran or the document each figure came from. Afterwards the agent repeats searches and reports figures without a document name. Which two changes most directly fix the defect?",
-      "vi": "TÌNH HUỐNG: Ashby Partners, một công ty đầu tư, dùng agent soạn báo cáo thẩm định về các công ty có thể mua lại. Agent đọc tài liệu trong data room của công ty mục tiêu (thư mục trực tuyến bảo mật chứa tài liệu kinh doanh), tìm tin tức và so sánh số liệu tài chính. Một session báo cáo có thể dùng 100 lần gọi tool và đọc hàng trăm trang. Chuyên viên phân tích cần báo cáo trong vòng bốn giờ. Mọi số liệu phải lấy từ một tài liệu có tên. Tài liệu trong data room là bảo mật và không được rời tài khoản cloud của công ty. Các partner đưa ra mọi quyết định giao dịch, và công ty chạy khoảng 20 báo cáo mỗi tuần.\n\nCÂU HỎI: Trace của agent ở Ashby Partners cho thấy harness compact cuộc hội thoại nhiều lần trong một session báo cáo. Mỗi bản tóm tắt giữ kết luận của agent nhưng không giữ danh sách các lần tìm tin đã chạy hay tài liệu nguồn của từng số liệu. Sau đó agent lặp lại các lần tìm kiếm và báo số liệu không kèm tên tài liệu. Hai thay đổi nào sửa lỗi trực tiếp nhất?"
+      "en": "SCENARIO: Ashby Partners, an investment firm, uses an agent to prepare due-diligence reports on companies it may buy. The agent reads documents from the target company's data room (a secure online folder of its business documents), searches news and compares financials. A report session may use 100 tool calls and read hundreds of pages. Analysts need the report within four hours. Every figure must come from a named document. Data-room documents are confidential and may not leave the firm's cloud account. Partners make every deal decision, and the firm runs about 20 reports a week.\n\nQUESTION: Traces from Ashby Partners' agent show that the harness compacts the conversation several times in a report session. Each summary keeps the agent's conclusions but not the list of news searches it ran or the document each figure came from. Afterwards the agent repeats searches and reports figures without a document name. Which change most directly fixes the defect?",
+      "vi": "TÌNH HUỐNG: Ashby Partners, một công ty đầu tư, dùng agent soạn báo cáo thẩm định về các công ty có thể mua lại. Agent đọc tài liệu trong data room của công ty mục tiêu (thư mục trực tuyến bảo mật chứa tài liệu kinh doanh), tìm tin tức và so sánh số liệu tài chính. Một session báo cáo có thể dùng 100 lần gọi tool và đọc hàng trăm trang. Chuyên viên phân tích cần báo cáo trong vòng bốn giờ. Mọi số liệu phải lấy từ một tài liệu có tên. Tài liệu trong data room là bảo mật và không được rời tài khoản cloud của công ty. Các partner đưa ra mọi quyết định giao dịch, và công ty chạy khoảng 20 báo cáo mỗi tuần.\n\nCÂU HỎI: Trace của agent ở Ashby Partners cho thấy harness compact cuộc hội thoại nhiều lần trong một session báo cáo. Mỗi bản tóm tắt giữ kết luận của agent nhưng không giữ danh sách các lần tìm tin đã chạy hay tài liệu nguồn của từng số liệu. Sau đó agent lặp lại các lần tìm kiếm và báo số liệu không kèm tên tài liệu. Thay đổi nào sửa lỗi trực tiếp nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the agent record each completed search and each figure's document name in a progress file, and read it after every compaction to restore that state.",
-        "vi": "Cho agent ghi mỗi lần tìm kiếm đã xong và tên tài liệu của từng số liệu vào một progress file, và đọc lại file sau mỗi lần compaction để khôi phục trạng thái đó.",
-        "why": "Đúng. File nằm ngoài context window nên không bị tóm tắt, vẫn đầy đủ dù compact bao nhiêu lần; agent đọc lại để biết đã tìm gì và số liệu nào từ tài liệu nào."
-      },
-      {
-        "key": "B",
-        "en": "Add a system prompt rule that the agent must not repeat a search and must name a document for every figure, so that the rule survives each compaction.",
-        "vi": "Thêm quy tắc vào system prompt rằng agent không được lặp lại tìm kiếm và phải nêu tên tài liệu cho mọi số liệu, để quy tắc vẫn còn sau mỗi lần compaction.",
-        "why": "Sai. System prompt vẫn còn sau compaction, nhưng quy tắc chỉ là chỉ dẫn, không chứa dữ kiện đã mất; agent sẽ phải tìm và đọc lại để làm theo."
-      },
-      {
-        "key": "C",
-        "en": "Give the compaction step custom instructions to list the completed searches and keep each figure with its document name, so that every summary retains this state.",
-        "vi": "Cho bước compaction chỉ dẫn riêng là liệt kê các lần tìm kiếm đã xong và giữ mỗi số liệu kèm tên tài liệu, để mọi bản tóm tắt đều giữ trạng thái này.",
-        "why": "Đúng. Compaction nhận chỉ dẫn tuỳ chỉnh; yêu cầu giữ danh sách tìm kiếm và nguồn của từng số liệu làm bản tóm tắt giữ lại đúng trạng thái công việc bị mất."
-      },
-      {
-        "key": "D",
         "en": "Have the agent record each completed search and each figure's document name in an audit file, and send it to analysts with the report so they can check sources.",
         "vi": "Cho agent ghi mỗi lần tìm kiếm đã xong và tên tài liệu của từng số liệu vào một audit file, và gửi file đó cho chuyên viên kèm báo cáo để họ kiểm tra nguồn.",
         "why": "Sai. Audit file chỉ con người đọc là ghi log để kiểm tra sau; bản thân agent vẫn làm việc mà không có thông tin đó."
       },
       {
-        "key": "E",
+        "key": "B",
         "en": "Raise the token threshold that triggers compaction so that it runs later in the session and more search results and document text stay in their original form.",
         "vi": "Nâng ngưỡng token kích hoạt compaction để nó chạy muộn hơn trong session và giữ nhiều kết quả tìm kiếm và nội dung tài liệu ở dạng gốc hơn.",
         "why": "Sai. Nâng ngưỡng chỉ làm lần compaction đầu đến muộn hơn; session lớn như vậy vẫn chạm ngưỡng, và ngưỡng không vượt được context window."
+      },
+      {
+        "key": "C",
+        "en": "Add a system prompt rule that the agent must not repeat a search and must name a document for every figure, so that the rule survives each compaction.",
+        "vi": "Thêm quy tắc vào system prompt rằng agent không được lặp lại tìm kiếm và phải nêu tên tài liệu cho mọi số liệu, để quy tắc vẫn còn sau mỗi lần compaction.",
+        "why": "Sai. System prompt vẫn còn sau compaction, nhưng quy tắc chỉ là chỉ dẫn, không chứa dữ kiện đã mất; agent sẽ phải tìm và đọc lại để làm theo."
+      },
+      {
+        "key": "D",
+        "en": "Give the compaction step custom instructions to list the completed searches and keep each figure with its document name, so that every summary retains this state.",
+        "vi": "Cho bước compaction chỉ dẫn riêng là liệt kê các lần tìm kiếm đã xong và giữ mỗi số liệu kèm tên tài liệu, để mọi bản tóm tắt đều giữ trạng thái này.",
+        "why": "Đúng. Compaction nhận chỉ dẫn tuỳ chỉnh; yêu cầu giữ danh sách tìm kiếm và nguồn của từng số liệu làm bản tóm tắt giữ lại đúng trạng thái công việc bị mất."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "Each summary keeps the agent's conclusions",
         "option": "custom instructions to list the completed searches"
-      },
-      {
-        "stem": "repeats searches",
-        "option": "progress file"
       }
     ],
-    "tip": "Đề có \"compaction làm mất trạng thái công việc\" thì chọn \"chỉ dẫn riêng cho compaction\" và \"progress file ngoài context, đọc lại sau compaction\".",
-    "asks": "Hai cách giữ trạng thái công việc (tìm kiếm đã chạy, nguồn số liệu) qua các lần compaction.",
+    "tip": "Đề có \"bản tóm tắt khi compaction làm mất trạng thái công việc\" thì chọn \"chỉ dẫn tuỳ chỉnh cho bước compaction nêu rõ thứ phải giữ\".",
+    "asks": "Cách trực tiếp nhất để bản tóm tắt sau compaction giữ được trạng thái công việc (tìm kiếm đã chạy, nguồn số liệu).",
     "lessonRef": "",
     "trapTags": [
       "partial-fix",
@@ -958,8 +951,10 @@
     "source": "team",
     "original": {
       "n": 89,
-      "explanationEn": "Correct option:\n\n**Run both revisions and the current prompt on a representative held-out set, score them against the predefined accuracy, completeness, and latency criteria, and ship the best performer**\n\nEach revision was judged on a handful of cases, so the disagreement is really about missing evidence. Anthropic's guidance is to define measurable success criteria and evaluate against a set that mirrors the real task distribution, including edge cases.\n\nRunning both revisions and the current prompt on the same held-out set shows whether either one actually improves on the baseline, rather than only on the cases it was written to fix.\n\nScoring against the predefined accuracy, completeness, and latency criteria turns the reviewers' disagreement into a decision the data can settle. The same set can then be reused for every future prompt change.\n\nIncorrect options:\n\n**Ship revision A, whose longer and more prescriptive instructions give Claude more guidance on unseen contracts than a shorter revision built around a few examples can provide** - Longer instructions are not reliably better; they cost latency and can conflict with each other. Revision A was also tested only on the few cases it was designed to fix.\n\nShipping on that basis assumes the outcome the evaluation should establish. Prescriptiveness can also make summaries rigid on contracts the instructions did not anticipate.\n\n**Merge both revisions into one prompt that contains A's instructions and B's examples, and ship the merged prompt, treating the combination of two separate improvements as safe to release** - Combining revisions creates a third prompt that nobody has tested. Instructions and examples from different revisions can interact in unexpected ways, and the merged prompt is longer, which affects latency.\n\nIt may be the best option, but only an evaluation can show that. Releasing it unmeasured repeats the original problem.\n\n**Ship each revision to half of production traffic, collect user ratings for a month, and keep whichever revision clears a predefined average rating threshold first** - Splitting production traffic exposes users to both untested revisions for a month. User ratings are also a noisy proxy for accuracy and completeness on legal summaries.\n\nLive A/B testing is useful after offline evaluation narrows the options, not as a replacement for it. It also takes a month to learn what an offline run shows in hours.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Define your success criteria](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Eval design principles](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Grade your evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Run both revisions and the current prompt on a representative held-out set, score them against the predefined accuracy, completeness, and latency criteria, and ship the best performer**\n\nEach revision was judged on a handful of cases, so the disagreement is really about missing evidence. Anthropic's guidance is to define measurable success criteria and evaluate against a set that mirrors the real task distribution, including edge cases.\n\nRunning both revisions and the current prompt on the same held-out set shows whether either one actually improves on the baseline, rather than only on the cases it was written to fix.\n\nScoring against the predefined accuracy, completeness, and latency criteria turns the reviewers' disagreement into a decision the data can settle. The same set can then be reused for every future prompt change.\n\nIncorrect options:\n\n**Ship revision A, whose longer and more prescriptive instructions give Claude more guidance on unseen contracts than a shorter revision built around a few examples can provide** - Longer instructions are not reliably better; they cost latency and can conflict with each other. Revision A was also tested only on the few cases it was designed to fix.\n\nShipping on that basis assumes the outcome the evaluation should establish. Prescriptiveness can also make summaries rigid on contracts the instructions did not anticipate.\n\n**Merge both revisions into one prompt that contains A's instructions and B's examples, and ship the merged prompt, treating the combination of two separate improvements as safe to release** - Combining revisions creates a third prompt that nobody has tested. Instructions and examples from different revisions can interact in unexpected ways, and the merged prompt is longer, which affects latency.\n\nIt may be the best option, but only an evaluation can show that. Releasing it unmeasured repeats the original problem.\n\n**Ship each revision to half of production traffic, gather user ratings on accuracy, completeness, and latency for a month, and keep whichever clears a preset rating threshold first** - Splitting traffic exposes users to two untested revisions for a month, and user ratings of accuracy, completeness and latency are a sparse, self-selected proxy for the quality of legal summaries.\n\nA/B tests are slow and only measure changes you actually deploy. Use them after an offline evaluation on a representative held-out set has narrowed the options, not instead of one.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Define your success criteria](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Eval design principles](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Grade your evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -972,31 +967,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Merge both revisions into one prompt that contains A's instructions and B's examples, and ship the merged prompt, treating the combination of two separate improvements as safe to release",
-        "vi": "Gộp hai bản thành một prompt có chỉ dẫn của bản A và ví dụ của bản B, rồi phát hành prompt gộp, coi việc kết hợp hai cải tiến riêng lẻ là an toàn để phát hành",
-        "why": "Sai. Gộp lại tạo ra một prompt thứ ba chưa ai kiểm thử; chỉ dẫn và ví dụ có thể tương tác ngoài dự kiến, và prompt dài hơn làm tăng độ trễ."
-      },
-      {
-        "key": "B",
-        "en": "Ship each revision to half of production traffic, collect user ratings for a month, and keep whichever revision clears a predefined average rating threshold first",
-        "vi": "Đưa mỗi bản cho một nửa lưu lượng production, thu thập đánh giá của người dùng trong một tháng, và giữ bản nào vượt ngưỡng điểm trung bình định trước trước",
-        "why": "Sai. Cách này đưa người dùng tiếp xúc với hai bản chưa kiểm thử suốt một tháng, và điểm đánh giá của người dùng là thước đo nhiễu cho độ chính xác."
-      },
-      {
-        "key": "C",
         "en": "Ship revision A, whose longer and more prescriptive instructions give Claude more guidance on unseen contracts than a shorter revision built around a few examples can provide",
         "vi": "Phát hành bản A, vì chỉ dẫn dài và quy định chi tiết hơn cho Claude nhiều hướng dẫn với hợp đồng chưa gặp hơn một bản ngắn xây quanh vài ví dụ",
         "why": "Sai. Chỉ dẫn dài hơn không chắc tốt hơn, tốn độ trễ và có thể mâu thuẫn; bản A cũng chỉ được thử trên vài ca nó được viết để sửa."
       },
       {
-        "key": "D",
+        "key": "B",
+        "en": "Merge both revisions into one prompt that contains A's instructions and B's examples, and ship the merged prompt, treating the combination of two separate improvements as safe to release",
+        "vi": "Gộp hai bản thành một prompt có chỉ dẫn của bản A và ví dụ của bản B, rồi phát hành prompt gộp, coi việc kết hợp hai cải tiến riêng lẻ là an toàn để phát hành",
+        "why": "Sai. Gộp lại tạo ra một prompt thứ ba chưa ai kiểm thử; chỉ dẫn và ví dụ có thể tương tác ngoài dự kiến, và prompt dài hơn làm tăng độ trễ."
+      },
+      {
+        "key": "C",
         "en": "Run both revisions and the current prompt on a representative held-out set, score them against the predefined accuracy, completeness, and latency criteria, and ship the best performer",
         "vi": "Chạy cả hai bản và prompt hiện tại trên tập held-out đại diện, chấm theo tiêu chí chính xác, đầy đủ và độ trễ đã định trước, rồi phát hành bản tốt nhất",
         "why": "Đúng. Bất đồng thực chất là do thiếu bằng chứng; chấm cả ba prompt trên cùng tập đại diện theo tiêu chí đo được cho thấy bản nào thật sự hơn baseline."
+      },
+      {
+        "key": "D",
+        "en": "Ship each revision to half of production traffic, gather user ratings on accuracy, completeness, and latency for a month, and keep whichever clears a preset rating threshold first",
+        "vi": "Đưa mỗi bản cho một nửa lưu lượng production, thu thập đánh giá của người dùng về độ chính xác, độ đầy đủ và độ trễ trong một tháng, rồi giữ bản nào vượt ngưỡng điểm định sẵn trước",
+        "why": "Sai. Cách này cho người dùng dùng hai bản chưa kiểm thử suốt một tháng, và điểm của họ là thước đo thưa, tự chọn; A/B test chỉ nên làm sau đánh giá offline."
       }
     ],
     "answer": [
-      "D"
+      "C"
     ],
     "keywords": [
       {
@@ -1456,8 +1451,10 @@
     "source": "team",
     "original": {
       "n": 96,
-      "explanationEn": "Correct option:\n\n**Have the agent work on one feature at a time, commit to git with descriptive messages, and update a progress file that the next session reads first**\n\nAnthropic's work on long-running agents found that agents tend to do too much at once and leave unclear state behind. Working on one feature at a time, committing to git with descriptive messages, and writing summaries to a progress file solved this.\n\nGit lets the agent revert bad changes and recover working states, and the progress file lets each new session get up to speed without guessing.\n\nAnthropic's prompting guidance similarly suggests reviewing progress notes, tests, and git logs at the start of each fresh context window. Committing after each feature also keeps the code in a clean, working state.\n\nIncorrect options:\n\n**Paste the complete transcript of all previous sessions into the next session's first prompt, so the agent can review everything that happened before** - Full transcripts quickly exceed the context window and bury the useful state in noise. Each session would start by spending context on old details.\n\nA concise progress file plus the git history gives the essential state far more efficiently than replaying every previous session in full. Most of each old transcript is irrelevant to the next step.\n\n**Ask the agent to remember what it has done and continue from memory in each new session, without writing any notes or commits along the way** - A new session starts with a fresh context window, so there is no memory of earlier sessions to continue from. The agent would have to rediscover everything.\n\nThat is the waste the team already sees, which written progress notes and commits are designed to eliminate. Memory across sessions only exists if the agent writes it down.\n\n**Have the agent attempt the entire migration in a single long session, and restart the whole task from the beginning whenever the context window becomes full** - A large migration cannot fit in one context window, and restarting from the beginning discards completed work each time. Progress would never accumulate.\n\nLong tasks need persistent state outside the context window, so each new session can pick up where the last one stopped. Splitting the work across sessions is unavoidable at this scale.\n\nReferences:\n\n[Anthropic Engineering: Effective harnesses for long-running agents – Incremental progress](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents#incremental-progress)\n\n[Anthropic Engineering: Effective harnesses for long-running agents – Getting up to speed](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents#getting-up-to-speed)\n\n[Claude Platform documentation: Prompting best practices – Workflows across multiple context windows](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Have the agent work on one feature at a time, commit to git with descriptive messages, and update a progress file that the next session reads first**\n\nAnthropic's work on long-running agents found that agents tend to do too much at once and leave unclear state behind. Working on one feature at a time, committing to git with descriptive messages, and writing summaries to a progress file solved this.\n\nGit lets the agent revert bad changes and recover working states, and the progress file lets each new session get up to speed without guessing.\n\nAnthropic's prompting guidance similarly suggests reviewing progress notes, tests, and git logs at the start of each fresh context window. Committing after each feature also keeps the code in a clean, working state.\n\nIncorrect options:\n\n**Paste the complete transcript of all previous sessions into the next session's first prompt, so the agent can review everything that happened before** - Full transcripts quickly exceed the context window and bury the useful state in noise. Each session would start by spending context on old details.\n\nA concise progress file plus the git history gives the essential state far more efficiently than replaying every previous session in full. Most of each old transcript is irrelevant to the next step.\n\n**Ask the agent to remember what it has done and continue from memory in each new session, without writing any notes or commits along the way** - A new session starts with a fresh context window, so there is no memory of earlier sessions to continue from. The agent would have to rediscover everything.\n\nThat is the waste the team already sees, which written progress notes and commits are designed to eliminate. Memory across sessions only exists if the agent writes it down.\n\n**Have the agent attempt the entire migration in a single long session, keep working until the context window becomes full, and restart the whole task from the beginning** - A large migration cannot fit in one context window, and restarting from the beginning whenever it fills discards completed work each time. Progress would never accumulate across attempts.\n\nLong tasks need state kept outside the context window, such as git commits and a progress file, so each fresh session can pick up where the last one stopped.\n\nReferences:\n\n[Anthropic Engineering: Effective harnesses for long-running agents – Incremental progress](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents#incremental-progress)\n\n[Anthropic Engineering: Effective harnesses for long-running agents – Getting up to speed](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents#getting-up-to-speed)\n\n[Claude Platform documentation: Prompting best practices – Workflows across multiple context windows](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
@@ -1470,31 +1467,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Ask the agent to remember what it has done and continue from memory in each new session, without writing any notes or commits along the way",
-        "vi": "Yêu cầu agent nhớ những gì đã làm và làm tiếp theo trí nhớ ở mỗi session mới, không ghi chú hay commit gì trong suốt quá trình",
-        "why": "Sai. Session mới bắt đầu với context window trống nên không có trí nhớ nào về các session trước; agent sẽ phải tìm hiểu lại từ đầu, đúng sự lãng phí đang gặp."
+        "en": "Have the agent work on one feature at a time, commit to git with descriptive messages, and update a progress file that the next session reads first",
+        "vi": "Cho agent làm từng tính năng, commit git với message mô tả rõ, và cập nhật progress file mà session sau đọc đầu tiên",
+        "why": "Đúng. Làm từng tính năng và commit giữ code ở trạng thái chạy được, git cho phép hoàn tác; progress file giúp session mới nắm tình hình ngay mà không phải đoán."
       },
       {
         "key": "B",
-        "en": "Have the agent attempt the entire migration in a single long session, and restart the whole task from the beginning whenever the context window becomes full",
-        "vi": "Cho agent làm toàn bộ việc chuyển đổi trong một session dài duy nhất, và làm lại cả việc từ đầu mỗi khi context window đầy",
-        "why": "Sai. Việc chuyển đổi lớn không vừa một context window, và làm lại từ đầu bỏ đi phần việc đã xong mỗi lần, nên tiến độ không bao giờ tích luỹ được."
-      },
-      {
-        "key": "C",
         "en": "Paste the complete transcript of all previous sessions into the next session's first prompt, so the agent can review everything that happened before",
         "vi": "Dán toàn bộ transcript của mọi session trước vào prompt đầu tiên của session sau, để agent xem lại mọi thứ đã xảy ra trước đó",
         "why": "Sai. Transcript đầy đủ nhanh chóng vượt context window và vùi trạng thái hữu ích trong chi tiết cũ không liên quan tới bước tiếp theo."
       },
       {
+        "key": "C",
+        "en": "Ask the agent to remember what it has done and continue from memory in each new session, without writing any notes or commits along the way",
+        "vi": "Yêu cầu agent nhớ những gì đã làm và làm tiếp theo trí nhớ ở mỗi session mới, không ghi chú hay commit gì trong suốt quá trình",
+        "why": "Sai. Session mới bắt đầu với context window trống nên không có trí nhớ nào về các session trước; agent sẽ phải tìm hiểu lại từ đầu, đúng sự lãng phí đang gặp."
+      },
+      {
         "key": "D",
-        "en": "Have the agent work on one feature at a time, commit to git with descriptive messages, and update a progress file that the next session reads first",
-        "vi": "Cho agent làm từng tính năng, commit git với message mô tả rõ, và cập nhật progress file mà session sau đọc đầu tiên",
-        "why": "Đúng. Làm từng tính năng và commit giữ code ở trạng thái chạy được, git cho phép hoàn tác; progress file giúp session mới nắm tình hình ngay mà không phải đoán."
+        "en": "Have the agent attempt the entire migration in a single long session, keep working until the context window becomes full, and restart the whole task from the beginning",
+        "vi": "Cho agent làm toàn bộ việc chuyển đổi trong một session dài duy nhất, tiếp tục làm tới khi context window đầy, rồi làm lại cả việc từ đầu",
+        "why": "Sai. Việc chuyển đổi lớn không vừa một context window, và làm lại từ đầu bỏ đi phần việc đã xong mỗi lần, nên tiến độ không bao giờ tích luỹ được."
       }
     ],
     "answer": [
-      "D"
+      "A"
     ],
     "keywords": [
       {
@@ -2183,8 +2180,10 @@
     "source": "team",
     "original": {
       "n": 106,
-      "explanationEn": "Correct option:\n\n**Use a dedicated embeddings provider such as Voyage AI for the vectors, as Anthropic does not offer its own embedding model, and send retrieved passages to Claude**\n\nAnthropic does not offer its own embedding model, so there is no Claude API endpoint for generating embeddings. Anthropic's documentation points to dedicated providers, such as Voyage AI, which offers general-purpose, multimodal, contextualized, and domain-specific embedding models, and suggests assessing several vendors.\n\nThe usual architecture embeds the chunks with that provider, retrieves the most relevant passages for each question, and sends those passages to Claude to answer.\n\nClaude handles the reasoning, and the embedding model handles similarity search.\n\nIncorrect options:\n\n**Ask Claude through the Messages API to output a list of numbers representing each chunk, and store those lists in the vector database as the embeddings** - Numbers generated as text by a language model are not embeddings. They are not trained to place similar content close together, and they would vary between requests.\n\nSimilarity search on them would be unreliable and expensive, and every chunk would cost a full generation request to produce. It also gives no stable representation to compare across chunks.\n\n**Use the token counting endpoint to turn each chunk into token IDs, and store those IDs as vectors so that similar chunks can be found later by comparing their tokens** - The token counting endpoint returns a count of tokens, not token IDs or vectors. Token overlap also does not capture meaning the way embeddings do.\n\nTwo passages that say the same thing in different words would not be matched, which defeats the purpose of semantic search. Token counts are useful for budgeting, not for retrieval.\n\n**Call the Claude API embeddings endpoint as planned, using a separate workspace so that embedding traffic does not share rate limits with the assistant** - The Claude API has no embeddings endpoint to call, whichever workspace is used. Separate workspaces are useful for isolating limits but cannot add a feature.\n\nThe team needs an embedding model from a provider that offers one, and then Claude for answering from the retrieved passages. The plan rests on an endpoint that does not exist.\n\nReferences:\n\n[Claude Platform documentation: Embeddings – How to get embeddings with Anthropic](https://platform.claude.com/docs/en/build-with-claude/embeddings#how-to-get-embeddings-with-anthropic)\n\n[Claude Platform documentation: Embeddings – Getting started with Voyage AI](https://platform.claude.com/docs/en/build-with-claude/embeddings#getting-started-with-voyage-ai)\n\n[Claude Platform documentation: Embeddings – Before implementing embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings#before-implementing-embeddings)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Use a dedicated embeddings provider such as Voyage AI for the vectors, as Anthropic does not offer its own embedding model, and send retrieved passages to Claude**\n\nAnthropic does not offer its own embedding model, so there is no Claude API endpoint for generating embeddings. Anthropic's documentation points to dedicated providers, such as Voyage AI, which offers general-purpose, multimodal, contextualized, and domain-specific embedding models, and suggests assessing several vendors.\n\nThe usual architecture embeds the chunks with that provider, retrieves the most relevant passages for each question, and sends those passages to Claude to answer.\n\nClaude handles the reasoning, and the embedding model handles similarity search.\n\nIncorrect options:\n\n**Ask Claude through the Messages API to output a list of numbers representing each chunk, and store those lists in the vector database as the embeddings** - Numbers generated as text by a language model are not embeddings. They are not trained to place similar content close together, and they would vary between requests.\n\nSimilarity search on them would be unreliable and expensive, and every chunk would cost a full generation request to produce. It also gives no stable representation to compare across chunks.\n\n**Use the token counting endpoint to turn each chunk into token IDs, store those IDs as vectors in the database, and find similar chunks later by comparing their overlapping tokens** - The token counting endpoint returns a total count of input tokens, not token IDs or vectors, so there is nothing to store as an embedding. Token overlap would not capture meaning either.\n\nPassages that say the same thing in different words would never match, which defeats semantic search. Token counts are useful for budgeting and routing, not for retrieval.\n\n**Call the Claude API embeddings endpoint as planned, using a separate workspace so that embedding traffic does not share rate limits with the assistant** - The Claude API has no embeddings endpoint to call, whichever workspace is used. Separate workspaces are useful for isolating limits but cannot add a feature.\n\nThe team needs an embedding model from a provider that offers one, and then Claude for answering from the retrieved passages. The plan rests on an endpoint that does not exist.\n\nReferences:\n\n[Claude Platform documentation: Embeddings – How to get embeddings with Anthropic](https://platform.claude.com/docs/en/build-with-claude/embeddings#how-to-get-embeddings-with-anthropic)\n\n[Claude Platform documentation: Embeddings – Getting started with Voyage AI](https://platform.claude.com/docs/en/build-with-claude/embeddings#getting-started-with-voyage-ai)\n\n[Claude Platform documentation: Embeddings – Before implementing embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings#before-implementing-embeddings)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -2203,25 +2202,25 @@
       },
       {
         "key": "B",
-        "en": "Call the Claude API embeddings endpoint as planned, using a separate workspace so that embedding traffic does not share rate limits with the assistant",
-        "vi": "Gọi embeddings endpoint của Claude API như kế hoạch, dùng một workspace riêng để lưu lượng embedding không dùng chung rate limit với trợ lý",
-        "why": "Sai. Claude API không có embeddings endpoint nào, dù dùng workspace nào; workspace riêng giúp tách rate limit nhưng không thêm được tính năng."
+        "en": "Use a dedicated embeddings provider such as Voyage AI for the vectors, as Anthropic does not offer its own embedding model, and send retrieved passages to Claude",
+        "vi": "Dùng nhà cung cấp embedding riêng như Voyage AI cho vector, vì Anthropic không có embedding model, rồi gửi các đoạn truy xuất được cho Claude",
+        "why": "Đúng. Anthropic không cung cấp embedding model nên không có endpoint embedding; tài liệu chỉ tới nhà cung cấp như Voyage AI để tạo vector, còn Claude trả lời từ các đoạn truy xuất được."
       },
       {
         "key": "C",
-        "en": "Use the token counting endpoint to turn each chunk into token IDs, and store those IDs as vectors so that similar chunks can be found later by comparing their tokens",
-        "vi": "Dùng token counting endpoint để chuyển mỗi đoạn thành các token ID, và lưu các ID đó làm vector để sau này tìm đoạn tương tự bằng cách so token",
+        "en": "Use the token counting endpoint to turn each chunk into token IDs, store those IDs as vectors in the database, and find similar chunks later by comparing their overlapping tokens",
+        "vi": "Dùng token counting endpoint để chuyển mỗi đoạn thành các token ID, lưu các ID đó làm vector trong cơ sở dữ liệu, và sau này tìm đoạn tương tự bằng cách so các token trùng nhau",
         "why": "Sai. Token counting endpoint chỉ trả về số lượng token, không phải token ID hay vector; trùng token cũng không nắm được nghĩa như embedding."
       },
       {
         "key": "D",
-        "en": "Use a dedicated embeddings provider such as Voyage AI for the vectors, as Anthropic does not offer its own embedding model, and send retrieved passages to Claude",
-        "vi": "Dùng nhà cung cấp embedding riêng như Voyage AI cho vector, vì Anthropic không có embedding model, rồi gửi các đoạn truy xuất được cho Claude",
-        "why": "Đúng. Anthropic không cung cấp embedding model nên không có endpoint embedding; tài liệu chỉ tới nhà cung cấp như Voyage AI để tạo vector, còn Claude trả lời từ các đoạn truy xuất được."
+        "en": "Call the Claude API embeddings endpoint as planned, using a separate workspace so that embedding traffic does not share rate limits with the assistant",
+        "vi": "Gọi embeddings endpoint của Claude API như kế hoạch, dùng một workspace riêng để lưu lượng embedding không dùng chung rate limit với trợ lý",
+        "why": "Sai. Claude API không có embeddings endpoint nào, dù dùng workspace nào; workspace riêng giúp tách rate limit nhưng không thêm được tính năng."
       }
     ],
     "answer": [
-      "D"
+      "B"
     ],
     "keywords": [
       {
@@ -3166,8 +3165,10 @@
     "source": "team",
     "original": {
       "n": 119,
-      "explanationEn": "Correct options:\n\n**Return fetched page content to Claude inside tool_result blocks that state the source URL, so that the page is handled as third-party data rather than as a set of instructions to follow**\n\nAnthropic's guidance on indirect prompt injection is to deliver third-party content only inside tool_result blocks, never in system prompts or plain user text, and to make its source explicit.\n\nClaude is trained to treat instructions inside tool results with appropriate skepticism, so the page can still be summarized while the instructions hidden in it lose their authority.\n\nThe source label also helps reviewers trace any suspicious summary back to its page.\n\n**Gate the payment tool behind application code that checks the payee against an approved list and requires human approval before any payment runs**\n\nPrompt-level defenses lower the risk but cannot guarantee that an injected instruction never gets through.\n\nConsequential actions therefore need a control that does not depend on the model's judgment.\n\nChecking the payee against an approved list in code and requiring human approval before execution means a manipulated tool call is stopped before money moves, whatever the page said. Summaries continue as before, because the gate applies only to the payment tool.\n\nIncorrect options:\n\n**Paste the fetched page text into the system prompt under a heading that marks it as untrusted, so that Claude reads it with the highest instruction priority and can notice and set aside injected text** - The system prompt is where trusted operator instructions belong. Placing attacker-controlled text there gives it the highest authority in the request, which is the opposite of what the team needs.\n\nA heading that says untrusted does not change how the content is positioned, so it is safer to keep third-party content in tool results.\n\n**Tell Claude in the system prompt to refuse any payment request that appears inside fetched web content, and rely on that instruction as the main control for the payment tool once the agent is in production** - A refusal instruction is a reasonable layer, but it relies on Claude recognizing every injection, including ones crafted to look like legitimate requests.\n\nThe requirement is that page content alone can never trigger a payment. That needs enforcement outside the model, which this option explicitly leaves out. An instruction can be argued with; a code-level gate cannot.\n\n**Give the finance tool permission to reverse payments, so that Claude can undo any transfer it later recognizes as having come from an injected instruction on a page** - Reversal is a recovery step after money has already moved, and it depends on Claude detecting the attack afterward. Some payments cannot be fully reversed.\n\nIt also gives the agent more financial authority, which widens the impact of a successful injection instead of preventing the payment in the first place.\n\nReferences:\n\n[Claude Platform documentation: Mitigate jailbreaks and prompt injections – Indirect prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#indirect-prompt-injection)\n\n[Claude Code documentation: Securely deploying AI agents – Least privilege](https://code.claude.com/docs/en/agent-sdk/secure-deployment#least-privilege)\n\n[Claude Code documentation: Handle approvals and user input – Handle tool approval requests](https://code.claude.com/docs/en/agent-sdk/user-input#handle-tool-approval-requests)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Return fetched page content to Claude inside `tool_result` blocks that state the source URL, so that the page is handled as third-party data rather than as a set of instructions to follow**\n\nAnthropic's guidance on indirect prompt injection is to deliver third-party content only inside `tool_result` blocks, never in system prompts or plain user text, and to make its source explicit.\n\nClaude is trained to treat instructions inside tool results with appropriate skepticism, so the page can still be summarized while the instructions hidden in it lose their authority.\n\nThe source label also helps reviewers trace any suspicious summary back to its page.\n\n**Gate the payment tool behind application code that checks each payee against an approved list and requires human approval before any payment request is executed**\n\nPrompt-level defenses lower the risk but cannot guarantee that an injected instruction never gets through.\n\nConsequential actions therefore need a control that does not depend on the model's judgment.\n\nChecking the payee against an approved list in code and requiring human approval before execution means a manipulated tool call is stopped before money moves, whatever the page said. Summaries continue as before, because the gate applies only to the payment tool.\n\nIncorrect options:\n\n**Paste the fetched page text into the system prompt under a heading that marks it as untrusted, so that Claude reads it with the highest instruction priority and can notice and set aside injected text** - The system prompt is where trusted operator instructions belong. Placing attacker-controlled text there gives it the highest authority in the request, which is the opposite of what the team needs.\n\nA heading that says untrusted does not change how the content is positioned, so it is safer to keep third-party content in tool results.\n\n**Tell Claude in the system prompt to refuse any payment request that appears inside fetched web content, and rely on that instruction as the main control for the payment tool once the agent is in production** - A refusal instruction is a reasonable layer, but it relies on Claude recognizing every injection, including ones crafted to look like legitimate requests.\n\nThe requirement is that page content alone can never trigger a payment. That needs enforcement outside the model, which this option explicitly leaves out. An instruction can be argued with; a code-level gate cannot.\n\n**Give the finance tool permission to reverse payments, so that Claude can undo any transfer it later recognizes as having come from an injected instruction on a page** - Reversal is a recovery step after money has already moved, and it depends on Claude detecting the attack afterward. Some payments cannot be fully reversed.\n\nIt also gives the agent more financial authority, which widens the impact of a successful injection instead of preventing the payment in the first place.\n\nReferences:\n\n[Claude Platform documentation: Mitigate jailbreaks and prompt injections – Indirect prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#indirect-prompt-injection)\n\n[Claude Code documentation: Securely deploying AI agents – Least privilege](https://code.claude.com/docs/en/agent-sdk/secure-deployment#least-privilege)\n\n[Claude Code documentation: Handle approvals and user input – Handle tool approval requests](https://code.claude.com/docs/en/agent-sdk/user-input#handle-tool-approval-requests)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
@@ -3180,15 +3181,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Give the finance tool permission to reverse payments, so that Claude can undo any transfer it later recognizes as having come from an injected instruction on a page",
-        "vi": "Cho tool tài chính quyền đảo ngược thanh toán, để Claude hoàn tác mọi giao dịch mà sau đó nó nhận ra là đến từ một chỉ dẫn bị chèn trên trang",
-        "why": "Sai. Đảo ngược là bước khắc phục sau khi tiền đã đi và phụ thuộc vào việc Claude phát hiện được tấn công; nó còn trao cho agent thêm quyền tài chính."
+        "en": "Paste the fetched page text into the system prompt under a heading that marks it as untrusted, so that Claude reads it with the highest instruction priority and can notice and set aside injected text",
+        "vi": "Dán nội dung trang tải về vào system prompt dưới một tiêu đề đánh dấu là không tin cậy, để Claude đọc nó với mức ưu tiên chỉ dẫn cao nhất và nhận ra, gạt bỏ văn bản bị chèn",
+        "why": "Sai. System prompt là chỗ của chỉ dẫn tin cậy; đặt văn bản do kẻ tấn công kiểm soát ở đó trao cho nó quyền cao nhất, tiêu đề cảnh báo không đổi được điều này."
       },
       {
         "key": "B",
-        "en": "Gate the payment tool behind application code that checks the payee against an approved list and requires human approval before any payment runs",
-        "vi": "Chặn tool thanh toán sau code ứng dụng kiểm tra người nhận theo danh sách đã duyệt và yêu cầu con người phê duyệt trước khi bất kỳ khoản thanh toán nào chạy",
-        "why": "Đúng. Phòng thủ ở tầng prompt không bảo đảm chặn hết injection; chốt trong code và người duyệt không phụ thuộc phán đoán của model nên lời gọi bị thao túng bị chặn trước khi tiền đi."
+        "en": "Return fetched page content to Claude inside `tool_result` blocks that state the source URL, so that the page is handled as third-party data rather than as a set of instructions to follow",
+        "vi": "Trả nội dung trang tải về cho Claude trong các block tool_result có ghi URL nguồn, để trang được xử lý như dữ liệu bên thứ ba chứ không phải tập chỉ dẫn cần làm theo",
+        "why": "Đúng. Hướng dẫn của Anthropic về indirect prompt injection là chỉ đưa nội dung bên thứ ba qua tool_result và nêu rõ nguồn; Claude được huấn luyện để hoài nghi chỉ dẫn trong tool result."
       },
       {
         "key": "C",
@@ -3198,15 +3199,15 @@
       },
       {
         "key": "D",
-        "en": "Paste the fetched page text into the system prompt under a heading that marks it as untrusted, so that Claude reads it with the highest instruction priority and can notice and set aside injected text",
-        "vi": "Dán nội dung trang tải về vào system prompt dưới một tiêu đề đánh dấu là không tin cậy, để Claude đọc nó với mức ưu tiên chỉ dẫn cao nhất và nhận ra, gạt bỏ văn bản bị chèn",
-        "why": "Sai. System prompt là chỗ của chỉ dẫn tin cậy; đặt văn bản do kẻ tấn công kiểm soát ở đó trao cho nó quyền cao nhất, tiêu đề cảnh báo không đổi được điều này."
+        "en": "Give the finance tool permission to reverse payments, so that Claude can undo any transfer it later recognizes as having come from an injected instruction on a page",
+        "vi": "Cho tool tài chính quyền đảo ngược thanh toán, để Claude hoàn tác mọi giao dịch mà sau đó nó nhận ra là đến từ một chỉ dẫn bị chèn trên trang",
+        "why": "Sai. Đảo ngược là bước khắc phục sau khi tiền đã đi và phụ thuộc vào việc Claude phát hiện được tấn công; nó còn trao cho agent thêm quyền tài chính."
       },
       {
         "key": "E",
-        "en": "Return fetched page content to Claude inside tool_result blocks that state the source URL, so that the page is handled as third-party data rather than as a set of instructions to follow",
-        "vi": "Trả nội dung trang tải về cho Claude trong các block tool_result có ghi URL nguồn, để trang được xử lý như dữ liệu bên thứ ba chứ không phải tập chỉ dẫn cần làm theo",
-        "why": "Đúng. Hướng dẫn của Anthropic về indirect prompt injection là chỉ đưa nội dung bên thứ ba qua tool_result và nêu rõ nguồn; Claude được huấn luyện để hoài nghi chỉ dẫn trong tool result."
+        "en": "Gate the payment tool behind application code that checks each payee against an approved list and requires human approval before any payment request is executed",
+        "vi": "Chặn tool thanh toán sau code ứng dụng kiểm tra từng người nhận theo danh sách đã duyệt và yêu cầu con người phê duyệt trước khi bất kỳ yêu cầu thanh toán nào được thực thi",
+        "why": "Đúng. Phòng thủ ở tầng prompt không bảo đảm chặn hết injection; chốt trong code và người duyệt không phụ thuộc phán đoán của model nên lời gọi bị thao túng bị chặn trước khi tiền đi."
       }
     ],
     "answer": [
@@ -3215,12 +3216,12 @@
     ],
     "keywords": [
       {
-        "stem": "hide instructions telling Claude to ignore its system prompt",
-        "option": "inside tool_result blocks"
-      },
-      {
         "stem": "can never trigger a payment",
         "option": "requires human approval"
+      },
+      {
+        "stem": "hide instructions telling Claude to ignore its system prompt",
+        "option": "handled as third-party data"
       }
     ],
     "tip": "Đề có \"nội dung web có thể chứa chỉ dẫn độc hại, agent có tool nhạy cảm\" thì chọn \"đưa nội dung qua tool_result có nguồn\" và \"chốt trong code + người duyệt cho tool nhạy cảm\".",

@@ -1203,59 +1203,56 @@
     "source": "team",
     "original": {
       "n": 518,
-      "explanationEn": "In the Claude Agent SDK, **PostToolUse** hooks are the intended point for intercepting and transforming tool results. The tool has already run, and the hook runs between that execution and the moment the result enters the model's context. The hook callback receives the tool's name, the input parameters that were actually used, and the tool response. This is why a single hook can convert the results of many tools into one format. Returning `updatedToolOutput` replaces the result that the model sees. So inconsistent formats (Unix timestamps, varied date strings, numeric status codes) can be converted into one standard shape in code, deterministically. The model does not have to interpret each format.\n\nTwo limits matter when you think about this mechanism. First, PostToolUse only changes what the model *sees*. It cannot undo or prevent the tool's side effects, because those have already happened. Blocking or changing a call before it runs is the job of **PreToolUse**. Second, a `decision: \"block\"` response in PostToolUse does not hide anything. It adds the reason next to the result, and the model can still see the original output. Engineers who expect block to work like a filter are surprised to find the raw data still in context. The correct tool for rewriting the output is `updatedToolOutput`. One more practical detail: for built-in tools, the replacement must match the tool's output schema. If it does not, Claude Code ignores it and keeps the original.\n\nSee the [Agent SDK hooks guide](https://code.claude.com/docs/en/agent-sdk/hooks) for lifecycle events and hook inputs, and the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) for the exact output fields and the meaning of block.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, **PostToolUse** hooks are the intended point for intercepting and transforming tool results. The tool has already run, and the hook runs between that execution and the moment the result enters the model's context. The hook callback receives the tool's name, the input parameters that were actually used, and the tool response. This is why a single hook can convert the results of many tools into one format. There is no need to write a separate hook for each tool, because `tool_name` is already in the input. Returning `updatedToolOutput` replaces the result that the model sees. So inconsistent formats (Unix timestamps, varied date strings, numeric status codes) can be converted into one standard shape in code, deterministically. The model does not have to interpret each format.\n\nTwo limits matter when you think about this mechanism. First, PostToolUse only changes what the model *sees*. It cannot undo or prevent the tool's side effects, because those have already happened. Blocking or changing a call before it runs is the job of **PreToolUse**. Second, a `decision: \"block\"` response in PostToolUse does not hide anything. It adds the reason next to the result, and the model can still see the original output. Engineers who expect block to work like a filter are surprised to find the raw data still in context. The correct tool for rewriting the output is `updatedToolOutput`. One more practical detail: for built-in tools, the replacement must match the tool's output schema. If it does not, Claude Code ignores it and keeps the original.\n\nSee the [Agent SDK hooks guide](https://code.claude.com/docs/en/agent-sdk/hooks) for lifecycle events and hook inputs, and the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) for the exact output fields and the meaning of block.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "agent-sdk-hooks",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An agent consumes several MCP tools that return inconsistent result formats (Unix timestamps, varied date strings, numeric status codes). The team is building a single PostToolUse hook that converts every tool's results to one format. Which two design decisions should they make? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một agent dùng nhiều MCP tool trả kết quả không thống nhất định dạng (Unix timestamp, chuỗi ngày nhiều kiểu, mã trạng thái dạng số). Nhóm đang xây một hook PostToolUse duy nhất để chuyển kết quả của mọi tool về một định dạng. Họ nên đưa ra hai quyết định thiết kế nào? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An agent consumes several MCP tools that return inconsistent result formats (Unix timestamps, varied date strings, numeric status codes). The team is building a single PostToolUse hook that converts every tool's results to one format. Which design decision should they make?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một agent dùng nhiều MCP tool trả kết quả không thống nhất định dạng (Unix timestamp, chuỗi ngày nhiều kiểu, mã trạng thái dạng số). Nhóm đang xây một hook PostToolUse duy nhất để chuyển kết quả của mọi tool về một định dạng. Họ nên đưa ra quyết định thiết kế nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Return \"updatedToolOutput\" from the hook so the model sees the normalized result instead of the raw output.",
-        "vi": "Trả \"updatedToolOutput\" từ hook để model thấy kết quả đã chuẩn hoá thay vì output gốc.",
-        "why": "Đúng. updatedToolOutput thay kết quả mà model thấy, nên các định dạng khác nhau được chuyển về một dạng bằng code, tất định, model không phải tự hiểu."
-      },
-      {
-        "key": "B",
-        "en": "Use the PostToolUse hook to block calls that break the format rules so side effects such as file writes never occur.",
-        "vi": "Dùng hook PostToolUse chặn các lời gọi vi phạm quy tắc định dạng để tác dụng phụ như ghi file không bao giờ xảy ra.",
-        "why": "Sai. PostToolUse chạy sau khi tool đã chạy nên không ngăn được tác dụng phụ; chặn trước khi chạy là việc của PreToolUse."
-      },
-      {
-        "key": "C",
         "en": "Return a \"decision: block\" with a reason so the raw tool output is hidden and only the reason reaches the model.",
         "vi": "Trả \"decision: block\" kèm lý do để output gốc của tool bị ẩn và chỉ lý do tới được model.",
         "why": "Sai. decision block trong PostToolUse không ẩn gì cả; nó thêm lý do bên cạnh kết quả, output gốc vẫn tới model."
       },
       {
+        "key": "B",
+        "en": "Return \"updatedToolOutput\" from the hook so the model sees the normalized result instead of the raw output.",
+        "vi": "Trả \"updatedToolOutput\" từ hook để model thấy kết quả đã chuẩn hoá thay vì output gốc.",
+        "why": "Đúng. updatedToolOutput thay kết quả mà model thấy, nên các định dạng khác nhau được chuyển về một dạng bằng code, tất định, model không phải tự hiểu."
+      },
+      {
+        "key": "C",
+        "en": "Use the PostToolUse hook to block calls that break the format rules so side effects such as file writes never occur.",
+        "vi": "Dùng hook PostToolUse chặn các lời gọi vi phạm quy tắc định dạng để tác dụng phụ như ghi file không bao giờ xảy ra.",
+        "why": "Sai. PostToolUse chạy sau khi tool đã chạy nên không ngăn được tác dụng phụ; chặn trước khi chạy là việc của PreToolUse."
+      },
+      {
         "key": "D",
-        "en": "Have the hook read \"tool_name\" from its input to apply the right transformation for each tool's format.",
-        "vi": "Cho hook đọc \"tool_name\" từ input của nó để áp dụng đúng phép chuyển cho định dạng của từng tool.",
-        "why": "Đúng. Callback của hook nhận tên tool, input và response, nên một hook dùng tool_name để chọn phép chuyển phù hợp cho từng tool."
+        "en": "Write a separate hook for each tool, since PostToolUse input does not include the tool's name.",
+        "vi": "Viết một hook riêng cho từng tool, vì input của PostToolUse không có tên của tool.",
+        "why": "Sai. Input của PostToolUse đã có sẵn tool_name, nên một hook duy nhất xử lý được kết quả của nhiều tool, không cần viết riêng từng cái."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "B"
     ],
     "keywords": [
       {
         "stem": "converts every tool's results to one format",
         "option": "Return \"updatedToolOutput\" from the hook"
-      },
-      {
-        "stem": "inconsistent result formats",
-        "option": "read \"tool_name\" from its input"
       }
     ],
-    "tip": "Đề có một hook PostToolUse chuẩn hoá kết quả nhiều tool thì chọn trả updatedToolOutput và rẽ nhánh theo tool_name.",
-    "asks": "Hai quyết định thiết kế cho hook PostToolUse chuẩn hoá kết quả.",
+    "tip": "Đề có một hook PostToolUse chuẩn hoá kết quả nhiều tool thì chọn trả updatedToolOutput để thay kết quả model thấy.",
+    "asks": "Quyết định thiết kế cho hook PostToolUse chuẩn hoá kết quả của nhiều tool.",
     "lessonRef": "",
     "trapTags": [
       "hook-misfit",
@@ -2129,35 +2126,37 @@
     "source": "team",
     "original": {
       "n": 531,
-      "explanationEn": "For a batch of review findings, the deciding question is whether the problems **interact**. Two findings interact when the right fix for one depends on how the other is fixed. Consider a retry helper with a flawed backoff calculation, a swallowed exception and a missing maximum-attempts guard. These are three interacting findings, because changing the control flow for one changes what the others need. Claude reasons best about this kind of group when it sees every constraint in a single message. It can then design one consistent change, instead of patching the issues one by one and finding the conflict afterwards. The [subagents documentation](https://code.claude.com/docs/en/subagents) makes the same point about context: when several phases share significant context or need repeated refinement, keep them together in one conversation.\n\nIndependent findings need the opposite approach. A typo in a log line, an unused import and a missing null check in an unrelated module do not limit each other. There is no benefit to reasoning about them together, and there is a real cost to mixing them: with one large diff, it is hard to tell which change caused a test failure. Giving them to Claude one at a time, and running the check after each one, follows the [common workflows guidance](https://code.claude.com/docs/en/common-workflows) to refactor in small, testable steps. It also follows the [best practices](https://code.claude.com/docs/en/best-practices) advice to give Claude a pass/fail check that it can run and repeat until the check passes.\n\nEach of the two incorrect approaches uses a valid technique in the wrong place. Batching all six findings treats the whole review as one interacting problem, which it is not. The unrelated fixes gain nothing from being reasoned about together with the retry helper. They also lose the benefit of small steps, where each failure is easy to trace. Spreading the six findings across isolated subagents treats the whole review as independent, which it also is not. Each non-fork subagent starts with a fresh context of its own and cannot see the edits of the other subagents. So three subagents changing the same helper will produce conflicting changes. Parallel subagents are the recommended pattern for *independent* investigations whose paths do not depend on each other. Chaining or shared context is the pattern when later work depends on earlier output.\n\nGroup findings by dependency, not by count. For any two findings, ask whether fixing one changes the correct fix for the other. If yes, send them together in one message. If no, handle them one after another with a check in between. When the goal is speed instead of easy tracing of failures, they can also run in parallel.",
-      "notes": []
+      "explanationEn": "For a batch of review findings, the deciding question is whether the problems **interact**. Two findings interact when the right fix for one depends on how the other is fixed. Consider a retry helper with a flawed backoff calculation, a swallowed exception and a missing maximum-attempts guard. These are three interacting findings, because changing the control flow for one changes what the others need. Claude reasons best about this kind of group when it sees every constraint in a single message. It can then design one consistent change, instead of patching the issues one by one and finding the conflict afterwards. The [subagents documentation](https://code.claude.com/docs/en/subagents) makes the same point about context: when several phases share significant context or need repeated refinement, keep them together in one conversation.\n\nThe three unrelated fixes are a different case. A typo in a log line, an unused import and a missing null check in an unrelated module do not limit each other. There is no benefit to reasoning about them together with the retry helper, and there is a real cost to mixing them: with one large diff, it is hard to tell which change caused a test failure. Independent fixes are handled as separate work, one at a time with a check after each one. This follows the [common workflows guidance](https://code.claude.com/docs/en/common-workflows) to refactor in small, testable steps. It also follows the [best practices](https://code.claude.com/docs/en/best-practices) advice to give Claude a pass/fail check that it can run and repeat until the check passes.\n\nEach of the three incorrect approaches uses a valid technique in the wrong place. Batching all six findings treats the whole review as one interacting problem, which it is not. The unrelated fixes gain nothing from being reasoned about together with the retry helper. They also lose the benefit of small steps, where each failure is easy to trace. Spreading the three retry-helper findings across isolated subagents treats them as independent, which they are not. Each non-fork subagent starts with a fresh context of its own and cannot see the edits of the other subagents. So three subagents changing the same helper will produce conflicting changes. Parallel subagents are the recommended pattern for *independent* investigations whose paths do not depend on each other. Chaining or shared context is the pattern when later work depends on earlier output. Sending the three retry-helper findings one per message treats the interacting group as independent. Each fix is made without the constraints of the other two, so a later fix can undo or contradict an earlier one.\n\nGroup findings by dependency, not by count. For any two findings, ask whether fixing one changes the correct fix for the other. If yes, send them together in one message. If no, handle them one after another with a check in between. When the goal is speed instead of easy tracing of failures, they can also run in parallel.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "iterative-refinement",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: A pull request review from the pipeline returns six findings: three interacting issues inside a shared retry helper and three unrelated single-line fixes elsewhere. How should the developer give these findings to Claude Code? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Một lượt review pull request từ pipeline trả về sáu phát hiện: ba vấn đề ảnh hưởng lẫn nhau bên trong một hàm retry dùng chung và ba chỗ sửa một dòng không liên quan ở nơi khác. Lập trình viên nên đưa các phát hiện này cho Claude Code thế nào? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: A pull request review from the pipeline returns six findings: three interacting issues inside a shared retry helper and three unrelated single-line fixes elsewhere. How should the developer give the three retry-helper findings to Claude Code?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Một lượt review pull request từ pipeline trả về sáu phát hiện: ba vấn đề ảnh hưởng lẫn nhau bên trong một hàm retry dùng chung và ba chỗ sửa một dòng không liên quan ở nơi khác. Lập trình viên nên đưa ba phát hiện về hàm retry cho Claude Code thế nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Delegate each of the six findings to its own isolated subagent so the fixes proceed in parallel.",
-        "vi": "Giao mỗi phát hiện trong sáu cái cho một subagent riêng biệt để các bản sửa chạy song song.",
+        "en": "Delegate each of the three retry-helper findings to its own isolated subagent so the fixes proceed in parallel.",
+        "vi": "Giao mỗi phát hiện trong ba phát hiện về hàm retry cho một subagent riêng biệt để các bản sửa chạy song song.",
         "why": "Sai. Tách ba vấn đề liên quan cho các subagent riêng làm mỗi cái không thấy ràng buộc của cái kia, dễ ra các bản sửa xung đột."
       },
       {
         "key": "B",
-        "en": "Address the three unrelated single-line fixes one at a time, verifying each before moving on.",
-        "vi": "Xử lý từng chỗ sửa một dòng không liên quan, kiểm tra xong cái này rồi mới sang cái kế tiếp.",
-        "why": "Đúng. Các lỗi độc lập không ràng buộc nhau, nên sửa lần lượt và kiểm tra từng cái giúp khoanh vùng nếu một bản sửa gây lỗi."
-      },
-      {
-        "key": "C",
         "en": "Send the three interacting retry-helper findings together in one message so Claude fixes them jointly.",
         "vi": "Gửi chung ba phát hiện ảnh hưởng lẫn nhau của hàm retry trong một tin nhắn để Claude sửa cùng lúc.",
         "why": "Đúng. Các vấn đề ảnh hưởng lẫn nhau cần được thấy cùng lúc để Claude thiết kế một thay đổi nhất quán thay vì vá từng chỗ rồi xung đột."
+      },
+      {
+        "key": "C",
+        "en": "Send the three retry-helper findings in separate messages, one per message, and verify each fix in turn.",
+        "vi": "Gửi ba phát hiện về hàm retry trong các tin nhắn riêng, mỗi tin một phát hiện, và kiểm tra lần lượt từng bản sửa.",
+        "why": "Sai. Cách này coi nhóm lỗi ảnh hưởng lẫn nhau như lỗi độc lập; mỗi bản sửa được làm mà không thấy ràng buộc của các lỗi còn lại nên dễ xung đột."
       },
       {
         "key": "D",
@@ -2167,21 +2166,16 @@
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
       {
         "stem": "three interacting issues inside a shared retry helper",
         "option": "Send the three interacting retry-helper findings together in one message"
-      },
-      {
-        "stem": "three unrelated single-line fixes elsewhere",
-        "option": "Address the three unrelated single-line fixes one at a time"
       }
     ],
-    "tip": "Đề có nhiều phát hiện review thì chọn gửi chung các lỗi ảnh hưởng lẫn nhau, sửa lần lượt các lỗi độc lập.",
-    "asks": "Cách đưa các phát hiện review liên quan và độc lập cho Claude Code.",
+    "tip": "Đề có các phát hiện review ảnh hưởng lẫn nhau trong cùng một hàm thì chọn gửi chung chúng trong một tin nhắn.",
+    "asks": "Cách đưa nhóm phát hiện review ảnh hưởng lẫn nhau cho Claude Code.",
     "lessonRef": "",
     "trapTags": [
       "change-everything",
@@ -3062,29 +3056,31 @@
     "source": "team",
     "original": {
       "n": 544,
-      "explanationEn": "Claude Code separates MCP server configuration into scopes. The **project scope** is a `.mcp.json` file at the repository root. It is meant to be committed so that everyone on the team connects to the same servers. This design creates an obvious conflict, because a shared file is the one place where you must not write API keys. The solution is **environment variable expansion**. Inside `.mcp.json`, the syntax `${VAR}` is replaced at runtime with the value of `VAR` from the developer's environment, and `${VAR:-default}` supplies a fallback value when the variable is not set. Expansion works in the `command`, `args`, `env`, `url`, and `headers` fields. This covers both local stdio servers (credentials passed through `env`) and remote HTTP servers (credentials passed as an `Authorization` header).\n\nThe repository holds the *structure* of the integration: which server, how to launch or reach it, and which variable names it needs. Each machine holds the *secrets*. For the research system, the web search server's key goes in the stdio entry's `env` block as `${SEARCH_API_KEY}`. The hosted document service's token goes in its `headers` block as `Bearer ${DOCS_API_TOKEN}`. Claude Code's inspection commands, such as `claude mcp list` and `claude mcp get`, show the variable reference instead of the resolved value, so the secret does not leak through tooling either. One limit to know: certain reserved credential names, such as `ANTHROPIC_API_KEY`, are deliberately not expanded in remote `url` or `headers` fields. So use custom variable names for third-party services.\n\nThe incorrect approaches fail in opposite directions. Adding `.mcp.json` to the git ignore list protects the secret but gives up the sharing benefit. Every teammate must then recreate the configuration by hand, which is the problem the project scope was created to avoid. Putting the real key in a `:-default` fallback does the reverse. It keeps sharing but commits the secret in plain text. The convenience of working without shell setup is the convenience you do not want for credentials. Defaults are useful for values that are not sensitive, like a base URL or a local path that differs between machines.\n\nSee [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) for scopes and expansion rules, and [MCP in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/mcp) for how the research system's `query()` call loads `.mcp.json` and passes credentials through `env` and `headers`.",
-      "notes": []
+      "explanationEn": "Claude Code separates MCP server configuration into scopes. The **project scope** is a `.mcp.json` file at the repository root. It is meant to be committed so that everyone on the team connects to the same servers. This design creates an obvious conflict, because a shared file is the one place where you must not write API keys. The solution is **environment variable expansion**. Inside `.mcp.json`, the syntax `${VAR}` is replaced at runtime with the value of `VAR` from the developer's environment, and `${VAR:-default}` supplies a fallback value when the variable is not set. Expansion works in the `command`, `args`, `env`, `url`, and `headers` fields. This covers both local stdio servers (credentials passed through `env`) and remote HTTP servers (credentials passed as an `Authorization` header).\n\nThe repository holds the *structure* of the integration: which server, how to launch or reach it, and which variable names it needs. Each machine holds the *secrets*. For the research system, the web search server's key goes in the stdio entry's `env` block as `${SEARCH_API_KEY}`. The hosted document service's token goes in its `headers` block as `Bearer ${DOCS_API_TOKEN}`. Claude Code's inspection commands, such as `claude mcp list` and `claude mcp get`, show the variable reference instead of the resolved value, so the secret does not leak through tooling either. One limit to know: certain reserved credential names, such as `ANTHROPIC_API_KEY`, are deliberately not expanded in remote `url` or `headers` fields. So use custom variable names for third-party services.\n\nThe incorrect approaches fail in opposite directions. Adding `.mcp.json` to the git ignore list protects the secret but gives up the sharing benefit. Every teammate must then recreate the configuration by hand, which is the problem the project scope was created to avoid. Putting the real key in a `:-default` fallback does the reverse. It keeps sharing but commits the secret in plain text. The convenience of working without shell setup is the convenience you do not want for credentials. Defaults are useful for values that are not sensitive, like a base URL or a local path that differs between machines. Adding the server in user scope keeps the key out of the repository too, but a user-scope server is personal to one developer. It is not part of the shared `.mcp.json`, so the team configuration does not supply it.\n\nSee [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) for scopes and expansion rules, and [MCP in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/mcp) for how the research system's `query()` call loads `.mcp.json` and passes credentials through `env` and `headers`.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team's shared MCP configuration must supply the search API key and the hosted document service's bearer token to every teammate, without committing either secret to the repository. Which TWO practices achieve this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Cấu hình MCP dùng chung của nhóm phải cung cấp API key của dịch vụ tìm kiếm và bearer token của dịch vụ tài liệu chạy từ xa cho mọi thành viên, mà không commit bí mật nào vào repository. HAI cách làm nào đạt được điều này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team's shared MCP configuration must give every teammate's search server its API key, without committing the key to the repository. Which practice should the team use?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Cấu hình MCP dùng chung của nhóm phải cung cấp API key cho search server của mọi thành viên, mà không commit key vào repository. Nhóm nên dùng cách làm nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Reference the search key as \"${SEARCH_API_KEY}\" in the stdio server's \"env\" field so it expands from each developer's shell.",
-        "vi": "Tham chiếu key tìm kiếm là \"${SEARCH_API_KEY}\" trong trường \"env\" của server stdio để nó lấy giá trị từ shell của mỗi lập trình viên.",
-        "why": "Đúng. Mở rộng biến môi trường trong .mcp.json thay ${VAR} bằng giá trị từ môi trường của từng máy; repository chỉ giữ tên biến, không giữ key."
+        "en": "Have each developer add the search server in user scope with \"claude mcp add --scope user\".",
+        "vi": "Cho mỗi lập trình viên tự thêm search server ở user scope bằng lệnh \"claude mcp add --scope user\".",
+        "why": "Sai. Cách này giữ key ngoài repository, nhưng server ở user scope là của riêng từng người, không thuộc .mcp.json dùng chung nên cấu hình nhóm không cung cấp nó."
       },
       {
         "key": "B",
-        "en": "Put the real key as the fallback in \"${SEARCH_API_KEY:-sk-live-9f3a}\" so the configuration works before anyone sets a shell variable.",
-        "vi": "Đặt key thật làm giá trị dự phòng trong \"${SEARCH_API_KEY:-sk-live-9f3a}\" để cấu hình chạy được trước khi ai đặt biến shell.",
-        "why": "Sai. Giá trị dự phòng nằm ngay trong file được commit, nên key thật vẫn bị đưa vào repository."
+        "en": "Reference the search key as \"${SEARCH_API_KEY}\" in the stdio server's \"env\" field so it expands from each developer's shell.",
+        "vi": "Tham chiếu key tìm kiếm là \"${SEARCH_API_KEY}\" trong trường \"env\" của server stdio để nó lấy giá trị từ shell của mỗi lập trình viên.",
+        "why": "Đúng. Mở rộng biến môi trường trong .mcp.json thay ${VAR} bằng giá trị từ môi trường của từng máy; repository chỉ giữ tên biến, không giữ key."
       },
       {
         "key": "C",
@@ -3094,27 +3090,22 @@
       },
       {
         "key": "D",
-        "en": "Set the document service entry's \"headers\" field to \"Authorization: Bearer ${DOCS_API_TOKEN}\" so the token expands at runtime.",
-        "vi": "Đặt trường \"headers\" của mục dịch vụ tài liệu là \"Authorization: Bearer ${DOCS_API_TOKEN}\" để token được thay lúc chạy.",
-        "why": "Đúng. Mở rộng biến chạy được trong trường headers, nên server HTTP từ xa nhận token qua header Authorization mà không commit bí mật."
+        "en": "Put the real key as the fallback in \"${SEARCH_API_KEY:-sk-live-9f3a}\" so the configuration works before anyone sets a shell variable.",
+        "vi": "Đặt key thật làm giá trị dự phòng trong \"${SEARCH_API_KEY:-sk-live-9f3a}\" để cấu hình chạy được ngay cả trước khi có ai đặt biến shell.",
+        "why": "Sai. Giá trị dự phòng nằm ngay trong file được commit, nên key thật vẫn bị đưa vào repository."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "without committing either secret to the repository",
+        "stem": "give every teammate's search server its API key",
         "option": "Reference the search key as \"${SEARCH_API_KEY}\""
-      },
-      {
-        "stem": "the hosted document service's bearer token",
-        "option": "Authorization: Bearer ${DOCS_API_TOKEN}"
       }
     ],
-    "tip": "Đề cần chia sẻ cấu hình MCP có bí mật thì chọn ${VAR} trong env hay headers của .mcp.json, không ghi giá trị thật.",
-    "asks": "Cách đưa credential vào cấu hình MCP dùng chung mà không commit bí mật.",
+    "tip": "Đề cần chia sẻ cấu hình MCP có API key thì chọn ${VAR} trong env của .mcp.json, không ghi giá trị thật.",
+    "asks": "Cách đưa API key vào cấu hình MCP dùng chung mà không commit bí mật.",
     "lessonRef": "",
     "trapTags": [
       "wrong-scope",
@@ -3415,35 +3406,37 @@
     "source": "team",
     "original": {
       "n": 549,
-      "explanationEn": "In a coordinator and subagent system, the **coordinator decides how the work is divided** at the moment it delegates. A non-fork subagent starts in a fresh, isolated context window and gets its assignment from the delegation prompt. So if the coordinator never states a boundary, the subagent is unlikely to respect it. When two subagents are both told, in effect, \"research this topic\", they will both tend to focus on the same well-known subtopics. This happens even when one works from web results and the other from supplied documents, and the system pays for that work twice.\n\nThe documented pattern for parallel research is to start subagents for *independent* investigations, such as separate areas, modules, or groups of sources, and then let the coordinator combine the findings. The coordinator has to create this independence. There are two ways to do it, and they work well together. One is to **divide the topic into distinct subtopics** and give each subagent its own part. The other is to **write explicit exclusions into each delegation prompt**, so a subagent knows which subtopics belong to the other subagent and must be left alone. In both cases, the boundary is set before any tokens are spent, and it is written explicitly into each subagent's prompt. That is why both approaches remove the duplication instead of only hiding it.\n\nRemoving duplicate findings after both subagents finish is a tempting shortcut, because it does produce a cleaner report. But by then the token cost of the repeated investigation has already been paid. The coordinator is cleaning up output instead of fixing the assignment. A shared focus log is a different kind of mistake. It moves the coordination problem into the subagents themselves, and into custom machinery outside the delegation step, when the coordinator already controls the division of work directly. Coordination that goes around the coordinator also weakens the single point of observability and error handling that the hub-and-spoke design is meant to provide.\n\nDuplication in a multi-agent system is almost always a **decomposition problem**, not a synthesis problem. Fix it at the step where the work is divided. See [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the parallel research pattern and context isolation behavior, and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how programmatic subagent definitions and delegation work in Agent SDK applications.",
-      "notes": []
+      "explanationEn": "In a coordinator and subagent system, the **coordinator decides how the work is divided** at the moment it delegates. A non-fork subagent starts in a fresh, isolated context window and gets its assignment from the delegation prompt. So if the coordinator never states a boundary, the subagent is unlikely to respect it. When two subagents are both told, in effect, \"research this topic\", they will both tend to focus on the same well-known subtopics. This happens even when one works from web results and the other from supplied documents, and the system pays for that work twice.\n\nThe documented pattern for parallel research is to start subagents for *independent* investigations, such as separate areas, modules, or groups of sources, and then let the coordinator combine the findings. The coordinator has to create this independence. The direct way to do it is to **divide the topic into distinct subtopics** and give each subagent its own part. Explicit exclusions in each delegation prompt can support the same boundary, so a subagent knows which subtopics belong to the other subagent. The boundary is set before any tokens are spent, and it is written explicitly into each subagent's prompt. That is why this approach removes the duplication instead of only hiding it.\n\nRemoving duplicate findings after both subagents finish is a tempting shortcut, because it does produce a cleaner report. But by then the token cost of the repeated investigation has already been paid. The coordinator is cleaning up output instead of fixing the assignment. Running the subagents one after the other does not help either. The second subagent starts in a fresh context, so it does not see what the first one covered unless the coordinator writes that into its prompt. A shared focus log is a different kind of mistake. It moves the coordination problem into the subagents themselves, and into custom machinery outside the delegation step, when the coordinator already controls the division of work directly. Coordination that goes around the coordinator also weakens the single point of observability and error handling that the hub-and-spoke design is meant to provide.\n\nDuplication in a multi-agent system is almost always a **decomposition problem**, not a synthesis problem. Fix it at the step where the work is divided. See [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the parallel research pattern and context isolation behavior, and [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how programmatic subagent definitions and delegation work in Agent SDK applications.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "multi-agent-orchestration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Logs show the web search and document analysis subagents repeatedly investigate the same subtopics, nearly doubling token usage without broadening the research. Which two changes most effectively reduce this duplication? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Log cho thấy subagent tìm web và subagent phân tích tài liệu cứ điều tra cùng các chủ đề con, gần gấp đôi token mà không mở rộng phạm vi nghiên cứu. Hai thay đổi nào giảm trùng lặp này hiệu quả nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Logs show the web search and document analysis subagents repeatedly investigate the same subtopics, nearly doubling token usage without broadening the research. Which change most effectively reduces this duplication?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Log cho thấy subagent tìm web và subagent phân tích tài liệu cứ điều tra cùng các chủ đề con, gần gấp đôi token mà không mở rộng phạm vi nghiên cứu. Thay đổi nào giảm trùng lặp này hiệu quả nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a shared log where each subagent records its current focus so the other can avoid it.",
-        "vi": "Thêm một log dùng chung để mỗi subagent ghi trọng tâm hiện tại, nhờ đó subagent kia tránh được.",
-        "why": "Sai. Log dùng chung tạo kênh phối hợp ngang ngoài coordinator, dễ xung đột và trễ; việc chia phạm vi nên do coordinator quyết khi giao việc."
+        "en": "Run the two subagents one after the other so the second can see what the first covered.",
+        "vi": "Chạy hai subagent lần lượt để subagent thứ hai thấy được những gì subagent thứ nhất đã làm.",
+        "why": "Sai. Subagent thứ hai bắt đầu với context mới, nên không thấy phần việc của subagent đầu trừ khi coordinator ghi điều đó vào prompt của nó."
       },
       {
         "key": "B",
-        "en": "Have the coordinator state in each delegation prompt which subtopics that subagent must not cover.",
-        "vi": "Cho coordinator nêu trong mỗi prompt giao việc những chủ đề con mà subagent đó không được làm.",
-        "why": "Đúng. Subagent chỉ biết những gì prompt giao việc nói; nêu rõ phần không được làm vạch ranh giới để hai subagent không cùng đổ vào chủ đề quen thuộc."
-      },
-      {
-        "key": "C",
         "en": "Have the coordinator split the topic into distinct subtopics and assign each subagent its own set.",
         "vi": "Cho coordinator chia chủ đề thành các chủ đề con riêng biệt và giao cho mỗi subagent một nhóm riêng.",
         "why": "Đúng. Coordinator chia việc thành các phần độc lập và giao riêng cho từng subagent là cách chuẩn để nghiên cứu song song không trùng nhau."
+      },
+      {
+        "key": "C",
+        "en": "Add a shared log where each subagent records its current focus so the other can avoid it.",
+        "vi": "Thêm một log dùng chung, trong đó mỗi subagent ghi lại trọng tâm hiện tại của mình để subagent kia tránh trùng.",
+        "why": "Sai. Log dùng chung tạo kênh phối hợp ngang ngoài coordinator, dễ xung đột và trễ; việc chia phạm vi nên do coordinator quyết khi giao việc."
       },
       {
         "key": "D",
@@ -3453,21 +3446,16 @@
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "repeatedly investigate the same subtopics",
-        "option": "state in each delegation prompt which subtopics that subagent must not cover"
-      },
       {
         "stem": "nearly doubling token usage",
         "option": "split the topic into distinct subtopics"
       }
     ],
-    "tip": "Đề có các subagent làm trùng chủ đề con thì chọn coordinator chia phạm vi riêng và nêu rõ phần không làm trong prompt giao việc.",
-    "asks": "Hai cách coordinator giảm việc trùng lặp giữa các subagent.",
+    "tip": "Đề có các subagent làm trùng chủ đề con thì chọn coordinator chia chủ đề thành phần riêng biệt cho từng subagent.",
+    "asks": "Cách coordinator giảm việc trùng lặp giữa các subagent.",
     "lessonRef": "",
     "trapTags": [
       "after-the-fact",

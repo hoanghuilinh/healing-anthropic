@@ -940,16 +940,18 @@
     "source": "team",
     "original": {
       "n": 664,
-      "explanationEn": "The failure pattern in this question is detailed extraction in some sections and shallow or contradictory extraction in others. This is the typical sign that accuracy and recall drop as the working context grows. This effect is sometimes called **context rot**. Claude's context window holds the document, the instructions, and everything else in the conversation. As that window fills, performance can drop even though the content still fits. This point is important: the context window is a capacity limit, but analysis quality is a separate, softer limit, and quality drops long before the capacity is used up. That is also why a larger context window would not help on its own. A bigger window lets you send more text, but quality still drops as the amount of content the model must handle grows.\n\nSo the effective fix is in how the work is divided. It applies the documented principle of choosing context carefully and splitting large analyses into focused stages. Focused per-section passes give every section the same limited amount of analysis work, so extraction depth stays consistent. A separate **reconciliation pass** then compares findings across sections. It catches the cross-section inconsistencies (an identical clause captured in one place but missed in another) that no local pass can see. This is the same way large multi-file work is handled in practice with Claude: local analysis in limited passes, and consistency across the whole document is checked in its own separate stage.\n\nThe other approaches fail for different reasons. Majority voting over repeated full-document runs combines runs that all have the same flaw. The agreement requirement also throws away valid findings that appear in only one run. Marking every schema field as required affects output structure, not analysis quality. Schema constraints guarantee that the JSON is well formed and has the complete shape. But when the model must fill a required field for a section that it analyzed shallowly, or that does not contain the data, it tends to make up a value. That is why fields should be optional or nullable when the source may not contain the information.\n\nSee [Claude Code best practices](https://code.claude.com/docs/en/best-practices) on context management and splitting large analyses into focused passes, and [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) for what schema enforcement does and does not guarantee.",
-      "notes": []
+      "explanationEn": "The failure pattern in this question is detailed extraction in some sections and shallow or contradictory extraction in others. This is the typical sign that accuracy and recall drop as the working context grows. This effect is sometimes called **context rot**. Claude's context window holds the document, the instructions, and everything else in the conversation. As that window fills, performance can drop even though the content still fits. This point is important: the context window is a capacity limit, but analysis quality is a separate, softer limit, and quality drops long before the capacity is used up. That is also why a larger context window would not help on its own. A bigger window lets you send more text, but quality still drops as the amount of content the model must handle grows.\n\nSo the effective fix is in how the work is divided. It applies the documented principle of choosing context carefully and splitting large analyses into focused stages. Focused per-section passes give every section the same limited amount of analysis work, so extraction depth stays consistent. Each pass looks at one section with its full attention, so a clause type is far less likely to be captured in one section and missed in an identical section elsewhere. This is the same way large multi-file work is handled in practice with Claude: each part is analyzed in its own limited pass instead of all at once.\n\nThe other approaches fail for different reasons. Moving to a model with a larger context window does not help, for the reason above: the contracts already fit, and the problem is analysis quality as the content grows, not capacity. Majority voting over repeated full-document runs combines runs that all have the same flaw. The agreement requirement also throws away valid findings that appear in only one run. Marking every schema field as required affects output structure, not analysis quality. Schema constraints guarantee that the JSON is well formed and has the complete shape. But when the model must fill a required field for a section that it analyzed shallowly, or that does not contain the data, it tends to make up a value. That is why fields should be optional or nullable when the source may not contain the information.\n\nSee [Claude Code best practices](https://code.claude.com/docs/en/best-practices) on context management and splitting large analyses into focused passes, and [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) for what schema enforcement does and does not guarantee.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "multi-pass-review",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: A team's single extraction pass over long multi-section contracts produces detailed output for some sections but shallow output for others, and captures a clause type in one section while missing it in an identical section elsewhere. Which TWO changes would most effectively restore consistent extraction? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một lượt trích xuất duy nhất của nhóm trên các hợp đồng dài nhiều mục cho đầu ra chi tiết ở một số mục nhưng sơ sài ở mục khác, và bắt được một loại điều khoản ở một mục nhưng bỏ sót nó ở một mục giống hệt ở chỗ khác. HAI thay đổi nào khôi phục việc trích xuất nhất quán hiệu quả nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: A team's single extraction pass over long multi-section contracts produces detailed output for some sections but shallow output for others, and captures a clause type in one section while missing it in an identical section elsewhere. Which change would most effectively restore consistent extraction?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một lượt trích xuất duy nhất của nhóm trên các hợp đồng dài nhiều mục cho đầu ra chi tiết ở một số mục nhưng sơ sài ở mục khác, và bắt được một loại điều khoản ở một mục nhưng bỏ sót nó ở một mục giống hệt ở chỗ khác. Thay đổi nào khôi phục việc trích xuất nhất quán hiệu quả nhất?"
     },
     "options": [
       {
@@ -960,39 +962,34 @@
       },
       {
         "key": "B",
-        "en": "Mark every schema field as \"required\" to force the model to extract each section with equal depth.",
-        "vi": "Đánh dấu mọi trường trong schema là \"required\" để ép model trích xuất mọi mục với độ sâu như nhau.",
-        "why": "Sai. required chỉ bảo đảm trường có mặt, không bảo đảm độ sâu hay độ chính xác; model vẫn điền giá trị sơ sài cho đủ trường."
+        "en": "Move the extraction to a model with a larger context window so each contract fits easily in one pass.",
+        "vi": "Chuyển việc trích xuất sang model có context window lớn hơn để mỗi hợp đồng vừa gọn trong một lượt.",
+        "why": "Sai. Các hợp đồng vốn đã vừa context; vấn đề là chất lượng phân tích giảm khi nội dung nhiều lên, không phải thiếu dung lượng."
       },
       {
         "key": "C",
-        "en": "Run a separate reconciliation pass that compares extracted clauses across sections to catch gaps and inconsistencies.",
-        "vi": "Chạy một lượt đối chiếu riêng, so sánh các điều khoản đã trích xuất giữa các mục để bắt chỗ thiếu và không nhất quán.",
-        "why": "Đúng. Lượt đối chiếu xuyên mục nhìn thấy điều khoản bắt được ở mục này mà thiếu ở mục giống hệt kia, nên phát hiện chỗ thiếu và mâu thuẫn."
-      },
-      {
-        "key": "D",
         "en": "Rerun the full extraction pass three times and keep only values found in at least two runs.",
         "vi": "Chạy lại toàn bộ lượt trích xuất ba lần và chỉ giữ giá trị xuất hiện ở ít nhất hai lần chạy.",
         "why": "Sai. Chạy lại cùng một lượt dài lặp lại cùng điểm yếu do context lớn; bỏ phiếu không bù được độ sâu bị thiếu và tốn gấp ba."
+      },
+      {
+        "key": "D",
+        "en": "Mark every schema field as \"required\" to force the model to extract each section with equal depth.",
+        "vi": "Đánh dấu mọi trường trong schema là \"required\" để ép model trích xuất mọi mục với độ sâu như nhau.",
+        "why": "Sai. required chỉ bảo đảm trường có mặt, không bảo đảm độ sâu hay độ chính xác; model vẫn điền giá trị sơ sài cho đủ trường."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "A"
     ],
     "keywords": [
       {
         "stem": "detailed output for some sections but shallow output for others",
         "option": "Split the extraction into focused per-section passes"
-      },
-      {
-        "stem": "missing it in an identical section elsewhere",
-        "option": "Run a separate reconciliation pass"
       }
     ],
-    "tip": "Đề có trích xuất văn bản dài lúc sâu lúc sơ sài thì chọn chia lượt theo từng mục và thêm lượt đối chiếu xuyên mục.",
-    "asks": "Hai cách khôi phục trích xuất nhất quán trên tài liệu dài.",
+    "tip": "Đề có trích xuất văn bản dài lúc sâu lúc sơ sài thì chọn chia thành các lượt tập trung theo từng mục.",
+    "asks": "Cách khôi phục trích xuất nhất quán trên tài liệu dài.",
     "lessonRef": "",
     "trapTags": [
       "non-effective-field",
@@ -1598,16 +1595,18 @@
     "source": "team",
     "original": {
       "n": 673,
-      "explanationEn": "This question tests the difference between an **access failure** and a **valid empty result**. In an access failure, the tool could not do its job (for example, a backend timeout). In a valid empty result, the tool did its job and the real answer is \"nothing matched\". At first, the two outcomes look alike, because in both cases there is no data. But they need opposite responses from the agent. A timeout needs a retry or an escalation. An empty match list is a real finding that the agent should act on, for example by asking the customer to confirm the order number.\n\nThe tool result contract states explicitly how to signal this difference. A failed execution should be reported with the error flag set, `is_error: true`, together with a descriptive message, so Claude can reason about how to recover. The Agent SDK documentation specifically recommends catching network failures and non-200 responses in custom tool handlers and returning them as error results. A raw exception should not be the only signal. On the other side, the Messages API documents an *empty tool result* (a result with no content and no error flag) as a valid success. So empty content alone must never be read as a failure.\n\nThe two incorrect behaviors are documented anti-patterns. Marking a timeout as a successful empty result is **silent suppression**. During every backend incident, the agent, and in the end the customer, receives a confident but false \"no orders found\" answer. Merging both outcomes into a generic status removes the context that recovery logic depends on. The agent can no longer decide whether to retry, escalate or accept the result, because the signal that tells those cases apart was removed at the source.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for the tool result and error flag contract, and [Agent SDK custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) for error reporting from MCP tool handlers.",
-      "notes": []
+      "explanationEn": "This question tests the difference between an **access failure** and a **valid empty result**. In an access failure, the tool could not do its job (for example, a backend timeout). In a valid empty result, the tool did its job and the real answer is \"nothing matched\". At first, the two outcomes look alike, because in both cases there is no data. But they need opposite responses from the agent. A timeout needs a retry or an escalation. An empty match list is a real finding that the agent should act on, for example by asking the customer to confirm the order number.\n\nThe tool result contract states explicitly how to signal this difference. A failed execution should be reported with the error flag set, `is_error: true`, together with a descriptive message, so Claude can reason about how to recover. The Agent SDK documentation specifically recommends catching network failures and non-200 responses in custom tool handlers and returning them as error results. A raw exception should not be the only signal. On the other side, the Messages API documents an *empty tool result* (a result with no content and no error flag) as a valid success. So empty content alone must never be read as a failure, and a search that completed with no matches should not carry the error flag.\n\nEach incorrect behavior removes the difference between the two outcomes. Marking a timeout as a successful empty result is **silent suppression**. During every backend incident, the agent, and in the end the customer, receives a confident but false \"no orders found\" answer. Setting the error flag when a search completes with no matches makes the opposite mistake. A real finding is reported as a failure, so the agent may retry a search that already worked, or escalate, instead of asking the customer to confirm the order number. Merging both outcomes into a generic status removes the context that recovery logic depends on. The agent can no longer decide whether to retry, escalate or accept the result, because the signal that tells those cases apart was removed at the source.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for the tool result and error flag contract, and [Agent SDK custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) for error reporting from MCP tool handlers.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-error-responses",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: You are designing how the \"lookup_order\" tool reports its outcomes so the agent can respond correctly when the order backend times out or when a search simply finds no matching orders. Which TWO behaviors are correct? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Bạn đang thiết kế cách tool \"lookup_order\" báo kết quả để agent phản hồi đúng khi backend đơn hàng bị timeout hoặc khi lượt tìm đơn giản là không thấy đơn nào khớp. HAI hành vi nào đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: You are designing how the \"lookup_order\" tool reports its outcomes so the agent can respond correctly when the order backend times out or when a search simply finds no matching orders. Which behavior is correct?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Bạn đang thiết kế cách tool \"lookup_order\" báo kết quả để agent phản hồi đúng khi backend đơn hàng bị timeout hoặc khi lượt tìm đơn giản là không thấy đơn nào khớp. Hành vi nào đúng?"
     },
     "options": [
       {
@@ -1624,33 +1623,28 @@
       },
       {
         "key": "C",
-        "en": "Return an empty result marked as success when the backend times out, so the agent proceeds as if no orders exist.",
-        "vi": "Trả kết quả rỗng đánh dấu thành công khi backend timeout, để agent tiếp tục như thể không có đơn nào.",
-        "why": "Sai. Báo timeout thành rỗng thành công khiến agent nói với khách rằng không có đơn, một kết luận sai dựa trên lỗi bị giấu."
+        "en": "Return a result with \"is_error\" set to true when the query completes but no orders match the criteria.",
+        "vi": "Trả kết quả có \"is_error\" là true khi truy vấn chạy xong nhưng không có đơn nào khớp điều kiện.",
+        "why": "Sai. Truy vấn chạy xong mà không khớp là phát hiện thật, không phải lỗi; gắn cờ lỗi khiến agent thử lại hay chuyển cấp thay vì nhờ khách xác nhận mã đơn."
       },
       {
         "key": "D",
-        "en": "Return a successful result containing an empty match list when the query completes but no orders match the criteria.",
-        "vi": "Trả kết quả thành công chứa danh sách khớp rỗng khi truy vấn chạy xong mà không có đơn nào khớp điều kiện.",
-        "why": "Đúng. Truy vấn chạy xong mà không khớp là câu trả lời thật; trả thành công với danh sách rỗng để agent, ví dụ, nhờ khách xác nhận mã đơn."
+        "en": "Return an empty result marked as success when the backend times out, so the agent proceeds as if no orders exist.",
+        "vi": "Trả kết quả rỗng đánh dấu thành công khi backend timeout, để agent tiếp tục như thể không có đơn nào.",
+        "why": "Sai. Báo timeout thành rỗng thành công khiến agent nói với khách rằng không có đơn, một kết luận sai dựa trên lỗi bị giấu."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "A"
     ],
     "keywords": [
       {
         "stem": "when the order backend times out",
         "option": "Return a result with \"is_error\" set to true"
-      },
-      {
-        "stem": "a search simply finds no matching orders",
-        "option": "containing an empty match list"
       }
     ],
-    "tip": "Đề có phân biệt timeout với không có kết quả thì chọn is_error true cho timeout và kết quả thành công rỗng cho không khớp.",
-    "asks": "Hai cách báo kết quả tool: lỗi truy cập và kết quả rỗng hợp lệ.",
+    "tip": "Đề có phân biệt timeout với không có kết quả thì chọn is_error true kèm mô tả cho timeout; không khớp vẫn là thành công.",
+    "asks": "Cách tool báo kết quả để agent phân biệt lỗi truy cập với kết quả rỗng hợp lệ.",
     "lessonRef": "",
     "trapTags": [
       "fail-open",
@@ -2963,16 +2957,18 @@
     "source": "team",
     "original": {
       "n": 692,
-      "explanationEn": "Claude Code sessions are saved conversations tied to a project directory. Resuming one with `--continue` or `--resume` restores the messages, tool calls, and tool results that were recorded. This is why you do not need to explain the earlier context again for a resumed task. The important point is that this restored state is a **transcript**, not a live view of the filesystem. A file Claude read yesterday appears in the resumed context as it was read yesterday. Nothing in the resume mechanism checks whether that file has changed on disk since then. The [sessions documentation](https://code.claude.com/docs/en/sessions) describes what is restored. The [context window guide](https://code.claude.com/docs/en/context-window) explains that even after compaction, Claude re-reads only a few recently used files. So no form of resuming guarantees fresh contents for every file Claude has read.\n\nThis gives the engineer two valid options when a teammate has changed files through git, outside Claude's own editing tools. The first option is to resume and point Claude directly at the changed files. Referencing them with an at-sign makes Claude read them before it responds. The out-of-date reads are replaced, and the rest of the understanding built up during the audit is kept. The second option is to start a fresh session and give it a structured summary of what was already found plus the names of the files that changed. This gives up the full transcript in exchange for a short, accurate starting point, and it avoids holding any outdated tool results. The right choice depends on how much of the earlier context is still valid. Resume and refresh when most of it is valid. Start fresh with a summary when the out-of-date part is large or the transcript has already been compacted several times. In both cases, the [best practices](https://code.claude.com/docs/en/best-practices) recommend naming specific files and scope. Avoid asking for a broad investigation that can read hundreds of files and fill the context window.\n\nThe incorrect approaches fail in opposite directions. Assuming that `claude --continue` reloads every file read earlier treats the transcript as if it were kept in sync with the disk, which it is not. The audit would then reason over the old policy text and could report findings about escalation rules that no longer exist. Exploring the entire repository again in a fresh session avoids out-of-date content. But it throws away a day of valid analysis to re-check files that did not change. That is the full re-exploration this pattern is meant to avoid. Checkpoints do not help either. They track only changes made through Claude's file editing tools, not edits made by git or other external processes. The engineer has to tell Claude what changed.",
-      "notes": []
+      "explanationEn": "Claude Code sessions are saved conversations tied to a project directory. Resuming one with `--continue` or `--resume` restores the messages, tool calls, and tool results that were recorded. This is why you do not need to explain the earlier context again for a resumed task. The important point is that this restored state is a **transcript**, not a live view of the filesystem. A file Claude read yesterday appears in the resumed context as it was read yesterday. Nothing in the resume mechanism checks whether that file has changed on disk since then. The [sessions documentation](https://code.claude.com/docs/en/sessions) describes what is restored. The [context window guide](https://code.claude.com/docs/en/context-window) explains that even after compaction, Claude re-reads only a few recently used files. So no form of resuming guarantees fresh contents for every file Claude has read.\n\nThis gives the engineer a direct option when a teammate has changed files through git, outside Claude's own editing tools: resume and point Claude directly at the changed files. Referencing them with an at-sign makes Claude read them before it responds. The out-of-date reads are replaced, and the rest of the understanding built up during the audit is kept. Resuming and refreshing is the right choice when most of the earlier context is still valid, as it is in this scenario where only two files changed. When the out-of-date part is large, or the transcript has already been compacted several times, the documented alternative is a fresh session given a structured summary of earlier findings plus the names of the changed files. In either case, the [best practices](https://code.claude.com/docs/en/best-practices) recommend naming specific files and scope. Avoid asking for a broad investigation that can read hundreds of files and fill the context window.\n\nThe incorrect approaches fail in different ways. Assuming that `claude --continue` reloads every file read earlier treats the transcript as if it were kept in sync with the disk, which it is not. The audit would then reason over the old policy text and could report findings about escalation rules that no longer exist. Exploring the entire repository again in a fresh session avoids out-of-date content. But it throws away a day of valid analysis to re-check files that did not change. That is the full re-exploration this pattern is meant to avoid. Rewinding to a checkpoint does not help either. Checkpoints track only changes made through Claude's file editing tools, not edits made by git or other external processes. No checkpoint holds the teammate's changes, so the engineer has to tell Claude what changed.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "session-management",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Yesterday's Claude Code session audited the escalation logic across this agent's repository. Since then a teammate changed two policy files and committed them with git, outside of Claude Code. Which two approaches let today's work continue without full re-exploration? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Session Claude Code hôm qua đã kiểm tra logic chuyển cấp trong repository của agent này. Từ đó, một đồng nghiệp đã sửa hai file chính sách và commit bằng git, bên ngoài Claude Code. Hai cách nào cho phép việc hôm nay tiếp tục mà không phải khám phá lại toàn bộ? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Yesterday's Claude Code session audited the escalation logic across this agent's repository. Since then a teammate changed two policy files and committed them with git, outside of Claude Code. Which approach lets today's work continue without full re-exploration?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Session Claude Code hôm qua đã kiểm tra logic chuyển cấp trong repository của agent này. Từ đó, một đồng nghiệp đã sửa hai file chính sách và commit bằng git, bên ngoài Claude Code. Cách nào cho phép việc hôm nay tiếp tục mà không phải khám phá lại toàn bộ?"
     },
     "options": [
       {
@@ -2983,39 +2979,34 @@
       },
       {
         "key": "B",
-        "en": "Start a fresh session seeded with a structured summary of yesterday's findings and the names of the two rewritten files.",
-        "vi": "Mở session mới, nạp sẵn bản tóm tắt có cấu trúc các phát hiện hôm qua và tên của hai file đã bị viết lại.",
-        "why": "Đúng. Bản tóm tắt có cấu trúc giữ phát hiện hôm qua, còn tên hai file đã đổi báo Claude cần đọc lại đúng chỗ đó."
-      },
-      {
-        "key": "C",
-        "en": "Resume the session with \"claude --continue\" and proceed, since resumption reloads the latest contents of every previously read file.",
-        "vi": "Resume session bằng \"claude --continue\" và làm tiếp, vì resume nạp lại nội dung mới nhất của mọi file đã đọc trước đó.",
-        "why": "Sai. Resume khôi phục bản ghi hội thoại, không phải trạng thái file; nội dung file vẫn như lúc đọc hôm qua."
-      },
-      {
-        "key": "D",
         "en": "Resume the session and reference the two rewritten files with \"@\" so Claude re-reads their current contents before continuing.",
         "vi": "Resume session và tham chiếu hai file đã viết lại bằng \"@\" để Claude đọc lại nội dung hiện tại trước khi làm tiếp.",
         "why": "Đúng. Tham chiếu @ buộc Claude đọc nội dung hiện tại của hai file đã đổi, cập nhật phần cũ mà vẫn giữ phần còn lại của session."
+      },
+      {
+        "key": "C",
+        "en": "Resume the session and run \"/rewind\", since checkpoints record the teammate's git changes to the two files.",
+        "vi": "Resume session và chạy \"/rewind\", vì checkpoint có ghi lại các thay đổi bằng git của đồng nghiệp ở hai file đó.",
+        "why": "Sai. Checkpoint chỉ theo dõi thay đổi qua tool sửa file của Claude, không ghi thay đổi từ git hay tiến trình bên ngoài, nên không có bản của đồng nghiệp."
+      },
+      {
+        "key": "D",
+        "en": "Resume the session with \"claude --continue\" and proceed, since resumption reloads the latest contents of every previously read file.",
+        "vi": "Resume session bằng \"claude --continue\" và làm tiếp, vì resume nạp lại nội dung mới nhất của mọi file đã đọc trước đó.",
+        "why": "Sai. Resume khôi phục bản ghi hội thoại, không phải trạng thái file; nội dung file vẫn như lúc đọc hôm qua."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "B"
     ],
     "keywords": [
       {
         "stem": "committed them with git, outside of Claude Code",
         "option": "reference the two rewritten files with \"@\""
-      },
-      {
-        "stem": "without full re-exploration",
-        "option": "seeded with a structured summary of yesterday's findings"
       }
     ],
-    "tip": "Đề có file thay đổi bên ngoài giữa hai session thì chọn resume kèm đọc lại file đã đổi, hoặc session mới với bản tóm tắt có cấu trúc.",
-    "asks": "Hai cách tiếp tục công việc khi file đã đổi từ session trước.",
+    "tip": "Đề có vài file thay đổi bên ngoài giữa hai session thì chọn resume và tham chiếu @ các file đã đổi để đọc lại.",
+    "asks": "Cách tiếp tục công việc khi vài file đã đổi từ session trước.",
     "lessonRef": "",
     "trapTags": [
       "stale-resumed-context",
@@ -3256,29 +3247,31 @@
     "source": "team",
     "original": {
       "n": 696,
-      "explanationEn": "In Claude Code, a subagent runs in its own isolated context. The parent session receives only the subagent's **final report**, not its intermediate tool calls or raw output. This design keeps long discovery and test output out of the main context window, and that is the reason the team delegated test runs. The tradeoff is that anything the subagent leaves out of its report is lost from the parent's point of view. A report that says only \"tests could not be run\" therefore removes everything the parent would need to recover.\n\nAn error report should carry enough *structured context* for the coordinator to choose between retrying, trying another approach, or going ahead with partial results. In practice, that means four things. The first is the **failure type**: a timeout is an access failure that calls for a decision about retrying, while failing assertions are a real finding. The second is **what was attempted**: the exact command, so that a retry can be adjusted instead of repeated unchanged. The third is **partial results**: tests that did complete still tell the parent something about the refactor. The fourth is **possible alternatives**, for example rerunning only the affected module or raising the timeout. The subagent may first try local recovery for a transient failure. But when it passes the problem up to the parent, it should include this context instead of a summary verdict.\n\nThe two incorrect approaches are both well-known anti-patterns. Reporting a pass on timeout is **silent suppression**: it turns a failure into a false fact that the parent will act on. In a refactoring workflow, that means merging changes that were not verified. Mapping every error to a single `tests unavailable` status is the **generic status** anti-pattern. It is easier to handle, but it throws away the distinctions that recovery depends on (timeout versus failure, full run versus partial run). Note that at the API level, the `is_error` flag on a `tool_result` is only a boolean. The detail needed for recovery has to be carried in the content or in a structured schema that you define. This is why the reporting instructions themselves matter so much.\n\nSee [Agent SDK subagents](https://code.claude.com/docs/en/agent-sdk/subagents) for how context and results flow between parent and subagent, and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for how tool errors are reported to Claude.",
-      "notes": []
+      "explanationEn": "In Claude Code, a subagent runs in its own isolated context. The parent session receives only the subagent's **final report**, not its intermediate tool calls or raw output. This design keeps long discovery and test output out of the main context window, and that is the reason the team delegated test runs. The tradeoff is that anything the subagent leaves out of its report is lost from the parent's point of view. A report that says only \"tests could not be run\" therefore removes everything the parent would need to recover.\n\nAn error report should carry enough *structured context* for the coordinator to choose between retrying, trying another approach, or going ahead with partial results. In practice, that means four things. The first is the **failure type**: a timeout is an access failure that calls for a decision about retrying, while failing assertions are a real finding. The second is **what was attempted**: the exact command, so that a retry can be adjusted instead of repeated unchanged. The third is **partial results**: tests that did complete still tell the parent something about the refactor. The fourth is **possible alternatives**, for example rerunning only the affected module or raising the timeout. Of the changes offered, only naming the failure type and the attempted command adds this kind of context. The subagent may first try local recovery for a transient failure. But when it passes the problem up to the parent, it should include this context instead of a summary verdict.\n\nTwo of the incorrect approaches are well-known anti-patterns. Reporting a pass on timeout is **silent suppression**: it turns a failure into a false fact that the parent will act on. In a refactoring workflow, that means merging changes that were not verified. Mapping every error to a single `tests unavailable` status is the **generic status** anti-pattern. It is easier to handle, but it throws away the distinctions that recovery depends on (timeout versus failure, full run versus partial run). A self-rated confidence score fails for a different reason. It is the model's guess about the outcome, not a report of what happened, so it gives the parent no failure type, no command, and no partial results to act on. Note that at the API level, the `is_error` flag on a `tool_result` is only a boolean. The detail needed for recovery has to be carried in the content or in a structured schema that you define. This is why the reporting instructions themselves matter so much.\n\nSee [Agent SDK subagents](https://code.claude.com/docs/en/agent-sdk/subagents) for how context and results flow between parent and subagent, and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for how tool errors are reported to Claude.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "error-propagation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A custom subagent runs the test suite during refactoring. When the suite times out partway, it reports only \"tests could not be run\", leaving the main session unable to decide what to do next. Which TWO reporting changes enable recovery? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một subagent tự định nghĩa chạy bộ test trong lúc refactor. Khi bộ test bị timeout giữa chừng, nó chỉ báo \"tests could not be run\", khiến session chính không quyết định được bước tiếp theo. HAI thay đổi báo cáo nào giúp phục hồi được? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A custom subagent runs the test suite during refactoring. When the suite times out partway, it reports only \"tests could not be run\", leaving the main session unable to decide what to do next. Which reporting change enables recovery?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một subagent tự định nghĩa chạy bộ test trong lúc refactor. Khi bộ test bị timeout giữa chừng, nó chỉ báo \"tests could not be run\", khiến session chính không quyết định được bước tiếp theo. Thay đổi báo cáo nào giúp phục hồi được?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the subagent map every error to a single \"tests unavailable\" status for simpler handling.",
-        "vi": "Cho subagent quy mọi lỗi về một trạng thái \"tests unavailable\" duy nhất để xử lý đơn giản hơn.",
-        "why": "Sai. Gộp mọi lỗi vào một trạng thái chung xóa đúng thông tin session chính cần để chọn thử lại, đổi cách hay dùng kết quả từng phần."
+        "en": "Have the subagent name the failure type and the exact command it attempted.",
+        "vi": "Cho subagent nêu loại lỗi và chính xác lệnh nó đã thử chạy.",
+        "why": "Đúng. Loại lỗi (timeout là lỗi truy cập có thể thử lại) và lệnh chính xác giúp session chính quyết định thử lại, chia nhỏ hay chuyển cách khác."
       },
       {
         "key": "B",
-        "en": "Have the subagent include results from tests that finished plus a suggested narrower rerun.",
-        "vi": "Cho subagent đưa kèm kết quả của các test đã chạy xong và đề xuất một lần chạy lại hẹp hơn.",
-        "why": "Đúng. Session chính chỉ thấy báo cáo cuối; kết quả từng phần và đề xuất chạy hẹp hơn cho nó cách đi tiếp mà không bỏ phí phần đã chạy."
+        "en": "Have the subagent map every error to a single \"tests unavailable\" status for simpler handling.",
+        "vi": "Cho subagent quy mọi lỗi về một trạng thái \"tests unavailable\" duy nhất để xử lý đơn giản hơn.",
+        "why": "Sai. Gộp mọi lỗi vào một trạng thái chung xóa đúng thông tin session chính cần để chọn thử lại, đổi cách hay dùng kết quả từng phần."
       },
       {
         "key": "C",
@@ -3288,27 +3281,22 @@
       },
       {
         "key": "D",
-        "en": "Have the subagent name the failure type and the exact command it attempted.",
-        "vi": "Cho subagent nêu loại lỗi và chính xác lệnh nó đã thử chạy.",
-        "why": "Đúng. Loại lỗi (timeout là lỗi truy cập có thể thử lại) và lệnh chính xác giúp session chính quyết định thử lại, chia nhỏ hay chuyển cách khác."
+        "en": "Have the subagent add a 1-10 confidence score for how likely it is that the tests would pass.",
+        "vi": "Cho subagent thêm điểm tin cậy từ 1 đến 10 về khả năng các test sẽ pass.",
+        "why": "Sai. Điểm tự chấm là phỏng đoán của model về kết quả, không phải báo cáo việc đã xảy ra; session chính vẫn không có loại lỗi, lệnh hay kết quả từng phần."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "A"
     ],
     "keywords": [
       {
         "stem": "leaving the main session unable to decide what to do next",
         "option": "name the failure type and the exact command it attempted"
-      },
-      {
-        "stem": "When the suite times out partway",
-        "option": "include results from tests that finished"
       }
     ],
-    "tip": "Đề có subagent báo lỗi quá chung chung thì chọn báo loại lỗi, lệnh đã chạy, kết quả từng phần và đề xuất bước tiếp.",
-    "asks": "Nội dung báo lỗi của subagent để agent cha phục hồi được.",
+    "tip": "Đề có subagent báo lỗi quá chung chung thì chọn báo loại lỗi và chính xác lệnh đã thử.",
+    "asks": "Nội dung báo lỗi của subagent để session chính phục hồi được.",
     "lessonRef": "",
     "trapTags": [
       "fail-open",

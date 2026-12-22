@@ -1136,23 +1136,25 @@
     "source": "team",
     "original": {
       "n": 41,
-      "explanationEn": "Two separate configuration facts explain what Pellar saw. The first fact is about **settings scope**. Claude Code reads settings from several files, and each file applies to a different group of people. `.claude/settings.local.json` is personal to one developer in one project, and it stays out of git. `.claude/settings.json` is the project file, and it is shared when it is committed. `~/.claude/settings.json` applies to all projects, but only for one user on one machine. The hook was saved in `.claude/settings.local.json`, so it ran for its author and for nobody else. Moving it to `.claude/settings.json` and committing that file gives the same hook to each developer who checks out the repository. See [Claude Code settings](https://code.claude.com/docs/en/settings.md).\n\nThe second fact is about the two modes of **Claude Code GitHub Actions**. When the workflow has no `prompt` input, the action waits for a trigger phrase, which is `@claude` by default. When the workflow has a `prompt` input, the action runs automatically on the workflow event. A review that must cover every pull request needs the second mode, because the first mode depends on a person remembering to write a comment. See [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions.md).\n\nThe other approaches change something real, but both checks stay as they were. Moving the hook to `~/.claude/settings.json` keeps it on its author's machine. A rule in `CLAUDE.md` is shared through the repository, but it is guidance that Claude Code reads as context, as described in [Claude Code memory and CLAUDE.md](https://code.claude.com/docs/en/memory.md). It does not run the section-structure test. A check that must run at a fixed point, such as after each edit, belongs in a hook. The `id-token: write` and `actions: read` permissions control how the action authenticates and whether it can read CI results. They do not decide when the action starts work.\n\nBoth checks protect the same requirement. Law firms import the summaries, so a missing section heading in the instruction block can produce summaries that firms cannot import. When a team adds a protection like this one, it should ask two questions: which file holds the configuration, and which people and environments load that file.",
-      "notes": []
+      "explanationEn": "One configuration fact explains what Pellar saw. It is about **settings scope**. Claude Code reads settings from several files, and each file applies to a different group of people. `.claude/settings.local.json` is personal to one developer in one project, and it stays out of git. `.claude/settings.json` is the project file, and it is shared when it is committed. `~/.claude/settings.json` applies to all projects, but only for one user on one machine. The hook was saved in `.claude/settings.local.json`, so it ran for its author and for nobody else. Moving it to `.claude/settings.json` and committing that file gives the same hook to each developer who checks out the repository. See [Claude Code settings](https://code.claude.com/docs/en/settings.md).\n\nThe other approaches change something real, but the check still does not run. Moving the hook to `~/.claude/settings.json` keeps it on its author's machine. A rule in `CLAUDE.md` is shared through the repository, but it is guidance that Claude Code reads as context, as described in [Claude Code memory and CLAUDE.md](https://code.claude.com/docs/en/memory.md). It does not run the section-structure test. A check that must run at a fixed point, such as after each edit, belongs in a hook. An allow rule for the test command in the shared file only lets Claude run the test without a prompt when it chooses to. It does not run the test after each edit.\n\nThe check protects an important requirement. Law firms import the summaries, so a missing section heading in the instruction block can produce summaries that firms cannot import. When a team adds a protection like this one, it should ask two questions: which file holds the configuration, and which people and environments load that file.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "config-sdlc",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: Pellar's developers maintain the service's repository with Claude Code. One developer wrote a hook that runs the section-structure test after each edit to the instruction block, and saved it in \".claude/settings.local.json\". The team's review workflow, built on Claude Code GitHub Actions, has no \"prompt\" input. A colleague later used Claude Code to remove a section heading: the hook never ran in his session, and the workflow did nothing because nobody commented \"@claude\". Which two changes most directly make both checks run on every developer's changes?",
-      "vi": "SCENARIO: Pellar Legal Tech cung cấp dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên PDF dài 20 tới 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token, theo sau là tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo một cấu trúc mục cố định để các công ty nhập vào hệ thống của mình. Dịch vụ chạy với ngân sách API hằng tháng cố định đã thoả thuận với nhà đầu tư.\n\nQUESTION: Các developer của Pellar bảo trì repository của dịch vụ bằng Claude Code. Một developer đã viết một hook chạy test cấu trúc mục sau mỗi lần sửa khối chỉ dẫn, và lưu nó trong \".claude/settings.local.json\". Workflow review của nhóm, dựng trên Claude Code GitHub Actions, không có input \"prompt\". Sau đó một đồng nghiệp dùng Claude Code xoá một tiêu đề mục: hook không hề chạy trong session của anh ấy, và workflow không làm gì vì không ai comment \"@claude\". Hai thay đổi nào trực tiếp nhất giúp cả hai bước kiểm tra chạy trên thay đổi của mọi developer?"
+      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: Pellar's developers maintain the service's repository with Claude Code. One developer wrote a hook that runs the section-structure test after each edit to the instruction block, and saved it in \".claude/settings.local.json\". A colleague later used Claude Code to remove a section heading, and the hook never ran in the colleague's session. Which change most directly makes the check run in every developer's sessions?",
+      "vi": "SCENARIO: Pellar Legal Tech cung cấp dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên PDF dài 20 tới 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token, theo sau là tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo một cấu trúc mục cố định để các công ty nhập vào hệ thống của mình. Dịch vụ chạy với ngân sách API hằng tháng cố định đã thoả thuận với nhà đầu tư.\n\nQUESTION: Các developer của Pellar bảo trì repository của dịch vụ bằng Claude Code. Một developer đã viết một hook chạy test cấu trúc mục sau mỗi lần sửa khối chỉ dẫn, và lưu nó trong \".claude/settings.local.json\". Sau đó một đồng nghiệp dùng Claude Code xoá một tiêu đề mục, và hook không hề chạy trong session của đồng nghiệp đó. Thay đổi nào trực tiếp nhất giúp bước kiểm tra chạy trong session của mọi developer?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add the \"id-token: write\" and \"actions: read\" permissions to the workflow, so that Claude Code can authenticate to GitHub and read the CI results on each pull request.",
-        "vi": "Thêm quyền \"id-token: write\" và \"actions: read\" vào workflow, để Claude Code xác thực được với GitHub và đọc kết quả CI trên mỗi pull request.",
-        "why": "Sai. Hai quyền này quyết định cách action xác thực và việc đọc kết quả CI, không quyết định khi nào action bắt đầu chạy, nên workflow vẫn chờ comment @claude."
+        "en": "Move the hook into \".claude/settings.json\" and commit that file, so that every developer who checks out the repository gets the section-structure check in their sessions.",
+        "vi": "Chuyển hook vào \".claude/settings.json\" và commit file đó, để mọi developer checkout repository đều có bước kiểm tra cấu trúc mục trong session của mình.",
+        "why": "Đúng. settings.local.json là cấu hình cá nhân không vào git, còn .claude/settings.json là file dự án dùng chung khi được commit, nên hook sẽ chạy cho mọi developer."
       },
       {
         "key": "B",
@@ -1162,39 +1164,28 @@
       },
       {
         "key": "C",
-        "en": "Add a \"prompt\" input with the review instructions to the workflow, so that the review runs automatically on each pull request event without a trigger comment.",
-        "vi": "Thêm input \"prompt\" chứa chỉ dẫn review vào workflow, để việc review tự chạy trên mỗi sự kiện pull request mà không cần comment kích hoạt.",
-        "why": "Đúng. Không có input prompt thì action chờ cụm kích hoạt @claude; có input prompt thì action tự chạy theo sự kiện của workflow, nên mọi pull request đều được review."
+        "en": "Add an allow rule for the section-structure test command to \".claude/settings.json\" and commit it, so that every developer's session can run the test without a permission prompt.",
+        "vi": "Thêm quy tắc allow cho lệnh test cấu trúc mục vào \".claude/settings.json\" và commit file đó, để session của mọi developer chạy được test mà không bị hỏi xin quyền.",
+        "why": "Sai. Quy tắc allow chỉ cho Claude chạy test mà không phải hỏi khi nó tự chọn chạy; nó không kích hoạt test sau mỗi lần sửa như hook."
       },
       {
         "key": "D",
-        "en": "Move the hook into \".claude/settings.json\" and commit that file, so that every developer who checks out the repository gets the section-structure check in their sessions.",
-        "vi": "Chuyển hook vào \".claude/settings.json\" và commit file đó, để mọi developer checkout repository đều có bước kiểm tra cấu trúc mục trong session của mình.",
-        "why": "Đúng. settings.local.json là cấu hình cá nhân không vào git, còn .claude/settings.json là file dự án dùng chung khi được commit, nên hook sẽ chạy cho mọi developer."
-      },
-      {
-        "key": "E",
         "en": "Move the hook into \"~/.claude/settings.json\" instead, so that the section-structure check applies to every Claude Code session whichever project or repository is open at the time.",
         "vi": "Chuyển hook vào \"~/.claude/settings.json\", để bước kiểm tra cấu trúc mục áp dụng cho mọi session Claude Code dù đang mở dự án hay repository nào.",
         "why": "Sai. ~/.claude/settings.json áp dụng cho mọi dự án nhưng chỉ của một người trên một máy, nên hook vẫn chỉ chạy cho tác giả, không tới đồng nghiệp."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "A"
     ],
     "keywords": [
       {
         "stem": "saved it in \".claude/settings.local.json\"",
         "option": "Move the hook into \".claude/settings.json\" and commit that file"
-      },
-      {
-        "stem": "has no \"prompt\" input",
-        "option": "Add a \"prompt\" input"
       }
     ],
-    "tip": "Đề có \"hook trong settings.local.json, workflow không có input prompt\" thì chọn \"commit hook vào .claude/settings.json và thêm input prompt cho workflow\".",
-    "asks": "Phạm vi của các file settings và chế độ chạy của Claude Code GitHub Actions để kiểm tra chạy cho mọi developer.",
+    "tip": "Đề có \"hook trong settings.local.json không chạy ở máy đồng nghiệp\" thì chọn \"chuyển hook vào .claude/settings.json và commit\".",
+    "asks": "File settings nào khiến một hook chạy cho mọi developer dùng chung repository.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -2089,8 +2080,10 @@
     "source": "team",
     "original": {
       "n": 54,
-      "explanationEn": "Correct option:\n\n**Map fields by name instead of position, or mark all properties as required, as required properties come first in the output**\n\nWith structured outputs, properties keep the order defined in the schema with one caveat: required properties appear first, followed by optional properties, each group in schema order.\n\nFor this schema, the output order is name, email, notes, age, which is why a position-based writer puts values in the wrong columns.\n\nMapping fields by name removes the dependency on order entirely, and the documentation adds that if order matters, you can mark all properties as required. Name-based mapping also survives future schema changes.\n\nIncorrect options:\n\n**Reorder the properties in the schema so that notes appears last, as structured outputs keep the exact order of the schema's properties list in each response** - Order is not kept exactly. Required properties always move ahead of optional ones, so reordering notes would not restore the positions the writer expects.\n\nThe writer would still see required fields first. The fix belongs in how the output is mapped or which fields are required. Ordering follows the documented rule.\n\n**Add a prompt instruction telling Claude to emit the fields in the schema's order, as property order in structured outputs depends on the model's own judgment** - Property order is determined by the schema and the required list, not by the model's judgment, so a prompt instruction cannot change it.\n\nThe documented ordering rule explains the output fully. Adding instructions leaves the cause in place and adds noise to the prompt. Prompts do not control the ordering.\n\n**Switch from structured outputs to a prompt that asks for CSV rows, so the columns follow the order written in the prompt** - Dropping structured outputs gives up guaranteed schema conformance and makes parsing fragile, which creates worse problems than the one being fixed.\n\nThe output is already valid and complete. Only the field mapping needs to account for the documented ordering rule. Prompted CSV output also loses schema validation and can still vary in format, so it would need checks of its own.\n\nReferences:\n\n[Claude Platform documentation: Structured outputs – Property ordering](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#property-ordering)\n\n[Claude Platform documentation: Structured outputs – How it works](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works)\n\n[Claude Platform documentation: Structured outputs – Common use cases](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#common-use-cases)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Map fields by name instead of position, or mark all properties as required, as required properties come first in the output**\n\nWith structured outputs, properties keep the order defined in the schema with one caveat: required properties appear first, followed by optional properties, each group in schema order.\n\nFor this schema, the output order is name, email, notes, age, which is why a position-based writer puts values in the wrong columns.\n\nMapping fields by name removes the dependency on order entirely, and the documentation adds that if order matters, you can mark all properties as required. Name-based mapping also survives future schema changes.\n\nvia - [Claude Platform documentation: Structured outputs – Property ordering](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#property-ordering)\n\nIncorrect options:\n\n**Reorder the properties in the schema so that notes appears last, as structured outputs keep the exact order of the schema's properties list in each response** - Order is not kept exactly. Required properties always move ahead of optional ones, so reordering notes would not restore the positions the writer expects.\n\nThe writer would still see required fields first. The fix belongs in how the output is mapped or which fields are required. Ordering follows the documented rule.\n\n**Add a prompt instruction telling Claude to emit notes, name, email, and age in order, as property order in structured outputs depends on the model's judgment** - Property order in structured outputs is set by the schema and its required list, not by the model's judgment. Required properties come first, then optional ones, so a prompt asking for notes, name, email, and age cannot change it.\n\nThe writer would still receive name and email first. Mapping fields by name, or marking all properties as required, is the documented fix.\n\n**Switch from structured outputs to a prompt that asks for CSV rows, so the columns follow the order written in the prompt** - Dropping structured outputs gives up guaranteed schema conformance and makes parsing fragile, which creates worse problems than the one being fixed.\n\nThe output is already valid and complete. Only the field mapping needs to account for the documented ordering rule. Prompted CSV output also loses schema validation and can still vary in format, so it would need checks of its own.\n\nReferences:\n\n[Claude Platform documentation: Structured outputs – Property ordering](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#property-ordering)\n\n[Claude Platform documentation: Structured outputs – How it works](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works)\n\n[Claude Platform documentation: Structured outputs – Common use cases](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#common-use-cases)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -2103,31 +2096,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Reorder the properties in the schema so that notes appears last, as structured outputs keep the exact order of the schema's properties list in each response",
-        "vi": "Sắp lại các thuộc tính trong schema để notes đứng cuối, vì structured outputs giữ đúng thứ tự danh sách thuộc tính của schema trong mỗi response",
-        "why": "Sai. Thứ tự không được giữ nguyên tuyệt đối: thuộc tính bắt buộc luôn được đưa lên trước thuộc tính tuỳ chọn, nên sắp lại notes không khôi phục được vị trí mà bộ ghi chờ đợi."
-      },
-      {
-        "key": "B",
-        "en": "Switch from structured outputs to a prompt that asks for CSV rows, so the columns follow the order written in the prompt",
-        "vi": "Chuyển từ structured outputs sang một prompt yêu cầu các dòng CSV, để các cột theo đúng thứ tự viết trong prompt",
-        "why": "Sai. Bỏ structured outputs là mất bảo đảm khớp schema và parse trở nên mong manh, tạo ra vấn đề lớn hơn vấn đề đang sửa; output hiện đã hợp lệ và đủ."
-      },
-      {
-        "key": "C",
         "en": "Map fields by name instead of position, or mark all properties as required, as required properties come first in the output",
         "vi": "Ánh xạ trường theo tên thay vì theo vị trí, hoặc đánh dấu mọi thuộc tính là bắt buộc, vì thuộc tính bắt buộc đứng trước trong output",
         "why": "Đúng. Structured outputs giữ thứ tự schema nhưng đưa thuộc tính bắt buộc lên trước, nên output là name, email, notes, age; ánh xạ theo tên bỏ được sự phụ thuộc thứ tự, hoặc đặt mọi trường là bắt buộc."
       },
       {
-        "key": "D",
-        "en": "Add a prompt instruction telling Claude to emit the fields in the schema's order, as property order in structured outputs depends on the model's own judgment",
-        "vi": "Thêm chỉ dẫn trong prompt yêu cầu Claude xuất các trường theo thứ tự của schema, vì thứ tự thuộc tính trong structured outputs do model tự quyết",
+        "key": "B",
+        "en": "Reorder the properties in the schema so that notes appears last, as structured outputs keep the exact order of the schema's properties list in each response",
+        "vi": "Sắp lại các thuộc tính trong schema để notes đứng cuối, vì structured outputs giữ đúng thứ tự danh sách thuộc tính của schema trong mỗi response",
+        "why": "Sai. Thứ tự không được giữ nguyên tuyệt đối: thuộc tính bắt buộc luôn được đưa lên trước thuộc tính tuỳ chọn, nên sắp lại notes không khôi phục được vị trí mà bộ ghi chờ đợi."
+      },
+      {
+        "key": "C",
+        "en": "Add a prompt instruction telling Claude to emit notes, name, email, and age in order, as property order in structured outputs depends on the model's judgment",
+        "vi": "Thêm chỉ dẫn trong prompt yêu cầu Claude xuất notes, name, email và age theo đúng thứ tự đó, vì thứ tự thuộc tính trong structured outputs phụ thuộc vào phán đoán của model",
         "why": "Sai. Thứ tự thuộc tính do schema và danh sách required quyết định theo quy tắc đã ghi trong tài liệu, không do model tự chọn, nên chỉ dẫn trong prompt không đổi được."
+      },
+      {
+        "key": "D",
+        "en": "Switch from structured outputs to a prompt that asks for CSV rows, so the columns follow the order written in the prompt",
+        "vi": "Chuyển từ structured outputs sang một prompt yêu cầu các dòng CSV, để các cột theo đúng thứ tự viết trong prompt",
+        "why": "Sai. Bỏ structured outputs là mất bảo đảm khớp schema và parse trở nên mong manh, tạo ra vấn đề lớn hơn vấn đề đang sửa; output hiện đã hợp lệ và đủ."
       }
     ],
     "answer": [
-      "C"
+      "A"
     ],
     "keywords": [
       {
@@ -2529,8 +2522,10 @@
     "source": "team",
     "original": {
       "n": 60,
-      "explanationEn": "Correct option:\n\n**Call the Messages API directly for extraction with a defined output schema, then run the business-rule checks in code, keeping the two-step sequence explicit and easy to debug**\n\nAnthropic recommends finding the simplest solution that works and adding complexity only when needed. For a fixed two-step process, direct API calls are enough.\n\nA defined output schema makes extraction reliable, and checking business rules in code gives deterministic validation every time.\n\nKeeping the sequence explicit also makes it easy to debug, since there are no framework layers obscuring the prompts and responses. If the process later grows open-ended, the team can add agentic pieces where they are justified.\n\nIncorrect options:\n\n**Combine extraction and rule checking in one unconstrained prompt, and accept Claude's statement about whether the invoice passes as the final validation result** - Claude's statement that an invoice passes is not a deterministic check. Fixed business rules are exactly what code verifies reliably.\n\nCombining the steps also makes failures harder to isolate between extraction and validation. Validation that depends on the model's judgment is not validation of fixed rules. Code can check them exactly every time.\n\n**Use an autonomous agent with all application tools enabled, so that it can decide for each invoice whether and how to check the extracted fields against the rules** - An autonomous agent suits open-ended tasks. A fixed two-step process gains nothing from letting the model decide whether to validate.\n\nIt adds cost, latency, and the risk of skipped checks. Autonomy adds variation the process does not need. Fixed steps belong in fixed code. Every invoice should be checked, which an agent's discretion cannot guarantee.\n\n**Adopt the largest available agent framework now, so that the application is ready for future features even though the current process has only two fixed steps** - Frameworks add abstraction that can hide the underlying prompts and responses, making debugging harder. Anthropic suggests starting with direct API use.\n\nBuilding for hypothetical future features adds complexity now with no current benefit. Complexity should follow demonstrated need. A future feature can justify a framework later if it ever arrives.\n\nReferences:\n\n[Anthropic Engineering: Building Effective AI Agents – When (and when not) to use agents](https://www.anthropic.com/engineering/building-effective-agents#when-and-when-not-to-use-agents)\n\n[Anthropic Engineering: Building Effective AI Agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Claude Platform documentation: Structured outputs – How it works](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Call the Messages API directly for extraction with a defined output schema, then run the business-rule checks in code, keeping the two-step sequence explicit and easy to debug**\n\nAnthropic recommends finding the simplest solution that works and adding complexity only when needed. For a fixed two-step process, direct API calls are enough.\n\nA defined output schema makes extraction reliable, and checking business rules in code gives deterministic validation every time.\n\nKeeping the sequence explicit also makes it easy to debug, since there are no framework layers obscuring the prompts and responses. If the process later grows open-ended, the team can add agentic pieces where they are justified.\n\nIncorrect options:\n\n**Combine extraction and rule checking in one unconstrained prompt, and accept Claude's statement about whether the invoice passes as the final validation result** - Claude's statement that an invoice passes is not a deterministic check. Fixed business rules are exactly what code verifies reliably.\n\nCombining the steps also makes failures harder to isolate between extraction and validation. Validation that depends on the model's judgment is not validation of fixed rules. Code can check them exactly every time.\n\n**Use an autonomous agent with all application tools enabled, so that it can decide for each invoice whether and how to check the extracted fields against the rules** - An autonomous agent suits open-ended tasks. A fixed two-step process gains nothing from letting the model decide whether to validate.\n\nIt adds cost, latency, and the risk of skipped checks. Autonomy adds variation the process does not need. Fixed steps belong in fixed code. Every invoice should be checked, which an agent's discretion cannot guarantee.\n\n**Adopt a full agent framework now, with persistent memory, dynamic routing, and layered abstractions, so that the application is ready for features beyond two fixed steps** - Persistent memory, dynamic routing, and layered abstractions add nothing to a fixed two-step process, and those layers can hide the underlying prompts and responses, which makes debugging harder.\n\nAnthropic recommends the simplest solution that works and suggests starting with the API directly. A framework can be adopted later if a future feature actually needs one.\n\nReferences:\n\n[Anthropic Engineering: Building Effective AI Agents – When (and when not) to use agents](https://www.anthropic.com/engineering/building-effective-agents#when-and-when-not-to-use-agents)\n\n[Anthropic Engineering: Building Effective AI Agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Claude Platform documentation: Structured outputs – How it works](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
@@ -2543,31 +2538,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Adopt the largest available agent framework now, so that the application is ready for future features even though the current process has only two fixed steps",
-        "vi": "Dùng ngay agent framework lớn nhất hiện có, để ứng dụng sẵn sàng cho tính năng tương lai dù quy trình hiện tại chỉ có hai bước cố định",
-        "why": "Sai. Framework thêm lớp trừu tượng che khuất prompt và response, khó gỡ lỗi hơn; xây cho tính năng giả định chỉ thêm phức tạp mà chưa có lợi ích nào."
-      },
-      {
-        "key": "B",
         "en": "Combine extraction and rule checking in one unconstrained prompt, and accept Claude's statement about whether the invoice passes as the final validation result",
         "vi": "Gộp trích xuất và đối chiếu quy tắc vào một prompt không ràng buộc, và nhận lời khẳng định của Claude về việc hoá đơn có đạt hay không làm kết quả kiểm tra cuối cùng",
         "why": "Sai. Lời khẳng định của Claude không phải kiểm tra tất định; quy tắc nghiệp vụ cố định là thứ code kiểm chính xác mỗi lần, và gộp bước còn khó tách lỗi giữa trích xuất và kiểm tra."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Use an autonomous agent with all application tools enabled, so that it can decide for each invoice whether and how to check the extracted fields against the rules",
         "vi": "Dùng một autonomous agent bật mọi tool của ứng dụng, để nó tự quyết với từng hoá đơn có đối chiếu các trường với quy tắc hay không và đối chiếu ra sao",
         "why": "Sai. Agent tự chủ hợp với việc mở; quy trình hai bước cố định không được lợi gì khi để model quyết có kiểm tra hay không, mà còn thêm chi phí, độ trễ và rủi ro bỏ qua bước."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Call the Messages API directly for extraction with a defined output schema, then run the business-rule checks in code, keeping the two-step sequence explicit and easy to debug",
         "vi": "Gọi trực tiếp Messages API để trích xuất với một output schema xác định, rồi chạy kiểm tra quy tắc nghiệp vụ trong code, giữ chuỗi hai bước rõ ràng và dễ gỡ lỗi",
         "why": "Đúng. Anthropic khuyên dùng giải pháp đơn giản nhất chạy được; schema giúp trích xuất ổn định, kiểm quy tắc trong code cho kết quả tất định, và chuỗi bước rõ ràng dễ gỡ lỗi."
+      },
+      {
+        "key": "D",
+        "en": "Adopt a full agent framework now, with persistent memory, dynamic routing, and layered abstractions, so that the application is ready for features beyond two fixed steps",
+        "vi": "Áp dụng ngay một agent framework đầy đủ, với bộ nhớ lâu dài, định tuyến động và các tầng trừu tượng, để ứng dụng sẵn sàng cho những tính năng vượt ngoài hai bước cố định",
+        "why": "Sai. Bộ nhớ, định tuyến động và các tầng trừu tượng không thêm gì cho quy trình hai bước cố định, lại che prompt và response nên khó debug; cần thì thêm framework sau."
       }
     ],
     "answer": [
-      "D"
+      "C"
     ],
     "keywords": [
       {

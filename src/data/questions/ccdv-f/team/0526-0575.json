@@ -4,8 +4,10 @@
     "source": "team",
     "original": {
       "n": 526,
-      "explanationEn": "Correct option:\n\n**Upload the PDF once through the Files API, reference its file_id in a document block placed first in each request, and mark the block for caching**\n\nThe Files API is designed for content used many times: upload once and reference the file_id instead of resending the bytes, which removes the large base64 payload.\n\nPlacing the policy document first and marking it for caching lets later requests read that prefix from cache at a fraction of the normal input cost. With 3,000 requests a day against a quarterly document, that is most of the input.\n\nThe customer case goes after the cached document, so each request processes only what is new. When the policy changes each quarter, uploading the new version and updating the file_id refreshes every request.\n\nIncorrect options:\n\n**Store the PDF in the application's own database and send only its record identifier in each request, so that Claude can retrieve the document from the database when it needs it** - Claude cannot query the application's database. A record identifier is just text in the request, so the model would never see the policy.\n\nThe document has to be provided in the request, through the Files API or inline content. The request would reference a document Claude cannot reach. Analysis would proceed without the policy at all.\n\n**Convert the PDF to plain text once and send the full text after the customer case in each request, so that it is easier to update each quarter** - Plain text drops the PDF's tables and page images, which policy analysis may depend on. Placing it after the case also means the varying case comes first, which prevents caching of the policy.\n\nThe request stays large and expensive. Ordering matters for caching, because only an identical prefix can be reused. Putting the changing case first defeats it.\n\n**Summarize the policy into a few pages once a quarter and send the summary with each case, so that requests stay small while the policy's main points still reach Claude** - A summary removes the exact wording that compliance analysis depends on. Cases that turn on a specific clause could be judged against an incomplete version of the policy.\n\nCaching gives the cost savings without discarding detail. Compliance decisions need the source text, not a paraphrase. Caching the full document costs less than the risk of a missed clause.\n\nReferences:\n\n[Claude Platform documentation: Files API – How the Files API works](https://platform.claude.com/docs/en/build-with-claude/files#how-the-files-api-works)\n\n[Claude Platform documentation: PDF support – Use prompt caching](https://platform.claude.com/docs/en/build-with-claude/pdf-support#use-prompt-caching)\n\n[Claude Platform documentation: Prompt caching – How prompt caching works](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#how-prompt-caching-works)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Upload the PDF once through the Files API, reference its `file_id` in a document block placed first in each request, and mark the block for caching**\n\nThe Files API is designed for content used many times: upload once and reference the `file_id` instead of resending the bytes, which removes the large base64 payload.\n\nPlacing the policy document first and marking it for caching lets later requests read that prefix from cache at a fraction of the normal input cost. With 3,000 requests a day against a quarterly document, that is most of the input.\n\nThe customer case goes after the cached document, so each request processes only what is new. When the policy changes each quarter, uploading the new version and updating the `file_id` refreshes every request.\n\nIncorrect options:\n\n**Store the PDF in the application's own database, send only its record identifier in each request, and let Claude retrieve the document from the database whenever it needs the policy text** - Claude cannot query the application's database. A record identifier is only text in the request, so the model would never see the policy it is asked to apply.\n\nA document has to reach Claude inside the request, either inline or as a Files API `file_id` in a document block. Placing that block first and caching it also cuts the repeated cost.\n\n**Convert the PDF to plain text once and send the full text after the customer case in each request, so that it is easier to update each quarter** - Plain text drops the PDF's tables and page images, which policy analysis may depend on. Placing it after the case also means the varying case comes first, which prevents caching of the policy.\n\nThe request stays large and expensive. Ordering matters for caching, because only an identical prefix can be reused. Putting the changing case first defeats it.\n\n**Summarize the policy into a few pages once a quarter and send the summary with each case, so that requests stay small while the policy's main points still reach Claude** - A summary removes the exact wording that compliance analysis depends on. Cases that turn on a specific clause could be judged against an incomplete version of the policy.\n\nCaching gives the cost savings without discarding detail. Compliance decisions need the source text, not a paraphrase. Caching the full document costs less than the risk of a missed clause.\n\nReferences:\n\n[Claude Platform documentation: Files API – How the Files API works](https://platform.claude.com/docs/en/build-with-claude/files#how-the-files-api-works)\n\n[Claude Platform documentation: PDF support – Use prompt caching](https://platform.claude.com/docs/en/build-with-claude/pdf-support#use-prompt-caching)\n\n[Claude Platform documentation: Prompt caching – How prompt caching works](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#how-prompt-caching-works)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -18,8 +20,8 @@
     "options": [
       {
         "key": "A",
-        "en": "Store the PDF in the application's own database and send only its record identifier in each request, so that Claude can retrieve the document from the database when it needs it",
-        "vi": "Lưu PDF trong cơ sở dữ liệu riêng của ứng dụng và chỉ gửi mã bản ghi của nó trong mỗi request, để Claude có thể lấy tài liệu từ cơ sở dữ liệu khi cần",
+        "en": "Store the PDF in the application's own database, send only its record identifier in each request, and let Claude retrieve the document from the database whenever it needs the policy text",
+        "vi": "Lưu PDF trong cơ sở dữ liệu riêng của ứng dụng, chỉ gửi mã bản ghi của nó trong mỗi request, và để Claude tự lấy tài liệu từ cơ sở dữ liệu mỗi khi cần nội dung chính sách",
         "why": "Sai. Claude không truy vấn được cơ sở dữ liệu của ứng dụng; mã bản ghi chỉ là chữ trong request, nên model không bao giờ thấy nội dung chính sách."
       },
       {
@@ -30,7 +32,7 @@
       },
       {
         "key": "C",
-        "en": "Upload the PDF once through the Files API, reference its file_id in a document block placed first in each request, and mark the block for caching",
+        "en": "Upload the PDF once through the Files API, reference its `file_id` in a document block placed first in each request, and mark the block for caching",
         "vi": "Tải PDF lên một lần qua Files API, tham chiếu file_id của nó trong một document block đặt đầu mỗi request, và đánh dấu block đó để cache",
         "why": "Đúng. Files API bỏ được payload base64 lặp lại, còn document đặt đầu và đánh dấu cache cho các request sau đọc phần đầu giống nhau với giá rẻ hơn nhiều."
       },
@@ -46,8 +48,8 @@
     ],
     "keywords": [
       {
-        "stem": "the same 180-page policy PDF",
-        "option": "reference its file_id"
+        "stem": "base64-encodes the full PDF into every request",
+        "option": "Upload the PDF once through the Files API"
       }
     ],
     "tip": "Đề có \"cùng một tài liệu lớn gửi lại hàng nghìn lần\" thì chọn \"Files API + document block đặt đầu, đánh dấu cache\".",
@@ -593,8 +595,10 @@
     "source": "team",
     "original": {
       "n": 534,
-      "explanationEn": "Correct option:\n\n**Model the workflow as a state graph in a framework such as LangGraph, with explicit transitions, durable checkpoints, interrupts for underwriter approval, and Claude called only within the stages that need it**\n\nThe workflow is defined in advance, with fixed transitions and approval points, which is where Anthropic recommends workflows over autonomous agents. A state-graph framework models those stages and transitions explicitly.\n\nDurable checkpoints let a run pause for days and resume from the last completed step, and interrupts give underwriters a defined place to approve before the graph continues. The graph also records which branch each case took, so operators can inspect it.\n\nAnthropic notes that frameworks can obscure prompts and responses. Keeping Claude's calls inside a few well-defined nodes keeps the model's role visible and limited. Claude still adds value where judgment is needed, while the graph owns the process.\n\nIncorrect options:\n\n**Run one long Claude conversation per case, and ask Claude to track the current stage, approvals, and branch history in its replies so that operators can read the workflow state back from the transcript** - Asking Claude to remember the state turns the workflow's source of truth into generated text. A long conversation can lose or misstate a stage, and nothing enforces the transition rules.\n\nA transcript also cannot resume from a checkpoint after a pause of several days. Operators would be reading the model's description of the state rather than the state itself.\n\n**Use an autonomous agent with a tool for each stage and let it choose the next transition, logging each tool call so that operators can reconstruct the path a case took afterward** - An autonomous agent fits open-ended tasks where the path cannot be planned. Here the transitions are explicit, so letting the model choose them adds variation the business rules do not allow.\n\nReconstructing paths from tool logs after the fact also gives no durable checkpoint to resume from, and approval points depend on the agent choosing to stop.\n\n**Use a stateless request loop that calls Claude for each stage, and rebuild the case state from application logs whenever a run is interrupted or an approval arrives days later** - A stateless loop keeps no durable record of progress, so every interruption forces the team to reconstruct state from logs. Rebuilding from logs is slow and error-prone when runs pause for days.\n\nThe approval pauses and branch history are core requirements, and they need to be part of the workflow's state rather than something recovered afterward.\n\nReferences:\n\n[Anthropic Engineering: Building Effective AI Agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Anthropic Engineering: Building Effective AI Agents – When (and when not) to use agents](https://www.anthropic.com/engineering/building-effective-agents#when-and-when-not-to-use-agents)\n\n[Anthropic Engineering: Building Effective AI Agents – Combining and customizing these patterns](https://www.anthropic.com/engineering/building-effective-agents#combining-and-customizing-these-patterns)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Model the loan workflow as an explicit state machine in the application with defined transitions, durable checkpoints, pauses for underwriter approval, and Claude called only within the specific stages that need it**\n\nThe workflow is defined in advance, with fixed transitions and approval points, which is where Anthropic recommends workflows over autonomous agents. A state machine in the application's own code models those stages and transitions explicitly.\n\nDurable checkpoints let a run pause for days and resume from the last completed step, and approval pauses give underwriters a defined place to approve before the run continues. The stored state also records which branch each case took, so operators can inspect it.\n\nAnthropic recommends starting with direct API calls, as frameworks can obscure prompts and responses. Keeping Claude's calls inside a few well-defined stages keeps the model's role visible and limited. Claude still adds value where judgment is needed, while the application owns the process.\n\nIncorrect options:\n\n**Run one long Claude conversation per case, and ask Claude to track the current stage, approvals, and branch history in its replies so that operators can read the workflow state back from the transcript** - Asking Claude to remember the state turns the workflow's source of truth into generated text. A long conversation can lose or misstate a stage, and nothing enforces the transition rules.\n\nA transcript also cannot resume from a checkpoint after a pause of several days. Operators would be reading the model's description of the state rather than the state itself.\n\n**Use an autonomous agent with a tool for each stage and let it choose the next transition, logging each tool call so that operators can reconstruct the path a case took afterward** - An autonomous agent fits open-ended tasks where the path cannot be planned. Here the transitions are explicit, so letting the model choose them adds variation the business rules do not allow.\n\nReconstructing paths from tool logs after the fact also gives no durable checkpoint to resume from, and approval points depend on the agent choosing to stop.\n\n**Use a stateless request loop that calls Claude for each stage, and rebuild the case state from application logs whenever a run is interrupted or an approval arrives days later** - A stateless loop keeps no durable record of progress, so every interruption forces the team to reconstruct state from logs. Rebuilding from logs is slow and error-prone when runs pause for days.\n\nThe approval pauses and branch history are core requirements, and they need to be part of the workflow's state rather than something recovered afterward.\n\nReferences:\n\n[Anthropic Engineering: Building Effective AI Agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Anthropic Engineering: Building Effective AI Agents – When (and when not) to use agents](https://www.anthropic.com/engineering/building-effective-agents#when-and-when-not-to-use-agents)\n\n[Anthropic Engineering: Building Effective AI Agents – Combining and customizing these patterns](https://www.anthropic.com/engineering/building-effective-agents#combining-and-customizing-these-patterns)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
@@ -607,27 +611,27 @@
     "options": [
       {
         "key": "A",
+        "en": "Run one long Claude conversation per case, and ask Claude to track the current stage, approvals, and branch history in its replies so that operators can read the workflow state back from the transcript",
+        "vi": "Chạy một cuộc hội thoại Claude dài cho mỗi hồ sơ, và yêu cầu Claude ghi giai đoạn hiện tại, các phê duyệt và lịch sử nhánh trong câu trả lời để người vận hành đọc lại trạng thái workflow từ transcript",
+        "why": "Sai. Trạng thái thành văn bản do model sinh, có thể mất hoặc ghi sai, không gì ép quy tắc chuyển tiếp, và transcript không chạy tiếp từ checkpoint được."
+      },
+      {
+        "key": "B",
         "en": "Use an autonomous agent with a tool for each stage and let it choose the next transition, logging each tool call so that operators can reconstruct the path a case took afterward",
         "vi": "Dùng một agent tự chủ với một tool cho mỗi giai đoạn và để nó tự chọn bước chuyển tiếp, ghi log mỗi lần gọi tool để người vận hành dựng lại đường đi của hồ sơ về sau",
         "why": "Sai. Agent tự chủ hợp với việc mở không lập kế hoạch được; ở đây chuyển tiếp đã cố định, và log dựng lại sau không cho checkpoint để chạy tiếp."
       },
       {
-        "key": "B",
-        "en": "Use a stateless request loop that calls Claude for each stage, and rebuild the case state from application logs whenever a run is interrupted or an approval arrives days later",
-        "vi": "Dùng một vòng lặp request không giữ trạng thái gọi Claude cho mỗi giai đoạn, và dựng lại trạng thái hồ sơ từ log ứng dụng mỗi khi lần chạy bị gián đoạn hoặc phê duyệt đến sau nhiều ngày",
-        "why": "Sai. Không lưu tiến độ bền vững nên mỗi lần gián đoạn phải dựng lại từ log, chậm và dễ sai khi lần chạy dừng nhiều ngày."
-      },
-      {
         "key": "C",
-        "en": "Model the workflow as a state graph in a framework such as LangGraph, with explicit transitions, durable checkpoints, interrupts for underwriter approval, and Claude called only within the stages that need it",
-        "vi": "Mô hình hoá workflow thành state graph trong framework như LangGraph, với chuyển tiếp rõ ràng, checkpoint bền vững, interrupt cho phê duyệt của chuyên viên, và chỉ gọi Claude trong các giai đoạn cần nó",
-        "why": "Đúng. Quy trình đã định trước nên hợp với workflow; state graph giữ chuyển tiếp, checkpoint cho chạy tiếp sau nhiều ngày, interrupt cho phê duyệt và ghi nhánh đã đi."
+        "en": "Model the loan workflow as an explicit state machine in the application with defined transitions, durable checkpoints, pauses for underwriter approval, and Claude called only within the specific stages that need it",
+        "vi": "Mô hình hoá workflow khoản vay thành một state machine tường minh trong ứng dụng, với chuyển tiếp định sẵn, checkpoint bền vững, điểm dừng chờ chuyên viên duyệt, và chỉ gọi Claude trong những giai đoạn cụ thể cần nó",
+        "why": "Đúng. Quy trình đã định trước nên hợp với workflow hơn agent tự chủ; state machine giữ chuyển tiếp và nhánh đã đi, checkpoint cho chạy tiếp sau nhiều ngày, có điểm dừng chờ duyệt."
       },
       {
         "key": "D",
-        "en": "Run one long Claude conversation per case, and ask Claude to track the current stage, approvals, and branch history in its replies so that operators can read the workflow state back from the transcript",
-        "vi": "Chạy một cuộc hội thoại Claude dài cho mỗi hồ sơ, và yêu cầu Claude ghi giai đoạn hiện tại, các phê duyệt và lịch sử nhánh trong câu trả lời để người vận hành đọc lại trạng thái workflow từ transcript",
-        "why": "Sai. Trạng thái thành văn bản do model sinh, có thể mất hoặc ghi sai, không gì ép quy tắc chuyển tiếp, và transcript không chạy tiếp từ checkpoint được."
+        "en": "Use a stateless request loop that calls Claude for each stage, and rebuild the case state from application logs whenever a run is interrupted or an approval arrives days later",
+        "vi": "Dùng một vòng lặp request không giữ trạng thái gọi Claude cho mỗi giai đoạn, và dựng lại trạng thái hồ sơ từ log ứng dụng mỗi khi lần chạy bị gián đoạn hoặc phê duyệt đến sau nhiều ngày",
+        "why": "Sai. Không lưu tiến độ bền vững nên mỗi lần gián đoạn phải dựng lại từ log, chậm và dễ sai khi lần chạy dừng nhiều ngày."
       }
     ],
     "answer": [
@@ -639,7 +643,7 @@
         "option": "durable checkpoints"
       }
     ],
-    "tip": "Đề có \"giai đoạn và chuyển tiếp cố định, phê duyệt của người, tạm dừng nhiều ngày\" thì chọn \"state graph có checkpoint bền vững và interrupt\".",
+    "tip": "Đề có \"giai đoạn và chuyển tiếp cố định, phê duyệt của người, tạm dừng nhiều ngày\" thì chọn \"state machine trong ứng dụng, có checkpoint bền vững và điểm dừng chờ duyệt\".",
     "asks": "Kiến trúc phù hợp cho quy trình nhiều giai đoạn cố định, có điểm duyệt và phải chạy tiếp sau gián đoạn.",
     "lessonRef": "",
     "trapTags": [

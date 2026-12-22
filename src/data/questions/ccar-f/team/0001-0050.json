@@ -311,61 +311,56 @@
     "source": "team",
     "original": {
       "n": 5,
-      "explanationEn": "Both symptoms in this situation have the same cause. A subagent in the Claude Agent SDK is a **separate agent instance** with its own context window. Unless it is a fork, that window starts fresh. It does not contain the coordinator's conversation history, the coordinator's earlier tool results, or the coordinator's *system prompt*. The subagent's starting context contains its own system prompt from the `AgentDefinition`, the delegation prompt that the coordinator writes when it calls the `Agent` tool (formerly `Task`), and environment details such as `CLAUDE.md` files. The delegation prompt is the channel for per-call content from parent to child. Apart from that prompt, the subagent's own definition, and shared environment details such as `CLAUDE.md`, nothing from the coordinator's side reaches the subagent.\n\nThat is why the two fixes target the two places that the subagent reliably reads on every call. Rules that must apply on *every* invocation, such as a citation format, fit best in the subagent's own system prompt. There they are loaded each time, without taking space in the coordinator's instructions. Material for each task, such as the document text and the research question, belongs in the delegation prompt, because it changes with each call. This separation is deliberate. It keeps the coordinator's prompt short, lets each specialist carry its own expertise, and prevents the coordinator's full history from filling every subagent's context.\n\nBoth incorrect options assume an inheritance that does not happen. Strengthening the coordinator's system prompt only affects the coordinator, because that prompt is never copied into a non-fork subagent. Starting the subagent later in the turn does not help either. Isolation does not depend on timing, and a fresh context stays fresh no matter how much history the coordinator has built up. The documented exception is a **fork**, which copies the parent conversation into the child. But that is a different delegation mode, and it would also carry every unrelated message the coordinator has seen. A focused analysis task usually does not want that.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the inheritance table describing exactly what a subagent receives, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the isolated startup context and fork behavior.",
+      "explanationEn": "The cause in this situation is context isolation. A subagent in the Claude Agent SDK is a **separate agent instance** with its own context window. Unless it is a fork, that window starts fresh. It does not contain the coordinator's conversation history, the coordinator's earlier tool results, or the coordinator's *system prompt*. The subagent's starting context contains its own system prompt from the `AgentDefinition`, the delegation prompt that the coordinator writes when it calls the `Agent` tool (formerly `Task`), and environment details such as `CLAUDE.md` files. The delegation prompt is the channel for per-call content from parent to child. Apart from that prompt, the subagent's own definition, and shared environment details such as `CLAUDE.md`, nothing from the coordinator's side reaches the subagent.\n\nThat is why a fix must target a place that the subagent reliably reads on every call. Rules that must apply on *every* invocation, such as a citation format, fit best in the subagent's own system prompt. There they are loaded each time, without taking space in the coordinator's instructions. Material for each task, such as the document text and the research question, belongs in the delegation prompt, because it changes with each call. This separation is deliberate. It keeps the coordinator's prompt short, lets each specialist carry its own expertise, and prevents the coordinator's full history from filling every subagent's context.\n\nThe incorrect options assume an inheritance that does not happen. Setting the subagent's `model` field to `inherit` only selects the same model as the main conversation. It copies no history and no prompt. Strengthening the coordinator's system prompt only affects the coordinator, because that prompt is never copied into a non-fork subagent. Starting the subagent later in the turn does not help either. Isolation does not depend on timing, and a fresh context stays fresh no matter how much history the coordinator has built up. The documented exception is a **fork**, which copies the parent conversation into the child. But that is a different delegation mode, and it would also carry every unrelated message the coordinator has seen. A focused analysis task usually does not want that.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the inheritance table describing exactly what a subagent receives, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the isolated startup context and fork behavior.",
       "notes": [
-        "2026-12-16: Giải thích gốc viết thành đoạn văn liền, không tách theo từng đáp án; phần why viết theo nội dung từng đáp án."
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
       ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "subagent-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator's system prompt defines the required citation format, yet the document analysis subagent returns uncited findings and sometimes asks which document it should analyze. Which two changes correct this behavior? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: System prompt của coordinator đã quy định định dạng trích dẫn bắt buộc, nhưng subagent phân tích tài liệu vẫn trả về kết quả không có trích dẫn và đôi khi hỏi lại nên phân tích tài liệu nào. Hai thay đổi nào sửa được hành vi này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator's system prompt defines the required citation format, yet the document analysis subagent returns uncited findings. Which change should the team make?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: System prompt của coordinator đã quy định định dạng trích dẫn bắt buộc, nhưng subagent phân tích tài liệu vẫn trả về kết quả không có trích dẫn. Nhóm nên thực hiện thay đổi nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Include the full document text and the research question directly in each delegation prompt.",
-        "vi": "Đưa toàn bộ nội dung tài liệu và câu hỏi nghiên cứu trực tiếp vào prompt giao việc của mỗi lần giao.",
-        "why": "Đúng. Subagent không phải fork bắt đầu với context mới, không có lịch sử của coordinator. Nội dung riêng từng lần như tài liệu và câu hỏi nghiên cứu phải đi qua prompt giao việc, kênh duy nhất từ cha sang con."
-      },
-      {
-        "key": "B",
         "en": "Add the citation format rules to the document analysis subagent's own system prompt in its \"AgentDefinition\".",
-        "vi": "Thêm quy tắc định dạng trích dẫn vào chính system prompt của subagent phân tích tài liệu trong \"AgentDefinition\" của nó.",
+        "vi": "Thêm quy tắc định dạng trích dẫn vào system prompt riêng của subagent phân tích tài liệu, trong \"AgentDefinition\".",
         "why": "Đúng. Quy tắc phải áp dụng ở mọi lần gọi, như định dạng trích dẫn, nên nằm trong system prompt riêng của subagent ở AgentDefinition. Nó được nạp mỗi lần mà không chiếm chỗ trong chỉ dẫn của coordinator."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Strengthen the coordinator's system prompt to state that every subagent must apply the citation format.",
         "vi": "Viết system prompt của coordinator mạnh hơn, nêu rõ mọi subagent đều phải áp dụng định dạng trích dẫn.",
         "why": "Sai. System prompt của coordinator chỉ tác động lên coordinator và không bao giờ được chép sang subagent không phải fork. Viết mạnh hơn cũng không tới được subagent."
       },
       {
-        "key": "D",
-        "en": "Start the subagent after the coordinator has discussed the document, so the discussion is already in its history.",
-        "vi": "Khởi động subagent sau khi coordinator đã bàn về tài liệu, để phần trao đổi đó có sẵn trong lịch sử của nó.",
+        "key": "C",
+        "en": "Start the subagent after the coordinator has discussed the citation format, so the discussion is already in its history.",
+        "vi": "Khởi động subagent sau khi coordinator đã bàn về định dạng trích dẫn, để phần trao đổi đó có sẵn trong lịch sử của nó.",
         "why": "Sai. Việc cô lập context không phụ thuộc thời điểm. Subagent mới vẫn bắt đầu với context trống dù coordinator đã tích luỹ bao nhiêu lịch sử trước đó."
+      },
+      {
+        "key": "D",
+        "en": "Set the subagent's \"model\" field to \"inherit\" so it receives the coordinator's context and prompt.",
+        "vi": "Đặt trường \"model\" của subagent là \"inherit\" để nó nhận được context và prompt của coordinator.",
+        "why": "Sai. \"inherit\" chỉ khiến subagent dùng cùng model với hội thoại chính; nó không sao chép lịch sử hay system prompt nào của coordinator."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "asks which document it should analyze",
-        "option": "Include the full document text and the research question"
-      },
       {
         "stem": "returns uncited findings",
         "option": "Add the citation format rules to the document analysis subagent's own system prompt"
       }
     ],
-    "tip": "Đề có subagent bỏ qua quy tắc trong system prompt của coordinator thì chọn đưa quy tắc vào system prompt của subagent và đưa dữ liệu từng lần vào prompt giao việc.",
-    "asks": "Hai thay đổi giúp subagent phân tích tài liệu có đủ quy tắc trích dẫn và đủ dữ liệu để làm việc.",
+    "tip": "Đề có subagent bỏ qua quy tắc nằm trong system prompt của coordinator thì chọn đưa quy tắc đó vào system prompt riêng của subagent.",
+    "asks": "Thay đổi nào khiến subagent phân tích tài liệu luôn tuân theo định dạng trích dẫn.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -3355,61 +3350,56 @@
     "source": "team",
     "original": {
       "n": 47,
-      "explanationEn": "In a multi-stage extraction pipeline, the stage that uses another stage's output has its own context budget. Everything the upstream stage outputs goes into that budget. Claude's context window holds the system prompt, every message, every tool result, and the generated output. As the total grows, the model's accuracy and recall on specific items get worse ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)). When the upstream result carries whole source passages plus a reasoning narrative, the few fields that the reconciliation stage actually needs are a small part of what it must read. This is why values get dropped or misquoted.\n\nThe lasting fix is to change what is passed between stages. Have the first-pass stage return a **compact structured artifact**. It should contain the extracted values, a short evidence quote for each value, and a page or section reference. It should have a **per-field confidence score** instead of a narrative. The [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) feature enforces such a schema through `output_config.format` with `type: \"json_schema\"`. The same page warns against schema properties that ask for the model's step-by-step reasoning, because they can trigger a `reasoning_extraction` refusal. Reasoning is the right thing for the extractor to do while it works, but the wrong thing to send downstream. Note one limit: Anthropic's native citation blocks are not compatible with JSON structured outputs. So in this design, evidence quotes and page references are ordinary schema fields that the extractor fills in. They are not the API's built-in [citations](https://platform.claude.com/docs/en/build-with-claude/citations) feature.\n\nEach step in a pipeline should pass *data*, not *transcripts*. A bigger downstream window only delays the point where irrelevant tokens push out the relevant ones. An intermediate summary in prose (ordinary sentences, not structured data) makes the text shorter but loses detail, and it makes the exact numbers and locations that validation depends on unclear. Outputting structured data at the source keeps every step small and exact, and every value can be traced to its source. This lets later stages validate against the schema and send low-confidence fields to human review with the evidence attached.",
+      "explanationEn": "In a multi-stage extraction pipeline, the stage that uses another stage's output has its own context budget. Everything the upstream stage outputs goes into that budget. Claude's context window holds the system prompt, every message, every tool result, and the generated output. As the total grows, the model's accuracy and recall on specific items get worse ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)). When the upstream result carries whole source passages plus a reasoning narrative, the few fields that the reconciliation stage actually needs are a small part of what it must read. This is why values get dropped or misquoted.\n\nThe lasting fix is to change what is passed between stages. Have the first-pass stage return a **compact structured artifact**. It should contain the extracted values, a short evidence quote for each value, and a page or section reference. It should have a **per-field confidence score** instead of a narrative. The [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) feature enforces such a schema through `output_config.format` with `type: \"json_schema\"`. The same page warns against schema properties that ask for the model's step-by-step reasoning, because they can trigger a `reasoning_extraction` refusal. Reasoning is the right thing for the extractor to do while it works, but the wrong thing to send downstream. Note one limit: Anthropic's native citation blocks are not compatible with JSON structured outputs. So in this design, evidence quotes and page references are ordinary schema fields that the extractor fills in. They are not the API's built-in [citations](https://platform.claude.com/docs/en/build-with-claude/citations) feature.\n\nEach step in a pipeline should pass *data*, not *transcripts*. A bigger downstream window only delays the point where irrelevant tokens push out the relevant ones. Raising `max_tokens` on the upstream stage works in the wrong direction. It only allows longer responses, so the reconciliation stage would receive more text, not less. An intermediate summary in prose (ordinary sentences, not structured data) makes the text shorter but loses detail, and it makes the exact numbers and locations that validation depends on unclear. Outputting structured data at the source keeps every step small and exact, and every value can be traced to its source. This lets later stages validate against the schema and send low-confidence fields to human review with the evidence attached.",
       "notes": [
-        "2026-12-16: Giải thích gốc viết thành đoạn văn liền, không tách theo từng đáp án; phần why viết theo nội dung từng đáp án."
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
       ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "context-preservation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: In this system, the first-pass extraction stage sends each result to a reconciliation stage. Each result includes the full source passages and a long step-by-step reasoning narrative. The reconciliation stage has a tight context budget, and it now drops or misquotes fields. Which TWO changes address this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Trong hệ thống này, khâu trích xuất lượt đầu gửi mỗi kết quả sang khâu đối chiếu. Mỗi kết quả gồm toàn bộ đoạn văn nguồn và một đoạn lập luận từng bước dài. Khâu đối chiếu có ngân sách context rất hạn chế, và giờ nó làm rơi hoặc trích sai các trường. HAI thay đổi nào giải quyết vấn đề này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: In this system, the first-pass extraction stage sends each result to a reconciliation stage. Each result includes the full source passages and a long step-by-step reasoning narrative. The reconciliation stage has a tight context budget, and it now drops or misquotes fields. Which change addresses this?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Trong hệ thống này, khâu trích xuất lượt đầu gửi mỗi kết quả sang khâu đối chiếu. Mỗi kết quả gồm toàn bộ đoạn văn nguồn và một đoạn lập luận từng bước dài. Khâu đối chiếu có ngân sách context rất hạn chế, và giờ nó làm rơi hoặc trích sai các trường. Thay đổi nào giải quyết vấn đề này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Remove the step-by-step reasoning field from the first-pass output and keep a per-field confidence score instead.",
-        "vi": "Bỏ trường lập luận từng bước khỏi output của lượt đầu và giữ thay vào đó một điểm tin cậy cho từng trường.",
-        "why": "Đúng. Đoạn lập luận dài chiếm phần lớn ngân sách của khâu sau mà khâu đó không cần. Bỏ nó và giữ điểm tin cậy cho từng trường giúp output gọn, khâu đối chiếu tập trung vào các trường cần dùng."
+        "en": "Raise max_tokens on the first-pass stage so its reasoning narrative is never cut off.",
+        "vi": "Tăng max_tokens ở khâu lượt đầu để đoạn lập luận của nó không bao giờ bị cắt ngang.",
+        "why": "Sai. Tăng max_tokens chỉ cho phép response dài hơn, nên khâu đối chiếu còn nhận nhiều text hơn, ngược với điều một khâu có ngân sách context hẹp cần."
       },
       {
         "key": "B",
-        "en": "Insert a prose summarization step that condenses each first-pass result before the reconciliation stage receives it.",
-        "vi": "Chèn một bước tóm tắt bằng văn xuôi để rút gọn mỗi kết quả lượt đầu trước khi khâu đối chiếu nhận được.",
-        "why": "Sai. Tóm tắt bằng văn xuôi dễ làm rơi hoặc diễn đạt lại chính các giá trị và trích dẫn mà khâu đối chiếu cần chính xác, lại thêm một bước có thể sai."
-      },
-      {
-        "key": "C",
         "en": "Move the reconciliation stage to a model with a larger context window and keep passing the full upstream output unchanged.",
         "vi": "Chuyển khâu đối chiếu sang model có context window lớn hơn và vẫn truyền nguyên output của khâu trước.",
         "why": "Sai. Context lớn hơn vẫn để các trường cần dùng chìm giữa đoạn văn nguồn và lập luận dài; độ chính xác vẫn giảm khi input phình to, chi phí lại tăng."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Define a JSON schema for the first-pass output containing extracted values, short evidence quotes, and page references.",
         "vi": "Định nghĩa JSON schema cho output lượt đầu gồm giá trị đã trích, trích dẫn bằng chứng ngắn và số trang.",
         "why": "Đúng. Một artifact có cấu trúc gọn gồm giá trị, trích dẫn bằng chứng ngắn và số trang giữ đúng thông tin khâu sau cần, vừa ngân sách, và structured outputs có thể ép đúng schema đó."
+      },
+      {
+        "key": "D",
+        "en": "Insert a prose summarization step that condenses each first-pass result before the reconciliation stage receives it.",
+        "vi": "Chèn một bước tóm tắt bằng văn xuôi để rút gọn từng kết quả của lượt đầu trước khi khâu đối chiếu nhận được.",
+        "why": "Sai. Tóm tắt bằng văn xuôi dễ làm rơi hoặc diễn đạt lại chính các giá trị và trích dẫn mà khâu đối chiếu cần chính xác, lại thêm một bước có thể sai."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "a long step-by-step reasoning narrative",
-        "option": "Remove the step-by-step reasoning field"
-      },
       {
         "stem": "now drops or misquotes fields",
         "option": "Define a JSON schema for the first-pass output"
       }
     ],
-    "tip": "Đề có khâu sau ngân sách context hạn chế bị ngập bởi văn bản nguồn và lập luận dài thì chọn cho khâu trước trả dữ liệu có cấu trúc gọn, bỏ phần lập luận.",
-    "asks": "Hai thay đổi ở output của khâu trước giúp khâu đối chiếu có ngân sách context nhỏ không làm rơi hay trích sai trường.",
+    "tip": "Đề có khâu sau ngân sách context hạn chế bị ngập bởi văn bản nguồn và lập luận dài thì chọn cho khâu trước trả dữ liệu có cấu trúc gọn theo JSON schema.",
+    "asks": "Thay đổi nào giúp khâu đối chiếu có ngân sách context nhỏ không làm rơi hay trích sai trường.",
     "lessonRef": "",
     "trapTags": [
       "summary-loses-state",

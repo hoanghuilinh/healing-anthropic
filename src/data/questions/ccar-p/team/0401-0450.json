@@ -2165,8 +2165,10 @@
     "source": "team",
     "original": {
       "n": 431,
-      "explanationEn": "Correct option:\n\n**Require a finance reviewer to approve each refund above $500 before the application calls the payment tool, while smaller refunds are issued directly**\n\nThe approval sits at the point of irreversible action: the application will not call the payment tool for refunds above $500 until a finance reviewer approves the proposal.\n\nClaude still accelerates the investigation by gathering order and shipment evidence and drafting the proposal, so reviewers judge a prepared case rather than starting from scratch.\n\nBecause only 6 percent of cases exceed the threshold, the review load stays manageable, and the remaining 94 percent of refunds keep their fast path. The approval gate is enforced by the application, not by an instruction Claude could misread.\n\nIncorrect options:\n\n**Issue refunds directly and have finance review a daily sample of the high-value refunds, reversing those that the review finds to be unjustified** - Daily sampling gives finance visibility and allows some reversals. Refunds above $500, however, are hard to recover, so after-the-fact review leaves the organization exposed to losses it cannot easily undo.\n\nSampling also misses most high-value refunds. Placing approval before the payment call prevents the loss rather than discovering it later.\n\n**Let the agent issue a high-value refund when a second Claude instance, reviewing the same evidence on its own, agrees with the amount that the agent proposes** - A second, independent model review can catch some errors and adds a check without slowing finance. Both instances share similar blind spots, however, and may agree on the same mistaken or manipulated evidence.\n\nFinance asked that Claude not release these payments alone. A human approval before the payment tool runs satisfies that requirement, while model agreement does not.\n\n**Have a finance reviewer approve Claude's investigation plan at the start of each high-value dispute, then let the agent issue the refund that it reaches** - Reviewing the investigation plan involves finance early and may catch poor approaches. The approval happens before the evidence is gathered, however, so the reviewer never sees the final amount or justification.\n\nThe agent would then release a high-value payment on its own conclusion, which is exactly what finance wants to prevent. Review must sit immediately before the irreversible payment action.\n\nReferences:\n\n[Anthropic: Zero Trust for AI agents, Agent implementation workflow](https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow)\n\n[Anthropic Engineering: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)\n\n[Claude Platform Docs: Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Require a finance reviewer to approve each refund above $500 before the payment tool runs, while support staff release smaller ones from a one-click queue**\n\nThe approval sits at the point of irreversible action: the application will not call the payment tool for refunds above $500 until a finance reviewer approves the proposal.\n\nClaude still accelerates the investigation by gathering order and shipment evidence and drafting the proposal, so reviewers judge a prepared case rather than starting from scratch.\n\nBecause only 6 percent of cases exceed the threshold, finance review stays manageable. The other 94 percent stay fast because support staff release each one from a queue with a single click, so a person still approves every payment, as Anthropic's guidance recommends for any tool that moves money. Both gates are enforced by the application, not by an instruction Claude could misread.\n\nvia - [Claude Platform Docs: Prompting best practices - Payments, account numbers, and financial records](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#payments-account-numbers-and-financial-records)\n\nIncorrect options:\n\n**Issue refunds directly and have finance review a daily sample of the high-value refunds, reversing those that the review finds to be unjustified** - Daily sampling gives finance visibility and allows some reversals. Refunds above $500, however, are hard to recover, so after-the-fact review leaves the organization exposed to losses it cannot easily undo.\n\nSampling also misses most high-value refunds. Placing approval before the payment call prevents the loss rather than discovering it later.\n\n**Let the agent issue a high-value refund when a second Claude instance, reviewing the same evidence on its own, agrees with the amount that the agent proposes** - A second, independent model review can catch some errors and adds a check without slowing finance. Both instances share similar blind spots, however, and may agree on the same mistaken or manipulated evidence.\n\nFinance asked that Claude not release these payments alone. A human approval before the payment tool runs satisfies that requirement, while model agreement does not.\n\n**Have a finance reviewer approve Claude's investigation plan at the start of each high-value dispute, then let the agent issue the refund that it reaches** - Reviewing the investigation plan involves finance early and may catch poor approaches. The approval happens before the evidence is gathered, however, so the reviewer never sees the final amount or justification.\n\nThe agent would then release a high-value payment on its own conclusion, which is exactly what finance wants to prevent. Review must sit immediately before the irreversible payment action.\n\nReferences:\n\n[Anthropic: Zero Trust for AI agents, Agent implementation workflow](https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow)\n\n[Anthropic Engineering: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)\n\n[Claude Platform Docs: Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)\n\n[Claude Platform Docs: Secure your Managed Agents deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment)\n\n[Claude Platform Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-P",
     "domain": "governance-risk",
@@ -2179,15 +2181,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Require a finance reviewer to approve each refund above $500 before the application calls the payment tool, while smaller refunds are issued directly",
-        "vi": "Yêu cầu người duyệt của bộ phận tài chính duyệt từng khoản hoàn trên 500 USD trước khi ứng dụng gọi tool thanh toán, khoản nhỏ hơn được chi trực tiếp",
-        "why": "Đúng. Cổng duyệt đặt ngay trước hành động khó đảo ngược và do ứng dụng áp; chỉ 6% ca phải chờ, 94% còn lại vẫn đi nhanh, Claude vẫn chuẩn bị sẵn hồ sơ."
-      },
-      {
-        "key": "B",
         "en": "Issue refunds directly and have finance review a daily sample of the high-value refunds, reversing those that the review finds to be unjustified",
         "vi": "Chi hoàn tiền trực tiếp và cho bộ phận tài chính review một mẫu hằng ngày các khoản hoàn giá trị cao, đảo lại những khoản mà review thấy không hợp lý",
         "why": "Sai. Khoản trên 500 USD khó thu hồi, nên review sau khi chi để lộ rủi ro mất tiền; lấy mẫu còn bỏ sót phần lớn khoản giá trị cao."
+      },
+      {
+        "key": "B",
+        "en": "Require a finance reviewer to approve each refund above $500 before the payment tool runs, while support staff release smaller ones from a one-click queue",
+        "vi": "Yêu cầu tài chính duyệt từng khoản hoàn trên 500 USD trước khi tool thanh toán chạy, còn nhân viên hỗ trợ cho chi khoản nhỏ hơn từ hàng đợi một cú nhấp",
+        "why": "Đúng. Cổng duyệt đặt ngay trước hành động khó đảo ngược và do ứng dụng áp; chỉ 6% ca phải chờ tài chính, 94% còn lại vẫn nhanh nhờ một cú nhấp mà người vẫn duyệt mọi khoản chi."
       },
       {
         "key": "C",
@@ -2203,15 +2205,15 @@
       }
     ],
     "answer": [
-      "A"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "Refunds above $500 are hard to recover",
-        "option": "approve each refund above $500 before the application calls the payment tool"
+        "stem": "Refunds above $500 are hard to recover once issued",
+        "option": "approve each refund above $500 before the payment tool runs"
       }
     ],
-    "tip": "Đề có hành động khó đảo ngược trên một ngưỡng giá trị thì chọn cổng duyệt của người ngay trước lời gọi tool đó, chỉ cho phần vượt ngưỡng.",
+    "tip": "Đề có hành động khó đảo ngược trên một ngưỡng giá trị thì chọn cổng duyệt của người có thẩm quyền ngay trước lời gọi tool đó, còn phần dưới ngưỡng đi qua bước duyệt nhẹ và nhanh.",
     "asks": "Đặt bước duyệt của con người ở đâu cho khoản hoàn tiền lớn.",
     "lessonRef": "",
     "trapTags": [

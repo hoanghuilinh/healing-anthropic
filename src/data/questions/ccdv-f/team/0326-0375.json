@@ -4,8 +4,10 @@
     "source": "team",
     "original": {
       "n": 326,
-      "explanationEn": "Correct option:\n\n**Add three to five example incidents with their expected summaries, wrapped in example tags, that show the exact severity scale and the expected length of the impact field**\n\nThe prompt already names the fields; what is missing is the expected shape of each value. Anthropic's guidance is that examples are one of the most reliable ways to steer output format, and that a few relevant, diverse examples improve accuracy and consistency.\n\nShowing the severity scale and a one-line impact in several examples defines both conventions concretely, which an instruction alone has not achieved.\n\nWrapping the examples in example tags keeps them separate from the instructions and the real incident. The revised prompt then goes through the existing evaluation set, which confirms that the variation has actually dropped. Examples also show Claude what a good impact line looks like for different severities.\n\nIncorrect options:\n\n**Restate the six field names in capital letters at both the start and the end of the prompt, and add a warning that any response missing a field will be rejected by the downstream incident system** - Repeating field names and adding warnings emphasizes what is already understood: Claude is producing all six fields. The inconsistency is in the values, and capital letters do not show which severity scale or length to use.\n\nStrong emphasis can also make Claude overcorrect elsewhere in the response, without fixing the format drift.\n\n**Add the team's full incident runbook to the prompt as background, so that Claude has more context about each incident type before deciding how to fill in the six required fields** - More background can improve the content of a summary, but it says nothing about how severity should be expressed or how long the impact field should be.\n\nA long runbook also increases prompt size and latency, which counts against the team's release criteria, while the format problem stays unsolved. Those conventions have to be shown, not inferred from background material.\n\n**Lower the temperature for the summary requests to its minimum value so that the field formats stay identical across runs, and keep the current prompt wording unchanged** - Lower temperature reduces randomness but does not make output fully deterministic, and current models reject custom temperature settings entirely.\n\nEven where it applies, it would only make the model more consistent at guessing. Without an example of the intended severity scale, there is nothing for it to be consistent with.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Use examples effectively](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)\n\n[Claude Platform documentation: Increase output consistency – Constrain with examples](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples)\n\n[Claude Platform documentation: Glossary – Temperature](https://platform.claude.com/docs/en/about-claude/glossary#temperature)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Add three to five example incidents with their expected summaries, wrapped in example tags, that show the exact severity scale and the expected length of the impact field**\n\nThe prompt already names the fields; what is missing is the expected shape of each value. Anthropic's guidance is that examples are one of the most reliable ways to steer output format, and that a few relevant, diverse examples improve accuracy and consistency.\n\nShowing the severity scale and a one-line impact in several examples defines both conventions concretely, which an instruction alone has not achieved.\n\nWrapping the examples in example tags keeps them separate from the instructions and the real incident. The revised prompt then goes through the existing evaluation set, which confirms that the variation has actually dropped. Examples also show Claude what a good impact line looks like for different severities.\n\nIncorrect options:\n\n**Restate the six field names in capital letters at both the start and the end of the prompt, and add a warning that any response missing a field will be rejected by the downstream incident system** - Repeating field names and adding warnings emphasizes what is already understood: Claude is producing all six fields. The inconsistency is in the values, and capital letters do not show which severity scale or length to use.\n\nStrong emphasis can also make Claude overcorrect elsewhere in the response, without fixing the format drift.\n\n**Add the team's full incident runbook, past postmortems, and on-call notes to the prompt as background, so that Claude has more context about each incident type before filling in the six required fields** - A runbook, past postmortems, and on-call notes can improve the content of a summary, but none of them shows which severity scale to use or how long the impact field should be.\n\nThe extra material also enlarges the prompt and adds latency, while the format drift stays unsolved. A few examples that show the expected values steer format far more reliably.\n\n**Lower the temperature for the summary requests to its minimum value so that the field formats stay identical across runs, and keep the current prompt wording unchanged** - Lower temperature reduces randomness but does not make output fully deterministic, and current models reject custom temperature settings entirely.\n\nEven where it applies, it would only make the model more consistent at guessing. Without an example of the intended severity scale, there is nothing for it to be consistent with.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Use examples effectively](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)\n\n[Claude Platform documentation: Increase output consistency – Constrain with examples](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples)\n\n[Claude Platform documentation: Glossary – Temperature](https://platform.claude.com/docs/en/about-claude/glossary#temperature)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -18,31 +20,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Add three to five example incidents with their expected summaries, wrapped in example tags, that show the exact severity scale and the expected length of the impact field",
-        "vi": "Thêm ba đến năm sự cố mẫu kèm bản tóm tắt mong đợi, đặt trong thẻ example, thể hiện đúng thang severity và độ dài mong đợi của trường impact",
-        "why": "Đúng. Prompt đã nêu tên trường, cái thiếu là hình dạng giá trị; vài ví dụ đa dạng là cách chắc nhất để định dạng đầu ra, thể hiện cụ thể thang severity và impact một dòng."
-      },
-      {
-        "key": "B",
-        "en": "Lower the temperature for the summary requests to its minimum value so that the field formats stay identical across runs, and keep the current prompt wording unchanged",
-        "vi": "Hạ temperature của các yêu cầu tóm tắt xuống mức thấp nhất để định dạng các trường giống hệt nhau giữa các lần chạy, và giữ nguyên câu chữ prompt hiện tại",
-        "why": "Sai. Temperature thấp chỉ giảm ngẫu nhiên, không làm đầu ra tất định, và model hiện tại không nhận temperature tuỳ chỉnh; không có ví dụ thì model chỉ đoán nhất quán hơn."
-      },
-      {
-        "key": "C",
         "en": "Restate the six field names in capital letters at both the start and the end of the prompt, and add a warning that any response missing a field will be rejected by the downstream incident system",
         "vi": "Nhắc lại sáu tên trường bằng chữ in hoa ở cả đầu và cuối prompt, và thêm cảnh báo rằng mọi phản hồi thiếu trường sẽ bị hệ thống sự cố phía sau từ chối",
         "why": "Sai. Claude vốn đã xuất đủ sáu trường; chỗ lệch là giá trị. Chữ in hoa và cảnh báo không cho biết thang severity hay độ dài nào, lại dễ khiến model sửa quá tay chỗ khác."
       },
       {
-        "key": "D",
-        "en": "Add the team's full incident runbook to the prompt as background, so that Claude has more context about each incident type before deciding how to fill in the six required fields",
-        "vi": "Thêm toàn bộ runbook sự cố của nhóm vào prompt làm bối cảnh, để Claude có thêm thông tin về từng loại sự cố trước khi quyết định cách điền sáu trường bắt buộc",
+        "key": "B",
+        "en": "Add the team's full incident runbook, past postmortems, and on-call notes to the prompt as background, so that Claude has more context about each incident type before filling in the six required fields",
+        "vi": "Thêm toàn bộ runbook sự cố, các postmortem trước đây và ghi chú on-call của nhóm vào prompt làm bối cảnh, để Claude có thêm thông tin về từng loại sự cố trước khi điền sáu trường bắt buộc",
         "why": "Sai. Thêm bối cảnh có thể cải thiện nội dung nhưng không nói severity viết thế nào hay impact dài bao nhiêu; prompt dài thêm còn tăng độ trễ mà lỗi định dạng vẫn còn."
+      },
+      {
+        "key": "C",
+        "en": "Lower the temperature for the summary requests to its minimum value so that the field formats stay identical across runs, and keep the current prompt wording unchanged",
+        "vi": "Hạ temperature của các yêu cầu tóm tắt xuống mức thấp nhất để định dạng các trường giống hệt nhau giữa các lần chạy, và giữ nguyên câu chữ prompt hiện tại",
+        "why": "Sai. Temperature thấp chỉ giảm ngẫu nhiên, không làm đầu ra tất định, và model hiện tại không nhận temperature tuỳ chỉnh; không có ví dụ thì model chỉ đoán nhất quán hơn."
+      },
+      {
+        "key": "D",
+        "en": "Add three to five example incidents with their expected summaries, wrapped in example tags, that show the exact severity scale and the expected length of the impact field",
+        "vi": "Thêm ba đến năm sự cố mẫu kèm bản tóm tắt mong đợi, đặt trong thẻ example, thể hiện đúng thang severity và độ dài mong đợi của trường impact",
+        "why": "Đúng. Prompt đã nêu tên trường, cái thiếu là hình dạng giá trị; vài ví dụ đa dạng là cách chắc nhất để định dạng đầu ra, thể hiện cụ thể thang severity và impact một dòng."
       }
     ],
     "answer": [
-      "A"
+      "D"
     ],
     "keywords": [
       {
@@ -581,29 +583,31 @@
     "source": "team",
     "original": {
       "n": 334,
-      "explanationEn": "The Files API stores a file and returns a file ID, but it does not decide how the model reads the file. The request must put each file ID in a content block that fits the file's type: an `image` block for a PNG, and a `document` block for a PDF or a plain text file. When the file type and the block type do not match, the API returns a 400 `invalid_request_error`. Binary office formats such as .docx are not supported in `document` blocks, so they must be converted to PDF or plain text before upload.\n\nThe script has two separate defects, and each correct change fixes one of them. The PNG screenshot is in a `document` block, so it must move to an `image` block. The .docx brief is in a format the `document` block does not accept, so it must be converted to PDF first. The Markdown changelog was uploaded as plain text, so its `document` block needs no change. The conversion belongs inside the script because the script runs in CI and on developers' machines, and the team wants the same behavior in both. A conversion step in the CI workflow would fix CI runs and leave local runs uploading the .docx file.\n\nThe type of error tells the retry wrapper what to do. A 400 means the request is invalid, so sending the same request again gives the same result. Retries with backoff are for transient errors such as a 429 rate limit or a 529 overload. More attempts and longer waits use CI time and do not change the content blocks. Sending the PNG as base64 does not help either, because the block type is still `document`. The cause is the block type, not the way the bytes are supplied.\n\nThis principle is called **mixed-format ingestion**: upload each file once, then choose the content block by file type, and convert unsupported formats before upload. See the [Files API guide](https://docs.anthropic.com/en/docs/build-with-claude/files), the [PDF support guide](https://docs.anthropic.com/en/docs/build-with-claude/pdf-support) and the [API errors reference](https://docs.anthropic.com/en/api/errors).",
-      "notes": []
+      "explanationEn": "The Files API stores a file and returns a file ID, but it does not decide how the model reads the file. The request must put each file ID in a content block that fits the file's type: an `image` block for a PNG, and a `document` block for a PDF or a plain text file. When the file type and the block type do not match, the API returns a 400 `invalid_request_error`. Binary office formats such as .docx are not supported in `document` blocks, so they must be converted to PDF or plain text before upload.\n\nThe script has one defect. The .docx brief is in a format the `document` block does not accept, so it must be converted to PDF first. The Markdown changelog was uploaded as plain text, so its `document` block needs no change. The conversion belongs inside the script because the script runs in CI and on developers' machines, and the team wants the same behavior in both. A conversion step in the CI workflow would fix CI runs and leave local runs uploading the .docx file.\n\nThe type of error tells the retry wrapper what to do. A 400 means the request is invalid, so sending the same request again gives the same result. Retries with backoff are for transient errors such as a 429 rate limit or a 529 overload. More attempts and longer waits use CI time and do not change the content blocks. Sending the .docx brief as base64 does not help either, because the format is still .docx. The cause is the file format, not the way the bytes are supplied.\n\nThis principle is called **mixed-format ingestion**: upload each file once, then choose the content block by file type, and convert unsupported formats before upload. See the [Files API guide](https://docs.anthropic.com/en/docs/build-with-claude/files), the [PDF support guide](https://docs.anthropic.com/en/docs/build-with-claude/pdf-support) and the [API errors reference](https://docs.anthropic.com/en/api/errors).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "messages-api",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Kestrel Apps, a team of 15 developers, builds iOS and Android apps for retail clients. They use Claude Code from the CLI and in CI. Every pull request must run the linter and the unit tests before review. The team has a repeatable release-notes process that each developer currently does by hand. Client code must stay in each client's repository. The team pins its build tools and wants Claude Code's behavior to be the same on every developer's machine and in CI.\n\nQUESTION: Kestrel Apps' release-notes script uploads a Markdown changelog as plain text, a PNG screenshot and a client brief in .docx format through the Files API, and references all three by file ID in \"document\" blocks. Every run, in CI and on developers' machines, returns a 400 \"invalid_request_error\", and the retry wrapper repeats the call with backoff until the run fails. Which two changes most directly fix the failing request in both places?",
-      "vi": "TÌNH HUỐNG: Kestrel Apps, một nhóm 15 lập trình viên, làm app iOS và Android cho khách hàng bán lẻ. Họ dùng Claude Code từ CLI và trong CI. Mọi pull request phải chạy linter và unit test trước khi review. Nhóm có một quy trình viết release notes lặp lại mà hiện mỗi lập trình viên làm tay. Mã của khách hàng phải nằm trong repository của từng khách. Nhóm cố định phiên bản công cụ build và muốn hành vi của Claude Code giống nhau trên máy mọi lập trình viên và trong CI.\n\nCÂU HỎI: Script release notes của Kestrel Apps tải lên qua Files API một changelog Markdown dạng plain text, một ảnh chụp màn hình PNG và một bản brief khách hàng định dạng .docx, rồi tham chiếu cả ba bằng file ID trong các block \"document\". Lần chạy nào, trong CI hay trên máy lập trình viên, cũng trả về lỗi 400 \"invalid_request_error\", và lớp retry gọi lại với backoff cho tới khi lần chạy thất bại. Hai thay đổi nào sửa trực tiếp nhất request bị lỗi ở cả hai nơi?"
+      "en": "SCENARIO: Kestrel Apps, a team of 15 developers, builds iOS and Android apps for retail clients. They use Claude Code from the CLI and in CI. Every pull request must run the linter and the unit tests before review. The team has a repeatable release-notes process that each developer currently does by hand. Client code must stay in each client's repository. The team pins its build tools and wants Claude Code's behavior to be the same on every developer's machine and in CI.\n\nQUESTION: Kestrel Apps' release-notes script uploads a Markdown changelog as plain text and a client brief in .docx format through the Files API, and references both by file ID in \"document\" blocks. Every run, in CI and on developers' machines, returns a 400 \"invalid_request_error\", and the retry wrapper repeats the call with backoff until the run fails. Which change most directly fixes the failing request in both places?",
+      "vi": "TÌNH HUỐNG: Kestrel Apps, một nhóm 15 lập trình viên, làm app iOS và Android cho khách hàng bán lẻ. Họ dùng Claude Code từ CLI và trong CI. Mọi pull request phải chạy linter và unit test trước khi review. Nhóm có một quy trình viết release notes lặp lại mà hiện mỗi lập trình viên làm tay. Mã của khách hàng phải nằm trong repository của từng khách. Nhóm cố định phiên bản công cụ build và muốn hành vi của Claude Code giống nhau trên máy mọi lập trình viên và trong CI.\n\nCÂU HỎI: Script release notes của Kestrel Apps tải lên qua Files API một changelog Markdown dạng plain text và một bản brief khách hàng định dạng .docx, rồi tham chiếu cả hai bằng file ID trong các block \"document\". Lần chạy nào, trong CI hay trên máy lập trình viên, cũng trả về lỗi 400 \"invalid_request_error\", và lớp retry gọi lại với backoff cho tới khi lần chạy thất bại. Thay đổi nào sửa trực tiếp nhất request bị lỗi ở cả hai nơi?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Convert the .docx brief to PDF in a step of the CI workflow before the script runs, so that the \"document\" block receives a format that it supports.",
-        "vi": "Chuyển bản brief .docx sang PDF trong một bước của workflow CI trước khi script chạy, để block \"document\" nhận một định dạng mà nó hỗ trợ.",
-        "why": "Sai. Bước chuyển đổi trong CI chỉ sửa được lần chạy trên CI; trên máy lập trình viên script vẫn tải lên file .docx và vẫn nhận lỗi 400."
+        "en": "Convert the .docx brief to PDF inside the release-notes script before the upload, so that the \"document\" block receives a format that it supports.",
+        "vi": "Chuyển bản brief .docx sang PDF ngay trong script release notes trước khi tải lên, để block \"document\" nhận một định dạng mà nó hỗ trợ.",
+        "why": "Đúng. Block document không nhận định dạng office nhị phân như .docx nên phải đổi sang PDF; làm trong script thì cả CI lẫn máy lập trình viên đều chạy giống nhau."
       },
       {
         "key": "B",
-        "en": "Reference the screenshot's file ID in an \"image\" block and leave the changelog in its \"document\" block, so that the PNG matches its content block type.",
-        "vi": "Tham chiếu file ID của ảnh chụp màn hình trong một block \"image\" và để changelog ở block \"document\", để file PNG khớp với loại content block của nó.",
-        "why": "Đúng. Files API chỉ lưu file, request phải đặt mỗi file ID vào block hợp với loại file: PNG vào block image, plain text và PDF vào block document; lệch loại thì trả 400."
+        "en": "Send the .docx brief as base64 data in its \"document\" block instead of by file ID, so that the brief no longer depends on the Files API upload.",
+        "vi": "Gửi bản brief .docx dạng dữ liệu base64 trong block \"document\" của nó thay vì bằng file ID, để bản brief không còn phụ thuộc vào việc tải lên Files API.",
+        "why": "Sai. Nguyên nhân là định dạng file chứ không phải cách gửi dữ liệu; gửi bằng base64 thì nội dung vẫn là .docx, định dạng mà block document không nhận."
       },
       {
         "key": "C",
@@ -613,33 +617,22 @@
       },
       {
         "key": "D",
-        "en": "Convert the .docx brief to PDF inside the release-notes script before the upload, so that the \"document\" block receives a format that it supports.",
-        "vi": "Chuyển bản brief .docx sang PDF ngay trong script release notes trước khi tải lên, để block \"document\" nhận một định dạng mà nó hỗ trợ.",
-        "why": "Đúng. Block document không nhận định dạng office nhị phân như .docx nên phải đổi sang PDF; làm trong script thì cả CI lẫn máy lập trình viên đều chạy giống nhau."
-      },
-      {
-        "key": "E",
-        "en": "Send the screenshot as base64 data in its \"document\" block instead of by file ID, so that the PNG no longer depends on the Files API upload.",
-        "vi": "Gửi ảnh chụp màn hình dạng dữ liệu base64 trong block \"document\" của nó thay vì bằng file ID, để file PNG không còn phụ thuộc vào việc tải lên Files API.",
-        "why": "Sai. Nguyên nhân là loại block chứ không phải cách gửi dữ liệu; PNG vẫn nằm trong block document nên vẫn lỗi, dù gửi bằng base64 hay file ID."
+        "en": "Convert the .docx brief to PDF in a step of the CI workflow before the script runs, so that the \"document\" block receives a format that it supports.",
+        "vi": "Chuyển bản brief .docx sang PDF trong một bước của workflow CI trước khi script chạy, để block \"document\" nhận một định dạng mà nó hỗ trợ.",
+        "why": "Sai. Bước chuyển đổi trong CI chỉ sửa được lần chạy trên CI; trên máy lập trình viên script vẫn tải lên file .docx và vẫn nhận lỗi 400."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "a PNG screenshot",
-        "option": "\"image\" block"
-      },
       {
         "stem": "a client brief in .docx format",
         "option": "inside the release-notes script"
       }
     ],
-    "tip": "Đề có \"Files API trả 400, file PNG hoặc .docx nằm trong block document\" thì chọn \"PNG vào block image, .docx đổi sang PDF ngay trong script\".",
-    "asks": "Hai thay đổi sửa lỗi 400 khi tham chiếu file có định dạng khác nhau qua Files API.",
+    "tip": "Đề có \"Files API trả 400, file .docx nằm trong block document, lỗi ở cả CI và máy cá nhân\" thì chọn \"đổi .docx sang PDF ngay trong script trước khi tải lên\".",
+    "asks": "Thay đổi nào sửa lỗi 400 khi file .docx được tham chiếu trong block document, cho cả CI lẫn máy lập trình viên.",
     "lessonRef": "",
     "trapTags": [
       "retry-permanent-error",
@@ -2764,65 +2757,56 @@
     "source": "team",
     "original": {
       "n": 364,
-      "explanationEn": "The two failures have separate causes, and each one needs its own fix. Both fixes follow one principle: the integration must read the value that the API reports (the stop reason, the `retry-after` header) and act on it.\n\nIn a streamed reply, `message_stop` is the last event, but it does not say *why* the model stopped. The stop reason arrives in the `message_delta` event that comes before `message_stop`. The `message_start` event carries a message object with empty content and no stop reason, because generation has just started. A stop reason of `tool_use` means that the model is asking the backend to run a tool and is waiting for the result. The handler's defect is that it \"marks a reply complete at `message_stop`\" without checking this value. It should read `stop_reason` from `message_delta`, run the requested lookup, send a `tool_result` block in the next request, and continue until the stop reason is `end_turn`. The traces show that these requests are for the account lookup tool, so the backend can run them directly. A request for the transfer tool would be different: it must still wait for the customer's confirmation in the app before the backend runs it. The event flow is described in [Streaming Messages](https://docs.anthropic.com/en/docs/build-with-claude/streaming), and the stop reason values are listed in the [Messages API reference](https://docs.anthropic.com/en/api/messages).\n\nNot every 429 with `rate_limit_error` should be retried, so the wrapper must look at the headers. Each 429 that the wrapper receives has a `retry-after` header of a few seconds. The header shows that this is a rate limit that clears after a short wait, and a delayed retry is the correct response. The `retry-after` header says how long to wait. The wrapper \"resends a 429 three times with no delay\", so all three attempts are sent before that time has passed, and they are rejected too. The wrapper should wait for the time in the header and then resend. A wait of a few seconds that ends in a successful reply is acceptable in a chat interface, but three immediate failures are not. The official SDKs retry rate limits with exponential backoff, and they follow `retry-after` when it is present. A 429 that arrives without this header can be a spend-cap 429 (the spending limit was reached). It keeps failing until access resumes, so a wrapper should not retry that case in a loop. See [Errors](https://docs.anthropic.com/en/api/errors) and [Rate limits](https://docs.anthropic.com/en/api/rate-limits).\n\nThe other changes do not fix the cause. Reading the stop reason from `message_start` looks almost the same as the correct change, but that event has no stop reason to read. Moving the request to the Message Batches API does use separate rate limits. However, batches are asynchronous, cannot be streamed, and usually finish within an hour, so the customer would not get a chat reply. A second API key from the same workspace does not help, because rate limits are counted for the organization (and for the workspace when it has its own limit), not for each key.",
-      "notes": []
+      "explanationEn": "The fix follows one principle: the integration must read the value that the API reports (here, the `retry-after` header) and act on it.\n\nNot every 429 with `rate_limit_error` should be retried, so the wrapper must look at the headers. Each 429 that the wrapper receives has a `retry-after` header of a few seconds. The header shows that this is a rate limit that clears after a short wait, and a delayed retry is the correct response. The `retry-after` header says how long to wait. The wrapper \"resends a 429 three times with no delay\", so all three attempts are sent before that time has passed, and they are rejected too. The wrapper should wait for the time in the header and then resend. A wait of a few seconds that ends in a successful reply is acceptable in a chat interface, but three immediate failures are not. The official SDKs retry rate limits with exponential backoff, and they follow `retry-after` when it is present. A 429 that arrives without this header can be a spend-cap 429 (the spending limit was reached). It keeps failing until access resumes, so a wrapper should not retry that case in a loop. See [Errors](https://docs.anthropic.com/en/api/errors) and [Rate limits](https://docs.anthropic.com/en/api/rate-limits).\n\nThe other changes do not fix the cause. Resending at once with streaming turned off counts against the same rate limit and still ignores the header. Moving the request to the Message Batches API does use separate rate limits. However, batches are asynchronous, cannot be streamed, and usually finish within an hour, so the customer would not get a chat reply. A second API key from the same workspace does not help, because rate limits are counted for the organization (and for the workspace when it has its own limit), not for each key.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "integration-resilience",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Dunmore Bank adds an assistant to its mobile banking app that answers questions about transactions and can move money between the customer's own accounts. The app calls the bank's backend, which calls the Messages API. Transfers must be confirmed by the customer in the app. The API key must never reach customers' phones. The backend exposes account lookup and transfer functions as tools. Transfers over $5,000 need a second confirmation by text message. Responses must arrive quickly enough for a chat interface.\n\nQUESTION: Some replies from Dunmore Bank's assistant end at \"Let me check that.\" The stream handler marks a reply complete at \"message_stop\" and never reads the stop reason. Traces show that the stop reason for these replies is \"tool_use\" and that each one contains a request for the account lookup tool. At busy times, other requests fail: the retry wrapper resends a 429 three times with no delay, but each 429 carries a \"retry-after\" header of a few seconds. Which two changes most directly fix these failures while keeping replies quick enough for chat?",
-      "vi": "TÌNH HUỐNG: Ngân hàng Dunmore thêm một trợ lý vào app ngân hàng di động, trả lời câu hỏi về giao dịch và có thể chuyển tiền giữa các tài khoản của chính khách hàng. App gọi backend của ngân hàng, backend gọi Messages API. Lệnh chuyển tiền phải được khách xác nhận trong app. API key không bao giờ được tới điện thoại của khách. Backend cung cấp hàm tra cứu tài khoản và chuyển tiền dưới dạng tool. Lệnh chuyển trên 5.000 USD cần xác nhận lần hai qua tin nhắn. Phản hồi phải đủ nhanh cho giao diện chat.\n\nCÂU HỎI: Một số câu trả lời của trợ lý Dunmore kết thúc ở \"Let me check that.\" Bộ xử lý stream đánh dấu câu trả lời hoàn tất tại \"message_stop\" và không bao giờ đọc stop reason. Trace cho thấy stop reason của các câu này là \"tool_use\" và mỗi câu chứa một yêu cầu gọi tool tra cứu tài khoản. Vào giờ cao điểm, các request khác lỗi: lớp retry gửi lại một 429 ba lần không chờ, nhưng mỗi 429 mang header \"retry-after\" vài giây. Hai thay đổi nào sửa trực tiếp nhất các lỗi này mà vẫn giữ phản hồi đủ nhanh cho chat?"
+      "en": "SCENARIO: Dunmore Bank adds an assistant to its mobile banking app that answers questions about transactions and can move money between the customer's own accounts. The app calls the bank's backend, which calls the Messages API. Transfers must be confirmed by the customer in the app. The API key must never reach customers' phones. The backend exposes account lookup and transfer functions as tools. Transfers over $5,000 need a second confirmation by text message. Responses must arrive quickly enough for a chat interface.\n\nQUESTION: At busy times, some requests from Dunmore Bank's assistant fail. The retry wrapper resends a 429 three times with no delay, but each 429 carries a \"retry-after\" header of a few seconds. Which change most directly fixes these failures while keeping replies quick enough for chat?",
+      "vi": "TÌNH HUỐNG: Ngân hàng Dunmore thêm một trợ lý vào app ngân hàng di động, trả lời câu hỏi về giao dịch và có thể chuyển tiền giữa các tài khoản của chính khách hàng. App gọi backend của ngân hàng, backend gọi Messages API. Lệnh chuyển tiền phải được khách xác nhận trong app. API key không bao giờ được tới điện thoại của khách. Backend cung cấp hàm tra cứu tài khoản và chuyển tiền dưới dạng tool. Lệnh chuyển trên 5.000 USD cần xác nhận lần hai qua tin nhắn. Phản hồi phải đủ nhanh cho giao diện chat.\n\nCÂU HỎI: Vào giờ cao điểm, một số request từ trợ lý của Ngân hàng Dunmore bị lỗi. Lớp retry gửi lại một 429 ba lần không chờ, nhưng mỗi 429 mang header \"retry-after\" vài giây. Thay đổi nào sửa trực tiếp nhất các lỗi này mà vẫn giữ phản hồi đủ nhanh cho chat?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Send a request that receives a 429 through the Message Batches API instead, so that it is processed under a separate rate limit from the Messages API.",
-        "vi": "Gửi request nhận 429 qua Message Batches API thay vào đó, để nó được xử lý theo rate limit riêng tách khỏi Messages API.",
-        "why": "Sai. Batch có rate limit riêng nhưng chạy bất đồng bộ, không stream được và thường xong trong vòng một giờ, nên khách không nhận được câu trả lời chat."
+        "en": "Resend a request that receives a 429 with a second API key from the same workspace, so that the retry is counted against a different rate limit.",
+        "vi": "Gửi lại request nhận 429 bằng một API key thứ hai trong cùng workspace, để lần thử lại được tính vào một rate limit khác.",
+        "why": "Sai. Rate limit tính theo organization, và theo workspace nếu workspace có giới hạn riêng, chứ không theo từng key; đổi key không giúp gì."
       },
       {
         "key": "B",
-        "en": "Read the stop reason from the \"message_delta\" event and, when it is \"tool_use\", run the requested lookup and return a \"tool_result\" block, so that the model finishes the answer.",
-        "vi": "Đọc stop reason từ event \"message_delta\" và, khi nó là \"tool_use\", chạy lần tra cứu được yêu cầu và trả về block \"tool_result\", để model viết xong câu trả lời.",
-        "why": "Đúng. message_stop không cho biết lý do dừng, stop reason nằm ở message_delta; tool_use nghĩa là model chờ kết quả, backend chạy tra cứu, gửi tool_result để model trả lời tiếp."
-      },
-      {
-        "key": "C",
         "en": "Wait for the time given in the \"retry-after\" header before the wrapper resends a 429, so that the retry is sent when the API is ready to accept it.",
         "vi": "Chờ đúng thời gian ghi trong header \"retry-after\" trước khi lớp retry gửi lại một 429, để lần thử lại được gửi khi API sẵn sàng nhận.",
         "why": "Đúng. Header retry-after cho biết giới hạn sẽ hết sau bao lâu; gửi lại ngay thì cả ba lần đều bị từ chối, chờ vài giây rồi thành công vẫn chấp nhận được cho chat."
       },
       {
-        "key": "D",
-        "en": "Read the stop reason from the \"message_start\" event and, when it is \"tool_use\", run the requested lookup and return a \"tool_result\" block, so that the model finishes the answer.",
-        "vi": "Đọc stop reason từ event \"message_start\" và, khi nó là \"tool_use\", chạy lần tra cứu được yêu cầu và trả về block \"tool_result\", để model viết xong câu trả lời.",
-        "why": "Sai. message_start mang message có content rỗng và chưa có stop reason vì việc sinh vừa bắt đầu; không có gì để đọc ở event này."
+        "key": "C",
+        "en": "Send a request that receives a 429 through the Message Batches API instead, so that it is processed under a separate rate limit from the Messages API.",
+        "vi": "Gửi request nhận 429 qua Message Batches API thay vào đó, để nó được xử lý theo rate limit riêng tách khỏi Messages API.",
+        "why": "Sai. Batch có rate limit riêng nhưng chạy bất đồng bộ, không stream được và thường xong trong vòng một giờ, nên khách không nhận được câu trả lời chat."
       },
       {
-        "key": "E",
-        "en": "Resend a request that receives a 429 with a second API key from the same workspace, so that the retry is counted against a different rate limit.",
-        "vi": "Gửi lại request nhận 429 bằng một API key thứ hai trong cùng workspace, để lần thử lại được tính vào một rate limit khác.",
-        "why": "Sai. Rate limit tính theo organization, và theo workspace nếu workspace có giới hạn riêng, chứ không theo từng key; đổi key không giúp gì."
+        "key": "D",
+        "en": "Resend a request that receives a 429 at once with streaming turned off, so that the retry is handled as a non-streaming request under its own rate limit.",
+        "vi": "Gửi lại ngay request nhận 429 với streaming tắt đi, để lần thử lại được xử lý như một request không streaming theo rate limit riêng của nó.",
+        "why": "Sai. Request tắt streaming vẫn tính vào cùng rate limit, và gửi lại ngay vẫn bỏ qua header retry-after nên tiếp tục bị từ chối."
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "never reads the stop reason",
-        "option": "Read the stop reason from the \"message_delta\" event"
-      },
       {
         "stem": "a \"retry-after\" header of a few seconds",
         "option": "Wait for the time given in the \"retry-after\" header"
       }
     ],
-    "tip": "Đề có \"stream dừng ở tool_use bị coi là xong, retry 429 không chờ\" thì chọn \"đọc stop reason ở message_delta, chờ theo retry-after\".",
-    "asks": "Hai lỗi tích hợp trong xử lý stream và retry 429 cùng cách sửa vẫn giữ tốc độ chat.",
+    "tip": "Đề có \"retry 429 không chờ, có header retry-after vài giây\" thì chọn \"chờ đúng thời gian trong retry-after rồi mới gửi lại\".",
+    "asks": "Cách retry lỗi 429 có header retry-after mà vẫn giữ tốc độ chat.",
     "lessonRef": "",
     "trapTags": [
       "batch-for-realtime",
@@ -3236,23 +3220,25 @@
     "source": "team",
     "original": {
       "n": 370,
-      "explanationEn": "With the **stdio transport**, the client starts the MCP server as a local process, and the two sides exchange JSON-RPC messages over the process's standard input and standard output. Standard output is the protocol channel. The line that the payments handler writes with `print()` goes to the same stream, so it reaches the agent between protocol messages and cannot be read as one. The errors appear only when a payment is scheduled because that is the only time the handler prints. The rule for a stdio server is: *write nothing to stdout except protocol messages*.\n\nTwo separate changes remove the cause. The first keeps stdio and moves the audit line to another destination. In Python that means `print(..., file=sys.stderr)`, or a logging library that writes to standard error or to a file. The audit record with the invoice number is still written, and standard output contains protocol messages only. The second changes the transport. With **Streamable HTTP**, the client sends protocol messages as HTTP requests and receives the replies as HTTP responses, so the server's standard output is no longer part of the protocol and printed lines do no harm. The server can run as a service in Tallow Freight's own cloud account, and the agent connects with a URL. A stdio server is reachable only by the process that started it, but an HTTP server accepts network connections, so a payments server on HTTP should also require authentication.\n\nPrinting the audit line as JSON does not help. The client needs each line on stdout to be a valid MCP message, and an audit record is valid JSON but not a JSON-RPC message. Raising `MCP_TOOL_TIMEOUT` gives a call more time, but these calls fail because the stream is corrupted, not because they are slow. Setting `idempotentHint` tells the client that a call is safe to repeat after a closed connection. It leaves the printed line in place, and a payment call that is repeated without being designed for it can pay a supplier twice.\n\nFor transport options and how stdio and HTTP servers are configured, see [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp). For guidance on hosting a remote server over Streamable HTTP, see [Building connectors](https://claude.com/docs/connectors/building).",
-      "notes": []
+      "explanationEn": "With the **stdio transport**, the client starts the MCP server as a local process, and the two sides exchange JSON-RPC messages over the process's standard input and standard output. Standard output is the protocol channel. The line that the payments handler writes with `print()` goes to the same stream, so it reaches the agent between protocol messages and cannot be read as one. The errors appear only when a payment is scheduled because that is the only time the handler prints. The rule for a stdio server is: *write nothing to stdout except protocol messages*.\n\nThe fix keeps stdio and moves the audit line to another destination. In Python that means `print(..., file=sys.stderr)`, or a logging library that writes to standard error or to a file. The audit record with the invoice number is still written, and standard output contains protocol messages only. Changing the transport to **Streamable HTTP** would also remove the cause, because the server's standard output is then no longer part of the protocol. That is a larger change: the server would run as a network service and should require authentication.\n\nPrinting the audit line as JSON does not help. The client needs each line on stdout to be a valid MCP message, and an audit record is valid JSON but not a JSON-RPC message. Raising `MCP_TOOL_TIMEOUT` gives a call more time, but these calls fail because the stream is corrupted, not because they are slow. Setting `idempotentHint` tells the client that a call is safe to repeat after a closed connection. It leaves the printed line in place, and a payment call that is repeated without being designed for it can pay a supplier twice.\n\nFor transport options and how stdio and HTTP servers are configured, see [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp). For guidance on hosting a remote server over Streamable HTTP, see [Building connectors](https://claude.com/docs/connectors/building).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
     "skill": "mcp-server",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: Tallow Freight's team moved the payments tool into an MCP server that the agent starts as a local stdio process. For the audit requirement, the tool handler calls \"print()\" to write a line with the invoice number and payment ID. Since then, the agent logs unparseable messages from the server whenever a payment is scheduled, and the tool call fails. Which two changes would each fix the defect on its own?",
-      "vi": "TÌNH HUỐNG: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với đơn mua hàng qua một API nội bộ, và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần cán bộ tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên nội dung của chúng không tin cậy. Mọi khoản thanh toán phải có trong audit log kèm hoá đơn gốc. Agent chạy trong tài khoản cloud riêng của công ty.\n\nCÂU HỎI: Nhóm của Tallow Freight chuyển tool thanh toán vào một MCP server mà agent khởi chạy như một tiến trình stdio cục bộ. Để đáp ứng yêu cầu kiểm toán, handler của tool gọi \"print()\" để ghi một dòng có số hoá đơn và mã thanh toán. Từ đó, mỗi khi lên lịch thanh toán, agent ghi log các thông điệp không parse được từ server, và lệnh gọi tool lỗi. Hai thay đổi nào, mỗi cái tự nó, sẽ sửa được lỗi?"
+      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: Tallow Freight's team moved the payments tool into an MCP server that the agent starts as a local stdio process. For the audit requirement, the tool handler calls \"print()\" to write a line with the invoice number and payment ID. Since then, the agent logs unparseable messages from the server whenever a payment is scheduled, and the tool call fails. Which change most directly fixes the defect?",
+      "vi": "TÌNH HUỐNG: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với đơn mua hàng qua một API nội bộ, và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần cán bộ tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên nội dung của chúng không tin cậy. Mọi khoản thanh toán phải có trong audit log kèm hoá đơn gốc. Agent chạy trong tài khoản cloud riêng của công ty.\n\nCÂU HỎI: Nhóm của Tallow Freight chuyển tool thanh toán vào một MCP server mà agent khởi chạy như một tiến trình stdio cục bộ. Để đáp ứng yêu cầu kiểm toán, handler của tool gọi \"print()\" để ghi một dòng có số hoá đơn và mã thanh toán. Từ đó, mỗi khi lên lịch thanh toán, agent ghi log các thông điệp không parse được từ server, và lệnh gọi tool lỗi. Thay đổi nào sửa lỗi trực tiếp nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Run the server over Streamable HTTP in the company's cloud account and connect the agent by URL, so that printed lines no longer mix with protocol messages.",
-        "vi": "Chạy server qua Streamable HTTP trong tài khoản cloud của công ty và kết nối agent bằng URL, để các dòng được in ra không còn trộn với thông điệp giao thức.",
-        "why": "Đúng. Với Streamable HTTP, thông điệp giao thức đi qua request và response HTTP nên stdout của server không còn là kênh giao thức; server HTTP nhận kết nối mạng nên cần thêm xác thực."
+        "en": "Write the audit line to standard error or to the audit log file instead of standard output, so that standard output carries only the server's protocol messages.",
+        "vi": "Ghi dòng kiểm toán ra standard error hoặc vào file audit log thay vì đầu ra chuẩn, để đầu ra chuẩn chỉ mang thông điệp giao thức của server.",
+        "why": "Đúng. Với stdio, stdout là kênh giao thức JSON-RPC nên dòng print chen vào làm hỏng luồng; ghi ra stderr hoặc file vẫn giữ bản ghi kiểm toán mà stdout chỉ còn thông điệp giao thức."
       },
       {
         "key": "B",
@@ -3268,33 +3254,22 @@
       },
       {
         "key": "D",
-        "en": "Write the audit line to standard error or to the audit log file instead of standard output, so that standard output carries only the server's protocol messages.",
-        "vi": "Ghi dòng kiểm toán ra standard error hoặc vào file audit log thay vì đầu ra chuẩn, để đầu ra chuẩn chỉ mang thông điệp giao thức của server.",
-        "why": "Đúng. Với stdio, stdout là kênh giao thức JSON-RPC nên dòng print chen vào làm hỏng luồng; ghi ra stderr hoặc file vẫn giữ bản ghi kiểm toán mà stdout chỉ còn thông điệp giao thức."
-      },
-      {
-        "key": "E",
         "en": "Raise the tool call time limit for the payments server with \"MCP_TOOL_TIMEOUT\", so that each payment has longer to finish before the agent records a failure.",
         "vi": "Tăng giới hạn thời gian gọi tool cho server thanh toán bằng \"MCP_TOOL_TIMEOUT\", để mỗi khoản thanh toán có thêm thời gian hoàn tất trước khi agent ghi nhận lỗi.",
         "why": "Sai. Các lệnh gọi lỗi vì luồng dữ liệu bị hỏng, không phải vì chậm; thêm thời gian không gỡ được dòng in chen vào stdout."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "starts as a local stdio process",
-        "option": "Run the server over Streamable HTTP"
-      },
       {
         "stem": "calls \"print()\"",
         "option": "Write the audit line to standard error"
       }
     ],
-    "tip": "Đề có \"MCP server stdio dùng print() thì client báo thông điệp không parse được\" thì chọn \"ghi log ra stderr hoặc file, hoặc chuyển sang Streamable HTTP\".",
-    "asks": "Nguyên nhân lỗi khi MCP server stdio in ra stdout và hai cách sửa độc lập.",
+    "tip": "Đề có \"MCP server stdio dùng print() thì client báo thông điệp không parse được\" thì chọn \"ghi log ra stderr hoặc file, để stdout chỉ còn thông điệp giao thức\".",
+    "asks": "Nguyên nhân lỗi khi MCP server stdio in ra stdout và cách sửa trực tiếp nhất.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",

@@ -127,3 +127,7 @@ Tạo bằng `npm run udemy:build-ccao-f` (`scripts/udemy/build-ccao-f-source.mj
 | `feedbacks` | Chỉ câu Kane (210 câu): giải thích riêng từng đáp án, `{ A: "...", B: "...", ... }`. |
 
 Script kiểm và dừng nếu sai: đủ 630 câu, `n` không trùng, `oldN` không trùng (359 câu), đáp án đúng và thứ tự đáp án khớp Udemy (kiểm lại trên file đã ghi), câu identical khớp câu cũ (đề, tập đáp án, đáp án đúng), không còn thẻ HTML hay entity. Đề của 177 câu identical sau khi chuyển khớp nguyên văn (cả xuống dòng) với `ccao-f-810.json`. Câu identical n 90 (câu cũ 396) chỉ khác câu cũ một dấu phẩy trong một đáp án (`ccao-f-match.json` bỏ dấu câu khi so).
+
+## `udemy-updates.json` (câu CCDV-F, CCAR-F, CCAR-P theo bản Udemy mới)
+
+Tạo bằng `npm run udemy:exam-sets` (`scripts/udemy/build-exam-sets.mjs`), không sửa tay. Mỗi chứng chỉ một mảng: `status: "updated"` là câu có trong `<mã>-nxskillup.json` nhưng tác giả đã sửa đề, đáp án (giữ `n`), `"new"` là câu chưa có (số tiếp theo). Validator so các câu này với file này thay cho bản NxSkillUp.

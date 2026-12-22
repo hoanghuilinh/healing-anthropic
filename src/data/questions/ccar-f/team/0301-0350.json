@@ -374,59 +374,56 @@
     "source": "team",
     "original": {
       "n": 306,
-      "explanationEn": "The **interview pattern** is documented as \"Let Claude interview you\". It reverses the usual direction of prompting for larger or uncertain pieces of work. The engineer does not try to write a complete specification from memory. Instead, Claude gets a minimal prompt and is asked to *interview* the engineer about technical implementation, edge cases, concerns, and tradeoffs. Claude asks in detail about the parts the engineer may not have considered. For a caching layer on a legacy service, those parts are usually invalidation rules, behavior when the cache is unavailable, and consistency expectations. A direct prompt would make the agent guess at each one. Anthropic recommends that Claude write the result to a spec such as `SPEC.md`. The implementation then starts from that spec in a fresh session, so the implementation context stays focused.\n\nIn an Agent SDK application, the pattern depends on a mechanism that is easy to miss. Claude asks its questions through the built-in `AskUserQuestion` tool. The application receives them through the `canUseTool` callback, shows the generated multiple-choice questions, and returns the engineer's selections. `AskUserQuestion` is available by default. But when the agent is configured with an explicit `tools` array (in this case only `Read`, `Grep`, `Glob`, and `Write`), the tool must be listed explicitly, or Claude cannot ask. So two steps together make the pattern work: prompt the agent to interview, and make sure the question tool is available.\n\nThe other approaches fail for different reasons. Subagents spawned through the Agent tool are valuable for keeping verbose discovery output out of the main context. But `AskUserQuestion` is not available inside them, so a subagent that does the interview has no way to reach the engineer. A rule that asks questions only when a self-rated confidence score is low depends on the model knowing the limits of its own knowledge. That knowledge is what is missing in an unfamiliar domain. The interview pattern always asks, and does not trust that self-assessment. Note that this extra effort is justified when the approach is uncertain, the change spans many files, or the code is unfamiliar. For a small fix with a clear scope, asking the agent to do the task directly is still the right choice.\n\nSee [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for the interview workflow and [Agent SDK user input](https://code.claude.com/docs/en/agent-sdk/user-input) for how `AskUserQuestion` is shown to the user and what its limitations are.",
-      "notes": []
+      "explanationEn": "The **interview pattern** is documented as \"Let Claude interview you\". It reverses the usual direction of prompting for larger or uncertain pieces of work. The engineer does not try to write a complete specification from memory. Instead, Claude gets a minimal prompt and is asked to *interview* the engineer about technical implementation, edge cases, concerns, and tradeoffs. Claude asks in detail about the parts the engineer may not have considered. For a caching layer on a legacy service, those parts are usually invalidation rules, behavior when the cache is unavailable, and consistency expectations. A direct prompt would make the agent guess at each one. Anthropic recommends that Claude write the result to a spec such as `SPEC.md`. The implementation then starts from that spec in a fresh session, so the implementation context stays focused.\n\nIn an Agent SDK application, the pattern depends on a mechanism that is easy to miss. Claude asks its questions through the built-in `AskUserQuestion` tool. The application receives them through the `canUseTool` callback, shows the generated multiple-choice questions, and returns the engineer's selections. `AskUserQuestion` is available by default. But when the agent is configured with an explicit `tools` array (in this case only `Read`, `Grep`, `Glob`, and `Write`), the tool must be listed explicitly, or Claude cannot ask. A prompt that asks the agent to interview the engineer cannot work in this configuration, because the agent has no tool to ask with. Adding `AskUserQuestion` to the tools list is the step that makes the interview possible.\n\nThe other approaches fail for different reasons. Subagents spawned through the Agent tool are valuable for keeping verbose discovery output out of the main context. But `AskUserQuestion` is not available inside them, so a subagent that does the interview has no way to reach the engineer. A rule that asks questions only when a self-rated confidence score is low depends on the model knowing the limits of its own knowledge. That knowledge is what is missing in an unfamiliar domain. The interview pattern always asks, and does not trust that self-assessment. Raising `maxTurns` gives the agent more turns before it stops, but more turns do not give it a way to reach the engineer. Note that the interview pattern's extra effort is justified when the approach is uncertain, the change spans many files, or the code is unfamiliar. For a small fix with a clear scope, asking the agent to do the task directly is still the right choice.\n\nSee [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for the interview workflow and [Agent SDK user input](https://code.claude.com/docs/en/agent-sdk/user-input) for how `AskUserQuestion` is shown to the user and what its limitations are.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "iterative-refinement",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An engineer wants this agent to add caching to a poorly understood legacy service. The agent's tools list contains only \"Read\", \"Grep\", \"Glob\", and \"Write\". Which TWO steps let the agent use the interview pattern before implementation? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một kỹ sư muốn agent này thêm caching cho một service cũ ít người hiểu rõ. Danh sách tools của agent chỉ có \"Read\", \"Grep\", \"Glob\" và \"Write\". Hai bước nào giúp agent dùng interview pattern trước khi triển khai? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: An engineer wants this agent to add caching to a poorly understood legacy service. The agent's tools list contains only \"Read\", \"Grep\", \"Glob\", and \"Write\". Which step lets the agent use the interview pattern before implementation?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Một kỹ sư muốn agent này thêm caching cho một service cũ ít người hiểu rõ. Danh sách tools của agent chỉ có \"Read\", \"Grep\", \"Glob\" và \"Write\". Bước nào giúp agent dùng interview pattern trước khi triển khai?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Delegate the questioning to a subagent spawned through the Agent tool so the main context stays uncluttered.",
+        "vi": "Giao việc đặt câu hỏi cho một subagent tạo qua Agent tool để context chính không bị rối.",
+        "why": "Sai. Subagent không tương tác trực tiếp với kỹ sư, và giao việc hỏi đi không giải quyết việc thiếu AskUserQuestion trong danh sách tools."
+      },
+      {
+        "key": "B",
+        "en": "Raise the agent's \"maxTurns\" limit so it has enough turns to ask its questions before it writes code.",
+        "vi": "Tăng giới hạn \"maxTurns\" của agent để nó có đủ lượt đặt câu hỏi trước khi viết code.",
+        "why": "Sai. maxTurns cao hơn chỉ cho agent thêm lượt trước khi dừng, không cho nó cách nào để câu hỏi tới được kỹ sư."
+      },
+      {
+        "key": "C",
         "en": "Add \"AskUserQuestion\" to the agent's tools list so its clarifying questions can actually reach the engineer.",
         "vi": "Thêm \"AskUserQuestion\" vào danh sách tools của agent để các câu hỏi làm rõ thật sự tới được kỹ sư.",
         "why": "Đúng. Khi agent có danh sách tools tường minh, AskUserQuestion phải được liệt kê thì Claude mới hỏi được; ứng dụng nhận câu hỏi qua callback canUseTool."
       },
       {
-        "key": "B",
-        "en": "Have the agent rate its own confidence in a design and ask questions only when that score falls below a threshold.",
-        "vi": "Cho agent tự chấm độ tin cậy của một thiết kế và chỉ đặt câu hỏi khi điểm đó dưới một ngưỡng.",
-        "why": "Sai. Điểm tin cậy model tự chấm không phải tín hiệu đáng tin; interview pattern là chủ động hỏi về mọi điểm chưa rõ chứ không chờ một ngưỡng."
-      },
-      {
-        "key": "C",
-        "en": "Prompt the agent to question the engineer about invalidation rules, failure modes, and tradeoffs before it writes code.",
-        "vi": "Prompt cho agent hỏi kỹ sư về quy tắc invalidation, các kiểu lỗi và đánh đổi trước khi nó viết code.",
-        "why": "Đúng. Interview pattern là yêu cầu Claude phỏng vấn kỹ sư về chi tiết triển khai, trường hợp biên, đánh đổi; với caching đó là invalidation và lỗi khi cache sập."
-      },
-      {
         "key": "D",
-        "en": "Delegate the questioning to a subagent spawned through the Agent tool so the main context stays uncluttered.",
-        "vi": "Giao việc đặt câu hỏi cho một subagent tạo qua Agent tool để context chính không bị rối.",
-        "why": "Sai. Subagent không tương tác trực tiếp với kỹ sư, và giao việc hỏi đi không giải quyết việc thiếu AskUserQuestion trong danh sách tools."
+        "en": "Have the agent rate its own confidence in a design and ask questions only when that score falls below a threshold.",
+        "vi": "Cho agent tự chấm mức tin cậy của chính nó về một thiết kế và chỉ đặt câu hỏi khi điểm đó xuống dưới một ngưỡng.",
+        "why": "Sai. Điểm tin cậy model tự chấm không phải tín hiệu đáng tin; interview pattern là chủ động hỏi về mọi điểm chưa rõ chứ không chờ một ngưỡng."
       }
     ],
     "answer": [
-      "A",
       "C"
     ],
     "keywords": [
       {
         "stem": "The agent's tools list contains only",
         "option": "Add \"AskUserQuestion\" to the agent's tools list"
-      },
-      {
-        "stem": "use the interview pattern before implementation",
-        "option": "Prompt the agent to question the engineer about invalidation rules"
       }
     ],
-    "tip": "Đề có interview pattern trong Agent SDK với danh sách tools tường minh thì chọn thêm AskUserQuestion và prompt cho agent hỏi trước khi code.",
-    "asks": "Hai điều kiện để agent SDK phỏng vấn kỹ sư trước khi triển khai: có tool hỏi và có chỉ dẫn hỏi.",
+    "tip": "Đề có interview pattern trong Agent SDK với danh sách tools tường minh thì chọn thêm AskUserQuestion vào danh sách đó.",
+    "asks": "Điều kiện nào còn thiếu để agent SDK phỏng vấn được kỹ sư trước khi triển khai.",
     "lessonRef": "",
     "trapTags": [
       "unverified-judge",
@@ -2246,35 +2243,37 @@
     "source": "team",
     "original": {
       "n": 332,
-      "explanationEn": "Open-ended tasks are the case where **dynamic adaptive decomposition** works better than a fixed pipeline. The coordinator does not yet know the structure of the problem, so its first job is to learn that structure. It runs a broad scoping pass that maps the main areas of the topic and identifies which areas are most important. Only after that does it produce a prioritized set of subagent assignments. Anthropic's own workflow guidance for unfamiliar codebases follows the same order: start with a high-level overview, and then narrow down to specific components and flows. The same approach applies when the subject is a research topic instead of a repository. See [Common workflows](https://code.claude.com/docs/en/common-workflows).\n\nThe second part of the pattern is that the plan must stay open to change as work continues. Each subagent returns its findings to the coordinator, and those findings can reveal dependencies or subtopics that nobody expected. The coordinator then creates new subtasks from that evidence instead of treating the original list as final. Subagents run in isolated context, and only their final results return to the parent. So the coordinator is the only place with the full picture, and that is why re-planning belongs there. See [Subagents](https://code.claude.com/docs/en/sub-agents).\n\nA fixed, reproducible assignment list is a valid design for predictable work, for example a code review that always runs the same passes on each file. But for an unknown topic, it keeps every gap that the first guess contained. Self-rated coverage confidence fails for a different reason. A subagent can only judge the area it was given, so it cannot report on areas that were never assigned. In any case, a model's self-assessment is not a dependable measure of coverage. The exam guide's broader point also applies: when you need an outcome to be guaranteed, prefer checks that can be verified over the model's own claims, as discussed in [Best practices](https://code.claude.com/docs/en/best-practices).",
-      "notes": []
+      "explanationEn": "Open-ended tasks are the case where **dynamic adaptive decomposition** works better than a fixed pipeline. The coordinator does not yet know the structure of the problem, so its first job is to learn that structure. It runs a broad scoping pass that maps the main areas of the topic and identifies which areas are most important. Only after that does it produce a prioritized set of subagent assignments. Anthropic's own workflow guidance for unfamiliar codebases follows the same order: start with a high-level overview, and then narrow down to specific components and flows. The same approach applies when the subject is a research topic instead of a repository. See [Common workflows](https://code.claude.com/docs/en/common-workflows).\n\nThe second part of the pattern is that the plan must stay open to change as work continues. Each subagent returns its findings to the coordinator, and those findings can reveal dependencies or subtopics that nobody expected. The coordinator then creates new subtasks from that evidence instead of treating the original list as final. Subagents run in isolated context, and only their final results return to the parent. So the coordinator is the only place with the full picture, and that is why re-planning belongs there. See [Subagents](https://code.claude.com/docs/en/sub-agents).\n\nA fixed, reproducible assignment list is a valid design for predictable work, for example a code review that always runs the same passes on each file. But for an unknown topic, it keeps every gap that the first guess contained. Giving the whole topic to one subagent with a larger context window removes decomposition instead of improving it. All findings build up in one context, where accuracy and recall on specific items get worse as the context grows, and the coordinator has no intermediate findings to plan from. Self-rated coverage confidence fails for a different reason. A subagent can only judge the area it was given, so it cannot report on areas that were never assigned. In any case, a model's self-assessment is not a dependable measure of coverage. The exam guide's broader point also applies: when you need an outcome to be guaranteed, prefer checks that can be verified over the model's own claims, as discussed in [Best practices](https://code.claude.com/docs/en/best-practices).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "task-decomposition",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator receives an open-ended research topic whose relevant subtopics cannot be known in advance. Which two practices should the coordinator apply when decomposing the work? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator nhận một chủ đề nghiên cứu mở mà các chủ đề con liên quan không thể biết trước. Hai cách làm nào coordinator nên áp dụng khi chia việc? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator receives an open-ended research topic whose relevant subtopics cannot be known in advance. Which practice should the coordinator apply when decomposing the work?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator nhận một chủ đề nghiên cứu mở mà các chủ đề con liên quan không thể biết trước. Coordinator nên áp dụng cách làm nào khi chia việc?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Define the complete list of subagent assignments up front so every run follows the same fixed, reproducible pipeline.",
-        "vi": "Định nghĩa trước danh sách đầy đủ việc giao cho subagent để mọi lần chạy theo cùng một pipeline cố định, tái lập được.",
-        "why": "Sai. Pipeline cố định hợp với việc dự đoán được; với chủ đề mở, danh sách chốt sẵn sẽ bỏ sót những chủ đề con chưa ai lường trước."
-      },
-      {
-        "key": "B",
         "en": "Generate follow-up subtasks from what earlier subagents discover rather than fixing the full task list at the start.",
         "vi": "Sinh các việc con tiếp theo từ những gì subagent trước đó phát hiện, thay vì chốt cả danh sách việc ngay từ đầu.",
         "why": "Đúng. Phát hiện của subagent có thể lộ ra phụ thuộc hay chủ đề con mới; coordinator tạo việc mới từ bằng chứng đó thay vì coi danh sách ban đầu là cuối cùng."
       },
       {
+        "key": "B",
+        "en": "Skip decomposition and give one subagent the whole topic, using a model with a larger context window.",
+        "vi": "Bỏ qua việc chia nhỏ và giao cả chủ đề cho một subagent, dùng model có context window lớn hơn.",
+        "why": "Sai. Cách này bỏ hẳn việc chia nhỏ: mọi phát hiện dồn vào một context nên độ chính xác giảm dần, và coordinator không có phát hiện trung gian để lập kế hoạch tiếp."
+      },
+      {
         "key": "C",
-        "en": "Run an initial broad scoping pass to map the topic's main areas before assigning detailed subagent tasks.",
-        "vi": "Chạy một lượt khoanh vùng rộng ban đầu để vẽ ra các mảng chính của chủ đề trước khi giao việc chi tiết cho subagent.",
-        "why": "Đúng. Với vấn đề chưa rõ cấu trúc, việc đầu tiên là tìm hiểu cấu trúc: lượt khoanh vùng rộng vẽ ra các mảng chính rồi mới giao việc chi tiết theo ưu tiên."
+        "en": "Define the complete list of subagent assignments up front so every run follows the same fixed, reproducible pipeline.",
+        "vi": "Định nghĩa trước danh sách đầy đủ việc giao cho subagent để mọi lần chạy theo cùng một pipeline cố định, tái lập được.",
+        "why": "Sai. Pipeline cố định hợp với việc dự đoán được; với chủ đề mở, danh sách chốt sẵn sẽ bỏ sót những chủ đề con chưa ai lường trước."
       },
       {
         "key": "D",
@@ -2284,20 +2283,15 @@
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "A"
     ],
     "keywords": [
       {
         "stem": "cannot be known in advance",
         "option": "Generate follow-up subtasks from what earlier subagents discover"
-      },
-      {
-        "stem": "open-ended research topic",
-        "option": "Run an initial broad scoping pass"
       }
     ],
-    "tip": "Đề có chủ đề mở, không biết trước các chủ đề con thì chọn khoanh vùng rộng trước và sinh việc con mới theo phát hiện.",
+    "tip": "Đề có chủ đề mở, không biết trước các chủ đề con thì chọn sinh việc con mới theo phát hiện của các subagent trước.",
     "asks": "Cách chia việc động cho một chủ đề nghiên cứu mở.",
     "lessonRef": "",
     "trapTags": [
@@ -2399,29 +2393,31 @@
     "source": "team",
     "original": {
       "n": 334,
-      "explanationEn": "The choice between **direct execution** and **plan mode** depends on how well the change is already understood. In plan mode, Claude researches in a read-only way and proposes an implementation plan for approval before it edits any source files. That review step is valuable when the scope is large, the code is unfamiliar, or several approaches compete. For a change whose diff you could describe in one sentence, the same step is only extra work. Anthropic's guidance is clear on both sides. Small, clear fixes (a typo, a log line, a single validation) should be done directly. Planning is useful when you are unsure about the approach, when the change covers many files, or when you do not know the code being changed.\n\nIn this backlog, the single validation check and the off-by-one bug located by the stack trace both have a clear scope and one obvious approach. Each affects about one file. So direct execution finishes them fastest without adding risk. The library migration across 45+ files and the split into services are on the other side of the line. For the migration, the cost of a wrong approach is multiplied across every file it touches. The module split has several possible designs that should be compared before any code is written. Revising a plan is much cheaper than cleaning up after a large change made with the wrong approach. That is why the recommended full workflow separates exploration and planning from implementation, instead of requiring planning for everything.\n\nSee [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) for the guidance on direct execution and planning, and [Permission Modes](https://code.claude.com/docs/en/permission-modes) for how plan mode limits Claude to research and a proposal until a plan is approved.",
-      "notes": []
+      "explanationEn": "The choice between **direct execution** and **plan mode** depends on how well the change is already understood. In plan mode, Claude researches in a read-only way and proposes an implementation plan for approval before it edits any source files. That review step is valuable when the scope is large, the code is unfamiliar, or several approaches compete. For a change whose diff you could describe in one sentence, the same step is only extra work. Anthropic's guidance is clear on both sides. Small, clear fixes (a typo, a log line, a single validation) should be done directly. Planning is useful when you are unsure about the approach, when the change covers many files, or when you do not know the code being changed.\n\nIn this backlog, the single validation check has a clear scope and one obvious approach. It affects one function in one file. So direct execution finishes it fastest without adding risk. The other three tasks are on the other side of the line. For the migration, the cost of a wrong approach is multiplied across every file it touches. The module split has several possible designs that should be compared before any code is written. The change to the legacy module needs exploration first, because the team does not know that code yet. Revising a plan is much cheaper than cleaning up after a large change made with the wrong approach. That is why the recommended full workflow separates exploration and planning from implementation, instead of requiring planning for everything.\n\nSee [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) for the guidance on direct execution and planning, and [Permission Modes](https://code.claude.com/docs/en/permission-modes) for how plan mode limits Claude to research and a proposal until a plan is approved.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "plan-mode",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: The team is sorting its backlog by execution style. Which two tasks are good candidates for direct execution rather than plan mode? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm đang sắp xếp backlog theo cách thực hiện. Hai việc nào hợp để thực thi trực tiếp thay vì dùng plan mode? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: The team is sorting its backlog by execution style. Which task is a good candidate for direct execution rather than plan mode?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm đang sắp xếp backlog theo cách thực hiện. Việc nào hợp để thực thi trực tiếp thay vì dùng plan mode?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a single input validation check to one function whose behavior is already understood.",
-        "vi": "Thêm một bước kiểm tra input vào một hàm có hành vi đã được hiểu rõ.",
-        "why": "Đúng. Một bước kiểm tra trong một hàm đã hiểu rõ có phạm vi hẹp và một cách làm hiển nhiên; plan mode chỉ thêm việc mà không giảm rủi ro."
-      },
-      {
-        "key": "B",
         "en": "Migrate the codebase to a new HTTP client library, touching more than 45 files.",
         "vi": "Chuyển codebase sang thư viện HTTP client mới, động tới hơn 45 file.",
         "why": "Sai. Thay đổi trên hơn 45 file khiến một cách làm sai bị nhân lên ở mọi file; nên lập kế hoạch và duyệt trước khi sửa."
+      },
+      {
+        "key": "B",
+        "en": "Change session storage in a legacy module whose code the team has not explored yet.",
+        "vi": "Đổi cách lưu session trong một module cũ mà nhóm chưa tìm hiểu code của nó.",
+        "why": "Sai. Nhóm chưa hiểu code của module này nên cần khám phá trước; plan mode cho Claude tìm hiểu ở chế độ chỉ đọc và đề xuất kế hoạch trước khi sửa."
       },
       {
         "key": "C",
@@ -2431,23 +2427,18 @@
       },
       {
         "key": "D",
-        "en": "Fix an off-by-one bug in one file, pinpointed by a clear stack trace.",
-        "vi": "Sửa một lỗi lệch một đơn vị trong một file, đã được xác định rõ nhờ stack trace.",
-        "why": "Đúng. Stack trace đã chỉ đúng chỗ, lỗi nằm trong một file với cách sửa rõ ràng; thực thi trực tiếp nhanh nhất mà không thêm rủi ro."
+        "en": "Add a single input validation check to one function whose behavior is already understood.",
+        "vi": "Thêm một bước kiểm tra input vào một hàm có hành vi đã được hiểu rõ.",
+        "why": "Đúng. Một bước kiểm tra trong một hàm đã hiểu rõ có phạm vi hẹp và một cách làm hiển nhiên; plan mode chỉ thêm việc mà không giảm rủi ro."
       }
     ],
     "answer": [
-      "A",
       "D"
     ],
     "keywords": [
       {
-        "stem": "good candidates for direct execution rather than plan mode",
-        "option": "Add a single input validation check to one function"
-      },
-      {
-        "stem": "Which two tasks",
-        "option": "pinpointed by a clear stack trace"
+        "stem": "direct execution rather than plan mode",
+        "option": "one function whose behavior is already understood"
       }
     ],
     "tip": "Đề có việc nhỏ, phạm vi rõ, một cách làm hiển nhiên thì chọn thực thi trực tiếp; nhiều file hay nhiều phương án thì chọn plan mode.",

@@ -2161,8 +2161,10 @@
     "source": "team",
     "original": {
       "n": 731,
-      "explanationEn": "Correct option:\n\n**Wrap the approved build operations in a stdio MCP server on each machine with constrained tools, and push its configuration via managed settings**\n\nA local stdio MCP server runs on the workstation itself, so it can compile and inspect artifacts without exposing the build system as a network service.\n\nMCP provides the standard discovery interface the company wants: Claude lists the server's tools and their schemas rather than learning commands from prose. Constraining those tools to approved build operations keeps them narrow.\n\nManaging the server's configuration and permissions centrally, for example through managed settings, gives 1,200 workstations the same approved tools and policies. Updates reach every machine without each developer reconfiguring.\n\nIncorrect options:\n\n**Run a remote MCP server inside the company network that connects to each workstation over SSH to execute builds and return test artifacts** - A remote MCP server gives one central, standard interface. Reaching each workstation over SSH, however, effectively turns the build system into a network service with broad remote access, which the company rejected.\n\nIt also adds credentials and network paths to every workstation. A local server keeps execution on the machine where the work happens.\n\n**Give Claude a shell tool with the build system's documentation in its prompt, and add allow rules for the approved build commands on each local workstation** - A shell tool with allow rules can work, and documenting commands helps Claude use them. It offers no standard discovery interface, however, and per-workstation allow rules are hard to keep consistent across 1,200 machines.\n\nClaude would infer capabilities from prose instead of discovering typed tools. A local MCP server provides discovery and constrained operations together.\n\n**Create one Claude Code skill per approved build target that documents its commands, and let Claude run them through the built-in Bash tool** - Skills package procedural knowledge well and can document each target. Running commands through the general Bash tool, however, gives no constrained, typed interface, and skills are not a tool-discovery protocol.\n\nPermissions would depend on how Bash is configured on each machine. A constrained MCP server exposes exactly the approved operations.\n\nReferences:\n\n[Model Context Protocol: Architecture overview](https://modelcontextprotocol.io/docs/learn/architecture)\n\n[Claude Code Docs: Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)\n\n[Claude Code Docs: Settings](https://code.claude.com/docs/en/settings)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Wrap the approved build operations in a stdio MCP server with constrained tools, and deploy its configuration to each machine in a managed MCP file**\n\nA local stdio MCP server runs on the workstation itself, so it can compile and inspect artifacts without exposing the build system as a network service.\n\nMCP provides the standard discovery interface the company wants: Claude lists the server's tools and their schemas rather than learning commands from prose. Constraining those tools to approved build operations keeps them narrow.\n\nDeploying the server's configuration as `managed-mcp.json` through the company's device management tooling gives 1,200 workstations the same approved tools, and users can't add other servers. Permission rules in managed settings then apply one policy centrally, so updates reach every machine without each developer reconfiguring.\n\nvia - [Claude Code Docs: Control MCP server access for your organization - Deploy managed-mcp.json](https://code.claude.com/docs/en/managed-mcp#deploy-managed-mcp-json)\n\nIncorrect options:\n\n**Run a remote MCP server inside the company network that connects to each workstation over SSH to execute builds and return test artifacts** - A remote MCP server gives one central, standard interface. Reaching each workstation over SSH, however, effectively turns the build system into a network service with broad remote access, which the company rejected.\n\nIt also adds credentials and network paths to every workstation. A local server keeps execution on the machine where the work happens.\n\n**Give Claude a shell tool with the build system's documentation in its prompt, and add allow rules for the approved build commands on each local workstation** - A shell tool with allow rules can work, and documenting commands helps Claude use them. It offers no standard discovery interface, however, and per-workstation allow rules are hard to keep consistent across 1,200 machines.\n\nClaude would infer capabilities from prose instead of discovering typed tools. A local MCP server provides discovery and constrained operations together.\n\n**Create one Claude Code skill per approved build target that documents its commands, and let Claude run them through the built-in Bash tool** - Skills package procedural knowledge well and can document each target. Running commands through the general Bash tool, however, gives no constrained, typed interface, and skills are not a tool-discovery protocol.\n\nPermissions would depend on how Bash is configured on each machine. A constrained MCP server exposes exactly the approved operations.\n\nReferences:\n\n[Model Context Protocol: Architecture overview](https://modelcontextprotocol.io/docs/learn/architecture)\n\n[Claude Code Docs: Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)\n\n[Claude Code Docs: Settings](https://code.claude.com/docs/en/settings)\n\n[Claude Code Docs: Control MCP server access for your organization](https://code.claude.com/docs/en/managed-mcp)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-P",
     "domain": "integration",
@@ -2175,27 +2177,27 @@
     "options": [
       {
         "key": "A",
-        "en": "Create one Claude Code skill per approved build target that documents its commands, and let Claude run them through the built-in Bash tool",
-        "vi": "Tạo một skill Claude Code cho mỗi build target đã duyệt để ghi lại lệnh của nó, và để Claude chạy các lệnh đó qua tool Bash có sẵn",
-        "why": "Sai. Skill là tài liệu văn xuôi hướng dẫn Claude, không phải giao diện tool chuẩn khám phá được bằng schema; chạy qua Bash cũng không giới hạn được ở thao tác đã duyệt."
-      },
-      {
-        "key": "B",
         "en": "Run a remote MCP server inside the company network that connects to each workstation over SSH to execute builds and return test artifacts",
         "vi": "Chạy một MCP server từ xa trong mạng công ty, kết nối tới từng máy trạm qua SSH để chạy build và trả về artifact của test",
         "why": "Sai. MCP server từ xa nối SSH vào từng máy trạm trên thực tế biến hệ thống build thành dịch vụ mạng có quyền truy cập rộng, điều công ty đã từ chối, và thêm credential, đường mạng cho mọi máy."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Give Claude a shell tool with the build system's documentation in its prompt, and add allow rules for the approved build commands on each local workstation",
         "vi": "Cho Claude một shell tool với tài liệu của hệ thống build trong prompt, và thêm allow rule cho các lệnh build đã duyệt trên từng máy trạm",
         "why": "Sai. Shell tool với tài liệu trong prompt bắt Claude học lệnh từ văn xuôi thay vì khám phá tool chuẩn, và allow rule cấu hình riêng trên từng máy không phải quản lý tập trung."
       },
       {
+        "key": "C",
+        "en": "Create one Claude Code skill per approved build target that documents its commands, and let Claude run them through the built-in Bash tool",
+        "vi": "Tạo một skill Claude Code cho mỗi build target đã duyệt để ghi lại lệnh của nó, và để Claude chạy các lệnh đó qua tool Bash có sẵn",
+        "why": "Sai. Skill là tài liệu văn xuôi hướng dẫn Claude, không phải giao diện tool chuẩn khám phá được bằng schema; chạy qua Bash cũng không giới hạn được ở thao tác đã duyệt."
+      },
+      {
         "key": "D",
-        "en": "Wrap the approved build operations in a stdio MCP server on each machine with constrained tools, and push its configuration via managed settings",
-        "vi": "Gói các thao tác build đã duyệt vào một stdio MCP server trên mỗi máy với tool bị giới hạn, và đẩy cấu hình của nó qua managed settings",
-        "why": "Đúng. stdio MCP server chạy ngay trên máy trạm nên không cần dịch vụ mạng; MCP cho giao diện khám phá chuẩn, tool giới hạn ở thao tác đã duyệt, còn managed settings đẩy cùng cấu hình và quyền cho 1.200 máy."
+        "en": "Wrap the approved build operations in a stdio MCP server with constrained tools, and deploy its configuration to each machine in a managed MCP file",
+        "vi": "Gói các thao tác build đã duyệt vào một stdio MCP server với tool bị giới hạn, và triển khai cấu hình tới từng máy bằng file managed MCP",
+        "why": "Đúng. stdio MCP server chạy ngay trên máy trạm nên không cần dịch vụ mạng; MCP cho giao diện khám phá chuẩn, còn file managed-mcp.json đưa cùng một bộ tool đã duyệt tới 1.200 máy và người dùng không thêm được server khác."
       }
     ],
     "answer": [
@@ -2204,10 +2206,10 @@
     "keywords": [
       {
         "stem": "will not expose it as a network service",
-        "option": "stdio MCP server on each machine"
+        "option": "stdio MCP server with constrained tools"
       }
     ],
-    "tip": "Đề có công cụ dòng lệnh local không được đưa ra mạng nhưng cần giao diện chuẩn và quản lý tập trung thì chọn stdio MCP server local với tool giới hạn, cấu hình qua managed settings.",
+    "tip": "Đề có công cụ dòng lệnh local không được đưa ra mạng nhưng cần giao diện chuẩn và quản lý tập trung thì chọn stdio MCP server local với tool giới hạn, cấu hình triển khai bằng file managed MCP.",
     "asks": "Cơ chế nào cho trợ lý gọi hệ thống build local qua giao diện chuẩn với quyền quản lý tập trung.",
     "lessonRef": "",
     "trapTags": [

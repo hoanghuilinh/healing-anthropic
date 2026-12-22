@@ -998,8 +998,10 @@
     "source": "team",
     "original": {
       "n": 490,
-      "explanationEn": "Correct option:\n\n**Install and authenticate the gh CLI and tell Claude to use it, as CLI tools are the most context-efficient way to work with external services**\n\nClaude Code's best practices recommend telling Claude to use CLI tools such as gh, aws, gcloud, and sentry-cli when working with external services, because CLI tools are the most context-efficient way to interact with them.\n\nWith gh installed, Claude knows how to create issues, open pull requests, and read comments. Without it, Claude falls back to the GitHub API, where unauthenticated requests often hit rate limits.\n\nClaude can also learn CLI tools it does not know yet, for example by reading a tool's --help output before using it. The developer should also authenticate gh so that requests run under the developer's account instead of anonymous limits.\n\nIncorrect options:\n\n**Paste each issue's full text into the prompt by hand before each request, so that Claude has no need to call GitHub at any point during the triage session** - Pasting issues by hand moves the work to the developer, and Claude still cannot open pull requests or read comments without a tool.\n\nIt also fills the prompt with full issue text. The documented approach gives Claude an efficient, authenticated tool for the whole workflow. Manual pasting also invites stale or partial issue data.\n\n**Ask Claude to scrape the GitHub web pages for each issue instead of calling the API, which avoids rate limits on issue and pull request data** - Scraping web pages pulls even more markup into the session and is fragile against page changes, which worsens the context problem.\n\nIt does not provide an authenticated, structured way to open pull requests. The gh CLI does both with far less context. Page scraping also breaks whenever GitHub changes its markup, adding maintenance work.\n\n**Add a hook that blocks the agent's network calls, so that Claude works from its training data about the repository's issues instead** - Claude's training data does not contain the repository's current issues, so blocking network access would make triage impossible.\n\nThe goal is efficient, authenticated access, not none. A CLI tool provides that while keeping responses compact. The task needs live data that only an external service can provide, so cutting network access defeats the purpose.\n\nReferences:\n\n[Claude Code documentation: Best practices for Claude Code – Use CLI tools](https://code.claude.com/docs/en/best-practices#use-cli-tools)\n\n[Claude Code documentation: Best practices for Claude Code – Configure your environment](https://code.claude.com/docs/en/best-practices#configure-your-environment)\n\n[Claude Code documentation: Common workflows – Create pull requests](https://code.claude.com/docs/en/common-workflows#create-pull-requests)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Install and authenticate the gh CLI and tell Claude to use it, as a system's CLI is usually the easiest way for Claude to work with an external service**\n\nClaude Code's best practices say that when a system Claude needs has a CLI, that is usually the easiest way in. With gh installed and signed in, Claude opens pull requests and reads review comments without any explanation from the developer.\n\nWithout it, Claude falls back to raw GitHub API calls, where unauthenticated requests often hit rate limits and large JSON responses pull far more data into the session than the task needs.\n\nClaude can also learn CLI tools it does not know yet, for example by reading a tool's `--help` output before using it. The developer should also authenticate gh so that requests run under the developer's account instead of anonymous limits.\n\nIncorrect options:\n\n**Paste each issue's full text into the prompt by hand before each request, so that Claude has no need to call GitHub at any point during the triage session** - Pasting issues by hand moves the work to the developer, and Claude still cannot open pull requests or read comments without a tool.\n\nIt also fills the prompt with full issue text. The documented approach gives Claude a signed-in CLI it can use for the whole workflow. Manual pasting also invites stale or partial issue data.\n\n**Ask Claude to scrape the GitHub web pages for each issue instead of calling the API, which avoids rate limits on issue and pull request data** - Scraping web pages pulls even more markup into the session and is fragile against page changes, which worsens the context problem.\n\nIt does not provide an authenticated, structured way to open pull requests either. A signed-in gh CLI reads issues, opens pull requests and reads review comments, and returns far less markup than a web page.\n\n**Add a hook that blocks the agent's network calls, so that Claude works from its training data about the repository's issues instead** - Claude's training data does not contain the repository's current issues, so blocking network access would make triage impossible.\n\nThe goal is efficient, authenticated access, not none. A CLI tool provides that while keeping responses compact. The task needs live data that only an external service can provide, so cutting network access defeats the purpose.\n\nReferences:\n\n[Claude Code documentation: Best practices for Claude Code – Connect the tools Claude needs](https://code.claude.com/docs/en/best-practices#connect-the-tools-claude-needs)\n\n[Claude Code documentation: How Claude Code works – What Claude can access](https://code.claude.com/docs/en/how-claude-code-works#what-claude-can-access)\n\n[Claude Code documentation: Common workflows – Create pull requests](https://code.claude.com/docs/en/common-workflows#create-pull-requests)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
@@ -1012,31 +1014,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Add a hook that blocks the agent's network calls, so that Claude works from its training data about the repository's issues instead",
-        "vi": "Thêm một hook chặn các lệnh gọi mạng của agent, để Claude làm việc dựa trên dữ liệu huấn luyện về các issue của repository",
-        "why": "Sai. Dữ liệu huấn luyện không có issue hiện tại của repository, và chặn mạng khiến Claude không mở được pull request nào."
+        "en": "Install and authenticate the gh CLI and tell Claude to use it, as a system's CLI is usually the easiest way for Claude to work with an external service",
+        "vi": "Cài và xác thực gh CLI rồi bảo Claude dùng nó, vì CLI của một hệ thống thường là cách dễ nhất để Claude làm việc với dịch vụ bên ngoài",
+        "why": "Đúng. Best practice của Claude Code nói CLI thường là lối vào dễ nhất; gh đã đăng nhập giúp mở pull request, tránh giới hạn ẩn danh và khối JSON lớn từ API thô."
       },
       {
         "key": "B",
-        "en": "Install and authenticate the gh CLI and tell Claude to use it, as CLI tools are the most context-efficient way to work with external services",
-        "vi": "Cài và xác thực gh CLI rồi bảo Claude dùng nó, vì công cụ CLI là cách tiết kiệm context nhất để làm việc với dịch vụ bên ngoài",
-        "why": "Đúng. Best practice của Claude Code khuyên dùng CLI như gh vì tiết kiệm context; xác thực gh còn chạy request dưới tài khoản lập trình viên thay vì giới hạn ẩn danh."
-      },
-      {
-        "key": "C",
         "en": "Paste each issue's full text into the prompt by hand before each request, so that Claude has no need to call GitHub at any point during the triage session",
         "vi": "Dán tay toàn văn mỗi issue vào prompt trước từng request, để Claude không cần gọi GitHub vào bất kỳ lúc nào trong session phân loại",
         "why": "Sai. Dán tay đẩy việc về lập trình viên, làm đầy prompt, và Claude vẫn không mở được pull request hay đọc comment khi không có tool."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Ask Claude to scrape the GitHub web pages for each issue instead of calling the API, which avoids rate limits on issue and pull request data",
-        "vi": "Yêu cầu Claude cào trang web GitHub của từng issue thay vì gọi API, cách này tránh được rate limit cho dữ liệu issue và pull request",
+        "vi": "Yêu cầu Claude cào các trang web GitHub của từng issue thay vì gọi API, vì cách này tránh được rate limit cho dữ liệu issue và pull request",
         "why": "Sai. Cào HTML kéo thêm markup vào session, dễ vỡ khi trang đổi, và không cho cách có xác thực để mở pull request."
+      },
+      {
+        "key": "D",
+        "en": "Add a hook that blocks the agent's network calls, so that Claude works from its training data about the repository's issues instead",
+        "vi": "Thêm một hook chặn các lệnh gọi mạng của agent, để Claude làm việc dựa trên dữ liệu huấn luyện về các issue của repository",
+        "why": "Sai. Dữ liệu huấn luyện không có issue hiện tại của repository, và chặn mạng khiến Claude không mở được pull request nào."
       }
     ],
     "answer": [
-      "B"
+      "A"
     ],
     "keywords": [
       {
@@ -1045,7 +1047,7 @@
       }
     ],
     "tip": "Đề có \"gọi API thô, rate limit, JSON lớn làm đầy session\" thì chọn \"cài và xác thực CLI (gh) cho Claude dùng\".",
-    "asks": "Cách để Claude Code làm việc với GitHub hiệu quả về context và không bị rate limit.",
+    "asks": "Cách để Claude Code làm việc với GitHub mà không bị rate limit và không kéo khối JSON lớn vào session.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",
@@ -2159,65 +2161,56 @@
     "source": "team",
     "original": {
       "n": 506,
-      "explanationEn": "A **custom tool** is client-executed. The application sends the tool's name, description and input schema. Claude returns a `tool_use` block, and the application's own handler runs the operation. Claude never receives the handler code. A tool defined inside one backend therefore belongs to that backend. When the two other teams copied the handlers, there were three implementations, and they started to differ. See the [tool use overview](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview) for the difference between client tools and server tools.\n\nMCP fixes the ownership problem by putting the handler behind a protocol. One team runs an MCP server. Each application connects to it as a client and discovers the tools from the server's tool list. The transport decides whether the server can be shared. A **stdio** server is a local process that the client application starts on its own machine, and it normally serves only that one client. A **streamable HTTP** server is remote. It serves many clients, and it supports authentication such as bearer tokens or OAuth. Three applications owned by three teams need the remote form. With stdio, each application would install and start its own copy of the server, and the version differences that the teams have now would come back. A remote server can also be used from the Messages API through the [MCP connector](https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector). The connector accepts servers exposed over HTTP and cannot connect to local stdio servers.\n\nThe missing approval is a separate defect. The $2,000 limit was a system prompt instruction, so it existed only in the application that had that prompt. Any instruction to the model is guidance that the model usually follows, whether it is written in a system prompt, a tool description or a Skill. It is not enforcement. A tool description is the right place to explain *how* to call a tool, but it cannot stop a call. A spending rule belongs in the code that places the order. The parts-order tool checks the total and holds an order above $2,000 until a supervisor approves it. That check runs for every caller, and it does not depend on how each team wrote its prompt.\n\nA **Skill** is the wrong mechanism for these two tools. A Skill packages instructions, metadata and optional scripts or templates, and Claude loads it when it is relevant to a task. That design suits reusable procedures and document workflows. In the Claude API, Skills run through the code execution environment, not inside the team's backend, and custom Skills are managed separately on each product. Packaging the handlers as a Skill would give each team one more copy to add, and the approval rule would still be an instruction. The [Agent Skills overview](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview) describes how Skills are discovered and loaded.",
-      "notes": []
+      "explanationEn": "A **custom tool** is client-executed. The application sends the tool's name, description and input schema. Claude returns a `tool_use` block, and the application's own handler runs the operation. Claude never receives the handler code. A tool defined inside one backend therefore belongs to that backend. When the two other teams copied the handlers, there were three implementations, and they started to differ. Moving the tools to one remote MCP server fixed that. See the [tool use overview](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview) for the difference between client tools and server tools.\n\nThe missing approval has a different cause. The $2,000 limit was a system prompt instruction, so it existed only in the application that had that prompt. Any instruction to the model is guidance that the model usually follows, whether it is written in a system prompt, a shared prompt file, a tool description or a Skill. It is not enforcement. A tool description is the right place to explain *how* to call a tool, but it cannot stop a call. A spending rule belongs in the code that places the order. The parts-order tool on the shared server checks the total and holds an order above $2,000 until a supervisor approves it. That check runs for every caller, and it does not depend on how each team wrote its prompt.\n\nA **Skill** is the wrong mechanism for this rule. A Skill packages instructions, metadata and optional scripts or templates, and Claude loads it when it is relevant to a task. That design suits reusable procedures and document workflows. In the Claude API, Skills run through the code execution environment, not inside the team's backend, and custom Skills are managed separately on each product. Packaging the approval instruction as a Skill would give each team one more copy to add, and the rule would still be an instruction. The [Agent Skills overview](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview) describes how Skills are discovered and loaded.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
     "skill": "capability-mechanism",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Halcyon Elevators' 900 field technicians use an assistant on their tablets to troubleshoot equipment. It searches maintenance manuals, looks up each elevator's service history through an internal API and can order spare parts. Technicians often work in basements and shafts with poor connectivity. Parts orders over $2,000 need a supervisor's approval. The internal tools are shared with two other teams, who want to reuse them from their own applications. Answers must cite the manual section they use, because technicians follow the answers step by step.\n\nQUESTION: The assistant's backend defines the service-history and parts-order tools as custom tools with handlers in its own code, and both other teams copied those handlers. A trace from one copy shows a $3,400 order placed with no supervisor approval, because the assistant enforces the limit through a system prompt instruction that was not copied. Which two changes most directly fix the duplicated code and the missing approval?",
-      "vi": "TÌNH HUỐNG: 900 kỹ thuật viên hiện trường của Halcyon Elevators dùng một trợ lý trên máy tính bảng để xử lý sự cố thiết bị. Nó tìm trong sách hướng dẫn bảo trì, tra lịch sử bảo dưỡng của từng thang máy qua một API nội bộ và có thể đặt mua phụ tùng. Kỹ thuật viên thường làm việc ở tầng hầm và giếng thang nơi kết nối kém. Đơn đặt phụ tùng trên 2.000 USD cần giám sát viên duyệt. Các tool nội bộ được dùng chung với hai nhóm khác, họ muốn dùng lại chúng từ ứng dụng của mình. Câu trả lời phải trích mục sách hướng dẫn được dùng, vì kỹ thuật viên làm theo câu trả lời từng bước.\n\nCÂU HỎI: Backend của trợ lý định nghĩa tool lịch sử bảo dưỡng và tool đặt phụ tùng là custom tool với handler trong code của chính nó, và cả hai nhóm kia đã chép lại các handler đó. Một trace từ một bản chép cho thấy một đơn 3.400 USD được đặt mà không có giám sát viên duyệt, vì trợ lý ép giới hạn bằng một chỉ dẫn trong system prompt mà bản chép không có. Hai thay đổi nào sửa trực tiếp nhất việc code bị nhân bản và thiếu bước duyệt?"
+      "en": "SCENARIO: Halcyon Elevators' 900 field technicians use an assistant on their tablets to troubleshoot equipment. It searches maintenance manuals, looks up each elevator's service history through an internal API and can order spare parts. Technicians often work in basements and shafts with poor connectivity. Parts orders over $2,000 need a supervisor's approval. The internal tools are shared with two other teams, who want to reuse them from their own applications. Answers must cite the manual section they use, because technicians follow the answers step by step.\n\nQUESTION: The two other teams had copied the service-history and parts-order handlers from the assistant's backend, so the team moved both tools to a remote MCP server that it owns and that all three applications now call. A trace from one of the other applications then shows a $3,400 order placed with no supervisor approval. The assistant enforces the limit only through a system prompt instruction, and the other applications do not have that instruction. Which change most directly makes the approval rule apply to every application that calls the tool?",
+      "vi": "TÌNH HUỐNG: 900 kỹ thuật viên hiện trường của Halcyon Elevators dùng một trợ lý trên máy tính bảng để xử lý sự cố thiết bị. Nó tìm trong sách hướng dẫn bảo trì, tra lịch sử bảo dưỡng của từng thang máy qua một API nội bộ và có thể đặt mua phụ tùng. Kỹ thuật viên thường làm việc ở tầng hầm và giếng thang nơi kết nối kém. Đơn đặt phụ tùng trên 2.000 USD cần giám sát viên duyệt. Các tool nội bộ được dùng chung với hai nhóm khác, họ muốn dùng lại chúng từ ứng dụng của mình. Câu trả lời phải trích mục sách hướng dẫn được dùng, vì kỹ thuật viên làm theo câu trả lời từng bước.\n\nCÂU HỎI: Hai nhóm kia từng chép handler lịch sử bảo dưỡng và đặt phụ tùng từ backend của trợ lý, nên nhóm đã chuyển cả hai tool sang một MCP server từ xa do nhóm sở hữu, và cả ba ứng dụng giờ đều gọi server đó. Sau đó, trace từ một trong các ứng dụng kia cho thấy một đơn 3.400 USD được đặt mà không có giám sát viên duyệt. Trợ lý chỉ ép giới hạn bằng một chỉ dẫn trong system prompt, và các ứng dụng kia không có chỉ dẫn đó. Thay đổi nào trực tiếp nhất làm quy tắc duyệt áp dụng cho mọi ứng dụng gọi tool?"
     },
     "options": [
       {
         "key": "A",
-        "en": "State the $2,000 limit in the parts-order tool's description and tell Claude to request supervisor approval first, so that the rule reaches every application that defines the tool.",
-        "vi": "Nêu giới hạn 2.000 USD trong mô tả của tool đặt phụ tùng và bảo Claude xin giám sát viên duyệt trước, để quy tắc tới được mọi ứng dụng định nghĩa tool đó.",
-        "why": "Sai. Mô tả tool vẫn là hướng dẫn cho model, không chặn được lệnh gọi; quy tắc chi tiêu phải nằm trong code đặt hàng."
-      },
-      {
-        "key": "B",
-        "en": "Move both tools to a remote MCP server reached over streamable HTTP with authentication, owned by one team, so that all three applications call the same implementation.",
-        "vi": "Chuyển cả hai tool sang một MCP server từ xa truy cập qua streamable HTTP có xác thực, do một nhóm sở hữu, để cả ba ứng dụng gọi cùng một bản cài đặt.",
-        "why": "Đúng. MCP server từ xa qua HTTP phục vụ nhiều client và có xác thực, nên ba ứng dụng dùng chung một bản cài đặt do một nhóm sở hữu, hết nhân bản."
-      },
-      {
-        "key": "C",
-        "en": "Move both tools to an MCP server that each application starts as a local process over stdio, owned by one team, so that all three applications run the same implementation.",
-        "vi": "Chuyển cả hai tool sang một MCP server mà mỗi ứng dụng tự khởi chạy như một tiến trình cục bộ qua stdio, do một nhóm sở hữu, để cả ba ứng dụng chạy cùng một bản cài đặt.",
-        "why": "Sai. Server stdio là tiến trình cục bộ phục vụ một client; mỗi ứng dụng tự cài và chạy bản riêng nên sai khác phiên bản sẽ quay lại."
-      },
-      {
-        "key": "D",
         "en": "Check the order total inside the parts-order tool's code and hold any order above $2,000 until a supervisor approves it, so that the rule applies to whichever application calls the tool.",
         "vi": "Kiểm tra tổng tiền đơn hàng trong code của tool đặt phụ tùng và giữ mọi đơn trên 2.000 USD cho tới khi giám sát viên duyệt, để quy tắc áp dụng cho bất kỳ ứng dụng nào gọi tool.",
         "why": "Đúng. Đặt kiểm tra trong code của tool thì nó chạy với mọi bên gọi, không phụ thuộc mỗi nhóm viết prompt thế nào; đây là ép buộc chứ không phải hướng dẫn."
       },
       {
-        "key": "E",
-        "en": "Package both handlers and the approval instruction as a Skill that each team adds to its application, so that Claude loads the same procedure whenever a task needs it.",
-        "vi": "Đóng gói cả hai handler cùng chỉ dẫn duyệt thành một Skill để mỗi nhóm thêm vào ứng dụng của mình, để Claude nạp cùng một quy trình mỗi khi tác vụ cần.",
-        "why": "Sai. Skill hợp với quy trình dùng lại, không chạy trong backend của nhóm; mỗi nhóm lại thêm một bản, và quy tắc duyệt vẫn chỉ là chỉ dẫn."
+        "key": "B",
+        "en": "Package the approval instruction as a Skill that each team adds to its application, so that Claude loads the same procedure whenever a task involves a parts order.",
+        "vi": "Đóng gói chỉ dẫn duyệt thành một Skill để mỗi nhóm thêm vào ứng dụng của mình, để Claude nạp cùng một quy trình mỗi khi tác vụ có liên quan tới một đơn đặt phụ tùng.",
+        "why": "Sai. Skill hợp với quy trình dùng lại; mỗi nhóm lại phải thêm một bản, và quy tắc duyệt vẫn chỉ là chỉ dẫn cho model chứ không phải ép buộc."
+      },
+      {
+        "key": "C",
+        "en": "State the $2,000 limit in the parts-order tool's description and tell Claude to request supervisor approval first, so that the rule reaches every application that defines the tool.",
+        "vi": "Nêu giới hạn 2.000 USD trong mô tả của tool đặt phụ tùng và bảo Claude xin giám sát viên duyệt trước, để quy tắc tới được mọi ứng dụng định nghĩa tool đó.",
+        "why": "Sai. Mô tả tool vẫn là hướng dẫn cho model, không chặn được lệnh gọi; quy tắc chi tiêu phải nằm trong code đặt hàng."
+      },
+      {
+        "key": "D",
+        "en": "Put the approval instruction in a shared system prompt file that all three applications load at startup, so that every application gives Claude the same rule.",
+        "vi": "Đặt chỉ dẫn duyệt vào một file system prompt dùng chung mà cả ba ứng dụng đều nạp lúc khởi động, để ứng dụng nào cũng đưa cho Claude cùng một quy tắc.",
+        "why": "Sai. File prompt dùng chung đưa chỉ dẫn tới mọi ứng dụng nhưng vẫn chỉ là hướng dẫn mà model thường làm theo; nó không chặn được một lệnh đặt hàng."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "A"
     ],
     "keywords": [
       {
-        "stem": "both other teams copied those handlers",
-        "option": "remote MCP server reached over streamable HTTP"
-      },
-      {
-        "stem": "enforces the limit through a system prompt instruction",
+        "stem": "enforces the limit only through a system prompt instruction",
         "option": "Check the order total inside the parts-order tool's code"
       }
     ],
-    "tip": "Đề có \"nhiều nhóm chép handler tool, quy tắc duyệt nằm trong prompt\" thì chọn \"MCP server từ xa dùng chung và kiểm tra trong code của tool\".",
-    "asks": "Cách dùng chung tool giữa ba ứng dụng và ép giới hạn duyệt đơn hàng một cách chắc chắn.",
+    "tip": "Đề có \"nhiều ứng dụng gọi chung một tool, quy tắc duyệt chỉ nằm trong system prompt\" thì chọn \"kiểm tra ngay trong code của tool\".",
+    "asks": "Đặt quy tắc duyệt đơn hàng ở đâu để nó áp dụng chắc chắn cho mọi ứng dụng gọi tool.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",

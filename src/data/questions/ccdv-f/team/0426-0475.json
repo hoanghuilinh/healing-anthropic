@@ -582,8 +582,10 @@
     "source": "team",
     "original": {
       "n": 434,
-      "explanationEn": "Correct option:\n\n**Return a tool_result with is_error set to true and a message naming the failure category, so Claude can retry, ask for a fix, or explain it**\n\nWhen a tool fails, its result should say so. Returning the error as a tool_result with is_error set to true tells Claude that the operation did not succeed, instead of leaving it to conclude that the address was saved.\n\nAn informative message naming the category, such as a locked record or a validation failure, lets Claude choose a sensible next step: retry later, ask the customer to correct the address, or explain the limitation.\n\nCustomers then get accurate answers instead of false confirmations, and the conversation can still recover.\n\nIncorrect options:\n\n**Return an empty result when an update fails, and let Claude infer the most likely reason from the customer's earlier messages before it tells them what happened** - An empty result is ambiguous, and Claude may still conclude the update succeeded. Inferring the cause from the customer's earlier messages is guesswork, because those messages say nothing about locked records or validation rules.\n\nThe executor knows exactly what went wrong and should report it directly. Hiding that information makes accurate replies to the customer far less likely.\n\n**Raise an unhandled exception that ends the whole agent session whenever an update fails, so that no incorrect confirmation can ever reach the customer** - Ending the whole session on each failure prevents false confirmations but also prevents any recovery. A customer who simply made a typo in the new address would lose the entire conversation and have to start again.\n\nErrors are a normal part of tool use. They should be returned to Claude as tool results so it can respond appropriately, not treated as fatal.\n\n**Return the requested address as though it were saved so the conversation continues smoothly, and repair the record in a background job later that day** - Reporting a save that did not happen is the current bug, now combined with a background repair that may not succeed. A scheduled job cannot unlock a record on demand or guess the right value for an invalid address.\n\nCustomers would rely on information that is false, and support staff would have no record of what Claude actually told them.\n\nReferences:\n\n[Claude Platform documentation: Handle tool calls – Handling errors with is_error](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error)\n\n[Claude Platform documentation: Build a tool-using agent – Ring 4: Error handling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent#ring-4-error-handling)\n\n[Anthropic Engineering: Writing effective tools for AI agents—using AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Return a `tool_result` with `is_error` set to true and a message naming the failure category, so Claude can retry, ask for a fix, or explain it**\n\nWhen a tool fails, its result should say so. Returning the error as a `tool_result` with `is_error` set to true tells Claude that the operation did not succeed, instead of leaving it to conclude that the address was saved.\n\nAn informative message naming the category, such as a locked record or a validation failure, lets Claude choose a sensible next step: retry later, ask the customer to correct the address, or explain the limitation.\n\nCustomers then get accurate answers instead of false confirmations, and the conversation can still recover.\n\nvia - [Claude Platform documentation: Handle tool calls – Handling errors with is_error](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error)\n\nIncorrect options:\n\n**Return an empty result when an update fails, and let Claude infer the likely reason, such as a lock, a typo, or a timeout, from the customer's earlier messages before replying** - An empty result is ambiguous, and guessing at a lock, a typo, or a timeout from earlier messages is speculation; those messages say nothing about record locks or validation rules.\n\nThe executor knows exactly what failed. It should return a `tool_result` with `is_error` set to true and an instructive message, so Claude can retry, ask for a fix, or explain.\n\n**Raise an unhandled exception that ends the whole agent session whenever an update fails, so that no incorrect confirmation can ever reach the customer** - Ending the whole session on each failure prevents false confirmations but also prevents any recovery. A customer who simply made a typo in the new address would lose the entire conversation and have to start again.\n\nErrors are a normal part of tool use. They should be returned to Claude as tool results so it can respond appropriately, not treated as fatal.\n\n**Return the requested address as though it were saved so the conversation continues smoothly, and repair the record in a background job later that day** - Reporting a save that did not happen is the current bug, now combined with a background repair that may not succeed. A scheduled job cannot unlock a record on demand or guess the right value for an invalid address.\n\nCustomers would rely on information that is false, and support staff would have no record of what Claude actually told them.\n\nReferences:\n\n[Claude Platform documentation: Handle tool calls – Handling errors with is_error](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error)\n\n[Claude Platform documentation: Build a tool-using agent – Ring 4: Error handling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent#ring-4-error-handling)\n\n[Anthropic Engineering: Writing effective tools for AI agents—using AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
@@ -596,15 +598,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Return a tool_result with is_error set to true and a message naming the failure category, so Claude can retry, ask for a fix, or explain it",
-        "vi": "Trả về tool_result với is_error là true và một thông điệp nêu loại lỗi, để Claude có thể thử lại, yêu cầu sửa hoặc giải thích",
-        "why": "Đúng. Đặt is_error true cho Claude biết thao tác không thành công; nêu loại lỗi (bản ghi bị khoá, sai hợp lệ) giúp Claude chọn thử lại, xin sửa hay giải thích."
+        "en": "Return an empty result when an update fails, and let Claude infer the likely reason, such as a lock, a typo, or a timeout, from the customer's earlier messages before replying",
+        "vi": "Trả về kết quả rỗng khi cập nhật lỗi, và để Claude suy ra lý do có khả năng, như bản ghi bị khoá, gõ nhầm hay timeout, từ các tin nhắn trước của khách trước khi trả lời",
+        "why": "Sai. Kết quả rỗng mơ hồ, còn đoán lý do từ tin nhắn cũ chỉ là suy diễn vì chúng không nói gì về khoá bản ghi hay quy tắc hợp lệ; executor biết rõ lỗi thì nên báo ra."
       },
       {
         "key": "B",
-        "en": "Return the requested address as though it were saved so the conversation continues smoothly, and repair the record in a background job later that day",
-        "vi": "Trả về địa chỉ được yêu cầu như thể đã lưu để hội thoại diễn ra suôn sẻ, và sửa bản ghi bằng một background job vào cuối ngày",
-        "why": "Sai. Báo đã lưu khi chưa lưu chính là lỗi hiện tại, thêm job sửa sau không mở khoá bản ghi hay đoán được địa chỉ hợp lệ, khách vẫn nhận tin sai."
+        "en": "Return a `tool_result` with `is_error` set to true and a message naming the failure category, so Claude can retry, ask for a fix, or explain it",
+        "vi": "Trả về tool_result với is_error là true và một thông điệp nêu loại lỗi, để Claude có thể thử lại, yêu cầu sửa hoặc giải thích",
+        "why": "Đúng. Đặt is_error true cho Claude biết thao tác không thành công; nêu loại lỗi (bản ghi bị khoá, sai hợp lệ) giúp Claude chọn thử lại, xin sửa hay giải thích."
       },
       {
         "key": "C",
@@ -614,18 +616,18 @@
       },
       {
         "key": "D",
-        "en": "Return an empty result when an update fails, and let Claude infer the most likely reason from the customer's earlier messages before it tells them what happened",
-        "vi": "Trả về kết quả rỗng khi cập nhật lỗi, và để Claude suy ra lý do có khả năng nhất từ các tin nhắn trước của khách trước khi báo lại",
-        "why": "Sai. Kết quả rỗng mơ hồ nên Claude vẫn có thể tưởng đã thành công, còn tin nhắn của khách không nói gì về khoá bản ghi hay quy tắc hợp lệ."
+        "en": "Return the requested address as though it were saved so the conversation continues smoothly, and repair the record in a background job later that day",
+        "vi": "Trả về địa chỉ được yêu cầu như thể đã lưu để hội thoại diễn ra suôn sẻ, và sửa bản ghi bằng một background job vào cuối ngày",
+        "why": "Sai. Báo đã lưu khi chưa lưu chính là lỗi hiện tại, thêm job sửa sau không mở khoá bản ghi hay đoán được địa chỉ hợp lệ, khách vẫn nhận tin sai."
       }
     ],
     "answer": [
-      "A"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "success-shaped string even when nothing was saved",
-        "option": "is_error set to true"
+        "stem": "returns a success-shaped string even when nothing was saved",
+        "option": "`is_error` set to true"
       }
     ],
     "tip": "Đề có \"tool lỗi nhưng trả về như thành công\" thì chọn \"tool_result có is_error true kèm loại lỗi\".",
@@ -1023,8 +1025,10 @@
     "source": "team",
     "original": {
       "n": 440,
-      "explanationEn": "Correct options:\n\n**Wrap the examples in example tags inside an examples tag, put the actual ticket in its own input tag, and keep the instructions in a separate instructions tag**\n\nAnthropic recommends XML tags when a prompt mixes instructions, context, examples, and variable inputs, because separate tags reduce misinterpretation.\n\nExamples should be wrapped in example tags, with several inside an examples tag, so Claude can tell them apart from instructions.\n\nPutting the actual ticket in its own input tag makes clear which content the reply should address, so example details stop leaking into replies.\n\n**Ask Claude to write the reply inside a named tag such as reply, and have the parser extract only the content of that tag**\n\nAnthropic also suggests XML format indicators to steer output, such as asking Claude to write a section inside a named tag.\n\nAsking for the reply inside a tag gives the parser a reliable boundary.\n\nThe application extracts only that tag's content, and any commentary outside it is ignored instead of breaking the parser.\n\nIncorrect options:\n\n**Add a sentence that says do not copy anything from the examples, and leave the examples, instructions, and the actual ticket mixed together in the same paragraphs as before** - Anthropic advises telling Claude what to do instead of what not to do. A negative instruction does not fix the underlying ambiguity, because the examples and the actual ticket remain mixed together.\n\nClear structure solves the confusion directly; a prohibition only asks Claude to work around a prompt that is still hard to parse.\n\n**Take all three examples out of the prompt so Claude has nothing to copy from, even though they set the tone the team wants** - Examples are one of the most reliable ways to steer format, tone, and structure. Removing them would fix the copying by losing the benefit the team wants.\n\nThe problem is that the examples are not marked as examples, which tags address while keeping their value for tone and structure. Structure keeps the benefits while removing the confusion.\n\n**Raise the temperature setting so that Claude produces more varied wording, which makes it less likely to repeat the details that appear in the examples** - Higher temperature adds randomness; it does not tell Claude which text is an example and which is the real ticket. Copying could still happen.\n\nOn current models, non-default temperature can also be rejected outright, and it would do nothing for the parsing problem. Varied wording does not separate examples from input.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Structure prompts with XML tags](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags)\n\n[Claude Platform documentation: Prompting best practices – Use examples effectively](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)\n\n[Claude Platform documentation: Prompting best practices – Control the format of responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Wrap the examples in example tags inside an examples tag, put the actual ticket in its own input tag, and keep the instructions in a separate instructions tag**\n\nAnthropic recommends XML tags when a prompt mixes instructions, context, examples, and variable inputs, because separate tags reduce misinterpretation.\n\nExamples should be wrapped in example tags, with several inside an examples tag, so Claude can tell them apart from instructions.\n\nPutting the actual ticket in its own input tag makes clear which content the reply should address, so example details stop leaking into replies.\n\n**Ask Claude to write the customer reply inside a named XML tag such as reply, and have the application's parser extract only the content of that tag**\n\nAnthropic also suggests XML format indicators to steer output, such as asking Claude to write a section inside a named tag.\n\nAsking for the reply inside a tag gives the parser a reliable boundary.\n\nThe application extracts only that tag's content, and any commentary outside it is ignored instead of breaking the parser.\n\nIncorrect options:\n\n**Add a sentence that says do not copy anything from the examples, and leave the examples, instructions, and the actual ticket mixed together in the same paragraphs as before** - Anthropic advises telling Claude what to do instead of what not to do. A negative instruction does not fix the underlying ambiguity, because the examples and the actual ticket remain mixed together.\n\nClear structure solves the confusion directly; a prohibition only asks Claude to work around a prompt that is still hard to parse.\n\n**Take all three example tickets and their sample replies out of the prompt so Claude has nothing to copy from, even though they set the tone the team wants** - Taking out the example tickets and sample replies stops the copying only by losing the tone and structure the team wants. Anthropic describes examples as one of the most reliable ways to steer format, tone, and structure.\n\nThe real problem is that the examples are not marked as examples. Wrapping them in example tags keeps their value while separating them from the actual ticket.\n\n**Raise the temperature setting so that Claude produces more varied wording, which makes it less likely to repeat the details that appear in the examples** - Higher temperature adds randomness; it does not tell Claude which text is an example and which is the real ticket. Copying could still happen.\n\nOn current models, non-default temperature can also be rejected outright, and it would do nothing for the parsing problem. Varied wording does not separate examples from input.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Structure prompts with XML tags](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags)\n\n[Claude Platform documentation: Prompting best practices – Use examples effectively](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively)\n\n[Claude Platform documentation: Prompting best practices – Control the format of responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#control-the-format-of-responses)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -1037,38 +1041,38 @@
     "options": [
       {
         "key": "A",
-        "en": "Wrap the examples in example tags inside an examples tag, put the actual ticket in its own input tag, and keep the instructions in a separate instructions tag",
-        "vi": "Bọc các ví dụ trong thẻ example bên trong một thẻ examples, đặt ticket thật trong thẻ input riêng, và giữ chỉ dẫn trong một thẻ instructions riêng",
-        "why": "Đúng. Anthropic khuyên dùng thẻ XML khi prompt trộn chỉ dẫn, ví dụ và input; tách bằng thẻ giúp Claude biết đâu là ví dụ, đâu là ticket thật."
-      },
-      {
-        "key": "B",
         "en": "Add a sentence that says do not copy anything from the examples, and leave the examples, instructions, and the actual ticket mixed together in the same paragraphs as before",
         "vi": "Thêm một câu dặn không chép gì từ ví dụ, và để ví dụ, chỉ dẫn và ticket thật vẫn trộn lẫn trong cùng các đoạn văn như trước",
         "why": "Sai. Chỉ dẫn phủ định không xoá được sự mơ hồ vì ví dụ và ticket thật vẫn trộn lẫn; nên nói Claude cần làm gì và tách cấu trúc rõ ràng."
       },
       {
-        "key": "C",
-        "en": "Raise the temperature setting so that Claude produces more varied wording, which makes it less likely to repeat the details that appear in the examples",
-        "vi": "Tăng thiết lập temperature để Claude dùng từ ngữ đa dạng hơn, nhờ vậy ít có khả năng lặp lại các chi tiết xuất hiện trong ví dụ",
-        "why": "Sai. Temperature cao chỉ thêm ngẫu nhiên, không cho Claude biết đâu là ví dụ, và không giúp gì cho việc parse; model mới còn có thể từ chối giá trị không mặc định."
+        "key": "B",
+        "en": "Wrap the examples in example tags inside an examples tag, put the actual ticket in its own input tag, and keep the instructions in a separate instructions tag",
+        "vi": "Bọc các ví dụ trong thẻ example bên trong một thẻ examples, đặt ticket thật trong thẻ input riêng, và giữ chỉ dẫn trong một thẻ instructions riêng",
+        "why": "Đúng. Anthropic khuyên dùng thẻ XML khi prompt trộn chỉ dẫn, ví dụ và input; tách bằng thẻ giúp Claude biết đâu là ví dụ, đâu là ticket thật."
       },
       {
-        "key": "D",
-        "en": "Ask Claude to write the reply inside a named tag such as reply, and have the parser extract only the content of that tag",
-        "vi": "Yêu cầu Claude viết thư trả lời bên trong một thẻ có tên như reply, và cho parser chỉ lấy nội dung của thẻ đó",
+        "key": "C",
+        "en": "Ask Claude to write the customer reply inside a named XML tag such as reply, and have the application's parser extract only the content of that tag",
+        "vi": "Yêu cầu Claude viết thư trả lời khách hàng bên trong một thẻ XML có tên như reply, và cho parser của ứng dụng chỉ lấy nội dung của thẻ đó",
         "why": "Đúng. Yêu cầu output trong một thẻ có tên cho parser một ranh giới tin cậy; phần bình luận ngoài thẻ bị bỏ qua thay vì làm hỏng việc parse."
       },
       {
-        "key": "E",
-        "en": "Take all three examples out of the prompt so Claude has nothing to copy from, even though they set the tone the team wants",
-        "vi": "Bỏ cả ba ví dụ ra khỏi prompt để Claude không có gì để chép, dù chúng tạo ra giọng văn mà nhóm muốn",
+        "key": "D",
+        "en": "Take all three example tickets and their sample replies out of the prompt so Claude has nothing to copy from, even though they set the tone the team wants",
+        "vi": "Bỏ cả ba ticket ví dụ cùng thư trả lời mẫu của chúng ra khỏi prompt để Claude không có gì để chép, dù chúng tạo ra giọng văn mà nhóm muốn",
         "why": "Sai. Ví dụ là cách tin cậy để định giọng văn và cấu trúc; bỏ chúng sửa được việc chép nhưng mất đúng lợi ích nhóm cần."
+      },
+      {
+        "key": "E",
+        "en": "Raise the temperature setting so that Claude produces more varied wording, which makes it less likely to repeat the details that appear in the examples",
+        "vi": "Tăng thiết lập temperature để Claude dùng từ ngữ đa dạng hơn, nhờ vậy ít có khả năng lặp lại các chi tiết xuất hiện trong ví dụ",
+        "why": "Sai. Temperature cao chỉ thêm ngẫu nhiên, không cho Claude biết đâu là ví dụ, và không giúp gì cho việc parse; model mới còn có thể từ chối giá trị không mặc định."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "B",
+      "C"
     ],
     "keywords": [
       {
@@ -1076,8 +1080,8 @@
         "option": "Wrap the examples in example tags"
       },
       {
-        "stem": "struggles to separate the reply from the surrounding commentary",
-        "option": "write the reply inside a named tag"
+        "stem": "parser struggles to separate the reply",
+        "option": "extract only the content of that tag"
       }
     ],
     "tip": "Đề có \"ví dụ lẫn với input, parser khó tách output\" thì chọn \"tách bằng thẻ XML và yêu cầu output trong thẻ có tên\".",
@@ -1177,65 +1181,56 @@
     "source": "team",
     "original": {
       "n": 442,
-      "explanationEn": "An API key gives its holder the same access as the application it was created for. A key written into a script that is packaged and delivered to 120 developers and contractors is held by all of them. It is also held by anyone who later gets a copy of the package. The usage data confirms this: the key received requests that neither the hook nor the build service sent.\n\nThe evidence shows two separate defects, and each defect needs its own fix.\n\nThe first defect is that the key is **embedded in client code**. The package is client code, because it runs on machines that the team does not control. The standard fix is a **server-side proxy**. The team runs a small internal service that holds the key. The hook script sends the file details to that service, and the service calls the Messages API. The service can check the caller's identity with the studio's own sign-in, and it can limit which requests it accepts. Contractors keep the asset-check feature and never hold a credential. Anthropic gives the same advice for browser applications in the [authentication documentation](https://platform.claude.com/docs/en/manage-claude/authentication): call the API from your own backend, because anyone can read a key that is shipped in client code.\n\nThe second defect is **one key that is shared across environments**. Developer tooling and the production build service use the same key. So a leak from the tooling is also a leak of the production credential, and the team cannot disable one use without breaking the other. The exposed key must be deleted. Deleting is permanent, and that is the correct action for a key that has left the studio. The build service then gets a new key in its own workspace. A key created for a specific workspace works in that workspace and in no other, so the two environments are separated. A service account key is the recommended type for a production service. The full secret is shown only once, when the key is created, so it should go directly into a secrets manager, as the [API key guide](https://platform.claude.com/docs/en/get-api-key) describes. Separate keys also make monitoring useful. The [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) can break down usage by API key, so unexpected traffic points to one environment. That data is updated with a delay, so it detects misuse after it happens and does not prevent it.\n\nEach of the other approaches changes something real, but each leaves the cause in place. Moving the key into the `env` block of `.claude/settings.json` removes it from the script. But that file is in the shared repository, so every developer and contractor still receives the key. A `Read` deny rule limits what Claude Code opens during a session. It does not stop a person from opening the file, and the key is still distributed. A key that expires after 30 days shortens the time that a copied key works. But every month a new key is again delivered to every machine, and it can be misused until it expires.",
-      "notes": []
+      "explanationEn": "An API key gives its holder the same access as the application it was created for. A key written into a script that is packaged and delivered to 120 developers and contractors is held by all of them. It is also held by anyone who later gets a copy of the package. The usage data confirms this: the key received requests that the hook did not send.\n\nThe defect is that the key is **embedded in client code**. The package is client code, because it runs on machines that the team does not control. The standard fix is a **server-side proxy**. The team runs a small internal service that holds the key. The hook script sends the file details to that service, and the service calls the Messages API. The service can check the caller's identity with the studio's own sign-in, and it can limit which requests it accepts. Contractors keep the asset-check feature and never hold a credential. Anthropic gives the same advice for browser applications in the [authentication documentation](https://platform.claude.com/docs/en/manage-claude/authentication): call the API from your own backend, because anyone can read a key that is shipped in client code.\n\nOnce the proxy is in place, the exposed key should also be deleted and replaced, because it has already left the studio. A related good practice is **one key for each environment**. If developer tooling and a production service share a key, a leak from the tooling is also a leak of the production credential. A key created for a specific workspace works in that workspace and in no other, so the two environments are separated. A service account key is the recommended type for a production service. The full secret is shown only once, when the key is created, so it should go directly into a secrets manager, as the [API key guide](https://platform.claude.com/docs/en/get-api-key) describes. Separate keys also make monitoring useful. The [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) can break down usage by API key, so unexpected traffic points to one environment. That data is updated with a delay, so it detects misuse after it happens and does not prevent it.\n\nEach of the other approaches changes something real, but each leaves the cause in place. Moving the key into the `env` block of `.claude/settings.json` removes it from the script. But that file is in the shared repository, so every developer and contractor still receives the key. A `Read` deny rule limits what Claude Code opens during a session. It does not stop a person from opening the file, and the key is still distributed. A key that expires after 30 days shortens the time that a copied key works. But every month a new key is again delivered to every machine, and it can be misused until it expires.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
     "skill": "credential-handling",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Carraway Games has a monorepo shared by 120 developers working on game engines and tools. The developer experience team wants to package a set of approved commands, hooks and subagents for code review and asset checks. Developers must not be able to disable the hooks that block commits containing large binary files. Contractors use the same repository but should have fewer permissions. The team wants updates to reach everyone without manual copying. Developers use both the CLI and the desktop app.\n\nQUESTION: Carraway Games' packaged asset-check hook runs a script that calls the Messages API to describe each blocked file. The script contains an API key in plain text, and the studio's production build service uses the same key. Usage data for the key shows requests that neither the hook nor the build service sent. Which two changes most directly fix the credential handling?",
-      "vi": "SCENARIO: Carraway Games có một monorepo dùng chung cho 120 lập trình viên làm game engine và công cụ. Nhóm trải nghiệm lập trình viên muốn đóng gói một bộ command, hook và subagent đã duyệt cho việc review code và kiểm tra asset. Lập trình viên không được phép tắt các hook chặn commit chứa file nhị phân lớn. Nhân sự hợp đồng dùng cùng repository nhưng có ít quyền hơn. Nhóm muốn bản cập nhật đến được mọi người mà không phải chép tay. Lập trình viên dùng cả CLI và desktop app.\n\nQUESTION: Hook kiểm tra asset đã đóng gói của Carraway Games chạy một script gọi Messages API để mô tả từng file bị chặn. Script chứa API key ở dạng văn bản thường, và service build production của studio dùng chung key đó. Dữ liệu usage của key cho thấy có request mà cả hook lẫn service build đều không gửi. Hai thay đổi nào sửa trực tiếp nhất cách xử lý credential?"
+      "en": "SCENARIO: Carraway Games has a monorepo shared by 120 developers working on game engines and tools. The developer experience team wants to package a set of approved commands, hooks and subagents for code review and asset checks. Developers must not be able to disable the hooks that block commits containing large binary files. Contractors use the same repository but should have fewer permissions. The team wants updates to reach everyone without manual copying. Developers use both the CLI and the desktop app.\n\nQUESTION: Carraway Games' packaged asset-check hook runs a script that calls the Messages API to describe each blocked file. The script contains an API key in plain text. Usage data for the key shows requests that the hook did not send. Which change most directly fixes the credential handling?",
+      "vi": "SCENARIO: Carraway Games có một monorepo dùng chung cho 120 lập trình viên làm game engine và công cụ. Nhóm trải nghiệm lập trình viên muốn đóng gói một bộ command, hook và subagent đã duyệt cho việc review code và kiểm tra asset. Lập trình viên không được phép tắt các hook chặn commit chứa file nhị phân lớn. Nhân sự hợp đồng dùng cùng repository nhưng có ít quyền hơn. Nhóm muốn bản cập nhật đến được mọi người mà không phải chép tay. Lập trình viên dùng cả CLI và desktop app.\n\nQUESTION: Hook kiểm tra asset đã đóng gói của Carraway Games chạy một script gọi Messages API để mô tả từng file bị chặn. Script chứa API key ở dạng văn bản thường. Dữ liệu usage của key cho thấy có những request mà hook không gửi. Thay đổi nào sửa trực tiếp nhất cách xử lý credential?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Move the key into the \"env\" block of the repository's \".claude/settings.json\" file, and have the hook script read that variable, so that no key is written in the script.",
-        "vi": "Chuyển key vào khối \"env\" của file \".claude/settings.json\" trong repository, và cho script hook đọc biến đó, để không còn key nào viết trong script.",
-        "why": "Sai. settings.json nằm trong repository dùng chung, nên mọi lập trình viên và nhân sự hợp đồng vẫn nhận được key; chỉ đổi chỗ để key."
-      },
-      {
-        "key": "B",
         "en": "Add a \"Read\" deny rule for the hook script to managed settings, so that Claude Code cannot open the file and print the key during a developer's or contractor's session.",
         "vi": "Thêm deny rule \"Read\" cho script hook vào managed settings, để Claude Code không mở được file và in key ra trong session của lập trình viên hay nhân sự hợp đồng.",
         "why": "Sai. Deny rule chỉ giới hạn file Claude Code mở trong session, không ngăn người mở file, và key vẫn được phát tới mọi máy."
       },
       {
+        "key": "B",
+        "en": "Replace the key in the script with one that expires after 30 days and publish a new package each month, so that a leaked copy soon stops working.",
+        "vi": "Thay key trong script bằng một key hết hạn sau 30 ngày và phát hành gói mới mỗi tháng, để bản sao bị lộ sớm ngừng hoạt động.",
+        "why": "Sai. Key hết hạn chỉ rút ngắn thời gian bị lạm dụng; mỗi tháng key mới lại được phát tới mọi máy và vẫn dùng sai được tới khi hết hạn."
+      },
+      {
         "key": "C",
-        "en": "Delete the exposed key and create a new key for the production build service in its own workspace, so that production stops sharing a credential with developer tooling.",
-        "vi": "Xoá key đã lộ và tạo key mới cho service build production trong workspace riêng của nó, để production không còn dùng chung credential với công cụ lập trình viên.",
-        "why": "Đúng. Key dùng chung khiến lộ từ công cụ cũng là lộ credential production; xoá key đã lộ và tạo key riêng trong workspace riêng tách hai môi trường."
+        "en": "Move the key into the \"env\" block of the repository's \".claude/settings.json\" file, and have the hook script read that variable, so that no key is written in the script.",
+        "vi": "Chuyển key vào khối \"env\" của file \".claude/settings.json\" trong repository, và cho script hook đọc biến đó, để không còn key nào viết trong script.",
+        "why": "Sai. settings.json nằm trong repository dùng chung, nên mọi lập trình viên và nhân sự hợp đồng vẫn nhận được key; chỉ đổi chỗ để key."
       },
       {
         "key": "D",
         "en": "Move the API call into an internal service that the team runs, and have the hook script call that service, so that no key is shipped in the package.",
         "vi": "Chuyển lời gọi API vào một service nội bộ do nhóm vận hành, và cho script hook gọi service đó, để không có key nào được phát hành trong gói.",
         "why": "Đúng. Gói chạy trên máy nhóm không kiểm soát nên là code phía client; proxy phía server giữ key, kiểm tra người gọi và không phát key ra ngoài."
-      },
-      {
-        "key": "E",
-        "en": "Replace the key in the script with one that expires after 30 days and publish a new package each month, so that a leaked copy soon stops working.",
-        "vi": "Thay key trong script bằng một key hết hạn sau 30 ngày và phát hành gói mới mỗi tháng, để bản sao bị lộ sớm ngừng hoạt động.",
-        "why": "Sai. Key hết hạn chỉ rút ngắn thời gian bị lạm dụng; mỗi tháng key mới lại được phát tới mọi máy và vẫn dùng sai được tới khi hết hạn."
       }
     ],
     "answer": [
-      "C",
       "D"
     ],
     "keywords": [
-      {
-        "stem": "the studio's production build service uses the same key",
-        "option": "create a new key for the production build service in its own workspace"
-      },
       {
         "stem": "The script contains an API key in plain text",
         "option": "Move the API call into an internal service that the team runs"
       }
     ],
-    "tip": "Đề có \"key nằm trong gói phát cho máy người dùng, dùng chung với production\" thì chọn \"proxy phía server giữ key và tách key production sang workspace riêng\".",
-    "asks": "Hai thay đổi sửa việc nhúng API key trong gói hook và dùng chung key với production.",
+    "tip": "Đề có \"API key nằm trong gói phát cho máy người dùng\" thì chọn \"chuyển lệnh gọi API sang service nội bộ giữ key (proxy phía server)\".",
+    "asks": "Cách sửa việc nhúng API key trong gói hook được phát tới máy của mọi người.",
     "lessonRef": "",
     "trapTags": [
       "secret-in-context",
@@ -1712,8 +1707,10 @@
     "source": "team",
     "original": {
       "n": 449,
-      "explanationEn": "Correct option:\n\n**Pull usage from the Usage and Cost API grouped by workspace and model, split into uncached input, cache reads and writes, output, and server tools, and compare it with the forecast**\n\nThe Usage API reports uncached input, cached input, cache creation, and output tokens, along with server tool usage, and can be grouped by workspace and model. That breakdown shows exactly which workload and which category differs from the forecast.\n\nThe Cost API adds the dollar view, so finance can compare actual spend per workload with the spreadsheet's assumptions.\n\nBecause the forecast ignored caching, batch discounts, and server tools, the comparison will show which of those assumptions was wrong before any setting changes. Grouping by workspace also points directly at the workload responsible for the gap.\n\nIncorrect options:\n\n**Recalculate the forecast from the median prompt length in characters divided by four, and treat any remaining difference as a billing error to raise with Anthropic support for investigation** - A character ratio repeats the same kind of estimate that produced the gap. It ignores output tokens, cache reads and writes, and tool usage entirely.\n\nLabeling the remainder a billing error skips the investigation finance asked for, when the forecast's missing categories are a more likely cause. The same blind spots would simply be recalculated.\n\n**Lower max_tokens across all workloads by a third straight away, and compare next month's bill against the spreadsheet forecast to see whether output tokens were the main cause of the overrun** - Changing settings before diagnosis is what finance wanted to avoid. Cutting max_tokens can truncate responses and degrade quality, and the gap may not come from output tokens at all.\n\nComparing next month's bill also confounds the change with any shift in traffic, so the result would not identify the cause.\n\n**Count tokens for a sample of current prompts with the token counting endpoint, multiply by monthly request volume, and use that projection as the corrected forecast** - Token counting gives accurate input counts for prompts, but it says nothing about output tokens, cache behavior, batch pricing, or server tools.\n\nA projection built only from input counts would repeat the forecast's blind spots. Actual usage data is the evidence that covers every category. Input counts alone cannot explain a gap that may sit in output or cache usage.\n\nReferences:\n\n[Claude Platform documentation: Usage and Cost API – Key concepts](https://platform.claude.com/docs/en/manage-claude/usage-cost-api#key-concepts)\n\n[Claude Platform documentation: Usage and Cost API – Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api#cost-api)\n\n[Claude Platform documentation: Pricing – Prompt caching](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Pull usage from the Usage and Cost API grouped by workspace and model, split into uncached input, cache reads and writes, output, and server tools, and compare it with the forecast**\n\nThe Usage API reports uncached input, cached input, cache creation, and output tokens, along with server tool usage, and can be grouped by workspace and model. That breakdown shows exactly which workload and which category differs from the forecast.\n\nThe Cost API adds the dollar view, so finance can compare actual spend per workload with the spreadsheet's assumptions.\n\nBecause the forecast ignored caching, batch discounts, and server tools, the comparison will show which of those assumptions was wrong before any setting changes. Grouping by workspace also points directly at the workload responsible for the gap.\n\nIncorrect options:\n\n**Recalculate the forecast from the median prompt length in characters divided by four, and treat any remaining difference as a billing error to raise with Anthropic support for investigation** - A character ratio repeats the same kind of estimate that produced the gap. It ignores output tokens, cache reads and writes, and tool usage entirely.\n\nLabeling the remainder a billing error skips the investigation finance asked for, when the forecast's missing categories are a more likely cause. The same blind spots would simply be recalculated.\n\n**Lower `max_tokens` by a third across chat, batch, and agent workloads straight away, wait a month, and compare the next bill, by workspace and model, with the forecast to see whether output tokens caused the overrun** - Cutting `max_tokens` is a setting change before diagnosis, which finance asked to avoid. It can truncate responses across chat, batch, and agent workloads, and the gap may not come from output tokens at all.\n\nGrouping next month's bill by workspace and model still confounds the change with traffic shifts. The Usage and Cost API can show the cause now without changing anything.\n\n**Count tokens for a sample of current prompts with the token counting endpoint, multiply by monthly request volume, and use that projection as the corrected forecast** - Token counting gives accurate input counts for prompts, but it says nothing about output tokens, cache behavior, batch pricing, or server tools.\n\nA projection built only from input counts would repeat the forecast's blind spots. Actual usage data is the evidence that covers every category. Input counts alone cannot explain a gap that may sit in output or cache usage.\n\nReferences:\n\n[Claude Platform documentation: Usage and Cost API – Key concepts](https://platform.claude.com/docs/en/manage-claude/usage-cost-api#key-concepts)\n\n[Claude Platform documentation: Usage and Cost API – Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api#cost-api)\n\n[Claude Platform documentation: Pricing – Prompt caching](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -1726,31 +1723,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Count tokens for a sample of current prompts with the token counting endpoint, multiply by monthly request volume, and use that projection as the corrected forecast",
-        "vi": "Đếm token cho một mẫu prompt hiện tại bằng endpoint token counting, nhân với số request mỗi tháng, và dùng kết quả đó làm dự báo đã sửa",
-        "why": "Sai. Token counting cho số input chính xác nhưng không nói gì về output, cache, giá batch hay server tool, nên lặp lại đúng điểm mù của dự báo."
+        "en": "Pull usage from the Usage and Cost API grouped by workspace and model, split into uncached input, cache reads and writes, output, and server tools, and compare it with the forecast",
+        "vi": "Lấy usage từ Usage and Cost API nhóm theo workspace và model, tách thành input không cache, đọc và ghi cache, output và server tool, rồi so với dự báo",
+        "why": "Đúng. Usage API tách input không cache, cache đọc, ghi, output và server tool theo workspace và model, chỉ ra đúng workload và loại token lệch dự báo."
       },
       {
         "key": "B",
-        "en": "Lower max_tokens across all workloads by a third straight away, and compare next month's bill against the spreadsheet forecast to see whether output tokens were the main cause of the overrun",
-        "vi": "Giảm max_tokens của mọi workload đi một phần ba ngay, và so hoá đơn tháng sau với dự báo trong bảng tính để xem output token có phải nguyên nhân chính của khoản vượt không",
-        "why": "Sai. Đổi thiết lập trước khi chẩn đoán là điều tài chính muốn tránh; cắt max_tokens có thể làm cụt response, và hoá đơn tháng sau còn lẫn thay đổi lưu lượng."
-      },
-      {
-        "key": "C",
         "en": "Recalculate the forecast from the median prompt length in characters divided by four, and treat any remaining difference as a billing error to raise with Anthropic support for investigation",
         "vi": "Tính lại dự báo theo độ dài trung vị của prompt tính bằng ký tự chia bốn, và coi phần chênh còn lại là lỗi tính tiền để báo bộ phận hỗ trợ của Anthropic điều tra",
         "why": "Sai. Tỷ lệ ký tự lặp lại kiểu ước lượng đã gây ra chênh lệch, bỏ qua output, cache và tool; gọi phần còn lại là lỗi tính tiền là bỏ qua việc điều tra."
       },
       {
+        "key": "C",
+        "en": "Lower `max_tokens` by a third across chat, batch, and agent workloads straight away, wait a month, and compare the next bill, by workspace and model, with the forecast to see whether output tokens caused the overrun",
+        "vi": "Giảm ngay max_tokens đi một phần ba cho các workload chat, batch và agent, chờ một tháng, rồi so hoá đơn kế tiếp, theo workspace và model, với dự báo để xem output token có gây ra khoản vượt không",
+        "why": "Sai. Đây là đổi thiết lập trước khi chẩn đoán, điều tài chính muốn tránh; nó có thể làm cụt response, và hoá đơn tháng sau vẫn lẫn với thay đổi lưu lượng."
+      },
+      {
         "key": "D",
-        "en": "Pull usage from the Usage and Cost API grouped by workspace and model, split into uncached input, cache reads and writes, output, and server tools, and compare it with the forecast",
-        "vi": "Lấy usage từ Usage and Cost API nhóm theo workspace và model, tách thành input không cache, đọc và ghi cache, output và server tool, rồi so với dự báo",
-        "why": "Đúng. Usage API tách input không cache, cache đọc, ghi, output và server tool theo workspace và model, chỉ ra đúng workload và loại token lệch dự báo."
+        "en": "Count tokens for a sample of current prompts with the token counting endpoint, multiply by monthly request volume, and use that projection as the corrected forecast",
+        "vi": "Đếm token cho một mẫu prompt hiện tại bằng endpoint token counting, nhân với số request mỗi tháng, và dùng kết quả đó làm dự báo đã sửa",
+        "why": "Sai. Token counting cho số input chính xác nhưng không nói gì về output, cache, giá batch hay server tool, nên lặp lại đúng điểm mù của dự báo."
       }
     ],
     "answer": [
-      "D"
+      "A"
     ],
     "keywords": [
       {

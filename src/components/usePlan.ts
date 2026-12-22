@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { hasGlossary } from "@/data/glossary.ts";
 import { lessonsFor } from "@/data/lessons/index.ts";
 import { EXAM_SETS } from "@/data/questionSets.ts";
 import type { ExamRecord } from "@/lib/exam.ts";
@@ -37,6 +38,7 @@ export function usePlan(cert: Cert, questions: QuestionMeta[]) {
       last: lastResults(attempts.filter((a) => ids.has(a.qid))),
       exams,
       examSets: EXAM_SETS,
+      hasCards: hasGlossary(cert.code),
       settings: state,
       now,
     });

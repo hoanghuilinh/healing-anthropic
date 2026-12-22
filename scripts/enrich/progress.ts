@@ -14,7 +14,9 @@ function sourceTotal(slug: string): { file: string; total: number } | null {
   if (!existsSync(path)) return null;
   const raw = JSON.parse(readFileSync(path, "utf8"));
   const list = (Array.isArray(raw) ? raw : raw.questions) as { n: number }[];
-  return { file, total: Math.max(0, ...list.map((q) => q.n)) };
+  // Câu thêm từ đề Udemy mới (npm run udemy:exam-sets) nối tiếp số cuối của file nguồn.
+  const updates = JSON.parse(readFileSync(join(root, "data", "source", "udemy-updates.json"), "utf8")) as Record<string, { n: number }[]>;
+  return { file, total: Math.max(0, ...[...list, ...(updates[slug] ?? [])].map((q) => q.n)) };
 }
 
 function section(code: string, slug: string, TOTAL: number): { md: string; summary: string } {

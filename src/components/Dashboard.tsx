@@ -296,13 +296,21 @@ function Welcome({
   termCount: number;
 }) {
   const steps: { icon: LucideIcon; title: string; desc: string; href: string; cta: string }[] = [
-    {
-      icon: BookOpen,
-      title: "Đọc bài học theo domain",
-      desc: `${lessonCount} bài ngắn 3 tới 5 phút: ý chính, ví dụ, bẫy hay gặp, kèm câu luyện tập.`,
-      href: `/lessons/${slug}`,
-      cta: "Mở bài học",
-    },
+    lessonCount
+      ? {
+          icon: BookOpen,
+          title: "Đọc bài học theo domain",
+          desc: `${lessonCount} bài ngắn 3 tới 5 phút: ý chính, ví dụ, bẫy hay gặp, kèm câu luyện tập.`,
+          href: `/lessons/${slug}`,
+          cta: "Mở bài học",
+        }
+      : {
+          icon: BookOpen,
+          title: "Xem thông tin kỳ thi",
+          desc: "Định dạng đề, tỷ lệ từng domain và kỹ năng được hỏi theo exam guide.",
+          href: `/exam-info/${slug}`,
+          cta: "Về kỳ thi",
+        },
     {
       icon: ListChecks,
       title: "Luyện tập, xem giải thích",
@@ -334,7 +342,7 @@ function Welcome({
             [cert.domains.length, "domain"],
             [lessonCount, "bài học"],
             [termCount, "thuật ngữ"],
-          ].map(([n, label]) => (
+          ].filter(([n]) => n).map(([n, label]) => (
             <div key={label} className="flex flex-col">
               <span className="text-2xl font-semibold tabular-nums">{n}</span>
               <span className="text-xs text-muted-foreground">{label}</span>
@@ -345,9 +353,11 @@ function Welcome({
           <Button asChild>
             <Link href={`/practice/${slug}`}>Bắt đầu luyện tập</Link>
           </Button>
-          <Button variant="outline" asChild>
-            <Link href={`/lessons/${slug}`}>Đọc bài học</Link>
-          </Button>
+          {lessonCount > 0 && (
+            <Button variant="outline" asChild>
+              <Link href={`/lessons/${slug}`}>Đọc bài học</Link>
+            </Button>
+          )}
         </CardFooter>
       </Card>
 

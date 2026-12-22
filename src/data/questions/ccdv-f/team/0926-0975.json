@@ -1698,8 +1698,10 @@
     "source": "team",
     "original": {
       "n": 949,
-      "explanationEn": "Correct option:\n\n**Estimate peak requests, uncached input tokens, and output tokens per minute, compare each with its limit, and request higher limits before launch**\n\nMessages API rate limits are measured separately in requests per minute, input tokens per minute, and output tokens per minute, for each model class, and are set at the organization level. Exceeding any one returns a 429.\n\nFor most models, only uncached input tokens count toward the input limit, so the cached system prompt contributes little once it is cached. At peak this workload needs about 600 RPM, about 600,000 uncached input tokens per minute, and about 300,000 output tokens per minute.\n\nEach figure is compared with its own limit, which also shows which limit, if any, would be hit first at peak. Higher limits are requested in advance where needed.\n\nIncorrect options:\n\n**Count only peak requests per minute and compare that number with the tier's request limit, as token limits apply only to batch workloads rather than to real-time traffic** - Token limits apply to real-time Messages API traffic as well, not only to batches. A design checked only against request counts can still hit the input or output token limit at peak.\n\nThe team would discover the gap through 429 errors on launch day, which is exactly what the pre-launch check is meant to prevent. Output limits in particular can bind first for long responses.\n\n**Add all input and output tokens per request together, including cached tokens, and compare the combined total with a single tokens-per-minute limit for the organization** - Claude limits are not a single combined tokens-per-minute figure. Input and output are limited separately, and cached input mostly does not count toward the input limit.\n\nAdding everything together overstates input pressure and hides whether output alone would exceed its limit, so the comparison gives the wrong answer either way. The cache-aware rule is a major reason the check must be done per dimension.\n\n**Launch with the current limits and watch for 429 errors in production, then request a higher tier once real traffic data justifies it** - Waiting for 429 errors means customers experience the failures first. Limit increases also take time, which a launch-day incident does not allow.\n\nThe traffic forecast already provides the numbers needed, so the check can and should happen before launch rather than after problems appear. A planned launch is the wrong moment to learn the limits.\n\nReferences:\n\n[Claude Platform documentation: Rate limits – Rate limits](https://platform.claude.com/docs/en/api/rate-limits#rate-limits)\n\n[Claude Platform documentation: Rate limits – Cache-aware ITPM](https://platform.claude.com/docs/en/api/rate-limits#cache-aware-itpm)\n\n[Claude Platform documentation: Rate limits – Requesting higher limits](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Estimate peak requests, uncached input tokens, and output tokens per minute, compare each with its limit, and request higher limits before launch**\n\nMessages API rate limits are measured separately in requests per minute, input tokens per minute, and output tokens per minute, for each model class, and are set at the organization level. Exceeding any one returns a 429.\n\nFor most models, only uncached input tokens count toward the input limit, so the cached system prompt contributes little once it is cached. At peak this workload needs about 600 RPM, about 600,000 uncached input tokens per minute, and about 300,000 output tokens per minute.\n\nEach figure is compared with its own limit, which also shows which limit, if any, would be hit first at peak. Higher limits are requested in advance where needed.\n\nvia - [Claude Platform documentation: Rate limits – Cache-aware ITPM](https://platform.claude.com/docs/en/api/rate-limits#cache-aware-itpm)\n\nIncorrect options:\n\n**Count only peak requests per minute and compare that number with the tier's request limit, as token limits apply only to batch workloads rather than to real-time traffic** - Token limits apply to real-time Messages API traffic as well, not only to batches. A design checked only against request counts can still hit the input or output token limit at peak.\n\nThe team would discover the gap through 429 errors on launch day, which is exactly what the pre-launch check is meant to prevent. Output limits in particular can bind first for long responses.\n\n**Add each request's cached system prompt, new input, and output tokens together, multiply by 600, and compare that total with a single organization-wide tokens-per-minute limit** - Claude rate limits are not one combined tokens-per-minute figure. Requests, input tokens, and output tokens are limited separately, and cache reads do not count toward the input limit, so adding the cached system prompt overstates input pressure.\n\nA combined total can also hide whether output alone would exceed its own limit. Each dimension needs its own estimate and comparison before launch.\n\n**Launch with the current limits and watch for 429 errors in production, then request a higher tier once real traffic data justifies it** - Waiting for 429 errors means customers experience the failures first. Limit increases also take time, which a launch-day incident does not allow.\n\nThe traffic forecast already provides the numbers needed, so the check can and should happen before launch rather than after problems appear. A planned launch is the wrong moment to learn the limits.\n\nReferences:\n\n[Claude Platform documentation: Rate limits – Rate limits](https://platform.claude.com/docs/en/api/rate-limits#rate-limits)\n\n[Claude Platform documentation: Rate limits – Cache-aware ITPM](https://platform.claude.com/docs/en/api/rate-limits#cache-aware-itpm)\n\n[Claude Platform documentation: Rate limits – Requesting higher limits](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -1712,21 +1714,21 @@
     "options": [
       {
         "key": "A",
-        "en": "Estimate peak requests, uncached input tokens, and output tokens per minute, compare each with its limit, and request higher limits before launch",
-        "vi": "Ước lượng số request, token input không cache và token output mỗi phút ở đỉnh, so từng con số với giới hạn của nó, và xin nâng giới hạn trước khi ra mắt",
-        "why": "Đúng. Rate limit đo riêng request, token input và token output mỗi phút; với đa số model chỉ input không cache tính vào giới hạn input, nên so từng loại và xin nâng trước."
-      },
-      {
-        "key": "B",
-        "en": "Add all input and output tokens per request together, including cached tokens, and compare the combined total with a single tokens-per-minute limit for the organization",
-        "vi": "Cộng toàn bộ token input và output của mỗi request, kể cả token đã cache, rồi so tổng đó với một giới hạn token mỗi phút duy nhất của tổ chức",
-        "why": "Sai. Giới hạn không phải một con số token gộp: input và output tính riêng, input đã cache phần lớn không tính; cộng chung vừa phóng đại input vừa che mất output."
-      },
-      {
-        "key": "C",
         "en": "Count only peak requests per minute and compare that number with the tier's request limit, as token limits apply only to batch workloads rather than to real-time traffic",
         "vi": "Chỉ đếm số request mỗi phút ở đỉnh và so với giới hạn request của tier, vì giới hạn token chỉ áp dụng cho workload batch chứ không cho lưu lượng realtime",
         "why": "Sai. Giới hạn token áp dụng cả cho lưu lượng Messages API realtime; chỉ kiểm tra số request thì vẫn có thể chạm giới hạn token input hoặc output ở đỉnh."
+      },
+      {
+        "key": "B",
+        "en": "Add each request's cached system prompt, new input, and output tokens together, multiply by 600, and compare that total with a single organization-wide tokens-per-minute limit",
+        "vi": "Cộng system prompt đã cache, input mới và token output của mỗi request lại với nhau, nhân với 600, rồi so tổng đó với một giới hạn token mỗi phút duy nhất của cả tổ chức",
+        "why": "Sai. Input và output có giới hạn riêng chứ không chung một con số, và với đa số model phần đã cache không tính vào giới hạn input; cộng gộp vừa phóng đại input vừa che mất output."
+      },
+      {
+        "key": "C",
+        "en": "Estimate peak requests, uncached input tokens, and output tokens per minute, compare each with its limit, and request higher limits before launch",
+        "vi": "Ước lượng số request, token input không cache và token output mỗi phút ở đỉnh, so từng con số với giới hạn của nó, và xin nâng giới hạn trước khi ra mắt",
+        "why": "Đúng. Rate limit đo riêng request, token input và token output mỗi phút; với đa số model chỉ input không cache tính vào giới hạn input, nên so từng loại và xin nâng trước."
       },
       {
         "key": "D",
@@ -1736,7 +1738,7 @@
       }
     ],
     "answer": [
-      "A"
+      "C"
     ],
     "keywords": [
       {
@@ -2426,8 +2428,10 @@
     "source": "team",
     "original": {
       "n": 959,
-      "explanationEn": "Correct option:\n\n**Start efficiency-first with a fast, low-cost model such as Haiku, test it against an evaluation set built from the use case, and upgrade only for a measured gap**\n\nAnthropic describes an efficiency-first approach for applications with tight latency requirements, cost sensitivity, and high-volume, straightforward tasks: begin with a fast, cost-effective model such as Claude Haiku 5.5, test the use case thoroughly, and upgrade only for specific capability gaps.\n\nThe documentation also states that a good evaluation set built from actual prompts and data is the most important step in deciding whether to change models.\n\nShort status messages at high volume fit this profile closely.\n\nIncorrect options:\n\n**Start with the model that ranks highest on a public benchmark leaderboard, as leaderboard scores predict accuracy on any classification task reliably** - Public benchmarks measure general tasks, not this team's labels, messages, or latency limits. Anthropic recommends benchmark tests specific to the use case.\n\nA leaderboard winner could be slower and costlier without being more accurate on shipment statuses, which only the team's own evaluation can show. Leaderboards also rarely reflect latency or cost constraints.\n\n**Start with the most capable model and reduce max_tokens until the latency target is met, as shorter outputs make a large model as fast as a small one for any task** - Output length is only part of latency; larger models are generally slower and cost more per token. Classification outputs are already short.\n\nStarting with the most capable model ignores both the latency target and the budget, and it postpones the evaluation that should guide the choice. The team would pay premium prices for capability the task may not need.\n\n**Choose the model with the largest context window available, as a bigger window gives the classifier more room and improves its accuracy** - Short messages use a tiny fraction of any context window, so a larger window adds nothing here. Context size does not make classification more accurate.\n\nModel choice should follow capability, speed, and cost needs measured against the use case, not the size of the window. Context size is a capacity limit, not a quality setting.\n\nReferences:\n\n[Claude Platform documentation: Choosing the right model – Option 1: Start efficiency-first](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#option-1-start-efficiency-first)\n\n[Claude Platform documentation: Choosing the right model – Decide whether to upgrade or change models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#decide-whether-to-upgrade-or-change-models)\n\n[Claude Platform documentation: Choosing the right model – Establish key criteria](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#establish-key-criteria)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Start efficiency-first with a fast, low-cost model such as Haiku, test it against an evaluation set built from the use case, and upgrade only for a measured gap**\n\nAnthropic describes an efficiency-first approach for applications with tight latency requirements, cost sensitivity, and high-volume, straightforward tasks: begin with a fast, cost-effective model such as Claude Haiku 5.5, test the use case thoroughly, and upgrade only for specific capability gaps.\n\nThe documentation also states that a good evaluation set built from actual prompts and data is the most important step in deciding whether to change models.\n\nShort status messages at high volume fit this profile closely.\n\nvia - [Claude Platform documentation: Choosing the right model – Option 1: Start efficiency-first](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#option-1-start-efficiency-first)\n\nIncorrect options:\n\n**Start with the model that ranks highest on a public leaderboard, as its scores on reasoning, coding, and classification predict accuracy on this task reliably** - Public leaderboard scores on reasoning, coding, and classification measure general tasks, not this team's labels, messages, latency target, or budget. A top-ranked model can be slower and costlier without being more accurate here.\n\nAnthropic recommends building benchmark tests specific to the use case. Starting efficiency-first and comparing models on the team's own evaluation set gives evidence a leaderboard cannot.\n\n**Start with the most capable model and reduce `max_tokens` until the latency target is met, as shorter outputs make a large model as fast as a small one for any task** - Output length is only part of latency; larger models are generally slower and cost more per token. Classification outputs are already short.\n\nStarting with the most capable model ignores both the latency target and the budget, and it postpones the evaluation that should guide the choice. The team would pay premium prices for capability the task may not need.\n\n**Choose the model with the largest context window available, as a bigger window gives the classifier more room and improves its accuracy** - Short messages use a tiny fraction of any context window, so a larger window adds nothing here. Context size does not make classification more accurate.\n\nModel choice should follow capability, speed, and cost needs measured against the use case, not the size of the window. Context size is a capacity limit, not a quality setting.\n\nReferences:\n\n[Claude Platform documentation: Choosing the right model – Option 1: Start efficiency-first](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#option-1-start-efficiency-first)\n\n[Claude Platform documentation: Choosing the right model – Decide whether to upgrade or change models](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#decide-whether-to-upgrade-or-change-models)\n\n[Claude Platform documentation: Choosing the right model – Establish key criteria](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#establish-key-criteria)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -2440,31 +2444,31 @@
     "options": [
       {
         "key": "A",
+        "en": "Start with the model that ranks highest on a public leaderboard, as its scores on reasoning, coding, and classification predict accuracy on this task reliably",
+        "vi": "Bắt đầu với model xếp hạng cao nhất trên một bảng xếp hạng công khai, vì điểm về suy luận, lập trình và phân loại của nó dự đoán chắc chắn độ chính xác cho việc này",
+        "why": "Sai. Benchmark công khai đo việc chung chung, không đo nhãn, tin nhắn hay giới hạn độ trễ của nhóm; chỉ bộ đánh giá riêng của use case mới cho biết."
+      },
+      {
+        "key": "B",
         "en": "Start efficiency-first with a fast, low-cost model such as Haiku, test it against an evaluation set built from the use case, and upgrade only for a measured gap",
         "vi": "Bắt đầu ưu tiên hiệu quả với một model nhanh, rẻ như Haiku, thử trên bộ đánh giá dựng từ chính use case, và chỉ nâng cấp khi đo được khoảng thiếu",
         "why": "Đúng. Với việc khối lượng lớn, đơn giản, cần độ trễ thấp và tiết kiệm, Anthropic khuyên bắt đầu bằng model nhanh, rẻ như Haiku, thử kỹ trên bộ đánh giá thật và chỉ nâng cấp khi có khoảng thiếu."
       },
       {
-        "key": "B",
-        "en": "Start with the most capable model and reduce max_tokens until the latency target is met, as shorter outputs make a large model as fast as a small one for any task",
+        "key": "C",
+        "en": "Start with the most capable model and reduce `max_tokens` until the latency target is met, as shorter outputs make a large model as fast as a small one for any task",
         "vi": "Bắt đầu với model mạnh nhất và giảm max_tokens cho tới khi đạt mục tiêu độ trễ, vì output ngắn hơn làm model lớn nhanh bằng model nhỏ với mọi loại việc",
         "why": "Sai. Độ dài output chỉ là một phần độ trễ; model lớn thường chậm hơn và đắt hơn mỗi token, và output phân loại vốn đã ngắn."
       },
       {
-        "key": "C",
+        "key": "D",
         "en": "Choose the model with the largest context window available, as a bigger window gives the classifier more room and improves its accuracy",
         "vi": "Chọn model có context window lớn nhất hiện có, vì cửa sổ lớn hơn cho bộ phân loại nhiều chỗ hơn và tăng độ chính xác",
         "why": "Sai. Tin nhắn ngắn chỉ dùng một phần rất nhỏ context window; kích thước cửa sổ là giới hạn dung lượng, không làm phân loại chính xác hơn."
-      },
-      {
-        "key": "D",
-        "en": "Start with the model that ranks highest on a public benchmark leaderboard, as leaderboard scores predict accuracy on any classification task reliably",
-        "vi": "Bắt đầu với model xếp hạng cao nhất trên một bảng xếp hạng benchmark công khai, vì điểm bảng xếp hạng dự đoán chắc chắn độ chính xác cho mọi việc phân loại",
-        "why": "Sai. Benchmark công khai đo việc chung chung, không đo nhãn, tin nhắn hay giới hạn độ trễ của nhóm; chỉ bộ đánh giá riêng của use case mới cho biết."
       }
     ],
     "answer": [
-      "A"
+      "B"
     ],
     "keywords": [
       {
@@ -3598,65 +3602,56 @@
     "source": "team",
     "original": {
       "n": 975,
-      "explanationEn": "Two separate questions decide an agent's runtime: who hosts the agent loop, and where the tools execute. With the **Claude Agent SDK**, the team hosts both. The loop and every tool call run in processes inside the company's cloud account, so a script can reach any private service that the account can reach. The cost is that the team operates the harness.\n\nWith **Claude Managed Agents**, Anthropic hosts the loop and the session state. The *environment* then decides where tools execute. In a cloud environment, each session gets a new Linux container on Anthropic-managed infrastructure. That container is outside Tallow Freight's cloud account, so the purchase order API refuses its connections. This is why every lookup in the pilot failed. In a **self-hosted sandbox**, a worker that the team runs on its own infrastructure executes the bash and file tool calls. Claude still runs on Anthropic's side, and tool inputs and outputs still pass through the Managed Agents service so that the model can read the results.\n\nTwo choices therefore make the lookup work while the API stays private. The team can keep Managed Agents and switch to a self-hosted sandbox, or it can return to the Agent SDK harness in its own account. The first choice removes the work of operating the loop, but the team must operate the worker, and purchase order data in tool results still reaches Anthropic's service. The second choice keeps the loop and the tools in the account, but the team continues to operate the harness.\n\nThe other choices do not change where the script runs. A networking setting on a cloud environment controls the container's outbound access. It does not place the container inside the company's network. Retrying with backoff helps with temporary failures, but a connection that the API refuses because of where it starts fails the same way every time. A public gateway would make the lookup work, but the API would then accept connections from outside the account, which the security team does not allow.\n\nFor more detail, see [Choosing an environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment) and the [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview).",
-      "notes": []
+      "explanationEn": "Two separate questions decide an agent's runtime: who hosts the agent loop, and where the tools execute. With the **Claude Agent SDK**, the team hosts both. The loop and every tool call run in processes inside the company's cloud account, so a script can reach any private service that the account can reach. The cost is that the team operates the harness.\n\nWith **Claude Managed Agents**, Anthropic hosts the loop and the session state. The *environment* then decides where tools execute. In a cloud environment, each session gets a new Linux container on Anthropic-managed infrastructure. That container is outside Tallow Freight's cloud account, so the purchase order API refuses its connections. This is why every lookup in the pilot failed. In a **self-hosted sandbox**, a worker that the team runs on its own infrastructure executes the bash and file tool calls. Claude still runs on Anthropic's side, and tool inputs and outputs still pass through the Managed Agents service so that the model can read the results.\n\nKeeping Managed Agents and switching to a self-hosted sandbox therefore makes the lookup work while the API stays private, and Anthropic still hosts the loop. The team must operate the worker, and purchase order data in tool results still reaches Anthropic's service. Returning to the Agent SDK harness in the company's account would also keep the API private, but the team would go back to operating the harness, which is what the pilot set out to stop.\n\nThe other choices do not change where the script runs. A networking setting on a cloud environment controls the container's outbound access. It does not place the container inside the company's network. Retrying with backoff helps with temporary failures, but a connection that the API refuses because of where it starts fails the same way every time. A public gateway would make the lookup work, but the API would then accept connections from outside the account, which the security team does not allow.\n\nFor more detail, see [Choosing an environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment) and the [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
     "skill": "architecture-runtime",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: To stop operating the agent loop itself, the team pilots Claude Managed Agents with an Anthropic-managed cloud environment. In the pilot, the agent runs a purchase order lookup script with the bash tool, and every lookup fails with a connection error, because the purchase order API accepts connections only from inside the company's cloud account. The security team requires that this stay true. Which two runtime choices let the lookup succeed while the API stays private?",
-      "vi": "TÌNH HUỐNG: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với một đơn mua hàng (purchase order) qua một API nội bộ, và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần một nhân viên tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên văn bản của chúng không tin cậy. Mọi khoản thanh toán phải có trong audit log kèm hoá đơn tương ứng. Agent chạy trong tài khoản cloud của chính công ty.\n\nCÂU HỎI: Để không phải tự vận hành vòng lặp agent, nhóm thử nghiệm Claude Managed Agents với một cloud environment do Anthropic quản lý. Trong đợt thử, agent chạy một script tra đơn mua hàng bằng tool bash, và mọi lần tra đều lỗi kết nối, vì API đơn mua hàng chỉ nhận kết nối từ bên trong tài khoản cloud của công ty. Nhóm bảo mật yêu cầu điều này phải giữ nguyên. Hai lựa chọn môi trường chạy nào giúp việc tra cứu thành công mà API vẫn riêng tư?"
+      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: To stop operating the agent loop itself, the team pilots Claude Managed Agents with an Anthropic-managed cloud environment. In the pilot, the agent runs a purchase order lookup script with the bash tool, and every lookup fails with a connection error, because the purchase order API accepts connections only from inside the company's cloud account. The security team requires that this stay true. Which runtime choice lets the lookup succeed while the API stays private and the team still does not operate the agent loop?",
+      "vi": "TÌNH HUỐNG: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với một đơn mua hàng (purchase order) qua một API nội bộ, và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần một nhân viên tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên văn bản của chúng không tin cậy. Mọi khoản thanh toán phải có trong audit log kèm hoá đơn tương ứng. Agent chạy trong tài khoản cloud của chính công ty.\n\nCÂU HỎI: Để không phải tự vận hành vòng lặp agent, nhóm thử nghiệm Claude Managed Agents với một cloud environment do Anthropic quản lý. Trong đợt thử, agent chạy một script tra đơn mua hàng bằng tool bash, và mọi lần tra đều lỗi kết nối, vì API đơn mua hàng chỉ nhận kết nối từ bên trong tài khoản cloud của công ty. Nhóm bảo mật yêu cầu điều này phải giữ nguyên. Lựa chọn môi trường chạy nào giúp việc tra cứu thành công trong khi API vẫn riêng tư và nhóm vẫn không phải vận hành vòng lặp agent?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Move the agent back to the Claude Agent SDK harness in the company's cloud account, so that the lookup script runs in a process inside that account.",
-        "vi": "Chuyển agent về harness Claude Agent SDK trong tài khoản cloud của công ty, để script tra cứu chạy trong một tiến trình bên trong tài khoản đó.",
-        "why": "Đúng. Với Agent SDK tự host, vòng lặp và mọi lời gọi tool chạy trong tài khoản của công ty nên script tới được API riêng; cái giá là nhóm phải tiếp tục vận hành harness."
-      },
-      {
-        "key": "B",
         "en": "Wrap the lookup script in a retry with exponential backoff and a longer timeout, so that connection errors from the purchase order API are retried until one succeeds.",
         "vi": "Bọc script tra cứu trong cơ chế thử lại với exponential backoff và timeout dài hơn, để lỗi kết nối từ API đơn mua hàng được thử lại cho tới khi thành công.",
         "why": "Sai. Backoff giúp với lỗi tạm thời, còn kết nối bị từ chối vì xuất phát từ ngoài tài khoản thì lần nào cũng lỗi y như vậy."
       },
       {
-        "key": "C",
-        "en": "Keep Claude Managed Agents and set the cloud environment's networking to \"unrestricted\", so that the Anthropic-managed container can open outbound connections to the purchase order API.",
-        "vi": "Giữ Claude Managed Agents và đặt networking của cloud environment thành \"unrestricted\", để container do Anthropic quản lý mở được kết nối ra ngoài tới API đơn mua hàng.",
-        "why": "Sai. Thiết lập networking chỉ điều khiển kết nối ra ngoài của container, không đặt container vào trong mạng công ty, nên API vẫn từ chối."
+        "key": "B",
+        "en": "Keep Claude Managed Agents but switch the environment to a self-hosted sandbox, so that a worker in the company's cloud account executes the bash tool calls.",
+        "vi": "Giữ Claude Managed Agents nhưng chuyển environment sang self-hosted sandbox, để một worker trong tài khoản cloud của công ty thực thi các lời gọi tool bash.",
+        "why": "Đúng. Với self-hosted sandbox, worker do nhóm chạy trong hạ tầng của mình thực thi tool bash nên tới được API riêng, còn vòng lặp vẫn do Anthropic host."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Publish the purchase order API through a public gateway that requires an API key, so that the Anthropic-managed container can authenticate and connect to it.",
         "vi": "Công khai API đơn mua hàng qua một gateway công cộng yêu cầu API key, để container do Anthropic quản lý xác thực và kết nối được tới nó.",
         "why": "Sai. Gateway công cộng làm việc tra cứu chạy được nhưng API sẽ nhận kết nối từ ngoài tài khoản, điều nhóm bảo mật không cho phép."
       },
       {
-        "key": "E",
-        "en": "Keep Claude Managed Agents but switch the environment to a self-hosted sandbox, so that a worker in the company's cloud account executes the bash tool calls.",
-        "vi": "Giữ Claude Managed Agents nhưng chuyển environment sang self-hosted sandbox, để một worker trong tài khoản cloud của công ty thực thi các lời gọi tool bash.",
-        "why": "Đúng. Với self-hosted sandbox, worker do nhóm chạy trong hạ tầng của mình thực thi tool bash nên tới được API riêng, còn vòng lặp vẫn do Anthropic host."
+        "key": "D",
+        "en": "Keep Claude Managed Agents and set the cloud environment's networking to \"unrestricted\", so that the Anthropic-managed container can open outbound connections to the purchase order API.",
+        "vi": "Giữ Claude Managed Agents và đặt networking của cloud environment thành \"unrestricted\", để container do Anthropic quản lý mở được kết nối ra ngoài tới API đơn mua hàng.",
+        "why": "Sai. Thiết lập networking chỉ điều khiển kết nối ra ngoài của container, không đặt container vào trong mạng công ty, nên API vẫn từ chối."
       }
     ],
     "answer": [
-      "A",
-      "E"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "accepts connections only from inside the company's cloud account",
-        "option": "Move the agent back to the Claude Agent SDK harness in the company's cloud account"
-      },
       {
         "stem": "To stop operating the agent loop itself",
         "option": "switch the environment to a self-hosted sandbox"
       }
     ],
-    "tip": "Đề có \"Managed Agents không tới được API nội bộ, API phải giữ riêng tư\" thì chọn \"self-hosted sandbox hoặc quay về Agent SDK tự host\".",
-    "asks": "Hai lựa chọn môi trường chạy nào cho tool tới được API nội bộ mà không công khai API.",
+    "tip": "Đề có \"Managed Agents không tới được API nội bộ, API phải riêng tư, không muốn tự vận hành vòng lặp\" thì chọn \"giữ Managed Agents, đổi sang self-hosted sandbox\".",
+    "asks": "Môi trường chạy nào cho tool tới được API nội bộ mà không công khai API và không phải tự vận hành vòng lặp agent.",
     "lessonRef": "",
     "trapTags": [
       "wrong-runtime",

@@ -115,6 +115,7 @@ for (const entry of readdirSync(dir, { withFileTypes: true })) {
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 type SourceQ = { question: string; options: { key: string; text: string }[]; correct: string[] };
 const TEAM_SOURCE_FILE: Record<string, string> = {};
+const udemyUpdates = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "source", "udemy-updates.json"), "utf8")) as Record<string, (SourceQ & { n: number })[]>;
 const teamBanks = new Map<string, { file: string; max: number; byN: Map<number, SourceQ> } | null>();
 function teamBank(slug: string) {
   if (teamBanks.has(slug)) return teamBanks.get(slug)!;
@@ -126,6 +127,8 @@ function teamBank(slug: string) {
       const raw = JSON.parse(readFileSync(path, "utf8"));
       const list = (Array.isArray(raw) ? raw : raw.questions) as (SourceQ & { n: number })[];
       const byN = new Map(list.map((q) => [q.n, q]));
+      // Câu đã cập nhật hoặc thêm theo bản Udemy mới (npm run udemy:exam-sets) thay cho bản NxSkillUp.
+      for (const q of udemyUpdates[slug] ?? []) byN.set(q.n, q);
       bank = { file, max: Math.max(0, ...byN.keys()), byN };
     } catch {
       errors.push(`không đọc được data/source/${file}`);
@@ -293,19 +296,22 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
 if (CCAO_F_UDEMY_ONLY && (perCert["CCAO-F"] ?? 0) !== CCAO_F_UDEMY_COUNT)
   errors.push(`CCAO-F có ${perCert["CCAO-F"] ?? 0} câu, bộ Udemy phải đủ ${CCAO_F_UDEMY_COUNT} câu`);
 
-// Bộ đề con CCAO-F theo đề gốc Udemy (npm run udemy:exam-sets-ccao-f): câu phải có thật, không trùng, mỗi câu thuộc đúng một đề.
+// Bộ đề con theo đề gốc Udemy (npm run udemy:exam-sets): câu phải có thật, không trùng, mỗi câu thuộc nhiều nhất một đề.
 {
-  const examSets = JSON.parse(readFileSync(join(dir, "..", "examSets.json"), "utf8")) as Record<string, { questions: number[]; total: number }>;
+  const examSets = JSON.parse(readFileSync(join(dir, "..", "examSets.json"), "utf8")) as Record<string, { cert: string; questions: number[]; total: number }>;
+  const inSets: string[] = [];
   for (const [id, e] of Object.entries(examSets)) {
-    const ids = e.questions.map((n) => `ccao-f-${String(n).padStart(4, "0")}`);
-    if (new Set(ids).size !== ids.length) errors.push(`src/data/examSets.json › ${id}: có câu bị trùng`);
-    if (ids.length > e.total) errors.push(`src/data/examSets.json › ${id}: nhiều câu hơn đề gốc (${e.total})`);
-    for (const q of ids) if (!allIds.has(q)) errors.push(`src/data/examSets.json › ${id}: không có câu ${q}`);
+    const at = `src/data/examSets.json › ${id}`;
+    const ids = e.questions.map((n) => `${e.cert.toLowerCase()}-${String(n).padStart(4, "0")}`);
+    if (new Set(ids).size !== ids.length) errors.push(`${at}: có câu bị trùng`);
+    if (ids.length !== e.total) errors.push(`${at}: có ${ids.length} câu, đề gốc có ${e.total} câu`);
+    for (const q of ids) if (!allIds.has(q)) errors.push(`${at}: không có câu ${q}`);
+    inSets.push(...ids);
   }
-  const inSets = Object.values(examSets).flatMap((e) => e.questions);
   if (new Set(inSets).size !== inSets.length) errors.push("src/data/examSets.json: có câu thuộc hơn một đề");
-  if (CCAO_F_UDEMY_ONLY && inSets.length !== CCAO_F_UDEMY_COUNT)
-    errors.push(`src/data/examSets.json: các đề có ${inSets.length} câu, bộ Udemy có ${CCAO_F_UDEMY_COUNT} câu`);
+  const ccaoF = inSets.filter((q) => q.startsWith("ccao-f-")).length;
+  if (CCAO_F_UDEMY_ONLY && ccaoF !== CCAO_F_UDEMY_COUNT)
+    errors.push(`src/data/examSets.json: các đề CCAO-F có ${ccaoF} câu, bộ Udemy có ${CCAO_F_UDEMY_COUNT} câu`);
 }
 
 if (errors.length) {

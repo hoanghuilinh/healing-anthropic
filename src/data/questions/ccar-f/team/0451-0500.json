@@ -74,59 +74,56 @@
     "source": "team",
     "original": {
       "n": 452,
-      "explanationEn": "In the Claude Agent SDK, a **PreToolUse** hook is code that runs before every matching tool call and returns a permission decision before anything executes. It runs as code, not as an instruction the model reads, so its decision is deterministic. An over-cap `process_refund` call that the hook denies can never reach the backend. A system prompt rule is the opposite. It makes good behavior more likely, but some failures still remain. This is why Anthropic's guidance puts hard guardrails in hooks rather than in CLAUDE.md or skills.\n\nTwo less obvious properties of this mechanism decide the scenario. First, several PreToolUse hooks can fire for the same call and disagree. The SDK then settles the conflict with a fixed priority: `deny` outranks `defer`, which outranks `ask`, which outranks `allow`. So registering a promotional hook that returns `allow` cannot loosen the cap. The existing `deny` wins regardless of registration order. This layering is intentional. It means a narrower rule added later cannot quietly undo a block set at the team or application level. Second, hooks can return *async* output. This tells the agent to continue immediately while the hook finishes its work in the background. That makes async hooks the right design for audit logging, metrics, or notifications. It also means they are structurally unable to block or change the call, or to add context to it. If the cap decision stays synchronous and the logging is asynchronous, you get both guarantees, and neither one interferes with the other.\n\nThe remaining options fail for different reasons. **PostToolUse** fires after a successful execution. It is useful for converting to a standard format or shortening results before Claude sees them, but it cannot undo a refund that has already been processed. Stating the cap in the system prompt is only a request to the model. Whether an over-limit call ever reaches the hooks then depends on the model complying, not on enforcement. Note also that a hook returning `allow` does not skip later deny and ask rules in the permission flow, so even a permissive hook does not make the final decision. See [Agent SDK Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) for decision priority and async output, [Agent SDK Permissions](https://code.claude.com/docs/en/agent-sdk/permissions) for the evaluation order, and [Features Overview](https://code.claude.com/docs/en/features-overview) for why guardrails belong in hooks rather than instructions.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, a **PreToolUse** hook is code that runs before every matching tool call and returns a permission decision before anything executes. It runs as code, not as an instruction the model reads, so its decision is deterministic. An over-cap `process_refund` call that the hook denies can never reach the backend. A system prompt rule is the opposite. It makes good behavior more likely, but some failures still remain. This is why Anthropic's guidance puts hard guardrails in hooks rather than in CLAUDE.md or skills.\n\nTwo less obvious properties of this mechanism decide the scenario. First, several PreToolUse hooks can fire for the same call and disagree. The SDK then settles the conflict with a fixed priority: `deny` outranks `defer`, which outranks `ask`, which outranks `allow`. So registering a promotional hook that returns `allow` cannot loosen the cap. The existing `deny` wins regardless of registration order. This layering is intentional. It means a narrower rule added later cannot quietly undo a block set at the team or application level. Second, hooks can return *async* output. This tells the agent to continue immediately while the hook finishes its work in the background. That suits audit logging, metrics, or notifications, which do not need to affect the call. But it also means an async hook is structurally unable to block or change the call, or to add context to it. So the cap check must stay synchronous. Making the cap hook async would remove the deny decision that enforces the cap.\n\nThe remaining options fail for different reasons. **PostToolUse** fires after a successful execution. It is useful for converting to a standard format or shortening results before Claude sees them, but it cannot undo a refund that has already been processed. Stating the cap in the system prompt is only a request to the model. Whether an over-limit call ever reaches the hooks then depends on the model complying, not on enforcement. Note also that a hook returning `allow` does not skip later deny and ask rules in the permission flow, so even a permissive hook does not make the final decision. See [Agent SDK Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) for decision priority and async output, [Agent SDK Permissions](https://code.claude.com/docs/en/agent-sdk/permissions) for the evaluation order, and [Features Overview](https://code.claude.com/docs/en/features-overview) for why guardrails belong in hooks rather than instructions.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "agent-sdk-hooks",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: A \"PreToolUse\" hook already denies \"process_refund\" calls above the policy cap. The team is now adding two more hooks: one that logs every refund attempt for audit, and one that approves promotional refunds. Neither new hook should be able to weaken the cap. Which TWO decisions keep the cap enforced? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Một hook \"PreToolUse\" đã từ chối các lời gọi \"process_refund\" vượt mức trần theo chính sách. Nhóm đang thêm hai hook nữa: một hook ghi log mọi lần thử hoàn tiền để audit, và một hook phê duyệt hoàn tiền khuyến mãi. Không hook mới nào được phép làm yếu mức trần. Hai quyết định nào giữ cho mức trần vẫn được thực thi? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: A \"PreToolUse\" hook already denies \"process_refund\" calls above the policy cap. The team is now adding two more hooks: one that logs every refund attempt for audit, and one that approves promotional refunds. Neither new hook should be able to weaken the cap. Which decision keeps the cap enforced?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Một hook \"PreToolUse\" đã từ chối các lời gọi \"process_refund\" vượt mức trần theo chính sách. Nhóm đang thêm hai hook nữa: một hook ghi log mọi lần thử hoàn tiền để audit, và một hook phê duyệt hoàn tiền khuyến mãi. Không hook mới nào được phép làm yếu mức trần. Quyết định nào giữ cho mức trần vẫn được thực thi?"
     },
     "options": [
       {
         "key": "A",
-        "en": "State the cap in the system prompt so the promotional hook never receives an over-limit refund call.",
-        "vi": "Nêu mức trần trong system prompt để hook khuyến mãi không bao giờ nhận lời gọi hoàn tiền vượt mức.",
-        "why": "Sai. Câu trong system prompt chỉ làm hành vi đúng dễ xảy ra hơn, không chặn được; mức trần vẫn phải dựa vào hook deny chạy bằng code."
-      },
-      {
-        "key": "B",
         "en": "Keep the cap hook unchanged; a second hook returning \"allow\" cannot override its \"deny\" decision.",
         "vi": "Giữ nguyên hook mức trần; một hook thứ hai trả về \"allow\" không ghi đè được quyết định \"deny\" của nó.",
         "why": "Đúng. Khi nhiều hook PreToolUse cùng chạy, SDK xét theo thứ tự cố định: deny trên defer, ask rồi allow. Hook khuyến mãi trả allow không nới được lệnh deny có sẵn."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Move the cap check into a PostToolUse hook so it can inspect the completed refund result as well.",
         "vi": "Chuyển phần kiểm tra mức trần sang hook PostToolUse để nó xem được cả kết quả hoàn tiền đã hoàn tất.",
         "why": "Sai. PostToolUse chạy sau khi tool đã thực thi, tức tiền đã được hoàn. Kiểm tra mức trần ở đó chỉ phát hiện sau khi sự việc xảy ra."
       },
       {
+        "key": "C",
+        "en": "Make the cap hook async so the audit and promotional hooks cannot delay or change its decision.",
+        "vi": "Cho hook mức trần chạy async để hook audit và hook khuyến mãi không thể làm chậm hay thay đổi quyết định của nó.",
+        "why": "Sai. Hook async báo agent chạy tiếp ngay nên không thể chặn hay sửa lời gọi; làm vậy là bỏ mất chính quyết định deny đang giữ mức trần."
+      },
+      {
         "key": "D",
-        "en": "Implement the audit logging as an async hook, since async output cannot alter the permission decision.",
-        "vi": "Viết hook ghi log audit dạng async, vì output async không thể thay đổi quyết định cấp quyền.",
-        "why": "Đúng. Hook async cho agent chạy tiếp ngay trong khi hook làm việc nền, và output async không tác động tới quyết định cấp quyền, nên hook log không thể làm yếu mức trần."
+        "en": "State the cap in the system prompt so the promotional hook never receives an over-limit refund call.",
+        "vi": "Nêu mức trần trong system prompt để hook khuyến mãi không bao giờ nhận lời gọi hoàn tiền vượt mức.",
+        "why": "Sai. Câu trong system prompt chỉ làm hành vi đúng dễ xảy ra hơn, không chặn được; mức trần vẫn phải dựa vào hook deny chạy bằng code."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "A"
     ],
     "keywords": [
       {
         "stem": "one that approves promotional refunds",
         "option": "a second hook returning \"allow\" cannot override its \"deny\" decision"
-      },
-      {
-        "stem": "logs every refund attempt for audit",
-        "option": "Implement the audit logging as an async hook"
       }
     ],
-    "tip": "Đề có nhiều hook PreToolUse và lo hook mới nới quy tắc thì nhớ deny luôn thắng allow; hook chỉ ghi log thì cho chạy async.",
-    "asks": "Hai quyết định thiết kế giữ mức trần hoàn tiền khi thêm hook ghi log và hook phê duyệt khuyến mãi.",
+    "tip": "Đề có nhiều hook PreToolUse và lo hook mới nới quy tắc thì nhớ deny luôn thắng allow; hook cần chặn phải chạy đồng bộ.",
+    "asks": "Quyết định thiết kế nào giữ mức trần hoàn tiền khi thêm hook ghi log và hook phê duyệt khuyến mãi.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -797,59 +794,56 @@
     "source": "team",
     "original": {
       "n": 462,
-      "explanationEn": "A client-executed tool call is a **multi-request loop**. Claude stops with `stop_reason: \"tool_use\"`, your application runs the tool, and the result goes back as a `tool_result` block in a *new* request. The Message Batches API processes each item as an independent Messages request, and your code does not take part while the item is processed. So there is no point where your code can intercept a tool call, execute it, and let generation continue in that same batch item. For this reason, workflows that depend on your application supplying tool results during the conversation must stay synchronous. Extractions that need only one request are ideal for batches. Their results are matched back to their source documents with `custom_id`, because results are not returned in the order they were submitted.\n\nTwo more details make the boundary clear. First, batches cannot be changed once they are submitted. You cannot add `tool_result` blocks or any other content to a batch that is being processed. You can only cancel it and resubmit. Second, `tool_choice` controls the model's behavior (whether it must call a tool, and which one), not tool execution. Client tools are defined and run entirely by your application, so no parameter setting makes them run inside a batch. Note also that this limitation applies only to client tools. Server tools that Anthropic runs do execute during batch processing. So the accurate statement is that batches cannot host your application's tool loop, not that batches reject tools completely.\n\nSee [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) and [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) for the batch request model and the agentic loop for client tools.",
-      "notes": []
+      "explanationEn": "A client-executed tool call is a **multi-request loop**. Claude stops with `stop_reason: \"tool_use\"`, your application runs the tool, and the result goes back as a `tool_result` block in a *new* request. The Message Batches API processes each item as an independent Messages request, and your code does not take part while the item is processed. So there is no point where your code can intercept a tool call, execute it, and let generation continue in that same batch item. For this reason, workflows that depend on your application supplying tool results during the conversation must stay synchronous. A batch item for such an extraction would end at its first tool call. Extractions that need only one request are ideal for batches. Their results are matched back to their source documents with `custom_id`, because results are not returned in the order they were submitted.\n\nTwo more details make the boundary clear. First, batches cannot be changed once they are submitted. You cannot add `tool_result` blocks or any other content to a batch that is being processed. You can only cancel it and resubmit. Second, `tool_choice` controls the model's behavior (whether it must call a tool, and which one), not tool execution. Client tools are defined and run entirely by your application, so no parameter setting makes them run inside a batch. Note also that this limitation applies only to client tools. Server tools that Anthropic runs do execute during batch processing. So the accurate statement is that batches cannot host your application's tool loop, not that batches reject tools completely.\n\nSee [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) and [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) for the batch request model and the agentic loop for client tools.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "batch-processing",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: Part of the pipeline uses a client-executed \"lookup_reference\" tool that the application runs during the conversation to find the cited source documents. The team wants to cut costs with the Message Batches API. Which TWO statements accurately guide this migration? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một phần của pipeline dùng tool \"lookup_reference\" chạy phía client, ứng dụng thực thi nó trong lúc hội thoại để tìm tài liệu nguồn được trích dẫn. Nhóm muốn giảm chi phí bằng Message Batches API. Hai nhận định nào hướng dẫn đúng việc chuyển đổi này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: Part of the pipeline uses a client-executed \"lookup_reference\" tool that the application runs during the conversation to find the cited source documents. The team wants to cut costs with the Message Batches API. Which statement accurately guides this migration?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một phần của pipeline dùng tool \"lookup_reference\" chạy phía client, ứng dụng thực thi nó trong lúc hội thoại để tìm tài liệu nguồn được trích dẫn. Nhóm muốn giảm chi phí bằng Message Batches API. Nhận định nào hướng dẫn đúng việc chuyển đổi này?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Move the extractions that use the lookup tool to batch too, since each batch item runs the full tool loop.",
+        "vi": "Chuyển cả các lượt trích xuất dùng tool tra cứu sang batch, vì mỗi mục trong batch chạy trọn vòng lặp tool.",
+        "why": "Sai. Mỗi mục trong batch là một request độc lập, ứng dụng không chen vào để chạy tool được; lượt trích xuất đó sẽ dừng ngay ở lời gọi tool đầu tiên."
+      },
+      {
+        "key": "B",
         "en": "Submit everything in one batch, then append \"tool_result\" blocks to it after the application runs the lookup tool.",
         "vi": "Gửi mọi thứ trong một batch, rồi nối thêm khối \"tool_result\" vào batch đó sau khi ứng dụng chạy tool tra cứu.",
         "why": "Sai. Mỗi mục trong batch là một request Messages độc lập đã xử lý xong; không thể nối tool_result vào batch đang chạy để generation tiếp tục."
       },
       {
-        "key": "B",
-        "en": "Keep extractions that need the application to run the lookup tool during the conversation on the synchronous API.",
-        "vi": "Giữ các lượt trích xuất cần ứng dụng chạy tool tra cứu trong lúc hội thoại ở API đồng bộ.",
-        "why": "Đúng. Gọi tool phía client là vòng nhiều request: Claude dừng với tool_use, ứng dụng chạy tool rồi gửi tool_result ở request mới. Batch không có chỗ cho bước đó."
-      },
-      {
         "key": "C",
-        "en": "Set \"tool_choice\" to \"any\" in each batch request so the batch worker executes the lookup tool during processing.",
-        "vi": "Đặt \"tool_choice\" là \"any\" trong mỗi request của batch để batch worker tự chạy tool tra cứu khi xử lý.",
-        "why": "Sai. tool_choice any chỉ buộc Claude gọi một tool; batch worker không chạy tool phía client, ứng dụng của bạn mới là nơi thực thi."
-      },
-      {
-        "key": "D",
         "en": "Move documents that need no client tool calls to batch, matching results to inputs by \"custom_id\".",
         "vi": "Chuyển các tài liệu không cần gọi tool phía client sang batch, ghép kết quả với đầu vào theo \"custom_id\".",
         "why": "Đúng. Lượt trích xuất chỉ cần một request rất hợp với batch; kết quả có thể về không theo thứ tự nên ghép với tài liệu gốc bằng custom_id."
+      },
+      {
+        "key": "D",
+        "en": "Set \"tool_choice\" to \"any\" in each batch request so the batch worker executes the lookup tool during processing.",
+        "vi": "Đặt \"tool_choice\" là \"any\" trong mỗi request của batch để batch worker tự chạy tool tra cứu khi xử lý.",
+        "why": "Sai. tool_choice any chỉ buộc Claude gọi một tool; batch worker không chạy tool phía client, ứng dụng của bạn mới là nơi thực thi."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "runs during the conversation",
-        "option": "Keep extractions that need the application to run the lookup tool during the conversation on the synchronous API"
-      },
       {
         "stem": "cut costs with the Message Batches API",
         "option": "Move documents that need no client tool calls to batch"
       }
     ],
-    "tip": "Đề có tool phía client chạy giữa hội thoại và muốn dùng Message Batches API thì chọn giữ phần đó ở API đồng bộ, chỉ đưa request một lượt sang batch.",
-    "asks": "Hai nhận định đúng khi chuyển pipeline có tool phía client sang Message Batches API.",
+    "tip": "Đề có tool phía client và muốn dùng Message Batches API thì chọn chỉ đưa request không cần gọi tool phía client sang batch, ghép kết quả bằng custom_id.",
+    "asks": "Nhận định đúng khi chuyển pipeline có tool phía client sang Message Batches API.",
     "lessonRef": "",
     "trapTags": [
       "batch-for-realtime",
@@ -1096,59 +1090,56 @@
     "source": "team",
     "original": {
       "n": 466,
-      "explanationEn": "The hub-and-spoke pattern in the **Claude Agent SDK** depends on two structural facts. First, every subagent is a *separate agent instance* with its own context window. It sees its own system prompt and the task prompt the coordinator sends, and nothing more. Its intermediate tool calls and raw results stay inside that isolated context, and the parent receives only the subagent's final report. This is a deliberate tradeoff. The coordinator cannot see the subagent's step-by-step work. In return, the coordinator's own context stays clean enough to manage several investigations at once. This matters for a support agent that handles both a billing dispute and an order history in one case.\n\nSecond, every report comes back to the hub, so the coordinator is the natural place, and the only place, for **error handling**. When the billing subagent fails, the coordinator can retry with a modified prompt, give the task to a different subagent, or continue with the order subagent's results and note what is missing. No spoke can make these decisions on its own, because no spoke sees the full case.\n\nThe incorrect choices depend on mechanisms that do not exist in this design. Subagents do not inherit the parent conversation, so coordinators must restate customer identifiers and dispute facts in each delegation prompt. Subagents also cannot talk to each other. Direct messaging between peers, with a shared task list, belongs to the experimental *agent teams* feature. That is a different collaboration mode: it gives up the hub's central observability in exchange for decentralized coordination. Treating default subagents as if they could message peers or read the parent's history leads to information gaps in production that nobody notices.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for context isolation and result flow, and [Agent teams](https://code.claude.com/docs/en/agent-teams) for the contrasting direct-messaging model.",
-      "notes": []
+      "explanationEn": "The hub-and-spoke pattern in the **Claude Agent SDK** depends on one structural fact: every subagent is a *separate agent instance* with its own context window. It sees its own system prompt and the task prompt the coordinator sends, and nothing more. Its intermediate tool calls and raw results stay inside that isolated context, and the parent receives only the subagent's final report. This is a deliberate tradeoff. The coordinator cannot see the subagent's step-by-step work. In return, the coordinator's own context stays clean enough to manage several investigations at once. This matters for a support agent that handles both a billing dispute and an order history in one case.\n\nBecause every report comes back to the hub, the coordinator is also the natural place for **error handling**. When the billing subagent fails, the coordinator can retry with a modified prompt, give the task to a different subagent, or continue with the order subagent's results and note what is missing. No spoke can make these decisions on its own, because no spoke sees the full case. Ending the whole case as failed after one subagent failure throws away the valid results from the other subagent and skips this recovery step.\n\nThe other incorrect choices depend on mechanisms that do not exist in this design. Subagents do not inherit the parent conversation, so coordinators must restate customer identifiers and dispute facts in each delegation prompt. Subagents also cannot talk to each other. Direct messaging between peers, with a shared task list, belongs to the experimental *agent teams* feature. That is a different collaboration mode: it gives up the hub's central observability in exchange for decentralized coordination. Treating default subagents as if they could message peers or read the parent's history leads to information gaps in production that nobody notices.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for context isolation and result flow, and [Agent teams](https://code.claude.com/docs/en/agent-teams) for the contrasting direct-messaging model.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "multi-agent-orchestration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team designs a coordinator agent that delegates billing-dispute investigation and order-history investigation to two separate subagents. Which two design decisions correctly reflect how this hub-and-spoke architecture works? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm thiết kế một coordinator agent giao việc điều tra tranh chấp thanh toán và điều tra lịch sử đơn hàng cho hai subagent riêng. Hai quyết định thiết kế nào phản ánh đúng cách kiến trúc hub-and-spoke này hoạt động? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team designs a coordinator agent that delegates billing-dispute investigation and order-history investigation to two separate subagents. Which design decision correctly reflects how this hub-and-spoke architecture works?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm thiết kế một coordinator agent giao việc điều tra tranh chấp thanh toán và điều tra lịch sử đơn hàng cho hai subagent riêng. Quyết định thiết kế nào phản ánh đúng cách kiến trúc hub-and-spoke này hoạt động?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Keep each subagent's intermediate tool calls and results isolated in its own context and have it return only a final report to the coordinator.",
-        "vi": "Giữ các lời gọi tool và kết quả trung gian của mỗi subagent tách biệt trong context riêng, và để nó chỉ trả báo cáo cuối cho coordinator.",
-        "why": "Đúng. Mỗi subagent là một agent riêng với context window riêng; kết quả trung gian nằm lại trong đó và coordinator chỉ nhận báo cáo cuối, nên context của nó gọn."
-      },
-      {
-        "key": "B",
         "en": "Have the two subagents exchange messages directly with each other to reconcile any overlapping findings before reporting their results.",
         "vi": "Cho hai subagent trao đổi message trực tiếp với nhau để thống nhất các phát hiện chồng lấn trước khi báo cáo kết quả.",
         "why": "Sai. Trong hub-and-spoke, subagent không nói chuyện trực tiếp với nhau; mọi báo cáo về hub và coordinator mới là nơi đối chiếu phát hiện chồng lấn."
       },
       {
-        "key": "C",
-        "en": "Handle subagent failures in the coordinator, which decides whether to retry the task, delegate it again, or proceed with partial results.",
-        "vi": "Xử lý lỗi của subagent ở coordinator, nơi quyết định thử lại việc đó, giao lại, hoặc đi tiếp với kết quả một phần.",
-        "why": "Đúng. Mọi kết quả đều về hub nên coordinator là nơi thấy lỗi và quyết định thử lại, giao lại hay dùng kết quả một phần."
-      },
-      {
-        "key": "D",
+        "key": "B",
         "en": "Rely on each subagent automatically inheriting the coordinator's full conversation history so case details never need restating when delegating.",
         "vi": "Dựa vào việc mỗi subagent tự kế thừa toàn bộ lịch sử hội thoại của coordinator để không bao giờ phải nhắc lại chi tiết vụ việc khi giao việc.",
         "why": "Sai. Subagent không kế thừa lịch sử hội thoại của coordinator; nó chỉ thấy system prompt riêng và prompt giao việc, nên chi tiết vụ việc phải được truyền rõ."
+      },
+      {
+        "key": "C",
+        "en": "End the whole case as failed whenever either subagent fails, so the coordinator never works with partial results.",
+        "vi": "Kết thúc cả vụ việc với trạng thái thất bại mỗi khi một trong hai subagent lỗi, để coordinator không bao giờ làm việc với kết quả một phần.",
+        "why": "Sai. Dừng cả vụ việc là vứt bỏ kết quả hợp lệ của subagent còn lại và bỏ qua bước phục hồi: coordinator có thể thử lại, giao lại hoặc đi tiếp và ghi rõ phần thiếu."
+      },
+      {
+        "key": "D",
+        "en": "Keep each subagent's intermediate tool calls and results isolated in its own context and have it return only a final report to the coordinator.",
+        "vi": "Giữ các lời gọi tool và kết quả trung gian của mỗi subagent tách biệt trong context riêng, và để nó chỉ trả báo cáo cuối cho coordinator.",
+        "why": "Đúng. Mỗi subagent là một agent riêng với context window riêng; kết quả trung gian nằm lại trong đó và coordinator chỉ nhận báo cáo cuối, nên context của nó gọn."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "hub-and-spoke architecture",
         "option": "return only a final report to the coordinator"
-      },
-      {
-        "stem": "delegates billing-dispute investigation and order-history investigation to two separate subagents",
-        "option": "Handle subagent failures in the coordinator"
       }
     ],
-    "tip": "Đề hỏi hub-and-spoke với subagent thì chọn context tách biệt chỉ trả báo cáo cuối và coordinator xử lý lỗi; subagent không tự nhận lịch sử của coordinator.",
-    "asks": "Hai đặc điểm đúng của kiến trúc coordinator và subagent kiểu hub-and-spoke.",
+    "tip": "Đề hỏi hub-and-spoke với subagent thì chọn context tách biệt và chỉ trả báo cáo cuối; subagent không tự nhận lịch sử của coordinator.",
+    "asks": "Đặc điểm đúng của kiến trúc coordinator và subagent kiểu hub-and-spoke.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -3038,59 +3029,56 @@
     "source": "team",
     "original": {
       "n": 493,
-      "explanationEn": "The main trap in this situation is trusting an **aggregate metric**. A 97% overall accuracy can exist together with, for example, a 40% error rate on one specific pull request category or one output field. This happens because the many easy cases hide the failing segment in the average. Before human review is reduced, accuracy must be *segmented*. That means it is measured separately by input type and by each field. Then the team knows whether performance is strong everywhere or only strong on average. Anthropic's evaluation guidance makes the same point about how to build eval sets. Eval sets should reflect the real mix of tasks, including edge cases, so that weaknesses in a segment become visible and are not hidden by the average. See [Create strong empirical evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests).\n\nThe second necessary step is **stratified random sampling** of the entries that would no longer be reviewed, which are the high-confidence ones. Random sampling across all output tends to pick too many easy cases, and it misses rare but important error patterns. Stratifying by confidence band directly measures the error rate inside the group that would be automated. That is the only number that actually justifies removing a reviewer.\n\nEach incorrect option replaces real measurement with a weaker signal. JSON schema validation (for example, through [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)) guarantees valid JSON, required fields, and correct types. This removes syntax errors. But it says nothing about whether the values are factually correct. Checking that the values are correct still needs evaluation against ground truth. Self-rated confidence is not trustworthy on its own. Models are often confident and wrong on the hardest cases. So confidence scores only become useful for routing after they are calibrated against a labeled validation set. Even then, they add to per-segment accuracy analysis. They do not replace it.",
-      "notes": []
+      "explanationEn": "The main trap in this situation is trusting an **aggregate metric**. A 97% overall accuracy can exist together with, for example, a 40% error rate on one specific pull request category or one output field. This happens because the many easy cases hide the failing segment in the average. Before human review is reduced, accuracy must be *segmented*. That means it is measured separately by input type and by each field. Then the team knows whether performance is strong everywhere or only strong on average. Anthropic's evaluation guidance makes the same point about how to build eval sets. Eval sets should reflect the real mix of tasks, including edge cases, so that weaknesses in a segment become visible and are not hidden by the average. See [Create strong empirical evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests).\n\nSegment analysis comes first because it shows where review can be reduced at all. After review is reduced for a segment, regular **stratified random sampling** of the entries that are no longer reviewed keeps measuring the error rate inside that group, so new error patterns are still caught.\n\nEach incorrect option replaces real measurement with a weaker signal or an assumption. Reducing review evenly assumes that 97% means errors are rare in every segment, which is the assumption that segment analysis exists to test. JSON schema validation (for example, through [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)) guarantees valid JSON, required fields, and correct types. This removes syntax errors. But it says nothing about whether the values are factually correct. Checking that the values are correct still needs evaluation against ground truth. Self-rated confidence is not trustworthy on its own. Models are often confident and wrong on the hardest cases. So confidence scores only become useful for routing after they are calibrated against a labeled validation set. Even then, they add to per-segment accuracy analysis. They do not replace it.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "human-review-calibration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Claude Code generates structured release-note entries from merged pull requests, and a human currently reviews every entry. Aggregate accuracy measures 97%, and the team wants to cut review effort. Which TWO steps should come first? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Claude Code tạo các mục release note có cấu trúc từ các pull request đã merge, và hiện một người review từng mục. Độ chính xác tổng đo được là 97%, và nhóm muốn giảm công review. Hai bước nào nên làm trước? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Claude Code generates structured release-note entries from merged pull requests, and a human currently reviews every entry. Aggregate accuracy measures 97%, and the team wants to cut review effort. Which step should come first?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Claude Code tạo các mục release note có cấu trúc từ các pull request đã merge, và hiện một người review từng mục. Độ chính xác tổng đo được là 97%, và nhóm muốn giảm công review. Bước nào nên làm trước?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Break accuracy down by pull request type and by output field to confirm performance is stable across segments.",
-        "vi": "Chia độ chính xác theo loại pull request và theo từng trường output để xác nhận hiệu năng ổn định ở mọi nhóm.",
-        "why": "Đúng. 97% tổng có thể đi cùng tỷ lệ lỗi cao ở một loại pull request hay một trường; đo theo từng nhóm trước khi giảm review cho biết hiệu năng tốt ở mọi nơi hay chỉ tốt trung bình."
-      },
-      {
-        "key": "B",
-        "en": "Audit a stratified random sample of high-confidence entries to detect error patterns the aggregate metric hides.",
-        "vi": "Kiểm tra một mẫu ngẫu nhiên phân tầng các mục có độ tin cậy cao để phát hiện kiểu lỗi mà chỉ số tổng che mất.",
-        "why": "Đúng. Mẫu ngẫu nhiên phân tầng các mục độ tin cậy cao cho thấy kiểu lỗi mà con số tổng che mất, trước khi để các mục đó qua mà không cần người xem."
-      },
-      {
-        "key": "C",
         "en": "Treat passing JSON schema validation as sufficient evidence of accuracy, since valid structured output confirms correctness.",
         "vi": "Coi việc qua kiểm tra JSON schema là đủ bằng chứng về độ chính xác, vì output có cấu trúc hợp lệ xác nhận nội dung đúng.",
         "why": "Sai. Schema hợp lệ chỉ chứng minh đúng cấu trúc, không chứng minh nội dung đúng; một release note sai vẫn có thể khớp schema hoàn hảo."
       },
       {
-        "key": "D",
+        "key": "B",
+        "en": "Break accuracy down by pull request type and by output field to confirm performance is stable across segments.",
+        "vi": "Chia độ chính xác theo loại pull request và theo từng trường output để xác nhận hiệu năng ổn định ở mọi nhóm.",
+        "why": "Đúng. 97% tổng có thể đi cùng tỷ lệ lỗi cao ở một loại pull request hay một trường; đo theo từng nhóm trước khi giảm review cho biết hiệu năng tốt ở mọi nơi hay chỉ tốt trung bình."
+      },
+      {
+        "key": "C",
         "en": "Have the model self-rate its confidence per entry and automate everything scored above a fixed threshold.",
         "vi": "Để model tự chấm độ tin cậy cho từng mục và tự động hoá mọi mục có điểm trên một ngưỡng cố định.",
         "why": "Sai. Điểm tự chấm chưa được hiệu chỉnh trên tập có nhãn, và ngưỡng cố định không cho biết lỗi tập trung ở đâu; đây là bỏ người review dựa trên tín hiệu chưa kiểm chứng."
+      },
+      {
+        "key": "D",
+        "en": "Reduce review evenly across all entries, since 97% accuracy shows errors are rare in every segment.",
+        "vi": "Giảm review đồng đều trên mọi mục, vì độ chính xác 97% cho thấy lỗi hiếm gặp ở mọi nhóm.",
+        "why": "Sai. Con số 97% tổng không chứng minh lỗi hiếm ở mọi nhóm; đó chính là giả định mà việc đo theo từng nhóm cần kiểm tra trước."
       }
     ],
     "answer": [
-      "A",
       "B"
     ],
     "keywords": [
       {
         "stem": "Aggregate accuracy measures 97%",
         "option": "Break accuracy down by pull request type and by output field"
-      },
-      {
-        "stem": "the team wants to cut review effort",
-        "option": "Audit a stratified random sample of high-confidence entries"
       }
     ],
-    "tip": "Đề có độ chính xác tổng cao và muốn giảm review thì chọn đo theo từng nhóm và lấy mẫu ngẫu nhiên phân tầng trước.",
-    "asks": "Hai bước nên làm trước khi giảm review của con người dựa trên độ chính xác tổng cao.",
+    "tip": "Đề có độ chính xác tổng cao và muốn giảm review thì chọn đo độ chính xác theo từng nhóm và từng trường trước.",
+    "asks": "Bước nên làm trước khi giảm review của con người dựa trên độ chính xác tổng cao.",
     "lessonRef": "",
     "trapTags": [
       "aggregate-hides-cohort",
@@ -3470,59 +3458,56 @@
     "source": "team",
     "original": {
       "n": 499,
-      "explanationEn": "Compaction and progressive summarization **lose information by design**. When /compact condenses a long session into a summary, the high-level intent usually remains. But *specific numbers, exact wording, dates, and pinned versions* are the kind of detail that gets reduced to vague statements like \"dependency versions were discussed.\" Anthropic's own context-engineering guidance warns that summaries may drop specific numbers or exact wording. Its compaction test showed that small, specific numeric details were lost while general facts remained. So growing or repeatedly compressing the context always has a cost. As the [context windows documentation](https://platform.claude.com/docs/en/build-with-claude/context-windows) notes, recall gets worse as the context gets longer. Compression makes room, but it loses precision.\n\nThe reliable pattern is to keep facts that need to be exact **outside the summarized history**. A scratchpad file holds exact values as lasting records that Claude can read again at any time, no matter how many compaction cycles have run. It is just as important that when an exact value matters, Claude **checks the source of truth again** (the lockfile, the migration script, the config) instead of quoting from the summary. A compacted block helps Claude locate information, but it is not an authoritative record. The [context engineering cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) states this difference directly: compaction keeps the general meaning, while memory files keep the specific details.\n\nThe incorrect approaches fail for different reasons. Compacting more often multiplies the passes that lose information, which makes the observed problem worse. Asking the model to rate its own confidence replaces the missing data with an unreliable self-assessment. When a model has lost an exact value in summarization, it has no way to know that the vague version it still has is wrong.",
-      "notes": []
+      "explanationEn": "Compaction and progressive summarization **lose information by design**. When /compact condenses a long session into a summary, the high-level intent usually remains. But *specific numbers, exact wording, dates, and pinned versions* are the kind of detail that gets reduced to vague statements like \"dependency versions were discussed.\" Anthropic's own context-engineering guidance warns that summaries may drop specific numbers or exact wording. Its compaction test showed that small, specific numeric details were lost while general facts remained. So growing or repeatedly compressing the context always has a cost. As the [context windows documentation](https://platform.claude.com/docs/en/build-with-claude/context-windows) notes, recall gets worse as the context gets longer. Compression makes room, but it loses precision.\n\nThe reliable pattern is to keep facts that need to be exact **outside the summarized history**. A scratchpad file holds exact values as lasting records that Claude can read again at any time, no matter how many compaction cycles have run. When an exact value matters, Claude can also **check the source of truth again** (the lockfile, the migration script, the config) instead of quoting from the summary. A compacted block helps Claude locate information, but it is not an authoritative record. The [context engineering cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) states this difference directly: compaction keeps the general meaning, while memory files keep the specific details.\n\nThe incorrect approaches fail for different reasons. Moving to a model with a larger context window does not help, because the values were already removed from the summary, and more room does not bring them back. Compacting more often multiplies the passes that lose information, which makes the observed problem worse. Asking the model to rate its own confidence replaces the missing data with an unreliable self-assessment. When a model has lost an exact value in summarization, it has no way to know that the vague version it still has is wrong.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "context-preservation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: During a multi-day refactoring session, the team relies on /compact several times. Afterward, Claude quotes incorrect dependency version pins and migration dates it had read correctly earlier. Which TWO practices address this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Trong một phiên refactor kéo dài nhiều ngày, nhóm dùng /compact nhiều lần. Sau đó Claude trích dẫn sai phiên bản phụ thuộc đã ghim và ngày chuyển đổi mà trước đó nó đã đọc đúng. Hai cách làm nào giải quyết được vấn đề này? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: During a multi-day refactoring session, the team relies on /compact several times. Afterward, Claude quotes incorrect dependency version pins and migration dates it had read correctly earlier. Which practice addresses this?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Trong một phiên refactor kéo dài nhiều ngày, nhóm dùng /compact nhiều lần. Sau đó Claude trích dẫn sai phiên bản phụ thuộc đã ghim và ngày chuyển đổi mà trước đó nó đã đọc đúng. Cách làm nào giải quyết được vấn đề này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Ask Claude to attach a confidence rating to each quoted value and accept only high-rated ones.",
-        "vi": "Yêu cầu Claude gắn mức độ tin cậy cho mỗi giá trị trích dẫn và chỉ chấp nhận giá trị có mức cao.",
-        "why": "Sai. Mức độ tin cậy tự chấm không khôi phục được chi tiết compaction đã làm mất; Claude có thể tự tin với một giá trị sai."
+        "en": "Move the compacted session to a model with a larger context window to recover the exact values.",
+        "vi": "Chuyển phiên đã compact sang một model có context window lớn hơn để khôi phục các giá trị chính xác.",
+        "why": "Sai. Các giá trị đã bị loại khỏi bản tóm tắt từ trước; thêm chỗ trong context không mang chúng trở lại."
       },
       {
         "key": "B",
-        "en": "Record exact values such as version pins and migration dates in a scratchpad file Claude rereads later.",
-        "vi": "Ghi giá trị chính xác như phiên bản đã ghim và ngày chuyển đổi vào file scratchpad để Claude đọc lại sau.",
-        "why": "Đúng. Compaction làm rơi số liệu và ngày chính xác theo thiết kế; ghi chúng ra file scratchpad giữ được giá trị nguyên vẹn bên ngoài hội thoại để Claude đọc lại."
-      },
-      {
-        "key": "C",
         "en": "Run /compact proactively after every few turns so the summary is regenerated from fresher context.",
         "vi": "Chủ động chạy /compact sau mỗi vài lượt để bản tóm tắt được tạo lại từ context mới hơn.",
         "why": "Sai. Compact thường hơn tức là tóm tắt nhiều lần hơn, làm số liệu và ngày cụ thể rơi nhanh hơn chứ không giữ được chúng."
       },
       {
+        "key": "C",
+        "en": "Record exact values such as version pins and migration dates in a scratchpad file Claude rereads later.",
+        "vi": "Ghi giá trị chính xác như phiên bản đã ghim và ngày chuyển đổi vào file scratchpad để Claude đọc lại sau.",
+        "why": "Đúng. Compaction làm rơi số liệu và ngày chính xác theo thiết kế; ghi chúng ra file scratchpad giữ được giá trị nguyên vẹn bên ngoài hội thoại để Claude đọc lại."
+      },
+      {
         "key": "D",
-        "en": "Have Claude re-read the relevant source files to verify exact values before quoting them in responses.",
-        "vi": "Cho Claude đọc lại file nguồn liên quan để kiểm chứng giá trị chính xác trước khi trích dẫn.",
-        "why": "Đúng. Đọc lại file nguồn trước khi trích dẫn lấy giá trị thật thay vì dựa vào bản tóm tắt đã mất chi tiết."
+        "en": "Ask Claude to attach a confidence rating to each quoted value and accept only high-rated ones.",
+        "vi": "Yêu cầu Claude gắn mức độ tin cậy cho mỗi giá trị trích dẫn và chỉ chấp nhận giá trị có mức cao.",
+        "why": "Sai. Mức độ tin cậy tự chấm không khôi phục được chi tiết compaction đã làm mất; Claude có thể tự tin với một giá trị sai."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "C"
     ],
     "keywords": [
       {
         "stem": "Claude quotes incorrect dependency version pins and migration dates",
         "option": "Record exact values such as version pins and migration dates in a scratchpad file"
-      },
-      {
-        "stem": "it had read correctly earlier",
-        "option": "Have Claude re-read the relevant source files to verify exact values"
       }
     ],
-    "tip": "Đề có Claude trích sai số liệu, ngày sau nhiều lần /compact thì chọn ghi giá trị chính xác ra file scratchpad và đọc lại nguồn trước khi trích.",
-    "asks": "Hai cách giữ đúng các giá trị chính xác qua nhiều lần compaction trong phiên dài.",
+    "tip": "Đề có Claude trích sai số liệu, ngày sau nhiều lần /compact thì chọn ghi giá trị chính xác ra file scratchpad để đọc lại.",
+    "asks": "Cách giữ đúng các giá trị chính xác qua nhiều lần compaction trong phiên dài.",
     "lessonRef": "",
     "trapTags": [
       "summary-loses-state",

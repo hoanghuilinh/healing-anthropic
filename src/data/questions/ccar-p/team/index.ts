@@ -30,10 +30,11 @@ import batch1351 from "./1351-1400.json";
 import batch1401 from "./1401-1450.json";
 import batch1451 from "./1451-1500.json";
 import batch1501 from "./1501-1556.json";
+import batch1557 from "./1557-1570.json"; // câu thêm từ đề Udemy mới
 // Bộ đề chính CCAR-P (nguồn NxSkillUp, data/source/ccar-p-nxskillup.json): các lô câu team đã làm giàu, id ccar-p-0001… giữ số gốc.
 // Thêm một dòng import cho mỗi lô mới rồi thêm vào mảng BATCHES (npm run enrich:prepare -- --cert ccar-p <từ> <đến> in sẵn dòng cần thêm).
 // Chưa có lô nào thì mảng rỗng, chứng chỉ có 0 câu.
 
-const BATCHES: unknown[][] = [batch0001, batch0051, batch0101, batch0151, batch0201, batch0251, batch0301, batch0351, batch0401, batch0451, batch0501, batch0551, batch0601, batch0651, batch0701, batch0751, batch0801, batch0851, batch0901, batch0951, batch1001, batch1051, batch1101, batch1151, batch1201, batch1251, batch1301, batch1351, batch1401, batch1451, batch1501];
+const BATCHES: unknown[][] = [batch0001, batch0051, batch0101, batch0151, batch0201, batch0251, batch0301, batch0351, batch0401, batch0451, batch0501, batch0551, batch0601, batch0651, batch0701, batch0751, batch0801, batch0851, batch0901, batch0951, batch1001, batch1051, batch1101, batch1151, batch1201, batch1251, batch1301, batch1351, batch1401, batch1451, batch1501, batch1557];
 
 export const CCAR_P_TEAM = BATCHES.flat() as Question[];

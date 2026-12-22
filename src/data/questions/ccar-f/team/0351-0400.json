@@ -296,59 +296,56 @@
     "source": "team",
     "original": {
       "n": 355,
-      "explanationEn": "When a request includes tools, the API builds a single **tool-use system prompt**. It combines the tool definitions in JSON Schema, the user-specified system prompt, and the tool configuration. In practice, this means your system prompt text and your tool descriptions end up in the same context, and together they drive tool selection. So stronger instructions elsewhere in the prompt can still override a well-written description. This is why reviewing the system prompt is an important debugging step when tool behavior goes wrong even though the descriptions are good.\n\nTwo failure patterns stand out in this review. The first is a blanket instruction such as \"Always call a tool first before responding\". This is a documented form of prompt-based direction. It pushes the model to call tools even on conversational turns where no tool is needed, and this causes over-triggering. Anthropic's guidance is to keep this kind of wording proportionate. When a tool call must be guaranteed, and not just encouraged, use `tool_choice`. The second pattern is two sections that each declare a different tool mandatory for the same task. This is a contradiction, and Claude may pick either one at random on any turn. That is why the routing looks random even though each description is clear on its own.\n\nThe other findings are not valid. The user system prompt comes after the tool definitions because that is the documented template order, and this order does not weaken its influence. Few-shot examples are a secondary aid. Anthropic's guidance is to put detailed descriptions first, and this system already has them. See [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).",
-      "notes": []
+      "explanationEn": "When a request includes tools, the API builds a single **tool-use system prompt**. It combines the tool definitions in JSON Schema, the user-specified system prompt, and the tool configuration. In practice, this means your system prompt text and your tool descriptions end up in the same context, and together they drive tool selection. So stronger instructions elsewhere in the prompt can still override a well-written description. This is why reviewing the system prompt is an important debugging step when tool behavior goes wrong even though the descriptions are good.\n\nThe finding to flag is the two sections that each declare a different tool mandatory for the same task. This is a contradiction, and Claude may pick either one at random on any turn. That is why the routing looks random even though each description is clear on its own.\n\nThe other findings are not valid. Descriptions of several sentences are what Anthropic recommends, so their length is not a defect. The user system prompt comes after the tool definitions because that is the documented template order, and this order does not weaken its influence. Few-shot examples are a secondary aid. Anthropic's guidance is to put detailed descriptions first, and this system already has them. See [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: Despite detailed, distinct tool descriptions, your agent calls a search tool on purely conversational questions and routes code searches between two tools inconsistently. Reviewing the system prompt, you find it states \"Always call a tool first before responding\" and contains two sections that each name a different tool as the mandatory choice for code searches. Which TWO findings should your review flag? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Dù mô tả tool chi tiết và phân biệt rõ, agent vẫn gọi tool tìm kiếm cho các câu hỏi thuần trò chuyện và định tuyến việc tìm code giữa hai tool không nhất quán. Rà system prompt, bạn thấy nó ghi \"Always call a tool first before responding\" và có hai mục, mỗi mục chỉ định một tool khác nhau là lựa chọn bắt buộc khi tìm code. Lần rà soát nên đánh dấu HAI phát hiện nào? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: Despite detailed, distinct tool descriptions, your agent routes code searches between two tools inconsistently. Reviewing the system prompt, you find it contains two sections that each name a different tool as the mandatory choice for code searches. Which finding should your review flag?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Dù mô tả tool chi tiết và phân biệt rõ, agent của bạn định tuyến việc tìm code giữa hai tool không nhất quán. Rà system prompt, bạn thấy nó có hai mục, mỗi mục chỉ định một tool khác nhau là lựa chọn bắt buộc khi tìm code. Lần rà soát nên đánh dấu phát hiện nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Flag the instruction \"Always call a tool first before responding\" that applies to every request.",
-        "vi": "Đánh dấu chỉ dẫn \"Always call a tool first before responding\" áp cho mọi request.",
-        "why": "Đúng. Chỉ dẫn luôn gọi tool trước đẩy model gọi tool cả ở lượt chỉ trò chuyện, đúng là nguyên nhân gọi tool thừa."
+        "en": "Flag the absence of few-shot examples demonstrating which tool should handle each request type.",
+        "vi": "Đánh dấu việc thiếu ví dụ few-shot minh hoạ tool nào nên xử lý từng loại request.",
+        "why": "Sai. Ví dụ few-shot chỉ là hỗ trợ phụ; mô tả tool đã chi tiết, và thêm ví dụ không gỡ được hai mục đang mâu thuẫn trong system prompt."
       },
       {
         "key": "B",
-        "en": "Flag the absence of few-shot examples demonstrating which tool should handle each request type.",
-        "vi": "Đánh dấu việc thiếu ví dụ few-shot minh hoạ tool nào nên xử lý từng loại request.",
-        "why": "Sai. Mô tả tool đã rõ; thêm ví dụ không gỡ được chỉ dẫn ép gọi tool và hai mục mâu thuẫn trong system prompt."
+        "en": "Flag that the tool descriptions are several sentences long instead of one short line each.",
+        "vi": "Đánh dấu việc mô tả tool dài vài câu thay vì mỗi tool một dòng ngắn.",
+        "why": "Sai. Mô tả dài vài câu đúng là điều Anthropic khuyến nghị, nên độ dài đó không phải khiếm khuyết và không gây định tuyến thất thường."
       },
       {
         "key": "C",
-        "en": "Flag that the system prompt comes after the tool definitions in the final prompt.",
-        "vi": "Đánh dấu việc system prompt đứng sau các định nghĩa tool trong prompt cuối cùng.",
-        "why": "Sai. Thứ tự system prompt và định nghĩa tool do API tự dựng, không phải nguyên nhân gọi tool thừa hay định tuyến lung tung."
+        "en": "Flag the conflicting instructions about which tool must be used for code searches.",
+        "vi": "Đánh dấu các chỉ dẫn mâu thuẫn về việc phải dùng tool nào khi tìm code.",
+        "why": "Đúng. Hai mục cùng tuyên bố một tool khác nhau là bắt buộc cho cùng một việc, nên mỗi lượt Claude có thể theo mục nào cũng được, dù từng mô tả tool đã rõ."
       },
       {
         "key": "D",
-        "en": "Flag the two sections that each name a different tool as the mandatory choice for code search tasks.",
-        "vi": "Đánh dấu hai mục chỉ định hai tool khác nhau là lựa chọn bắt buộc cho việc tìm code.",
-        "why": "Đúng. Hai mục cùng bắt buộc hai tool khác nhau cho một việc là mâu thuẫn, nên model chọn ngẫu nhiên giữa hai tool."
+        "en": "Flag that the system prompt comes after the tool definitions in the final prompt.",
+        "vi": "Đánh dấu việc system prompt đứng sau các định nghĩa tool trong prompt cuối cùng.",
+        "why": "Sai. System prompt của người dùng đứng sau định nghĩa tool là thứ tự đã được tài liệu mô tả, và thứ tự này không làm giảm ảnh hưởng của nó."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "C"
     ],
     "keywords": [
       {
-        "stem": "Always call a tool first before responding",
-        "option": "Flag the instruction"
-      },
-      {
-        "stem": "two sections that each name a different tool",
-        "option": "Flag the two sections"
+        "stem": "two sections that each name a different tool as the mandatory choice",
+        "option": "conflicting instructions about which tool must be used"
       }
     ],
-    "tip": "Đề có mô tả tool tốt mà agent vẫn chọn tool sai thì chọn rà system prompt tìm chỉ dẫn quá mạnh và chỉ dẫn mâu thuẫn.",
-    "asks": "Hai lỗi trong system prompt làm agent gọi tool thừa và định tuyến không nhất quán.",
+    "tip": "Đề có mô tả tool tốt mà agent vẫn chọn tool thất thường thì chọn rà system prompt tìm chỉ dẫn mâu thuẫn nhau.",
+    "asks": "Lỗi nào trong system prompt làm agent định tuyến việc tìm code không nhất quán.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",
@@ -445,16 +442,18 @@
     "source": "team",
     "original": {
       "n": 357,
-      "explanationEn": "The **Edit** tool in Claude Code performs literal, exact-match string replacement. It takes an `old_string` and a `new_string`, with no regex or fuzzy matching. It requires `old_string` to occur only once in the file, unless `replace_all` is set. This strict rule is deliberate. An ambiguous match could corrupt data without anyone noticing, so the tool refuses instead of guessing which occurrence the model meant. Edit is for changing one clearly identified location, and the uniqueness rule is the safety check that protects that change.\n\nWhen a draft report contains nine identical `Source: pending` markers, there are two reliable ways to make the change. The first way keeps using Edit but makes the target longer. Include enough of the surrounding lines (the heading or sentence that appears only near the intended marker) so that the `old_string` matches a single place. This is the fix that the tools reference describes for a non-unique match. The second way is the **Read + Write fallback**. Load the complete file with Read, build the full desired contents with only one marker changed, and overwrite the file with Write. This approach is less targeted but more certain. It sends the whole file through the context window, but the model fully controls every byte that is written to disk. Reading first is safe, and it may be required depending on the model and the file state. Older models always require reading an existing file before overwriting it, and a file that was earlier read only in part needs a new read. Reading first also guarantees that the agent works from the complete current contents and not from an old copy, which is what makes the overwrite trustworthy.\n\nThe `replace_all` flag solves a different problem. It is for cases where every occurrence really should change, such as renaming an identifier across a file. In this case it would rewrite all nine placeholders, and eight of them would be wrong. Writing only the corrected section is the more dangerous mistake. **Write** never merges or appends. It replaces the file's contents completely, so a partial section would delete the rest of the draft. The documented rule is that partial changes to an existing file use Edit. Write is for new files, or for complete rewrites that the model has fully built.\n\nIn a multi-agent pipeline, the choice also has a context cost. Making the Edit target longer keeps the report-generation subagent's context small. Read + Write loads the full report into context and sends it back out. That is fine for a single report, but note the cost if the subagent handles many large files. See the [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference) for the exact behavior of Read, Edit, and Write.",
-      "notes": []
+      "explanationEn": "The **Edit** tool in Claude Code performs literal, exact-match string replacement. It takes an `old_string` and a `new_string`, with no regex or fuzzy matching. It requires `old_string` to occur only once in the file, unless `replace_all` is set. This strict rule is deliberate. An ambiguous match could corrupt data without anyone noticing, so the tool refuses instead of guessing which occurrence the model meant. Edit is for changing one clearly identified location, and the uniqueness rule is the safety check that protects that change.\n\nWhen a draft report contains nine identical `Source: pending` markers, the direct fix keeps using Edit but makes the target longer. Include enough of the surrounding lines (the heading or sentence that appears only near the intended marker) so that the `old_string` matches a single place. This is the fix that the tools reference describes for a non-unique match. If Edit still cannot find a unique match, the **Read + Write fallback** is the other documented route. Load the complete file with Read, build the full desired contents with only one marker changed, and overwrite the file with Write. This approach is less targeted but more certain. It sends the whole file through the context window, but the model fully controls every byte that is written to disk. Reading first is safe, and it may be required depending on the model and the file state. Older models always require reading an existing file before overwriting it, and a file that was earlier read only in part needs a new read. Reading first also guarantees that the agent works from the complete current contents and not from an old copy, which is what makes the overwrite trustworthy.\n\nA regular expression in `old_string` does not help, because Edit matches the text literally. The `replace_all` flag solves a different problem. It is for cases where every occurrence really should change, such as renaming an identifier across a file. In this case it would rewrite all nine placeholders, and eight of them would be wrong. Writing only the corrected section is the more dangerous mistake. **Write** never merges or appends. It replaces the file's contents completely, so a partial section would delete the rest of the draft. The documented rule is that partial changes to an existing file use Edit. Write is for new files, or for complete rewrites that the model has fully built.\n\nIn a multi-agent pipeline, the choice also has a context cost. Making the Edit target longer keeps the report-generation subagent's context small. Read + Write loads the full report into context and sends it back out. That is fine for a single report, but note the cost if the subagent handles many large files. See the [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference) for the exact behavior of Read, Edit, and Write.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "built-in-tools",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The report-generation subagent needs to replace one of nine identical \"Source: pending\" markers in a drafted Markdown report, and its Edit call fails because the target text is not unique. Which TWO approaches reliably complete the change? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent tạo báo cáo cần thay một trong chín dấu \"Source: pending\" giống hệt nhau trong một báo cáo Markdown đang soạn, và lời gọi Edit của nó thất bại vì đoạn cần sửa không duy nhất. HAI cách nào hoàn tất thay đổi một cách chắc chắn? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The report-generation subagent needs to replace one of nine identical \"Source: pending\" markers in a drafted Markdown report, and its Edit call fails because the target text is not unique. Which approach reliably completes the change?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent tạo báo cáo cần thay một trong chín dấu \"Source: pending\" giống hệt nhau trong một báo cáo Markdown đang soạn, và lời gọi Edit của nó thất bại vì đoạn cần sửa không duy nhất. Cách nào hoàn tất thay đổi một cách chắc chắn?"
     },
     "options": [
       {
@@ -471,33 +470,28 @@
       },
       {
         "key": "C",
-        "en": "Retry Edit with \"replace_all\" set to true so the uniqueness requirement no longer blocks the call.",
-        "vi": "Gọi lại Edit với \"replace_all\" bằng true để yêu cầu duy nhất không còn chặn lời gọi.",
-        "why": "Sai. replace_all đổi cả chín dấu, trong khi chỉ cần đổi một; lời gọi chạy được nhưng kết quả sai."
+        "en": "Retry Edit with a regular expression in \"old_string\" that matches only the intended marker.",
+        "vi": "Gọi lại Edit với một biểu thức chính quy (regular expression) trong \"old_string\" chỉ khớp đúng dấu cần sửa.",
+        "why": "Sai. Edit so khớp nguyên văn từng ký tự, không hỗ trợ regex, nên biểu thức chính quy trong old_string chỉ được tìm như một chuỗi chữ bình thường."
       },
       {
         "key": "D",
-        "en": "Read the full report, then Write the complete contents with only the intended marker changed.",
-        "vi": "Read toàn bộ báo cáo, rồi Write lại đủ nội dung với chỉ đúng dấu cần sửa được đổi.",
-        "why": "Đúng. Read rồi Write là cách dự phòng: model kiểm soát toàn bộ nội dung ghi ra, chỉ đổi đúng một dấu."
+        "en": "Retry Edit with \"replace_all\" set to true so the uniqueness requirement no longer blocks the call.",
+        "vi": "Gọi lại Edit với \"replace_all\" bằng true để yêu cầu duy nhất không còn chặn lời gọi.",
+        "why": "Sai. replace_all đổi cả chín dấu, trong khi chỉ cần đổi một; lời gọi chạy được nhưng kết quả sai."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "B"
     ],
     "keywords": [
       {
         "stem": "its Edit call fails because the target text is not unique",
         "option": "enough surrounding lines"
-      },
-      {
-        "stem": "Which TWO approaches reliably complete the change",
-        "option": "Read the full report, then Write the complete contents"
       }
     ],
-    "tip": "Đề có Edit lỗi vì đoạn không duy nhất thì chọn mở rộng old_string cho duy nhất hoặc Read rồi Write cả file.",
-    "asks": "Hai cách sửa đúng một chỗ khi Edit báo đoạn cần thay không duy nhất.",
+    "tip": "Đề có Edit lỗi vì đoạn không duy nhất thì chọn mở rộng old_string bằng các dòng xung quanh cho tới khi chỉ khớp một chỗ.",
+    "asks": "Cách sửa đúng một chỗ khi Edit báo đoạn cần thay không duy nhất.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -953,29 +947,31 @@
     "source": "team",
     "original": {
       "n": 364,
-      "explanationEn": "When a tool-use request is made, the tool definitions, including each `description`, are inserted into a special tool-use system prompt. Claude decides which tool to call based on the user request and those descriptions. Anthropic's documentation calls detailed descriptions **by far the most important factor** in tool performance. It recommends at least 3 to 4 sentences that cover what the tool does, when to use it (and when not to), what its parameters mean, and any caveats. A one-sentence description like \"Handles refunds\" leaves the model with open questions. That is why two tools with short, overlapping descriptions get confused.\n\nThe troubleshooting guidance for wrong tool selection names *ambiguous descriptions* as the likely cause. It recommends making descriptions more precise, so that they tell tools apart by **when** to use each one, not only by what each one does. That is why both effective fixes in this question work on the descriptions. Explicit language about when each tool applies removes the overlap between refund processing and human escalation. Documenting expected inputs, returned data and policy constraints (such as which cases need human approval) gives the model concrete selection criteria when it reads the list of tools.\n\nThe other approaches change the wrong setting. Setting `tool_choice` to `\"any\"` changes whether a tool is called, not which one. It is the right mechanism when the failure is that the model answers in text instead of calling a tool. A retry loop with stronger wording treats the symptoms after a wrong routing has already happened. It costs latency and tokens, while the ambiguous descriptions keep causing the same confusion.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use) for the documented best practices.",
-      "notes": []
+      "explanationEn": "When a tool-use request is made, the tool definitions, including each `description`, are inserted into a special tool-use system prompt. Claude decides which tool to call based on the user request and those descriptions. Anthropic's documentation calls detailed descriptions **by far the most important factor** in tool performance. It recommends at least 3 to 4 sentences that cover what the tool does, when to use it (and when not to), what its parameters mean, and any caveats. A one-sentence description like \"Handles refunds\" leaves the model with open questions. That is why two tools with short, overlapping descriptions get confused.\n\nThe troubleshooting guidance for wrong tool selection names *ambiguous descriptions* as the likely cause. It recommends making descriptions more precise, so that they tell tools apart by **when** to use each one, not only by what each one does. That is why the effective fix in this question works on the descriptions. Explicit language about when each tool applies, and when the other tool should be used instead, removes the overlap between refund processing and human escalation. Documenting expected inputs, returned data and policy constraints (such as which cases need human approval) gives the model even more concrete selection criteria when it reads the list of tools.\n\nThe other approaches change the wrong setting. Setting `tool_choice` to `\"any\"` changes whether a tool is called, not which one. It is the right mechanism when the failure is that the model answers in text instead of calling a tool. A sentiment check routes cases by customer mood, but mood does not match case complexity or the need for human approval, and the ambiguous descriptions stay in place. A retry loop with stronger wording treats the symptoms after a wrong routing has already happened. It costs latency and tokens, while the ambiguous descriptions keep causing the same confusion.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use) for the documented best practices.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Production traces show the agent often calls \"escalate_to_human\" for routine refunds and calls \"process_refund\" for disputes that need human approval. Both tools currently carry one-sentence descriptions. Which TWO changes most directly improve tool selection? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Trace production cho thấy agent hay gọi \"escalate_to_human\" cho các lượt hoàn tiền thông thường và gọi \"process_refund\" cho các tranh chấp cần người duyệt. Hiện cả hai tool chỉ có mô tả một câu. HAI thay đổi nào cải thiện việc chọn tool trực tiếp nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Production traces show the agent often calls \"escalate_to_human\" for routine refunds and calls \"process_refund\" for disputes that need human approval. Both tools currently carry one-sentence descriptions. Which change most directly improves tool selection?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Trace production cho thấy agent hay gọi \"escalate_to_human\" cho các lượt hoàn tiền thông thường và gọi \"process_refund\" cho các tranh chấp cần người duyệt. Hiện cả hai tool chỉ có mô tả một câu. Thay đổi nào cải thiện việc chọn tool trực tiếp nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Expand each description with the inputs it expects, what it returns, and its policy constraints.",
-        "vi": "Mở rộng mô tả mỗi tool với input cần có, output trả về và ràng buộc chính sách.",
-        "why": "Đúng. Mô tả chi tiết là yếu tố quan trọng nhất cho việc chọn tool; ghi input, output và ràng buộc chính sách giúp phân biệt hai tool."
+        "en": "Set \"tool_choice\" to \"any\" so the model is guaranteed to call a tool on every request.",
+        "vi": "Đặt \"tool_choice\" là \"any\" để bảo đảm model luôn gọi một tool ở mọi request.",
+        "why": "Sai. any chỉ bảo đảm có gọi tool, không giúp chọn đúng tool nào; lỗi ở đây là chọn nhầm giữa hai tool."
       },
       {
         "key": "B",
-        "en": "Rewrite both descriptions to state when each tool applies and when the other should be used instead.",
-        "vi": "Viết lại hai mô tả, nêu khi nào dùng mỗi tool và khi nào nên dùng tool kia thay thế.",
-        "why": "Đúng. Nêu rõ khi nào dùng tool này thay tool kia vạch ranh giới giữa hoàn tiền thường và tranh chấp cần người duyệt."
+        "en": "Add a sentiment check that sends upset customers to \"escalate_to_human\" before tool selection.",
+        "vi": "Thêm bước kiểm tra cảm xúc để chuyển khách đang bực bội sang \"escalate_to_human\" trước khi chọn tool.",
+        "why": "Sai. Tâm trạng của khách không cho biết ca phức tạp tới đâu hay có cần người duyệt không, còn hai mô tả tool mơ hồ vẫn giữ nguyên."
       },
       {
         "key": "C",
@@ -985,27 +981,22 @@
       },
       {
         "key": "D",
-        "en": "Set \"tool_choice\" to \"any\" so the model is guaranteed to call a tool on every request.",
-        "vi": "Đặt \"tool_choice\" là \"any\" để bảo đảm model luôn gọi một tool ở mọi request.",
-        "why": "Sai. any chỉ bảo đảm có gọi tool, không giúp chọn đúng tool nào; lỗi ở đây là chọn nhầm giữa hai tool."
+        "en": "Rewrite both descriptions to state when each tool applies and when the other should be used instead.",
+        "vi": "Viết lại hai mô tả, nêu khi nào dùng mỗi tool và khi nào nên dùng tool kia thay thế.",
+        "why": "Đúng. Nêu rõ khi nào dùng tool này thay tool kia vạch ranh giới giữa hoàn tiền thường và tranh chấp cần người duyệt."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "D"
     ],
     "keywords": [
       {
-        "stem": "one-sentence descriptions",
-        "option": "Expand each description"
-      },
-      {
-        "stem": "Which TWO changes most directly improve tool selection",
-        "option": "when the other should be used instead"
+        "stem": "Both tools currently carry one-sentence descriptions",
+        "option": "Rewrite both descriptions to state when each tool applies"
       }
     ],
-    "tip": "Đề có agent chọn nhầm giữa hai tool có mô tả sơ sài thì chọn viết mô tả chi tiết và nêu ranh giới giữa hai tool.",
-    "asks": "Hai cách sửa mô tả tool để agent chọn đúng giữa hoàn tiền và chuyển cho người.",
+    "tip": "Đề có agent chọn nhầm giữa hai tool có mô tả sơ sài thì chọn viết lại mô tả, nêu khi nào dùng tool này và khi nào dùng tool kia.",
+    "asks": "Cách sửa để agent chọn đúng giữa hoàn tiền và chuyển cho người.",
     "lessonRef": "",
     "trapTags": [
       "after-the-fact",
@@ -1465,59 +1456,56 @@
     "source": "team",
     "original": {
       "n": 371,
-      "explanationEn": "There are two layers of errors. **Syntax errors** are JSON that cannot be parsed, missing required fields, and wrong types. **Semantic errors** are values in the wrong fields, line items that do not add up to the stated total, and dates that contradict each other. You can define the extraction as a tool whose `input_schema` is your JSON schema, with `strict: true` set on the tool definition. This handles the first layer. Strict tool use applies **constrained decoding**, so the extraction arrives as a structured `tool_use` block whose input is guaranteed to match the schema. `JSON.parse()` failures and missing required fields disappear from the pipeline. Without strict mode, the documentation warns that tool calls can still leave out required fields or use incompatible types. That is why the hard guarantee comes specifically from `strict: true` (or, for the final response, from JSON outputs through `output_config.format`).\n\nNo schema can verify meaning. A schema can say that a field named `total` must be a number. It cannot say that the number must equal the sum of the line items. That is why production extraction systems keep a validation layer in code. For example, they extract both a `calculated_total` and a `stated_total` and flag discrepancies. They also send concrete validation errors back to the model in a retry loop. This division of work is deliberate. Schemas handle shape cheaply and deterministically, while business rules are kept in code, where they can be tested and changed over time.\n\nEach incorrect option mixes up the two layers in a different way. The claim that schema conformance makes field placement correct assumes that a structural mechanism understands meaning. The claim that prompt wording equals schema enforcement treats a probabilistic request as a guarantee, and the documentation explicitly warns against that. See [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for the documented guarantees and their limits.",
-      "notes": []
+      "explanationEn": "There are two layers of errors. **Syntax errors** are JSON that cannot be parsed, missing required fields, and wrong types. **Semantic errors** are values in the wrong fields, line items that do not add up to the stated total, and dates that contradict each other. You can define the extraction as a tool whose `input_schema` is your JSON schema, with `strict: true` set on the tool definition. This handles the first layer. Strict tool use applies **constrained decoding**, so the extraction arrives as a structured `tool_use` block whose input is guaranteed to match the schema. `JSON.parse()` failures and missing required fields disappear from the pipeline. Without strict mode, the documentation warns that tool calls can still leave out required fields or use incompatible types. That is why the hard guarantee comes specifically from `strict: true` (or, for the final response, from JSON outputs through `output_config.format`).\n\nNo schema can verify meaning. A schema can say that a field named `total` must be a number. It cannot say that the number must equal the sum of the line items. That is why production extraction systems keep a validation layer in code. For example, they extract both a `calculated_total` and a `stated_total` and flag discrepancies. They also send concrete validation errors back to the model in a retry loop. This division of work is deliberate. Schemas handle shape cheaply and deterministically, while business rules are kept in code, where they can be tested and changed over time.\n\nTwo incorrect options mix up the two layers. The claim that schema conformance makes field placement correct assumes that a structural mechanism understands meaning. The claim that prompt wording equals schema enforcement treats a probabilistic request as a guarantee, and the documentation explicitly warns against that. The claim that every request now returns a tool call mixes up two different settings. Strict mode controls the shape of the tool input when Claude calls the tool, while `tool_choice` decides whether a call happens. With `\"auto\"`, Claude can still reply in text; `\"any\"` or a forced tool guarantees the call. See [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for the documented guarantees and their limits.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "structured-output",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: A team replaces its plain-text \"respond with JSON\" prompt with an extraction tool whose \"input_schema\" is the target JSON schema, setting \"strict\" to true on the tool definition and parsing results from the tool call. Which TWO statements accurately describe the reliability this change provides? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một nhóm thay prompt văn bản thường \"respond with JSON\" bằng một tool trích xuất có \"input_schema\" là JSON schema đích, đặt \"strict\" là true trên định nghĩa tool và đọc kết quả từ tool call. HAI nhận định nào mô tả đúng độ tin cậy mà thay đổi này mang lại? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: A team replaces its plain-text \"respond with JSON\" prompt with an extraction tool whose \"input_schema\" is the target JSON schema, setting \"strict\" to true on the tool definition and parsing results from the tool call. Which statement accurately describes the reliability this change provides?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Một nhóm thay prompt văn bản thường \"respond with JSON\" bằng một tool trích xuất có \"input_schema\" là JSON schema đích, đặt \"strict\" là true trên định nghĩa tool và đọc kết quả từ tool call. Nhận định nào mô tả đúng độ tin cậy mà thay đổi này mang lại?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Stronger prompt wording alone would deliver the same syntax guarantees without defining a tool.",
+        "vi": "Chỉ cần lời lẽ prompt mạnh hơn cũng cho được cùng bảo đảm cú pháp mà không cần định nghĩa tool.",
+        "why": "Sai. Lời lẽ prompt chỉ khuyến khích, không bảo đảm; vẫn có lúc ra JSON lỗi mà strict tool use chặn được."
+      },
+      {
+        "key": "B",
+        "en": "Every request now returns a call to the extraction tool, even with \"tool_choice\" left at \"auto\".",
+        "vi": "Giờ mọi request đều trả về một lời gọi tới tool trích xuất, kể cả khi \"tool_choice\" vẫn để là \"auto\".",
+        "why": "Sai. strict chỉ kiểm soát dạng của input khi Claude gọi tool; có gọi hay không là do tool_choice. Với \"auto\", Claude vẫn có thể trả lời bằng text."
+      },
+      {
+        "key": "C",
         "en": "Syntax-level failures such as malformed JSON and missing required fields are eliminated.",
         "vi": "Lỗi ở mức cú pháp như JSON sai định dạng và thiếu trường bắt buộc được loại bỏ.",
         "why": "Đúng. Với strict, input của tool call luôn khớp schema: JSON hợp lệ, đủ trường bắt buộc, đúng kiểu dữ liệu."
       },
       {
-        "key": "B",
-        "en": "Semantic checks, such as verifying line items sum to the stated total, still need code-side validation.",
-        "vi": "Kiểm tra ngữ nghĩa, như các dòng hàng cộng lại bằng tổng ghi trên hoá đơn, vẫn cần kiểm tra trong code.",
-        "why": "Đúng. Schema chỉ ép cấu trúc, không ép giá trị đúng; tổng các dòng hàng phải được kiểm tra bằng code."
-      },
-      {
-        "key": "C",
+        "key": "D",
         "en": "Schema conformance also ensures each extracted value is placed in the semantically correct field.",
         "vi": "Tuân thủ schema cũng bảo đảm mỗi giá trị trích xuất được đặt đúng vào trường đúng nghĩa của nó.",
         "why": "Sai. Schema không biết nghĩa của giá trị; một ngày đặt nhầm vào trường khác vẫn hợp lệ về cú pháp."
-      },
-      {
-        "key": "D",
-        "en": "Stronger prompt wording alone would deliver the same syntax guarantees without defining a tool.",
-        "vi": "Chỉ cần lời lẽ prompt mạnh hơn cũng cho được cùng bảo đảm cú pháp mà không cần định nghĩa tool.",
-        "why": "Sai. Lời lẽ prompt chỉ khuyến khích, không bảo đảm; vẫn có lúc ra JSON lỗi mà strict tool use chặn được."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "C"
     ],
     "keywords": [
       {
         "stem": "setting \"strict\" to true on the tool definition",
         "option": "Syntax-level failures such as malformed JSON"
-      },
-      {
-        "stem": "Which TWO statements accurately describe the reliability",
-        "option": "still need code-side validation"
       }
     ],
     "tip": "Đề hỏi strict tool use bảo đảm gì thì chọn: hết lỗi cú pháp, còn lỗi ngữ nghĩa vẫn phải kiểm tra bằng code.",
-    "asks": "Giới hạn của bảo đảm mà strict tool use với JSON schema mang lại.",
+    "asks": "Strict tool use với JSON schema bảo đảm được gì và không bảo đảm gì.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",

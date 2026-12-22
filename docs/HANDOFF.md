@@ -7,14 +7,14 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
 - Web: https://anthropic-cert-prep.vercel.app/ (tự deploy khi push `main`; biến môi trường Supabase công khai, xem `.env.example`). Repo công khai (dự án cộng đồng; Linh mở lại công khai ngày 2026-12-16 sau một thời gian để private): https://github.com/hoanghuilinh/anthropic-cert-prep. Web vẫn công khai, không bắt đăng nhập.
 - CCAO-F có đủ tính năng:
   - **Luyện tập:** lọc theo domain `?domain=`, theo bài `?lesson=`, nhảy tới câu `?q=`.
-  - **Thi thử:** Đề đầy đủ theo đề thật CCAO-F (exam guide v1.1, từ 7/12/2026): 70 câu / 120 phút, 10 câu thử nghiệm không tính điểm chọn ngẫu nhiên, chỉ lộ ra sau khi nộp (`unscored` trong `ExamSession`). Đề ngắn 20 câu / 35 phút. Đề thật đạt từ 720/1000 (điểm quy đổi); app dùng mốc tham khảo 70% số câu tính điểm. Trước 2026-12-06 app để 40 câu / 50 phút do tự đặt, không theo exam guide: đổi định dạng đề phải đối chiếu exam guide chính thức và ghi nguồn. Chia câu theo tỷ lệ domain đích (`weight` trong `src/data/certs.ts`), xáo thứ tự đáp án từng câu.
+  - **Thi thử:** Đề đầy đủ theo đề thật CCAO-F (exam guide v1.1, từ 7/12/2026): 70 câu / 120 phút, 10 câu thử nghiệm không tính điểm chọn ngẫu nhiên, chỉ lộ ra sau khi nộp (`unscored` trong `ExamSession`). Mọi bài như đề thật (chỉ tiếng Anh, không popup thuật ngữ); chọn đề gốc hoặc Đề ngẫu nhiên, không còn Đề ngắn, Đề điểm yếu, ô ngôn ngữ, chế độ Như thi thật (bỏ ngày 2026-12-22). Đề thật đạt từ 720/1000 (điểm quy đổi); app dùng mốc tham khảo 70% số câu tính điểm. Trước 2026-12-06 app để 40 câu / 50 phút do tự đặt, không theo exam guide: đổi định dạng đề phải đối chiếu exam guide chính thức và ghi nguồn. Chia câu theo tỷ lệ domain đích (`weight` trong `src/data/certs.ts`), xáo thứ tự đáp án từng câu.
   - **Ôn câu sai:** lặp lại ngắt quãng 1/3/7 ngày.
   - **Lộ trình** 4 giai đoạn (thiết lập 3 câu hỏi), thẻ **Hôm nay** ở Trang chủ. Dưới lộ trình: tự đánh giá theo 21 kỹ năng (`selfcheck:<MÃ>`) và việc thực hành trên Claude theo mục 6 exam guide (`prep:<MÃ>`, `src/data/prep.ts`).
   - **Thống kê** có tỷ lệ đúng theo 21 kỹ năng; Luyện tập lọc theo kỹ năng `?skill=`.
   - **Flashcard** 68 thẻ thuật ngữ, vào là học ngay (không lịch ôn), lọc được thẻ "Chưa nắm"; **Bài học** (34 bài, 3–5 phút); **Thuật ngữ** (68, có "Đừng nhầm với" và đánh dấu "Chưa nắm").
   - **Thống kê:** mức sẵn sàng, có công thức minh bạch.
   - Tiến độ học lưu ở localStorage.
-- Bộ lọc bộ đề (`SetPicker`) có ở Luyện tập, Thi thử, Ôn câu sai và Thống kê. Lựa chọn dùng chung giữa các trang; lịch sử thi ghi lại bộ đề.
+- Bộ lọc bộ đề (`SetPicker`) có ở Luyện tập, Ôn câu sai và Thống kê (Thi thử chọn đề ngay trong danh sách đề). Lựa chọn dùng chung giữa các trang; lịch sử thi ghi lại bộ đề.
 - Ngân hàng câu CCAO-F (từ 2026-12-21) chỉ còn **630 câu bộ Udemy** (`ccao-f-0001…0630`, `src/data/questions/ccao-f/udemy/`), đã làm giàu đủ, một Bộ đề chính chia 9 bộ đề con theo đề gốc: Maarek 1–6 (khoá Stephane Maarek, Abhishek Singh) và Kane 1–3 (khoá Frank Kane), mỗi đề 70 câu. Kế hoạch và bảng lô: `docs/CCAO-F-UDEMY-PLAN.md`. Bộ cũ (810 câu team, 654 câu Claude biên soạn, 118 câu sưu tầm) đã xoá khỏi app; dữ liệu thô vẫn ở `data/source/` (`ccao-f-810.json`, `ccao-f-extra-118.json`), mã nguồn cũ ở lịch sử git.
 - Bốn chứng chỉ còn lại (CCAR-F, CCAR-P, CCDV-F, CCDV-P) đang để "Sắp có".
 - **Giao diện (2026-12-06):** toàn bộ trang đã làm lại bằng shadcn/ui + Tailwind (preset `b1HXwyDE8`, icon Lucide, chế độ tối). Quy tắc bắt buộc ở `docs/ui-rules.md`; không còn `legacy.css`. Đã gộp vào `main`.
@@ -75,7 +75,7 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
 - **Nguyên tắc:** mọi thông tin về kỳ thi lấy từ exam guide chính thức; tóm tắt, link PDF và lịch sử ở `docs/exam-guide-ccao-f.md`. Trước đó app tự đặt đề 40 câu / 50 phút và 7 domain ước lượng: đã sửa.
 - **6 domain chính thức v1.1** (`src/data/certs.ts`, kèm 21 kỹ năng): 1228 câu, 29 bài học, 53 thuật ngữ đã gán lại; cách chuyển ghi trong `docs/exam-guide-ccao-f.md`. Câu AI nằm ở `ai/<domain mới>.json`; slug bài học giữ tiền tố cũ (validator không còn bắt slug trùng domain).
 - **Trang Về kỳ thi** (`/exam-info/<cert>`, `src/data/examInfo.ts`): định dạng đề, chấm điểm, domain và kỹ năng, đăng ký, quy định, thay đổi so với v1.0.
-- **Thi thử:** đề đầy đủ 70 câu / 120 phút với 10 câu không tính điểm; Đề điểm yếu; chế độ Như thi thật; nhịp làm bài, nhắc giờ; rà soát trước khi nộp; điểm quy đổi ước tính; phân tích thời gian và đổi đáp án (`time`, `first` trong `ExamSession`).
+- **Thi thử:** đề đầy đủ 70 câu / 120 phút với 10 câu không tính điểm; chỉ đề như thật (đề gốc hoặc Đề ngẫu nhiên); nhịp làm bài, nhắc giờ; rà soát trước khi nộp; điểm quy đổi ước tính; phân tích thời gian và đổi đáp án (`time`, `first` trong `ExamSession`).
 
 ## 1b. Phiên 2026-12-06: chuyển sang thanh bên (PR #3, đã gộp)
 

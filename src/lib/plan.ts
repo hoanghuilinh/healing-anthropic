@@ -237,7 +237,7 @@ export function buildPlan(input: PlanInput) {
             {
               key: "exam",
               label: `Đã đạt cả ${boards.length} đề gốc`,
-              detail: "Thi lại đề có điểm thấp nhất hoặc Đề điểm yếu để giữ phong độ",
+              detail: "Thi lại đề có điểm thấp nhất hoặc Đề ngẫu nhiên để giữ phong độ",
               href: `/exam/${slug}`,
               done: true,
             },

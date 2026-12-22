@@ -413,7 +413,7 @@ export function QuestionStem({
   lang: LangMode;
   revealEn?: boolean;
   marks?: Mark[];
-  /** Tắt popup thuật ngữ (Thi thử "Như thi thật"). */
+  /** Tắt popup thuật ngữ (lúc làm bài Thi thử, như đề thật). */
   glossary?: boolean;
 }) {
   const { viFirst, showEn, showVi } = langLayout(lang, revealEn);

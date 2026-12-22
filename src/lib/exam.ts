@@ -26,33 +26,15 @@ export const EXAM_FORMATS: Record<CertCode, ExamFormat> = {
   "CCAR-P": { count: 70, minutes: 120, unscored: 10 },
 };
 
+/** Kiểu đề. Bài thi mới luôn là "full"; "short", "weak" chỉ còn trong lịch sử cũ. */
 export type ExamPresetId = "short" | "full" | "weak";
 export interface ExamPreset extends ExamFormat {
   id: ExamPresetId;
   label: string;
 }
 
+/** Tên kiểu đề, để hiện lịch sử thi. Đề ngắn và Đề điểm yếu đã bỏ (2026-12-22): Thi thử chỉ còn đề như thật; bản ghi cũ vẫn giữ. */
 export const PRESET_LABELS: Record<ExamPresetId, string> = { short: "Đề ngắn", full: "Đề đầy đủ", weak: "Đề điểm yếu" };
-/** Số câu của Đề ngắn và Đề điểm yếu. */
-const SHORT_COUNT = 20;
-
-/**
- * Ba đề của Thi thử cho một chứng chỉ. Đề đầy đủ theo EXAM_FORMATS. Đề ngắn và Đề điểm yếu 20 câu, không có
- * câu thử nghiệm, giữ cùng nhịp với đề thật, làm tròn lên bội 5 phút (CCAO-F 1,7 phút mỗi câu: 35 phút;
- * CCAR-F 2 phút mỗi câu: 40 phút). Đề điểm yếu dồn câu vào domain đang yếu và câu từng sai (không phải định dạng đề thật).
- */
-export function examPresets(code: CertCode): ExamPreset[] {
-  const full = EXAM_FORMATS[code];
-  const shortMinutes = Math.ceil((SHORT_COUNT * full.minutes) / full.count / 5) * 5;
-  return [
-    { id: "short", label: PRESET_LABELS.short, count: SHORT_COUNT, minutes: shortMinutes, unscored: 0 },
-    { id: "full", label: PRESET_LABELS.full, ...full },
-    { id: "weak", label: PRESET_LABELS.weak, count: SHORT_COUNT, minutes: shortMinutes, unscored: 0 },
-  ];
-}
-/** Số câu đã làm tối thiểu để chọn Đề điểm yếu. */
-export const WEAK_MIN_ANSWERED = 20;
-export const DEFAULT_PRESET: ExamPresetId = "full";
 /**
  * Mốc đạt tham khảo. Đề thật chấm theo thang 100–1000, đạt từ 720 điểm (điểm quy đổi,
  * không phải đúng 72% số câu), nên app chỉ dùng 70% làm mốc ước lượng.
@@ -96,7 +78,7 @@ export interface ExamSession {
   answers: Record<string, OptionKey[]>;
   /** Câu thử nghiệm không tính điểm (chọn ngẫu nhiên, chỉ lộ ra sau khi nộp). Bài cũ không có = tính hết. */
   unscored?: string[];
-  /** Như thi thật: chỉ tiếng Anh, không popup thuật ngữ, không có câu sắp xếp thứ tự. */
+  /** Bản ghi cũ: chế độ Như thi thật (nay mọi bài thi đều như thật, trường này không còn dùng). */
   strict?: boolean;
   /** Thời gian xem từng câu (ms), cộng dồn mỗi lần rời câu. */
   time?: Record<string, number>;
@@ -199,24 +181,6 @@ export function pickQuestions<T extends Pick<Question, "domain">>(
     return rank ? s.map((q) => ({ q, r: rank(q) })).sort((a, b) => a.r - b.r).map((x) => x.q) : s;
   };
   return shuffle(groups.flatMap((g) => order(g.qs).slice(0, g.take)));
-}
-
-/**
- * Trọng số domain cho Đề điểm yếu: domain càng sai nhiều càng nhiều câu (100 trừ % đúng, tối thiểu 10);
- * domain chưa làm câu nào tính như đúng 50%. Trong mỗi domain: câu lần gần nhất sai, rồi câu chưa làm, rồi câu khác.
- */
-export function weakPlan(
-  domains: Pick<Domain, "id">[],
-  pool: Pick<Question, "id" | "domain">[],
-  last: Map<string, boolean>,
-): { weights: { id: string; weight: number }[]; rank: (q: Pick<Question, "id">) => number } {
-  const weights = domains.map((d) => {
-    const done = pool.filter((q) => q.domain === d.id && last.has(q.id));
-    const pct = done.length ? (done.filter((q) => last.get(q.id)).length / done.length) * 100 : 50;
-    return { id: d.id, weight: Math.max(10, 100 - pct) };
-  });
-  const rank = (q: Pick<Question, "id">) => (last.get(q.id) === false ? 0 : last.has(q.id) ? 2 : 1);
-  return { weights, rank };
 }
 
 export function isCorrect(q: Pick<Question, "answer">, picked: OptionKey[] = []): boolean {

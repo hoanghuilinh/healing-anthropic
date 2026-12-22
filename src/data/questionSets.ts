@@ -78,7 +78,8 @@ export function examSetOf(id: string): ExamSet | undefined {
  * không hợp lệ (lựa chọn bộ đề dùng chung giữa các chứng chỉ).
  */
 export function isValidSetFilter(value: unknown, cert?: CertCode): value is QuestionSetFilter {
-  if (value === "all" || QUESTION_SETS.some((s) => s.id === value)) return true;
+  // "core" (Bộ đề chính) là cả ngân hàng, không còn trong ô chọn: lựa chọn cũ "core" coi như tất cả bộ đề.
+  if (value === "all") return true;
   const exam = EXAM_SET_IDS.get(value as ExamSetId);
   return !!exam && (!cert || exam.cert === cert);
 }
@@ -105,10 +106,10 @@ export function filterBySet<T extends SetFields>(questions: T[], filter: Questio
 export function setFilterName(value: QuestionSetFilter | undefined): string {
   const exam = value ? examSetOf(value) : undefined;
   if (exam) return exam.name;
-  return QUESTION_SETS.find((x) => x.id === value)?.name ?? "Tất cả bộ đề";
+  return "Tất cả bộ đề";
 }
 
 /** Mô tả bộ đề hoặc bộ đề con đang chọn. */
 export function setFilterDescription(value: QuestionSetFilter): string | undefined {
-  return examSetOf(value)?.description ?? QUESTION_SETS.find((x) => x.id === value)?.description;
+  return examSetOf(value)?.description;
 }

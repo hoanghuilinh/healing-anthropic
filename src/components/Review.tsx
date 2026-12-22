@@ -197,7 +197,6 @@ export function Review({ cert, questions }: { cert: Cert; questions: QuestionMet
             value={qset}
             onChange={setQset}
             emptyLabel="không có câu"
-            showTarget={false}
           />
         </div>
         <SetNote value={qset} />

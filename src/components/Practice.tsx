@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid3x3, RotateCcw } from "lucide-react";
 import { certSlug } from "@/data/certs.ts";
 import { getLesson } from "@/data/lessons/index.ts";
 import { recordAttempt, useHydrated, useStoredState, useStoredValue, type Attempt, type LangMode } from "@/lib/storage.ts";
@@ -28,6 +28,9 @@ import {
 } from "@/components/ui/alert-dialog.tsx";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
+import { useFocusMode } from "./FocusMode.tsx";
+import { PracticePanel } from "./PracticePanel.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { LangToggle } from "./LangToggle.tsx";
@@ -44,7 +47,7 @@ export function Practice({
 }: {
   cert: Cert;
   questions: QuestionMeta[];
-  /** Bố cục gọn: một thanh công cụ thay phần tiêu đề, thẻ câu hỏi hai cột, hàng chuyển câu luôn hiện ở đáy. */
+  /** Khung thi: thanh dưới (chuyển câu) và bảng câu bên phải đứng yên, chỉ vùng câu hỏi cuộn. */
   split?: boolean;
 }) {
   const router = useRouter();
@@ -78,6 +81,11 @@ export function Practice({
   const resets = useStoredValue<PracticeResets>(RESET_KEY, NO_RESETS);
   const last = useMemo(() => lastResults(attempts, resets), [attempts, resets]);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Khung thi: thanh bên thu về icon cho rộng chỗ; Sheet bảng câu (dưới lg); chỗ đặt nút "Kiểm tra"; câu vừa trả lời.
+  useFocusMode(split);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
+  const [justAnswered, setJustAnswered] = useState<string | null>(null);
   const ids = useMemo(() => questions.map((x) => x.id), [questions]);
   const answered = ids.filter((id) => last.has(id));
 
@@ -154,50 +162,8 @@ export function Practice({
     </Select>
   );
 
-  return (
-    <div className={cn("flex flex-col", split ? "flex-1 gap-4" : "gap-6")} data-wide={split || undefined}>
-      {split ? (
-        <div className="flex flex-col gap-3">
-          <h1 className="sr-only">Luyện tập {cert.code}</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            {meta && <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />}
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums lg:order-last">
-              Đã làm {answered.length}/{questions.length}
-            </span>
-            <div className="grid w-full grid-cols-2 gap-2 *:min-w-0 lg:flex lg:w-auto lg:flex-1">
-              <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} className="lg:w-52" />
-              <div className="lg:w-64">{domainSelect}</div>
-              <LangToggle value={lang} onChange={setLang} className="col-span-2 sm:w-full lg:w-fit" />
-            </div>
-          </div>
-          <Progress value={questions.length ? (answered.length / questions.length) * 100 : 0} aria-label="Số câu đã làm trong bộ lọc" />
-        </div>
-      ) : (
-      <>
-      <PageHeader
-        title={`Luyện tập ${cert.code}`}
-        description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này, đăng nhập để đồng bộ giữa các máy."
-        when="mỗi ngày, theo chặng trong Lộ trình; lọc theo domain để luyện chỗ còn yếu."
-      />
-
-      <div className="flex flex-col gap-3">
-        <div className="grid gap-2 *:min-w-0 sm:grid-cols-3">
-          <SetPicker
-            cert={cert.code}
-            questions={certQuestions}
-            value={qset}
-            onChange={setQset}
-          />
-          {domainSelect}
-          <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
-        </div>
-        <SetNote value={qset} />
-      </div>
-      </>
-      )}
-
-      <LoginNudge />
-
+  const filterNotice = (
+    <>
       {lesson && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm">
           <p className="m-0">
@@ -224,6 +190,157 @@ export function Practice({
           </Button>
         </div>
       )}
+    </>
+  );
+
+  const resetDialog = (
+    <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Làm lại {questions.length} câu này từ đầu?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Các câu đang lọc trở về chưa làm và bắt đầu lại từ câu 1. Thống kê, Lộ trình và Ôn câu sai vẫn giữ nguyên.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Huỷ</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              resetPractice(ids);
+              goTo(0);
+            }}
+          >
+            Làm lại từ đầu
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  if (split) {
+    const answeredNow = !!q && justAnswered === q.id;
+    const panel = (
+      <PracticePanel
+        ids={ids}
+        index={index}
+        last={last}
+        onPick={(i) => {
+          setPanelOpen(false);
+          goTo(i, false);
+        }}
+        onReset={() => {
+          setPanelOpen(false);
+          setConfirmReset(true);
+        }}
+      >
+        <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} />
+        {domainSelect}
+        <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
+      </PracticePanel>
+    );
+    return (
+      <div className="flex min-h-0 flex-1" data-frame>
+        <h1 className="sr-only">Luyện tập {cert.code}</h1>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex flex-col gap-2 px-4 pt-4 empty:hidden sm:px-6">
+            <LoginNudge />
+            {(lesson || skill) && filterNotice}
+          </div>
+          {!meta ? (
+            <p className="m-0 flex-1 py-12 text-center text-sm text-muted-foreground">
+              {certQuestions.length ? "Bộ lọc này chưa có câu hỏi." : "Chứng chỉ này chưa có câu hỏi."}
+            </p>
+          ) : q ? (
+            <QuestionCard
+              key={`${q.id}:${resets[q.id] ?? 0}`}
+              q={q}
+              domain={cert.domains.find((d) => d.id === q.domain)}
+              lang={lang}
+              split
+              actionSlot={actionSlot}
+              onAnswered={(correct, picked) => {
+                setJustAnswered(q.id);
+                recordAttempt({ qid: q.id, correct, picked, at: Date.now() });
+              }}
+            />
+          ) : (
+            <div className="min-h-0 flex-1 overflow-hidden p-4 sm:p-6">
+              <QuestionLoading failed={loaded.failed} onRetry={loaded.retry} />
+            </div>
+          )}
+          <nav aria-label="Chuyển câu" className="flex shrink-0 items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
+            <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)} aria-label="Câu trước">
+              <ChevronLeft data-icon="inline-start" aria-hidden />
+              <span className="hidden sm:inline">Câu trước</span>
+            </Button>
+            <span className="hidden text-sm font-medium tabular-nums lg:inline">
+              Câu {index + 1}/{questions.length}
+            </span>
+            <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="lg" className="tabular-nums lg:hidden">
+                  <Grid3x3 data-icon="inline-start" aria-hidden />
+                  Câu {index + 1}/{questions.length}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="gap-0 data-[side=bottom]:h-5/6 data-[side=bottom]:rounded-t-2xl">
+                <SheetHeader className="pb-0">
+                  <SheetTitle>Chọn câu</SheetTitle>
+                  <SheetDescription className="sr-only">Đổi bộ đề, domain, ngôn ngữ hoặc nhảy tới một câu.</SheetDescription>
+                </SheetHeader>
+                {panel}
+              </SheetContent>
+            </Sheet>
+            <div className="flex items-center gap-2">
+              <div ref={setActionSlot} className="contents" />
+              {/* Chưa trả lời thì "Câu tiếp" là bỏ qua (nút phụ); trả lời xong mới là hành động chính. */}
+              <Button
+                variant={answeredNow ? "default" : "outline"}
+                size="lg"
+                disabled={index >= questions.length - 1}
+                onClick={() => goTo(index + 1, false)}
+                aria-label="Câu tiếp"
+              >
+                {/* Điện thoại: đang có nút "Kiểm tra" thì chỉ hiện icon cho đủ chỗ. */}
+                <span className={cn(q?.type === "multi" && !answeredNow && "hidden sm:inline")}>Câu tiếp</span>
+                <ChevronRight data-icon="inline-end" aria-hidden />
+              </Button>
+            </div>
+          </nav>
+        </div>
+        <aside aria-label="Bảng câu hỏi" className="hidden min-h-0 w-80 shrink-0 flex-col border-l lg:flex">
+          {panel}
+        </aside>
+        {resetDialog}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={`Luyện tập ${cert.code}`}
+        description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này, đăng nhập để đồng bộ giữa các máy."
+        when="mỗi ngày, theo chặng trong Lộ trình; lọc theo domain để luyện chỗ còn yếu."
+      />
+
+      <div className="flex flex-col gap-3">
+        <div className="grid gap-2 *:min-w-0 sm:grid-cols-3">
+          <SetPicker
+            cert={cert.code}
+            questions={certQuestions}
+            value={qset}
+            onChange={setQset}
+          />
+          {domainSelect}
+          <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
+        </div>
+        <SetNote value={qset} />
+      </div>
+
+      <LoginNudge />
+
+      {filterNotice}
 
       {!meta ? (
         <p className="m-0 py-12 text-center text-sm text-muted-foreground">
@@ -231,7 +348,7 @@ export function Practice({
         </p>
       ) : (
         <>
-          {!split && (<div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />
               <span className="text-xs text-muted-foreground tabular-nums">
@@ -239,9 +356,9 @@ export function Practice({
               </span>
             </div>
             <Progress value={(answered.length / questions.length) * 100} aria-label="Số câu đã làm trong bộ lọc" />
-          </div>)}
+          </div>
 
-          {resumed && !split && (
+          {resumed && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-2 text-sm">
               <p className="m-0 tabular-nums">Tiếp tục từ câu {index + 1}, nơi bạn dừng lần trước.</p>
               <Button variant="ghost" size="sm" onClick={() => goTo(0)}>
@@ -257,7 +374,6 @@ export function Practice({
               q={q}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
-              split={split}
               onAnswered={(correct, picked) => {
                 recordAttempt({ qid: q.id, correct, picked, at: Date.now() });
               }}
@@ -266,13 +382,7 @@ export function Practice({
             <QuestionLoading failed={loaded.failed} onRetry={loaded.retry} />
           )}
 
-          <nav
-            aria-label="Chuyển câu"
-            className={cn(
-              "flex justify-between gap-2",
-              split && "sticky bottom-0 z-10 mt-auto last:-mb-4 -mx-4 border-t bg-background/80 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6",
-            )}
-          >
+          <nav aria-label="Chuyển câu" className="flex justify-between gap-2">
             <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)}>
               <ChevronLeft data-icon="inline-start" aria-hidden />
               Câu trước
@@ -297,27 +407,7 @@ export function Practice({
             </div>
           )}
 
-          <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Làm lại {questions.length} câu này từ đầu?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Các câu đang lọc trở về chưa làm và bắt đầu lại từ câu 1. Thống kê, Lộ trình và Ôn câu sai vẫn giữ nguyên.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Huỷ</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => {
-                    resetPractice(ids);
-                    goTo(0);
-                  }}
-                >
-                  Làm lại từ đầu
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          {resetDialog}
         </>
       )}
     </div>

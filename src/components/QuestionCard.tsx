@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowRight,
   BookOpen,
@@ -57,6 +58,7 @@ export function QuestionCard({
   review,
   order,
   split = false,
+  actionSlot,
 }: {
   q: Question;
   domain?: Domain;
@@ -69,8 +71,13 @@ export function QuestionCard({
    * (A, B, C…) thay vì mã gốc; dữ liệu chấm điểm vẫn dùng mã gốc.
    */
   order?: OptionKey[];
-  /** Hai cột khi thẻ đủ rộng (từ 56rem): đề và giải thích bên trái, đáp án bên phải. Hẹp hơn thì một cột, khoảng cách gọn. */
+  /**
+   * Khung thi: không có thẻ bao ngoài, chiếm hết vùng làm bài. Từ 56rem: đề và giải thích bên trái, đáp án bên phải,
+   * mỗi bên cuộn riêng. Hẹp hơn: một cột cuộn chung.
+   */
   split?: boolean;
+  /** Nơi đặt nút "Kiểm tra" (thanh dưới của khung thi). Bỏ trống thì nút nằm dưới các đáp án. */
+  actionSlot?: HTMLElement | null;
 }) {
   const uid = useId();
   const [picked, setPicked] = useState<OptionKey[]>(review ?? []);
@@ -168,195 +175,217 @@ export function QuestionCard({
     </>
   );
 
-  return (
-    <Card className={cn(split && "@container/question")}>
-      {!split && <CardHeader className="flex flex-wrap items-center gap-2">{badges}</CardHeader>}
+  const stem = (
+    <>
+      <QuestionStem q={q} lang={lang} revealEn={checked || hint} marks={stemMarks} />
+      {!checked && q.keywords.length > 0 && (
+        <Button variant="ghost" size="sm" className="self-start" aria-pressed={hint} onClick={() => setHint((h) => !h)}>
+          <Highlighter data-icon="inline-start" aria-hidden />
+          {hint
+            ? "Ẩn gợi ý từ khoá"
+            : lang === "vietnamese"
+              ? "Gợi ý: xem đề tiếng Anh, gạch chân từ khoá"
+              : "Gợi ý: gạch chân từ khoá trong đề"}
+        </Button>
+      )}
+    </>
+  );
 
-      <CardContent
-        className={cn(
-          split
-            ? "grid gap-4 @4xl/question:grid-cols-2 @4xl/question:grid-rows-[auto_1fr] @4xl/question:gap-x-8"
-            : "flex flex-col gap-5",
+  const answers = (
+    <>
+      {isMulti ? (
+        <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className={cn("flex flex-col", split ? "gap-2" : "gap-3")}>
+          {optionCards}
+        </div>
+      ) : (
+        <RadioGroup
+          aria-label="Đáp án"
+          value={picked[0] ?? ""}
+          disabled={checked}
+          className={cn("flex flex-col", split ? "gap-2" : "gap-3")}
+          onKeyDown={(e) => {
+            if (ARROW_KEYS.has(e.key)) arrowKey.current = true;
+            if (e.key === "Enter") check(picked);
+          }}
+          onKeyUp={() => {
+            arrowKey.current = false;
+          }}
+        >
+          {optionCards}
+        </RadioGroup>
+      )}
+    </>
+  );
+
+  const checkButton = !checked && (isMulti || picked.length > 0) && (
+    <Button size="lg" className="self-start" disabled={picked.length === 0} onClick={() => check(picked)}>
+      Kiểm tra
+    </Button>
+  );
+
+  const explanation = checked && (
+    <section aria-live="polite" className="flex min-w-0 flex-col gap-4 self-start rounded-2xl bg-muted/50 p-4 text-sm">
+      <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
+        {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+        {correct
+          ? "Chính xác!"
+          : picked.length === 0
+            ? `Bỏ trống. Đáp án: ${answerLabels}`
+            : `Chưa đúng. Đáp án: ${answerLabels}`}
+      </p>
+
+      <dl className={cn("m-0 grid", split ? "grid-cols-1 gap-1 [&>dd:not(:last-child)]:mb-2" : "gap-x-4 gap-y-3 sm:grid-cols-[8rem_1fr]")}>
+        {q.asks && (
+          <>
+            <dt className="font-medium text-muted-foreground">Đề hỏi gì</dt>
+            <dd className="m-0">{q.asks}</dd>
+          </>
         )}
-      >
-        <div className="flex min-w-0 flex-col gap-2">
-          {split && <div className="flex flex-wrap items-center gap-2">{badges}</div>}
-          <QuestionStem q={q} lang={lang} revealEn={checked || hint} marks={stemMarks} />
-          {!checked && q.keywords.length > 0 && (
-            <Button variant="ghost" size="sm" className="self-start" aria-pressed={hint} onClick={() => setHint((h) => !h)}>
-              <Highlighter data-icon="inline-start" aria-hidden />
-              {hint
-                ? "Ẩn gợi ý từ khoá"
-                : lang === "vietnamese"
-                  ? "Gợi ý: xem đề tiếng Anh, gạch chân từ khoá"
-                  : "Gợi ý: gạch chân từ khoá trong đề"}
-            </Button>
-          )}
-        </div>
 
-        <div className={split ? "flex min-w-0 flex-col gap-4 @4xl/question:row-span-2" : "contents"}>
-          {isMulti ? (
-            <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className={cn("flex flex-col", split ? "gap-2" : "gap-3")}>
-              {optionCards}
-            </div>
-          ) : (
-            <RadioGroup
-              aria-label="Đáp án"
-              value={picked[0] ?? ""}
-              disabled={checked}
-              className={cn("flex flex-col", split ? "gap-2" : "gap-3")}
-              onKeyDown={(e) => {
-                if (ARROW_KEYS.has(e.key)) arrowKey.current = true;
-                if (e.key === "Enter") check(picked);
-              }}
-              onKeyUp={() => {
-                arrowKey.current = false;
-              }}
-            >
-              {optionCards}
-            </RadioGroup>
-          )}
+        {q.keywords.length > 0 && (
+          <>
+            <dt className="font-medium text-muted-foreground">Từ khoá tín hiệu</dt>
+            <dd className="m-0">
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {q.keywords.map((k, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                      {i + 1}
+                    </span>
+                    <em lang="en">{k.stem}</em>
+                    <ArrowRight className="size-4 text-muted-foreground" aria-label="dẫn tới" />
+                    <em lang="en">{k.option}</em>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
 
-          {!checked && (isMulti || picked.length > 0) && (
-            <Button size="lg" className="self-start" disabled={picked.length === 0} onClick={() => check(picked)}>
-              Kiểm tra
-            </Button>
-          )}
-        </div>
-
-        {checked && (
-          <section aria-live="polite" className="flex min-w-0 flex-col gap-4 self-start rounded-2xl bg-muted/50 p-4 text-sm">
-            <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
-              {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
-              {correct
-                ? "Chính xác!"
-                : picked.length === 0
-                  ? `Bỏ trống. Đáp án: ${answerLabels}`
-                  : `Chưa đúng. Đáp án: ${answerLabels}`}
-            </p>
-
-            <dl className={cn("m-0 grid", split ? "grid-cols-1 gap-1 [&>dd:not(:last-child)]:mb-2" : "gap-x-4 gap-y-3 sm:grid-cols-[8rem_1fr]")}>
-              {q.asks && (
-                <>
-                  <dt className="font-medium text-muted-foreground">Đề hỏi gì</dt>
-                  <dd className="m-0">{q.asks}</dd>
-                </>
-              )}
-
-              {q.keywords.length > 0 && (
-                <>
-                  <dt className="font-medium text-muted-foreground">Từ khoá tín hiệu</dt>
-                  <dd className="m-0">
-                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                      {q.keywords.map((k, i) => (
-                        <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                            {i + 1}
-                          </span>
-                          <em lang="en">{k.stem}</em>
-                          <ArrowRight className="size-4 text-muted-foreground" aria-label="dẫn tới" />
-                          <em lang="en">{k.option}</em>
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </>
-              )}
-
-              {q.trapTags.length > 0 && (
-                <>
-                  <dt className="font-medium text-muted-foreground">Kiểu bẫy</dt>
-                  <dd className="m-0 flex flex-col gap-2">
-                    {q.trapTags.map((t) => (
-                      <div key={t} className="flex flex-col items-start gap-1">
-                        <Badge variant="outline" className="h-auto max-w-full whitespace-normal">{trapName(t)}</Badge>
-                        {TRAP_SHORT[t] && <span className="text-xs text-muted-foreground">{TRAP_TAGS[t]}</span>}
-                      </div>
-                    ))}
-                  </dd>
-                </>
-              )}
-            </dl>
-
-            {q.tip && (
-              <div className="flex gap-3 rounded-xl border bg-card p-3">
-                <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <div className="flex flex-col gap-1">
-                  <strong className="font-medium">Mẹo nhớ</strong>
-                  <p className="m-0">{q.tip}</p>
+        {q.trapTags.length > 0 && (
+          <>
+            <dt className="font-medium text-muted-foreground">Kiểu bẫy</dt>
+            <dd className="m-0 flex flex-col gap-2">
+              {q.trapTags.map((t) => (
+                <div key={t} className="flex flex-col items-start gap-1">
+                  <Badge variant="outline" className="h-auto max-w-full whitespace-normal">{trapName(t)}</Badge>
+                  {TRAP_SHORT[t] && <span className="text-xs text-muted-foreground">{TRAP_TAGS[t]}</span>}
                 </div>
-              </div>
-            )}
-
-            <QuestionTerms q={q} />
-
-            {q.original?.explanationEn && (
-              <Collapsible className="flex flex-col gap-2">
-                <CollapsibleTrigger asChild>
-                  <Button variant="ghost" size="sm" className="group self-start">
-                    <ChevronDown data-icon="inline-start" className="transition-transform group-data-[state=open]:rotate-180" aria-hidden />
-                    Giải thích gốc (tiếng Anh)
-                  </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-2">
-                  <p className="m-0 leading-relaxed" lang="en">
-                    {q.original.explanationEn.replace(/\*\*/g, "")}
-                  </p>
-                  {q.original.notes?.map((n) => (
-                    <p key={n} className="m-0 text-xs text-muted-foreground">
-                      Ghi chú: {n}
-                    </p>
-                  ))}
-                </CollapsibleContent>
-              </Collapsible>
-            )}
-            {!q.original?.explanationEn &&
-              q.original?.notes?.map((n) => (
-                <p key={n} className="m-0 text-xs text-muted-foreground">
-                  Ghi chú: {n}
-                </p>
               ))}
-
-            {q.sources && q.sources.length > 0 && (
-              <div className="flex flex-col gap-2">
-                <strong className="font-medium">Tài liệu chính thức</strong>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                  {q.sources.map((s) => (
-                    <li key={s.url}>
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-foreground underline underline-offset-4"
-                      >
-                        {s.title}
-                        <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              {/* Chứng chỉ chưa có bài học thì câu để lessonRef rỗng: không có nút học lại. */}
-              {q.lessonRef && (
-                <Button variant="outline" size="sm" className="max-w-full" asChild>
-                  <Link href={`/lessons/${q.cert.toLowerCase()}/${q.lessonRef}`}>
-                    <BookOpen data-icon="inline-start" aria-hidden />
-                    <span className="truncate">Học lại bài: {getLesson(q.lessonRef)?.title ?? q.lessonRef}</span>
-                  </Link>
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" asChild>
-                <a href={reportUrl(q)} target="_blank" rel="noreferrer">
-                  <Bug data-icon="inline-start" aria-hidden />
-                  Báo lỗi câu này
-                </a>
-              </Button>
-            </div>
-          </section>
+            </dd>
+          </>
         )}
+      </dl>
+
+      {q.tip && (
+        <div className="flex gap-3 rounded-xl border bg-card p-3">
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="flex flex-col gap-1">
+            <strong className="font-medium">Mẹo nhớ</strong>
+            <p className="m-0">{q.tip}</p>
+          </div>
+        </div>
+      )}
+
+      <QuestionTerms q={q} />
+
+      {q.original?.explanationEn && (
+        <Collapsible className="flex flex-col gap-2">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="group self-start">
+              <ChevronDown data-icon="inline-start" className="transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+              Giải thích gốc (tiếng Anh)
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="flex flex-col gap-2">
+            <p className="m-0 leading-relaxed" lang="en">
+              {q.original.explanationEn.replace(/\*\*/g, "")}
+            </p>
+            {q.original.notes?.map((n) => (
+              <p key={n} className="m-0 text-xs text-muted-foreground">
+                Ghi chú: {n}
+              </p>
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+      {!q.original?.explanationEn &&
+        q.original?.notes?.map((n) => (
+          <p key={n} className="m-0 text-xs text-muted-foreground">
+            Ghi chú: {n}
+          </p>
+        ))}
+
+      {q.sources && q.sources.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <strong className="font-medium">Tài liệu chính thức</strong>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {q.sources.map((s) => (
+              <li key={s.url}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-foreground underline underline-offset-4"
+                >
+                  {s.title}
+                  <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {/* Chứng chỉ chưa có bài học thì câu để lessonRef rỗng: không có nút học lại. */}
+        {q.lessonRef && (
+          <Button variant="outline" size="sm" className="max-w-full" asChild>
+            <Link href={`/lessons/${q.cert.toLowerCase()}/${q.lessonRef}`}>
+              <BookOpen data-icon="inline-start" aria-hidden />
+              <span className="truncate">Học lại bài: {getLesson(q.lessonRef)?.title ?? q.lessonRef}</span>
+            </Link>
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" asChild>
+          <a href={reportUrl(q)} target="_blank" rel="noreferrer">
+            <Bug data-icon="inline-start" aria-hidden />
+            Báo lỗi câu này
+          </a>
+        </Button>
+      </div>
+    </section>
+  );
+
+  if (split) {
+    return (
+      <div className="@container/question flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-6 @4xl/question:grid @4xl/question:grid-cols-2 @4xl/question:gap-0 @4xl/question:overflow-hidden @4xl/question:p-0">
+          {/* Hẹp: khối này "tan ra" (contents) để thứ tự là đề, đáp án, giải thích. Rộng: thành cột trái cuộn riêng. */}
+          <div className="contents @4xl/question:flex @4xl/question:min-h-0 @4xl/question:flex-col @4xl/question:gap-6 @4xl/question:overflow-y-auto @4xl/question:p-8">
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">{badges}</div>
+              {stem}
+            </div>
+            <div className="order-3 empty:hidden">{explanation}</div>
+          </div>
+          <div className="order-2 flex min-w-0 flex-col gap-4 @4xl/question:min-h-0 @4xl/question:overflow-y-auto @4xl/question:border-l @4xl/question:p-8">
+            {answers}
+            {actionSlot ? createPortal(checkButton, actionSlot) : checkButton}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-wrap items-center gap-2">{badges}</CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">{stem}</div>
+        {answers}
+        {checkButton}
+        {explanation}
       </CardContent>
     </Card>
   );

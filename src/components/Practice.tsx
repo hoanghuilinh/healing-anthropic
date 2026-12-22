@@ -58,7 +58,7 @@ export function Practice({
     [allQuestions, domain, lesson, skill],
   );
 
-  // Kết quả lần trả lời gần nhất của từng câu: trạng thái trong danh sách câu, tiến độ thật, "Lần trước".
+  // Kết quả lần trả lời gần nhất của từng câu: trạng thái trong danh sách câu, tiến độ thật.
   const attempts = useStoredValue<Attempt[]>("attempts", NO_ATTEMPTS);
   const last = useMemo(() => lastResults(attempts), [attempts]);
   const ids = useMemo(() => questions.map((x) => x.id), [questions]);
@@ -217,7 +217,6 @@ export function Practice({
               q={q}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
-              last={last.get(q.id)}
               onAnswered={(correct, picked) => {
                 recordAttempt({ qid: q.id, correct, picked, at: Date.now() });
               }}

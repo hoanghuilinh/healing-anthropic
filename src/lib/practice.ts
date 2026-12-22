@@ -45,10 +45,3 @@ export function statusOf(last: Map<string, LastResult>, id: string): QuestionSta
   const r = last.get(id);
   return !r ? "todo" : r.correct ? "correct" : "wrong";
 }
-
-/** "hôm nay", "hôm qua", "3 ngày trước" (theo ngày lịch trên máy). */
-export function daysAgo(at: number, now: number): string {
-  const day = (t: number) => Math.floor((t - new Date(t).getTimezoneOffset() * 60_000) / 86_400_000);
-  const n = day(now) - day(at);
-  return n <= 0 ? "hôm nay" : n === 1 ? "hôm qua" : `${n} ngày trước`;
-}

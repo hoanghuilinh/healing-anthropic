@@ -63,7 +63,6 @@ export function Practice({
   const last = useMemo(() => lastResults(attempts), [attempts]);
   const ids = useMemo(() => questions.map((x) => x.id), [questions]);
   const answered = ids.filter((id) => last.has(id));
-  const correctCount = answered.filter((id) => last.get(id)!.correct).length;
 
   // Vị trí câu đang xem, nhớ theo từng bộ lọc (đồng bộ qua tài khoản). Trong phiên, `moved` giữ vị trí vừa chọn.
   const posKey = positionKey(cert.code, qset, { domain: domain?.id, lesson: lesson?.slug, skill: skill?.id });
@@ -196,7 +195,6 @@ export function Practice({
               <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} />
               <span className="text-xs text-muted-foreground tabular-nums">
                 Đã làm {answered.length}/{questions.length}
-                {answered.length > 0 && ` · Đúng ${Math.round((correctCount / answered.length) * 100)}%`}
               </span>
             </div>
             <Progress value={(answered.length / questions.length) * 100} aria-label="Số câu đã làm trong bộ lọc" />

@@ -111,7 +111,7 @@ export interface Question {
 export type QuestionMeta = Pick<Question, "id" | "source" | "set" | "domain" | "skill" | "type" | "answer" | "lessonRef" | "trapTags"> & {
   /** Đầu đề bài tiếng Anh, rút gọn, để hiện trong danh sách. */
   preview: string;
-  /** Câu sắp xếp thứ tự (có steps); chỉ ghi khi đúng, để Thi thử "Như thi thật" loại ra. */
+  /** Câu sắp xếp thứ tự (có steps); chỉ ghi khi đúng, để Đề ngẫu nhiên của Thi thử loại ra. */
   ordering?: true;
 };
 

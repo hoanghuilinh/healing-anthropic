@@ -5,14 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Timer, X } from "lucide-react";
 import {
-  DEFAULT_PRESET,
   EXAM_FORMATS,
   PASS_PERCENT,
+  PRESET_LABELS,
   SCALE_PASS,
-  WEAK_MIN_ANSWERED,
   estimateScaled,
   examPercent,
-  examPresets,
   examSetScores,
   formatClock,
   isCorrect,
@@ -20,20 +18,16 @@ import {
   reminderMinutes,
   scoreExam,
   shuffle,
-  weakPlan,
-  type ExamPreset,
-  type ExamPresetId,
   type ExamRecord,
   type ExamSession,
 } from "@/lib/exam.ts";
 import { removeKey } from "@/lib/kv.ts";
-import { readJSON, recordAttempt, useHydrated, useNow, useStoredState, useStoredValue, writeJSON, type Attempt, type LangMode } from "@/lib/storage.ts";
+import { readJSON, recordAttempt, useHydrated, useNow, useStoredState, useStoredValue, writeJSON, type LangMode } from "@/lib/storage.ts";
 import { loadQuestions, useQuestions } from "@/lib/questionLoader.ts";
 import { TRAP_SHORT, TRAP_TAGS, trapName, type Cert, type OptionKey, type Question, type QuestionMeta } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { certSlug } from "@/data/certs.ts";
 import { EXAM_INFO } from "@/data/examInfo.ts";
-import { hasGlossary } from "@/data/glossary.ts";
 import { EXAM_SETS, examSetOf, filterBySet } from "@/data/questionSets.ts";
 import {
   AlertDialog,
@@ -58,10 +52,8 @@ import { LangToggle } from "./LangToggle.tsx";
 import { PageHeader, SectionTitle } from "./PageHeader.tsx";
 import { OptionCard, OptionText, QuestionCard, QuestionStem } from "./QuestionCard.tsx";
 import { QuestionLoading } from "./QuestionLoading.tsx";
-import { SetNote, SetPicker, setName, useQuestionSet } from "./SetPicker.tsx";
 
 const NO_HISTORY: ExamRecord[] = [];
-const NO_ATTEMPTS: Attempt[] = [];
 
 type Phase = "loading" | "setup" | "running" | "result";
 
@@ -69,41 +61,24 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
   const sessionKey = `exam:session:${cert.code}`;
   const [phase, setPhase] = useState<Phase>("loading");
   const [session, setSession] = useState<ExamSession | null>(null);
-  const [preset, setPreset] = useState<ExamPresetId>(DEFAULT_PRESET);
   // Định dạng đề theo chứng chỉ (src/lib/exam.ts): CCAO-F 70 câu, 10 không tính điểm; CCAR-F 60 câu, không có câu thử nghiệm.
-  const presets = useMemo(() => examPresets(cert.code), [cert.code]);
   const format = EXAM_FORMATS[cert.code];
   const guideEffective = EXAM_INFO[cert.code]?.guide.effective;
   const allHistory = useStoredValue<ExamRecord[]>("exam:history", NO_HISTORY);
   const history = useMemo(() => allHistory.filter((r) => r.cert === cert.code), [allHistory, cert.code]);
+  // Ngôn ngữ chỉ dùng khi xem lại kết quả; lúc làm bài luôn tiếng Anh như đề thật.
   const [lang, setLang] = useStoredState<LangMode>("lang", "bilingual");
-  const [strict, setStrict] = useStoredState<boolean>("exam:strict", false);
-  const [preparing, setPreparing] = useState(false);
+  /** Đề đang chuẩn bị: mã đề gốc hoặc RANDOM. */
+  const [preparing, setPreparing] = useState<string | null>(null);
   const [prepFailed, setPrepFailed] = useState(false);
 
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
-  // Bộ đề chỉ quyết định nguồn chọn câu; chấm điểm và bài làm dở dùng toàn bộ câu của chứng chỉ.
-  const [qset, setQset] = useQuestionSet(cert.code);
-  const pool = useMemo(() => filterBySet(questions, qset), [questions, qset]);
-  // ?set=<đề gốc> (từ Lộ trình): chọn sẵn đề gốc đó với Đề đầy đủ.
+  // ?set=<đề gốc> (từ Lộ trình): làm nổi đề đó trong danh sách.
   const setParam = useSearchParams().get("set");
-  useEffect(() => {
-    const exam = setParam ? examSetOf(setParam) : undefined;
-    if (!exam || exam.cert !== cert.code) return;
-    setQset(exam.id);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- áp tham số URL một lần khi mở trang
-    setPreset("full");
-  }, [setParam, cert.code, setQset]);
+  const highlight = setParam && examSetOf(setParam)?.cert === cert.code ? setParam : null;
   const boards = useMemo(() => examSetScores(cert.code, EXAM_SETS, history), [cert.code, history]);
-  const wholeExamSelected = !!examSetOf(qset);
-  // Lần trả lời gần nhất của từng câu (cho Đề điểm yếu).
-  const attempts = useStoredValue<Attempt[]>("attempts", NO_ATTEMPTS);
-  const last = useMemo(() => {
-    const m = new Map<string, boolean>();
-    for (const a of attempts) if (byId.has(a.qid)) m.set(a.qid, a.correct);
-    return m;
-  }, [attempts, byId]);
-  const weakReady = last.size >= WEAK_MIN_ANSWERED;
+  // Đề ngẫu nhiên: bỏ câu sắp xếp thứ tự (đề thật chỉ có trắc nghiệm theo tình huống).
+  const randomPool = useMemo(() => questions.filter((q) => !q.ordering), [questions]);
   // Nội dung đầy đủ của các câu trong bài (danh mục nhẹ không có đề và đáp án chi tiết).
   const full = useQuestions(session && (phase === "running" || phase === "result") ? session.ids : []);
 
@@ -132,23 +107,12 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
     [sessionKey],
   );
 
-  const start = async () => {
-    const p = presets.find((x) => x.id === preset)!;
-    // Đề gốc (Maarek 1, Kane 2...) + Đề đầy đủ: làm đúng các câu của đề gốc (xáo thứ tự), chỉ bỏ câu sắp xếp ở chế độ Như thi thật.
-    const wholeExam = p.id === "full" && !!examSetOf(qset);
-    // Đề thật chỉ có trắc nghiệm theo tình huống: Đề đầy đủ (theo tỷ lệ domain) và chế độ Như thi thật bỏ câu sắp xếp thứ tự.
-    const base = strict || (p.id === "full" && !wholeExam) ? pool.filter((q) => !q.ordering) : pool;
-    let picked: QuestionMeta[];
-    if (wholeExam) {
-      picked = shuffle(base);
-    } else if (p.id === "weak") {
-      const plan = weakPlan(cert.domains, base, last);
-      picked = pickQuestions(base, p.count, plan.weights, plan.rank);
-    } else {
-      picked = pickQuestions(base, p.count, cert.domains);
-    }
+  /** Bắt đầu một đề: đề gốc thì làm đúng các câu của đề (xáo thứ tự), Đề ngẫu nhiên thì chọn theo tỷ lệ domain. */
+  const start = async (setId: string) => {
+    const exam = setId === RANDOM ? undefined : examSetOf(setId);
+    const picked = exam ? shuffle(filterBySet(questions, exam.id)) : pickQuestions(randomPool, format.count, cert.domains);
     // Tải đủ đề trước khi bắt đầu tính giờ.
-    setPreparing(true);
+    setPreparing(setId);
     setPrepFailed(false);
     let loaded: Question[];
     try {
@@ -157,25 +121,24 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
       setPrepFailed(true);
       return;
     } finally {
-      setPreparing(false);
+      setPreparing(null);
     }
     const now = Date.now();
     // Câu thử nghiệm như đề thật: chỉ có khi đủ số câu tính điểm.
-    const scored = p.count - p.unscored;
-    const nUnscored = Math.max(0, Math.min(p.unscored, picked.length - scored));
+    const scored = format.count - format.unscored;
+    const nUnscored = Math.max(0, Math.min(format.unscored, picked.length - scored));
     save({
       cert: cert.code,
-      preset,
-      set: qset,
+      preset: "full",
+      set: exam ? exam.id : "all",
       ids: picked.map((q) => q.id),
       // Xáo thứ tự đáp án từng câu; chữ cái hiển thị theo vị trí mới.
       order: Object.fromEntries(loaded.map((q) => [q.id, shuffle(q.options.map((o) => o.key))])),
       answers: {},
       unscored: shuffle(picked.map((q) => q.id)).slice(0, nUnscored),
-      ...(strict ? { strict: true } : {}),
       flags: [],
       startedAt: now,
-      endsAt: now + p.minutes * 60_000,
+      endsAt: now + format.minutes * 60_000,
     });
     setPhase("running");
     window.scrollTo({ top: 0 });
@@ -202,24 +165,12 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
 
   if (phase === "loading") return <p className="m-0 py-12 text-center text-sm text-muted-foreground">Đang tải…</p>;
 
-  const langToggle = <LangToggle value={lang} onChange={setLang} />;
-
   if ((phase === "running" || phase === "result") && session && !full.ready) {
     return <QuestionLoading failed={full.failed} onRetry={full.retry} />;
   }
 
   if (phase === "running" && session) {
-    return (
-      <Running
-        session={session}
-        byId={full.questions}
-        cert={cert}
-        lang={session.strict ? "english" : lang}
-        langToggle={session.strict ? null : langToggle}
-        onChange={save}
-        onSubmit={submit}
-      />
-    );
+    return <Running session={session} byId={full.questions} cert={cert} onChange={save} onSubmit={submit} />;
   }
 
   if (phase === "result" && session?.submittedAt) {
@@ -230,7 +181,7 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
         byId={full.questions}
         cert={cert}
         lang={lang}
-        langToggle={langToggle}
+        langToggle={<LangToggle value={lang} onChange={setLang} />}
         onNew={() => {
           save(null);
           setPhase("setup");
@@ -240,6 +191,7 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
   }
 
   const inProgress = session && !session.submittedAt;
+  const busy = !!inProgress || preparing !== null;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -277,73 +229,42 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
       )}
 
       <section className="flex flex-col gap-3">
-        <SectionTitle>Bộ đề và ngôn ngữ</SectionTitle>
-        <div className="grid gap-2 *:min-w-0 sm:grid-cols-2">
-          <SetPicker cert={cert.code} questions={questions} value={qset} onChange={setQset} />
-          <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
-        </div>
-        <SetNote value={qset} />
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <SectionTitle>Chọn đề</SectionTitle>
-        <PresetPicker presets={presets} value={preset} onChange={setPreset} poolSize={pool.length} weakReady={weakReady} />
-        <StrictToggle value={strict} onChange={setStrict} />
+        <SectionTitle>Như đề thật</SectionTitle>
         <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
           <li>
-            Đề đầy đủ giống đề thật {cert.code}
-            {guideEffective ? ` (từ ${guideEffective})` : ""}: {format.count} câu trong {format.minutes} phút
+            {format.count} câu trong {format.minutes} phút
+            {guideEffective ? ` (đề ${cert.code} từ ${guideEffective})` : ""}
             {format.unscored > 0
               ? `, trong đó ${format.unscored} câu thử nghiệm không tính điểm. Bạn không biết câu nào không tính cho tới khi nộp bài, nên hãy làm hết mọi câu.`
-              : "."}{" "}
-            {wholeExamSelected
-              ? "Đang chọn một đề gốc: Đề đầy đủ gồm đúng các câu của đề đó, kể cả câu sắp xếp thứ tự (chế độ Như thi thật thì bỏ các câu này)."
-              : "Đề đầy đủ không có câu sắp xếp thứ tự (đề thật chỉ có trắc nghiệm theo tình huống)."}
+              : "."}
           </li>
+          <li>Chỉ tiếng Anh, không có popup thuật ngữ, không hiện đáp án trong lúc làm. Có thể đánh dấu câu để xem lại trước khi nộp.</li>
           <li>
-            {wholeExamSelected
-              ? "Thứ tự câu và thứ tự đáp án được xáo."
-              : `Câu hỏi chọn ngẫu nhiên, chia theo tỷ lệ ${cert.domains.length} domain trong exam guide chính thức; thứ tự đáp án cũng được xáo.`}
+            Thứ tự câu và thứ tự đáp án được xáo.
+            {boards.length > 0 && " Các đề Maarek có một số câu sắp xếp thứ tự, dạng này đề thật không có."}
           </li>
-          <li>
-            Đề điểm yếu dồn câu vào domain bạn đang đúng ít và câu lần trước làm sai; không theo tỷ lệ domain của đề thật.
-          </li>
-          <li>Không hiện đáp án trong lúc làm. Có thể đánh dấu câu để xem lại trước khi nộp.</li>
           <li>
             Hết giờ bài tự nộp. Đề thật chấm theo thang 100–1000, đạt từ 720 điểm; app dùng mốc tham khảo{" "}
             {PASS_PERCENT}% số câu tính điểm.
           </li>
-          <li>Bài đang làm được lưu trên máy này; tải lại trang vẫn làm tiếp được.</li>
+          <li>Bài đang làm được lưu trên máy này; tải lại trang vẫn làm tiếp được. Sau khi nộp, xem lại từng câu bằng song ngữ hoặc tiếng Việt.</li>
         </ul>
       </section>
 
       {prepFailed && (
         <p role="alert" className="m-0 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          Không tải được đề. Hãy kiểm tra kết nối mạng rồi bấm Bắt đầu lại.
+          Không tải được đề. Hãy kiểm tra kết nối mạng rồi bấm lại.
         </p>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button
-          size="lg"
-          onClick={start}
-          disabled={!!inProgress || pool.length === 0 || preparing || (preset === "weak" && !weakReady)}
-        >
-          {preparing ? "Đang chuẩn bị đề…" : "Bắt đầu"}
-        </Button>
-      </div>
-
-      {boards.length > 0 && (
-        <ExamSetBoard
-          boards={boards}
-          selected={preset === "full" ? qset : null}
-          onPick={(id) => {
-            setQset(id as typeof qset);
-            setPreset("full");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-        />
-      )}
+      <ExamSetBoard
+        boards={boards}
+        highlight={highlight}
+        preparing={preparing}
+        disabled={busy}
+        randomCount={Math.min(format.count, randomPool.length)}
+        onStart={start}
+      />
 
       {history.length > 0 && (
         <section className="flex flex-col gap-3">
@@ -360,7 +281,7 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
                     className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border bg-card px-4 py-3 text-sm"
                   >
                     <span className="tabular-nums">{new Date(r.at).toLocaleString("vi-VN")}</span>
-                    <span className="text-xs text-muted-foreground">{setName(r.set)}</span>
+                    <span className="text-xs text-muted-foreground">{examLabel(r)}</span>
                     <span className="ml-auto text-muted-foreground tabular-nums">
                       {r.correct}/{r.total} câu
                     </span>
@@ -377,100 +298,25 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
   );
 }
 
-/** Chọn đề ngắn / đầy đủ / điểm yếu: RadioGroup dạng card. */
-function PresetPicker({
-  presets,
-  value,
-  onChange,
-  poolSize,
-  weakReady,
-}: {
-  presets: ExamPreset[];
-  value: ExamPresetId;
-  onChange: (id: ExamPresetId) => void;
-  poolSize: number;
-  weakReady: boolean;
-}) {
-  const uid = useId();
-  return (
-    <RadioGroup
-      aria-label="Chọn đề"
-      value={value}
-      onValueChange={(v) => onChange(v as ExamPresetId)}
-      className="grid gap-3 sm:grid-cols-3"
-    >
-      {presets.map((p) => {
-        const on = value === p.id;
-        const disabled = p.id === "weak" && !weakReady;
-        return (
-          <label
-            key={p.id}
-            htmlFor={`${uid}-${p.id}`}
-            className={cn(
-              "flex items-center gap-3 rounded-2xl border bg-card p-4 transition-colors",
-              "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
-              disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-              on ? "border-primary bg-primary/5" : !disabled && "hover:bg-muted/50",
-            )}
-          >
-            <RadioGroupItem id={`${uid}-${p.id}`} value={p.id} disabled={disabled} />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">{p.label}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {Math.min(p.count, poolSize)} câu
-                {p.unscored > 0 && poolSize >= p.count && ` (${p.count - p.unscored} tính điểm)`} · {p.minutes} phút
-              </span>
-              {p.id === "weak" && (
-                <span className="text-xs text-muted-foreground">
-                  {weakReady ? "Domain yếu và câu từng sai" : `Cần làm ít nhất ${WEAK_MIN_ANSWERED} câu trước`}
-                </span>
-              )}
-            </span>
-          </label>
-        );
-      })}
-    </RadioGroup>
-  );
-}
+/** Mã của Đề ngẫu nhiên trong danh sách đề. */
+const RANDOM = "random";
 
-/** Bật chế độ Như thi thật: Checkbox dạng card. */
-function StrictToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
-  const id = useId();
-  return (
-    <label
-      htmlFor={id}
-      className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 transition-colors",
-        "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
-        value ? "border-primary bg-primary/5" : "hover:bg-muted/50",
-      )}
-    >
-      <Checkbox id={id} checked={value} onCheckedChange={(v) => onChange(v === true)} className="mt-0.5" />
-      <span className="flex flex-col gap-0.5">
-        <span className="font-medium">Như thi thật</span>
-        <span className="text-sm text-muted-foreground">
-          Chỉ tiếng Anh, không có popup thuật ngữ, không có câu sắp xếp thứ tự (đề thật chỉ có trắc nghiệm theo tình
-          huống).
-        </span>
-      </span>
-    </label>
-  );
+/** Tên đề của một lần thi: tên đề gốc, Đề ngẫu nhiên, hoặc tên kiểu đề cũ (Đề ngắn, Đề điểm yếu). */
+function examLabel(r: Pick<ExamRecord, "preset" | "set">): string {
+  if (r.preset !== "full") return PRESET_LABELS[r.preset] ?? r.preset;
+  return (r.set && examSetOf(r.set)?.name) || "Đề ngẫu nhiên";
 }
 
 function Running({
   session,
   byId,
   cert,
-  lang,
-  langToggle,
   onChange,
   onSubmit,
 }: {
   session: ExamSession;
   byId: Map<string, Question>;
   cert: Cert;
-  lang: LangMode;
-  langToggle: React.ReactNode;
   onChange: (s: ExamSession) => void;
   onSubmit: (s: ExamSession) => void;
 }) {
@@ -484,7 +330,6 @@ function Running({
   const [now, setNow] = useState(() => Date.now());
   const [confirming, setConfirming] = useState(false);
   const remaining = (session.endsAt - now) / 1000;
-  const strict = !!session.strict;
   const id = session.ids[index];
 
   // Thời gian xem từng câu: cộng dồn khi rời câu hoặc nộp bài.
@@ -574,7 +419,7 @@ function Running({
           )
         }
       >
-        <OptionText option={o} lang={lang} glossary={!strict && hasGlossary(q.cert)} />
+        <OptionText option={o} lang="english" glossary={false} />
       </OptionCard>
     );
   });
@@ -658,12 +503,7 @@ function Running({
         </AlertDialogContent>
       </AlertDialog>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        {langToggle ?? (
-          <Badge variant="outline" className="self-start sm:self-auto">
-            Như thi thật: chỉ tiếng Anh
-          </Badge>
-        )}
+      <div className="flex justify-end">
         <Toggle variant="outline" pressed={flagged} onPressedChange={toggleFlag} aria-label="Đánh dấu câu này để xem lại">
           <Flag data-icon="inline-start" aria-hidden />
           {flagged ? "Bỏ đánh dấu" : "Đánh dấu câu này"}
@@ -687,7 +527,7 @@ function Running({
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <QuestionStem q={q} lang={lang} glossary={!strict} />
+            <QuestionStem q={q} lang="english" glossary={false} />
           </div>
           {isMulti ? (
             <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className="flex flex-col gap-3">
@@ -1031,57 +871,89 @@ function Result({
   );
 }
 
-/** Bảng các đề gốc (Maarek 1–6, Kane 1–3...): điểm cao nhất, lần gần nhất, nút chọn đề để thi Đề đầy đủ. */
+/**
+ * Danh sách đề để thi: các đề gốc (Maarek 1–6, Kane 1–3...) kèm điểm cao nhất, lần gần nhất, rồi Đề ngẫu nhiên.
+ * Mỗi dòng một nút bắt đầu thi; đề nên thi tiếp (đề Lộ trình chỉ tới, hoặc đề gốc đầu tiên chưa đạt) có nút chính.
+ */
 function ExamSetBoard({
   boards,
-  selected,
-  onPick,
+  highlight,
+  preparing,
+  disabled,
+  randomCount,
+  onStart,
 }: {
   boards: ReturnType<typeof examSetScores>;
-  selected: string | null;
-  onPick: (id: string) => void;
+  highlight: string | null;
+  preparing: string | null;
+  disabled: boolean;
+  randomCount: number;
+  onStart: (id: string) => void;
 }) {
   const passed = boards.filter((b) => b.passed).length;
+  const next = highlight ?? boards.find((b) => !b.passed)?.id ?? RANDOM;
+  const action = (id: string, name: string, label: string) => (
+    <Button
+      variant={id === next ? "default" : "outline"}
+      size="sm"
+      disabled={disabled}
+      aria-label={preparing === id ? undefined : `${label}: ${name}`}
+      onClick={() => onStart(id)}
+    >
+      {preparing === id ? "Đang chuẩn bị…" : label}
+    </Button>
+  );
   return (
     <section className="flex flex-col gap-3">
-      <SectionTitle>Đề gốc</SectionTitle>
-      <p className="m-0 text-sm text-muted-foreground">
-        Thi lần lượt từng đề bằng Đề đầy đủ; mỗi đề cần một lần đạt {PASS_PERCENT}%. Đã đạt{" "}
-        <span className="tabular-nums">
-          {passed}/{boards.length}
-        </span>{" "}
-        đề.
-      </p>
-      <Progress value={(passed / boards.length) * 100} aria-label={`Đã đạt ${passed}/${boards.length} đề gốc`} />
+      <SectionTitle>Chọn đề</SectionTitle>
+      {boards.length > 0 && (
+        <>
+          <p className="m-0 text-sm text-muted-foreground">
+            Thi lần lượt từng đề gốc; mỗi đề cần một lần đạt {PASS_PERCENT}%. Đã đạt{" "}
+            <span className="tabular-nums">
+              {passed}/{boards.length}
+            </span>{" "}
+            đề.
+          </p>
+          <Progress value={(passed / boards.length) * 100} aria-label={`Đã đạt ${passed}/${boards.length} đề gốc`} />
+        </>
+      )}
       <ul className="m-0 flex list-none flex-col divide-y rounded-2xl border p-0">
-        {boards.map((b) => {
-          const isSelected = selected === b.id;
-          return (
-            <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium">{b.name}</span>
-                  {b.best === null ? (
-                    <Badge variant="outline">Chưa thi</Badge>
-                  ) : (
-                    <Badge variant={b.passed ? "success" : "destructive"} className="tabular-nums">
-                      {b.passed ? <Check aria-hidden /> : <X aria-hidden />}
-                      Cao nhất {b.best}%
-                    </Badge>
-                  )}
-                </div>
-                {b.last && (
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    Lần gần nhất {examPercent(b.last)}%, {new Date(b.last.at).toLocaleDateString("vi-VN")} · {b.attempts} lần thi
-                  </span>
+        {boards.map((b) => (
+          <li
+            key={b.id}
+            className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3", b.id === highlight && "bg-muted/50")}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium">{b.name}</span>
+                {b.best === null ? (
+                  <Badge variant="outline">Chưa thi</Badge>
+                ) : (
+                  <Badge variant={b.passed ? "success" : "destructive"} className="tabular-nums">
+                    {b.passed ? <Check aria-hidden /> : <X aria-hidden />}
+                    Cao nhất {b.best}%
+                  </Badge>
                 )}
               </div>
-              <Button variant="outline" size="sm" disabled={isSelected} onClick={() => onPick(b.id)}>
-                {isSelected ? "Đang chọn" : b.best === null ? "Chọn đề này" : "Thi lại"}
-              </Button>
-            </li>
-          );
-        })}
+              {b.last && (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  Lần gần nhất {examPercent(b.last)}%, {new Date(b.last.at).toLocaleDateString("vi-VN")} · {b.attempts} lần thi
+                </span>
+              )}
+            </div>
+            {action(b.id, b.name, b.best === null ? "Thi đề này" : "Thi lại")}
+          </li>
+        ))}
+        <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-sm font-medium">Đề ngẫu nhiên</span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {randomCount} câu chọn từ cả ngân hàng theo tỷ lệ domain của đề thật, không có câu sắp xếp thứ tự.
+            </span>
+          </div>
+          {action(RANDOM, "Đề ngẫu nhiên", "Thi đề này")}
+        </li>
       </ul>
     </section>
   );

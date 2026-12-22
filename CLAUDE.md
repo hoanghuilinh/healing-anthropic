@@ -85,4 +85,5 @@ npm run audit:vi                  # đo bản tiếng Việt có làm lộ đáp
   - Chuyển PR nháp sang sẵn sàng: `gh api -X POST repos/hoanghuilinh/healing-anthropic/pulls/<số>/ccr/ready_for_review --jq .draft`. Merge: `gh api -X PUT repos/hoanghuilinh/healing-anthropic/pulls/<số>/merge -f merge_method=squash ...`. Cả hai đã được cho phép trong `.claude/settings.json`.
   - Không push thẳng vào `main` khi có quy tắc nhánh của phiên; đi qua PR rồi merge như trên. Thiếu quyền cho một lệnh cần thiết thì thêm quy tắc hẹp vào `.claude/settings.json` (đúng repo, đúng lệnh) trong cùng PR.
 - Không commit file bí mật (token, khoá API): repo công khai, ai cũng đọc được.
-- Sau khi push, Vercel tự deploy; kiểm tra nhanh trên https://anthropic-cert-prep.vercel.app/ nếu thay đổi giao diện.
+- **Gộp vào `main` mỗi ngày một lần (Linh chốt 2026-12-22):** mỗi lần `main` đổi là một lần deploy, gói Hobby giới hạn 100 lần mỗi ngày tính chung cả tài khoản. Sửa và kiểm tra ngay khi có góp ý, gom vào một nhánh chung (một PR đang mở), gộp PR đó khoảng 10:50 sáng giờ Việt Nam. Chỉ gộp sớm khi Linh nói cần lên web luôn. Không tắt deploy của `main` trong `vercel.json`.
+- Sau khi gộp, Vercel tự deploy; kiểm tra nhanh trên https://anthropic-cert-prep.vercel.app/ nếu thay đổi giao diện.

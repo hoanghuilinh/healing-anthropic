@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { CERTS } from "../src/data/certs.ts";
 import { TRAP_SHORT, TRAP_TAGS, type Question } from "../src/lib/types.ts";
 import { CONFUSABLE_PAIRS, GLOSSARY } from "../src/data/glossary.ts";
-import { LESSONS, lessonsFor, readingMinutes } from "../src/data/lessons/index.ts";
+import { lessonForSkill, LESSONS, lessonsFor, readingMinutes } from "../src/data/lessons/index.ts";
+import { LESSON_META } from "../src/data/lessons/meta.ts";
 import { PREP_TASKS } from "../src/data/prep.ts";
 
 const dir = join(import.meta.dirname, "..", "src", "data", "questions");
@@ -36,6 +37,9 @@ const certOfDomain = new Map(CERTS.flatMap((c) => c.domains.map((d) => [d.id, c]
 if (certOfDomain.size !== CERTS.reduce((n, c) => n + c.domains.length, 0)) errors.push("certs.ts: có domain id trùng giữa các chứng chỉ");
 /** Slug bài học của từng chứng chỉ (rỗng: chứng chỉ chưa có bài học, câu không cần lessonRef). */
 const lessonsOf = new Map(CERTS.map((c) => [c.code, new Set(lessonsFor(c.code).map((l) => l.slug))]));
+if (JSON.stringify(LESSON_META) !== JSON.stringify(LESSONS.map(({ slug, domain, title }) => ({ slug, domain, title })))) errors.push("lessons/meta.json cũ: chạy npm run lessons:meta");
+if (termIds.size !== GLOSSARY.length) errors.push("thuật ngữ: có id bị trùng");
+for (const t of GLOSSARY) if (!certOfDomain.has(t.domain)) errors.push(`thuật ngữ "${t.id}": domain "${t.domain}" không có trong certs.ts`);
 for (const p of CONFUSABLE_PAIRS) {
   for (const id of [p.a, p.b]) if (!termIds.has(id)) errors.push(`thuật ngữ dễ nhầm: "${id}" không có trong bảng thuật ngữ`);
   if (p.a === p.b) errors.push(`thuật ngữ dễ nhầm: cặp "${p.a}" trùng chính nó`);
@@ -275,7 +279,8 @@ for (const { file, certSlug, kind, domain: fileDomain, range } of files) {
     // lessonRef chỉ bắt buộc khi chứng chỉ đã có bài học; chưa có bài học thì để "" (không hiện nút "Học lại bài").
     const certLessons = lessonsOf.get(expectedCert as Question["cert"]) ?? new Set<string>();
     for (const f of ["tip", "asks"] as const) if (!q[f]) err(`thiếu ${f}`);
-    if (certLessons.size && !q.lessonRef) err("thiếu lessonRef");
+    // Để trống thì src/data/questions/index.ts lấy bài học theo kỹ năng, nên kỹ năng đó phải có bài.
+    if (certLessons.size && !q.lessonRef && !lessonForSkill(q.domain, q.skill)) err("thiếu lessonRef, kỹ năng cũng chưa có bài học");
     if ((cert?.status === "active" || !certLessons.size) && q.lessonRef && !certLessons.has(q.lessonRef))
       err(`lessonRef "${q.lessonRef}" chưa có bài học của ${expectedCert}`);
     // Bản tiếng Việt không được làm lộ đáp án qua độ dài khi bản tiếng Anh không lộ:

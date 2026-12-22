@@ -1,0 +1,2227 @@
+[
+ {
+  "slug": "agents-workflows/architecture-runtime",
+  "domain": "agents-workflows",
+  "skills": [
+   "architecture-runtime"
+  ],
+  "title": "Workflow, agent hay một lần gọi API: chọn kiến trúc và nơi chạy",
+  "summary": "Giúp trả lời loại câu mô tả một nghiệp vụ rồi hỏi nên dựng workflow cố định, agent hay chỉ một request, và nên chạy trên Messages API, Agent SDK hay Managed Agents.",
+  "keyPoints": [
+   "Workflow là chuỗi bước do code của bạn quyết định. Agent là vòng lặp trong đó Claude tự chọn tool và bước tiếp theo dựa trên kết quả vừa có.",
+   "Chọn giải pháp đơn giản nhất đáp ứng yêu cầu: việc phân loại xong trong một lần gọi thì dùng một request Messages API với structured outputs, không cần session hay sandbox.",
+   "Bước kiểm tra bắt buộc, phê duyệt và ghi audit nên nằm trong code. Chỉ giao cho agent phần không biết trước các bước.",
+   "Claude Managed Agents cung cấp sẵn harness (phần code chạy vòng lặp agent), sandbox và lịch sử sự kiện lưu phía server. Agent SDK hợp khi nhóm muốn tự chạy vòng lặp trong process và hạ tầng của mình.",
+   "Subagent có context riêng, hợp với việc sinh output dài: nó đọc hết phần ồn ào và chỉ trả về kết quả đã chắt lọc."
+  ],
+  "whenToUse": [
+   "Dùng workflow khi mọi input đi qua cùng các bước đã biết và cần kiểm tra từng output trung gian.",
+   "Dùng agent khi bước tiếp theo phụ thuộc vào kết quả bước trước nên không liệt kê sẵn được."
+  ],
+  "whenNot": [
+   "Đừng dựng hệ nhiều agent chỉ để chạy các bước kiểm tra cố định: thêm chi phí phối hợp mà không tin cậy hơn.",
+   "Đừng tự host Agent SDK khi nhóm không có người vận hành container, giám sát và mở rộng."
+  ],
+  "example": {
+   "situation": "Một công ty bảo hiểm xử lý đơn bồi thường: luôn phải kiểm tra hợp đồng còn hiệu lực, sau đó đối chiếu hoá đơn, cuối cùng trưởng phòng duyệt. Khoảng một phần mười số đơn có giấy tờ lạ, cần tra cứu thêm ở nhiều nguồn.",
+   "approach": "Viết ba bước cố định thành workflow trong code, mỗi bước ghi audit. Chỉ khi gặp giấy tờ lạ, workflow mới gọi một agent có tool tra cứu chỉ đọc và giới hạn số lượt, rồi đưa kết quả trở lại bước duyệt của trưởng phòng."
+  },
+  "traps": [
+   "Chọn agent vì nghĩ tool use chỉ chạy được trong vòng lặp agent.",
+   "Cho các bước phụ thuộc nhau chạy song song để nhanh hơn.",
+   "Nghĩ subagent mặc định chạy model rẻ hơn."
+  ],
+  "recap": [
+   "Biết trước các bước: workflow. Không biết trước: agent có giới hạn.",
+   "Không muốn vận hành hạ tầng: Managed Agents. Muốn tự chạy vòng lặp: Agent SDK."
+  ],
+  "terms": [
+   "ccdv-f-subagent",
+   "ccdv-f-agent-sdk",
+   "ccdv-f-managed-agents",
+   "ccdv-f-messages-api"
+  ],
+  "sources": [
+   {
+    "title": "Building Effective AI Agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "title": "Claude Managed Agents overview",
+    "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+   },
+   {
+    "title": "Agent SDK overview",
+    "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Khác biệt nằm ở chỗ ai giữ quyền điều khiển. Trong workflow, code quyết định thứ tự nên chi phí dự đoán được, dễ ghi log và dễ gỡ lỗi. Trong agent, model quyết định sau mỗi lượt nên linh hoạt hơn, đổi lại phải gọi model nhiều lần, chậm và tốn hơn. Vì vậy yêu cầu tuân thủ hợp với code, còn việc điều tra mở hợp với agent.",
+    "Giữa hai đầu đó có các mẫu workflow quen thuộc. Prompt chaining nối các lần gọi tuần tự, cho bạn kiểm tra ở từng điểm nối. Routing phân loại rồi chuyển hướng. Parallelization kiểu voting chạy cùng một việc nhiều lần độc lập để khó bỏ sót. Đề thường mô tả nhu cầu, bạn ghép nhu cầu với mẫu."
+   ],
+   "contrasts": [
+    {
+     "situation": "Kỹ sư cần truy nguyên nhân sự cố máy bơm, mỗi truy vấn mới tuỳ vào số liệu truy vấn trước trả về.",
+     "wrong": "Phân loại sự cố ở đầu rồi chuyển vào một trong nhiều pipeline cố định.",
+     "right": "Dùng vòng lặp agent với tool truy vấn chỉ đọc và giới hạn số lượt."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án nhiều agent nghe hiện đại hơn.",
+     "spot": "Đề nói các bước \"always the same\" hoặc \"fixed order\" thì workflow là đủ."
+    },
+    {
+     "trap": "Chọn Agent SDK cho nhóm không có người vận hành.",
+     "spot": "Tìm chi tiết như chạy lâu, cần sandbox, không muốn quản lý hạ tầng: đó là dấu hiệu của Managed Agents."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Agent SDK và Managed Agents",
+     "diff": "Agent SDK là thư viện chạy trong process của bạn, bạn lo container. Managed Agents là dịch vụ có sẵn harness và hạ tầng, bạn điều khiển qua API bằng agent, environment và session."
+    }
+   ],
+   "checklist": [
+    "Một lần gọi model có đủ không?",
+    "Các bước có biết trước không?",
+    "Bước nào bắt buộc và cần audit thì đặt trong code?",
+    "Ai sẽ vận hành nơi chạy agent?"
+   ]
+  }
+ },
+ {
+  "slug": "agents-workflows/agent-sdk-hooks",
+  "domain": "agents-workflows",
+  "skills": [
+   "agent-sdk-hooks"
+  ],
+  "title": "Agent SDK và hook: việc bắt buộc phải do code chạy",
+  "summary": "Giúp trả lời loại câu hỏi cách bảo đảm một hành động luôn xảy ra hoặc luôn bị chặn trong Agent SDK, và cách chọn đúng sự kiện hook.",
+  "keyPoints": [
+   "Hook là callback chạy trong code khi một sự kiện xảy ra. Model không được chọn có chạy hook hay không, nên hook cho kết quả tất định.",
+   "`PreToolUse` chạy trước khi tool thực thi: chặn được lệnh, hoặc trả `allow` kèm `updatedInput` để ghi đè tham số bằng giá trị của session.",
+   "`PostToolUse` chạy sau khi tool thành công: hợp để ghi log. Hook `Stop` trả `block` kèm lý do để agent chưa được kết thúc.",
+   "Result message có `subtype`. Giá trị `error_max_turns` nghĩa là lần chạy bị dừng ở giới hạn lượt, chưa có câu trả lời cuối.",
+   "Muốn giữ system prompt mặc định của Claude Code, dùng preset `claude_code` và thêm chỉ dẫn vào trường `append`. Chuỗi `systemPrompt` tự viết sẽ thay toàn bộ."
+  ],
+  "whenToUse": [
+   "Khi yêu cầu có chữ \"luôn luôn\", \"mọi lần\", \"không bao giờ\": ghi audit, chặn lệnh, ép tham số.",
+   "Khi harness phải phân biệt lần chạy hoàn tất với lần chạy dở dang."
+  ],
+  "whenNot": [
+   "Đừng dùng hook cho hướng dẫn về giọng văn hay cách trình bày: phần đó thuộc system prompt.",
+   "Đừng dựa vào hook của agent cho việc phụ thuộc thời gian như nhả hàng hết hạn giữ. Dịch vụ sở hữu dữ liệu phải tự làm, vì lúc đó có thể không có agent nào đang chạy."
+  ],
+  "example": {
+   "situation": "Một ngân hàng cho agent tra cứu giao dịch. Thỉnh thoảng model điền mã khách hàng lấy từ nội dung email thay vì mã của người đang đăng nhập.",
+   "approach": "Đăng ký hook PreToolUse cho tool tra cứu, trả allow kèm updatedInput có mã khách hàng lấy từ session. Thêm hook PostToolUse ghi nhật ký mỗi lần tra cứu. System prompt vẫn nêu quy tắc, nhưng việc bảo đảm nằm ở hook."
+  },
+  "traps": [
+   "Viết quy tắc mạnh hơn trong system prompt và coi đó là bảo đảm.",
+   "Dùng PostToolUse để ngăn một hành động đã xảy ra xong.",
+   "Tăng max_turns thay vì đọc subtype của kết quả."
+  ],
+  "recap": [
+   "Ngăn hoặc sửa trước: PreToolUse. Ghi lại sau: PostToolUse. Chưa cho dừng: Stop.",
+   "Prompt làm tăng khả năng, hook mới bảo đảm."
+  ],
+  "terms": [
+   "ccdv-f-hook",
+   "ccdv-f-pretooluse",
+   "ccdv-f-agent-sdk",
+   "ccdv-f-subagent"
+  ],
+  "sources": [
+   {
+    "title": "Intercept and control agent behavior with hooks",
+    "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "title": "Modifying system prompts",
+    "url": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+   },
+   {
+    "title": "Agent Skills in the SDK",
+    "url": "https://code.claude.com/docs/en/agent-sdk/skills"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mọi chỉ dẫn trong prompt đều đi qua phán đoán của model. Model thường làm theo, nhưng trong session dài vẫn có lần bỏ sót. Hook nằm ngoài vòng phán đoán đó: SDK gọi hook khi sự kiện xảy ra, giống như middleware trong ứng dụng web. Vì thế câu hỏi về tuân thủ gần như luôn dẫn tới hook, permission hoặc code của ứng dụng.",
+    "Vị trí của hook quyết định nó làm được gì. Trước khi tool chạy thì còn đổi được tham số hoặc chặn. Sau khi tool chạy thì dữ liệu đã lộ hoặc file đã sửa, chỉ còn ghi lại. Các giới hạn khác cũng nên đặt trong cấu hình: số lượt tối đa, số subagent chạy đồng thời, độ sâu lồng nhau và trần chi tiêu cho cả query, tính luôn chi phí của subagent."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent hay mở pull request khi chưa chạy test.",
+     "wrong": "Hook PostToolUse thêm lời nhắc chạy test sau mỗi lần sửa file.",
+     "right": "Hook Stop kiểm tra đã có lần chạy test đạt sau lần sửa cuối, nếu chưa thì trả block kèm lý do."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Nhắc lại quy tắc ở nhiều nơi trong prompt.",
+     "spot": "Đề đòi \"guarantee\" hoặc \"every time\" thì loại các đáp án chỉ sửa câu chữ."
+    },
+    {
+     "trap": "Skill không được gọi nên chép hết vào system prompt.",
+     "spot": "Nếu session truyền danh sách `tools` tường minh, kiểm tra trong đó đã có `Skill` chưa."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "PreToolUse và PostToolUse",
+     "diff": "PreToolUse có thể chặn hoặc sửa input. PostToolUse chỉ thấy lần gọi đã xong, nên ghi được đúng những lần thành công nhưng không ngăn được gì."
+    }
+   ],
+   "checklist": [
+    "Yêu cầu này cần bảo đảm hay chỉ cần định hướng?",
+    "Phải can thiệp trước hay sau khi tool chạy?",
+    "Harness đã đọc subtype của result chưa?",
+    "Đã đặt giới hạn lượt và chi tiêu chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "agents-workflows/agent-pattern-diagnosis",
+  "domain": "agents-workflows",
+  "skills": [
+   "agent-pattern-diagnosis"
+  ],
+  "title": "Đọc trace để tìm mẫu thiết kế agent bị thiếu",
+  "summary": "Giúp trả lời loại câu mô tả agent lặp việc, quên việc, dừng sớm hoặc không chịu dừng, rồi hỏi phải sửa mẫu thiết kế nào.",
+  "keyPoints": [
+   "Điều kiện lặp đúng của vòng tool use là `stop_reason` bằng `tool_use`. Response có text không có nghĩa là đã xong, vì text và tool_use có thể nằm chung một response.",
+   "Subagent thông thường bắt đầu với context mới: chỉ có system prompt riêng và prompt giao việc. Mọi dữ kiện cần thiết phải ghi rõ trong prompt đó.",
+   "Memory giữa các session là việc của ứng dụng. Mỗi lần gọi `query()` mặc định mở session mới, muốn nối tiếp thì lưu session ID và truyền qua `resume`.",
+   "Agent không biết dừng cần hai thứ: tiêu chí hoàn thành rõ ràng trong chỉ dẫn, và `max_turns` hoặc `maxTurns` làm chốt chặn cứng.",
+   "Context quá đầy làm agent quên và lặp việc, thường gọi là context rot. Giao phần đọc nhiều cho subagent trả về bản tóm tắt ngắn có trích dẫn."
+  ],
+  "whenToUse": [
+   "Khi có trace cho thấy hành vi lặp lại, trôi lệch hoặc mất thông tin qua nhiều lượt.",
+   "Khi agent chạy qua nhiều session và tuyên bố hoàn thành dù tính năng còn hỏng."
+  ],
+  "whenNot": [
+   "Đừng tăng timeout hay số kết quả tìm kiếm khi vấn đề là agent không có điểm dừng.",
+   "Đừng đổi model trước khi xác định mẫu nào đang thiếu."
+  ],
+  "example": {
+   "situation": "Agent chính của một toà soạn đã tìm ra ba bài báo nghi sai số liệu, rồi giao cho subagent với câu \"kiểm tra các bài vừa nói\". Subagent tìm lại từ đầu và chọn nhầm bài.",
+   "approach": "Viết lại prompt giao việc: ghi tên ba bài, đường dẫn, con số bị nghi ngờ và dạng kết quả cần trả về. Đặt thêm maxTurns trong định nghĩa subagent để nó không tìm mãi."
+  },
+  "traps": [
+   "Tin rằng API tự nhớ hoặc tự bỏ các lượt cũ.",
+   "Cho subagent trả về toàn văn, làm context chính đầy như cũ.",
+   "Nhờ subagent đọc lại file tiến độ để xác nhận dự án đã xong."
+  ],
+  "recap": [
+   "Lặp khi stop_reason là tool_use, không dựa vào việc có text hay không.",
+   "Subagent không thấy hội thoại của agent cha.",
+   "Tiêu chí hoàn thành giúp dừng đúng, giới hạn lượt giúp dừng chắc."
+  ],
+  "terms": [
+   "ccdv-f-subagent",
+   "ccdv-f-stop-reason",
+   "ccdv-f-tool-result",
+   "ccdv-f-context-window"
+  ],
+  "sources": [
+   {
+    "title": "Subagents in the SDK",
+    "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "title": "How we built our multi-agent research system",
+    "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "title": "Effective harnesses for long-running agents",
+    "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hầu hết lỗi của agent quy về một câu hỏi: ở lượt đó, model thực sự nhìn thấy gì? Nếu dữ kiện nằm trong hội thoại của agent cha thì subagent không thấy. Nếu lịch sử không được gửi lại thì model không nhớ. Nếu context chứa hàng trăm trang tài liệu thì chỉ dẫn quan trọng bị chìm. Đọc trace là lần theo dòng thông tin đó.",
+    "Lỗi ở khâu trung gian cần một phép kiểm tra độc lập, có tư liệu gốc trong tay. Bản tóm tắt dài hơn vẫn do cùng một subagent viết nên vẫn có thể sai như cũ. Với dự án dài, danh sách tính năng dạng JSON ghi trạng thái từng mục, chỉ đổi trường `passes` sau khi test đầu cuối, giúp agent khó tự nhận là đã xong."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent tìm thấy nguồn gốc xác nhận câu trả lời ở lượt ba nhưng vẫn tìm tới khi hết giờ.",
+     "wrong": "Trả về nhiều kết quả hơn cho mỗi lần tìm.",
+     "right": "Ghi rõ điều kiện dừng khi đã có một nguồn gốc hỗ trợ, và đặt max_turns làm chốt chặn."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Truyền system prompt của agent cha cho subagent để chia sẻ hiểu biết.",
+     "spot": "Hỏi dữ kiện nằm ở đâu: trong hội thoại và tool result thì phải chép vào prompt giao việc."
+    },
+    {
+     "trap": "Dùng compaction để sửa lỗi quên giữa các session.",
+     "spot": "Compaction chỉ tóm tắt trong một session dài. Mỗi tin nhắn một session mới thì cần resume."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Tiêu chí hoàn thành và max_turns",
+     "diff": "Tiêu chí hoàn thành nằm trong chỉ dẫn, giúp agent biết khi nào đủ. max_turns do runtime thực thi, dừng agent bất kể nó nghĩ gì và có thể để lại kết quả dở."
+    }
+   ],
+   "checklist": [
+    "Ở lượt lỗi, model thấy những gì?",
+    "Vòng lặp có dựa vào stop_reason không?",
+    "Prompt giao việc có đủ dữ kiện không?",
+    "Có cả tiêu chí dừng lẫn giới hạn cứng chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "apps-integration/messages-api",
+  "domain": "apps-integration",
+  "skills": [
+   "messages-api"
+  ],
+  "title": "Messages API: hợp đồng giữa code của bạn và Claude",
+  "summary": "Giúp trả lời loại câu về cấu trúc request và response: gửi lại lịch sử, trả tool result, ép gọi tool, streaming, gửi ảnh và giữ thinking block.",
+  "keyPoints": [
+   "Messages API không giữ trạng thái (stateless). Mỗi request phải mang đủ các lượt user và assistant mà bạn muốn Claude thấy.",
+   "Khi `stop_reason` là `tool_use`, ứng dụng chạy tool rồi gửi block `tool_result` trong user message ngay sau đó. Lúc này lượt trả lời chưa xong.",
+   "`tool_choice` dạng `{\"type\":\"tool\",\"name\":\"...\"}` buộc gọi đúng một tool. Mặc định `auto` để model tự quyết. Vài model như Claude Opus 5.5 không nhận kiểu ép này.",
+   "Streaming trả nội dung qua server-sent events; text đến trong các sự kiện `content_block_delta`.",
+   "Claude đọc được ảnh nhưng không tạo hay sửa file ảnh. Gửi nhiều ảnh thì đặt nhãn chữ như Image 1, Image 2 trước từng ảnh."
+  ],
+  "whenToUse": [
+   "Dùng streaming khi người dùng cần thấy chữ đầu tiên sớm hoặc output rất dài.",
+   "Dùng Models API (`GET /v1/models`) khi code cần biết giới hạn token và năng lực của từng model lúc chạy."
+  ],
+  "whenNot": [
+   "Đừng dùng câu lệnh trong system prompt thay cho `tool_choice` khi cần bảo đảm.",
+   "Đừng chọn batch cho màn hình có người đang chờ câu trả lời."
+  ],
+  "example": {
+   "situation": "Một ứng dụng đặt sân cầu lông dùng tool kiểm tra giờ trống. Sau khi nhận kết quả, Claude hay trả về nội dung rỗng. Code đang thêm câu \"hãy tiếp tục\" sau mỗi tool result.",
+   "approach": "Bỏ câu đó, gửi riêng block tool_result trong user message. Giữ nguyên lượt assistant vừa nhận, gồm cả thinking block nếu có. Lưu toàn bộ các lượt ở backend để dựng lại cho request sau."
+  },
+  "traps": [
+   "Thêm văn bản sau tool_result để nhắc Claude trả lời.",
+   "Bỏ hoặc chuyển thinking block sang chỗ khác khi đang gửi tool result.",
+   "Gửi ảnh ở độ phân giải gốc rất lớn vì nghĩ sẽ rõ hơn."
+  ],
+  "recap": [
+   "Bạn gửi gì thì Claude thấy đúng chừng đó.",
+   "tool_use nghĩa là đến lượt ứng dụng làm việc.",
+   "Lượt assistant có thinking phải gửi lại nguyên vẹn khi trả tool result."
+  ],
+  "terms": [
+   "ccdv-f-messages-api",
+   "ccdv-f-stop-reason",
+   "ccdv-f-tool-result",
+   "ccdv-f-streaming",
+   "ccdv-f-max-tokens"
+  ],
+  "sources": [
+   {
+    "title": "Working with the Messages API",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+   },
+   {
+    "title": "Stop reasons and fallback",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "title": "Handle tool calls",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hãy coi mỗi request như một lá thư tự đầy đủ. Server không mở lại hồ sơ cũ, nên nhớ hội thoại, tách người dùng và lưu bền vững đều là việc của ứng dụng. Đây là gốc của nhiều câu hỏi: đáp án nào nói Claude tự nhớ lượt trước thường sai.",
+    "Tool use với client tool là một cuộc trao đổi hai bước. Claude viết yêu cầu, dừng lại với `tool_use`, và chờ. Ứng dụng chạy tool rồi trả kết quả để Claude viết tiếp cùng lượt đó. Mẫu lịch sử cũng dạy model: nếu sau mỗi kết quả luôn có chữ của user, Claude học rằng user sẽ nói thêm và kết thúc lượt sớm, sinh ra response rỗng với `end_turn`."
+   ],
+   "contrasts": [
+    {
+     "situation": "Pipeline trích xuất hợp đồng cần tool lưu dữ liệu được gọi ở mọi request, trên model có hỗ trợ ép tool.",
+     "wrong": "Viết \"luôn gọi save_contract\" thật nổi bật trong system prompt.",
+     "right": "Đặt tool_choice dạng tool với tên save_contract."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Dùng \"Please continue\" cho response rỗng.",
+     "spot": "Nhìn cách dựng message trước: có text đứng sau tool_result thì bỏ text đó. Câu nhắc chỉ là phương án cuối."
+    },
+    {
+     "trap": "Chọn prompt caching để chữ hiện sớm từng phần.",
+     "spot": "Caching giảm công xử lý input lặp lại. Chỉ streaming làm output hiện dần trong lúc sinh."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Streaming và batch",
+     "diff": "Streaming cho một request realtime, trả từng phần ngay khi sinh. Batch xử lý bất đồng bộ nhiều request, có thể mất tới 24 giờ, hợp với việc không ai chờ."
+    }
+   ],
+   "checklist": [
+    "Request có đủ lịch sử cần thiết không?",
+    "Code có rẽ nhánh theo stop_reason không?",
+    "tool_result có đứng đầu và không kèm chữ phía sau không?",
+    "Người dùng có đang chờ không?"
+   ]
+  }
+ },
+ {
+  "slug": "apps-integration/app-boundary",
+  "domain": "apps-integration",
+  "skills": [
+   "app-boundary"
+  ],
+  "title": "Ranh giới ứng dụng: dữ liệu nào được đi vào request",
+  "summary": "Giúp trả lời loại câu về cách ly dữ liệu giữa người dùng, đặt quy tắc ở đúng tầng, và vì sao cùng một model lại hành xử khác nhau trên từng nền tảng.",
+  "keyPoints": [
+   "Phân quyền phải nằm ở bước truy xuất trong code. Dữ liệu người dùng không được xem thì không bao giờ được đưa vào request.",
+   "Ba nơi đặt logic: quy tắc hành vi ở system prompt, schema và cách dùng tool ở tool definition, việc phải chạy chắc chắn như retry ở application code.",
+   "claude.ai có sẵn các tool tích hợp. Messages API không có tool nào nếu bạn không khai báo trong tham số `tools`.",
+   "Zero Data Retention (ZDR, không lưu dữ liệu) xét theo từng tính năng: Messages API thông thường đủ điều kiện, Files API thì không vì file được giữ lại.",
+   "Memory tool chạy phía client. Handler của bạn phải ánh xạ thư mục memory vào kho riêng của từng người dùng."
+  ],
+  "whenToUse": [
+   "Khi thiết kế ứng dụng nhiều người dùng, nhiều khách hàng hoặc có dữ liệu y tế.",
+   "Khi chuyển prototype từ claude.ai sang API, hoặc từ API trực tiếp sang Amazon Bedrock."
+  ],
+  "whenNot": [
+   "Đừng coi chỉ dẫn \"bỏ qua dữ liệu của người khác\" là ranh giới bảo mật.",
+   "Đừng viết lại toàn bộ prompt khi chuyển sang Bedrock: chủ yếu đổi xác thực, endpoint, cấu hình SDK và model ID."
+  ],
+  "example": {
+   "situation": "Một chuỗi phòng khám thú y có trợ lý trả lời câu hỏi về hồ sơ. Hiện hệ thống lấy hồ sơ của mọi chi nhánh rồi dặn Claude chỉ dùng hồ sơ của chi nhánh đang hỏi.",
+   "approach": "Kiểm tra chi nhánh và quyền của nhân viên trước khi truy vấn, chỉ lấy hồ sơ được phép. Lịch sử hội thoại lưu riêng theo từng nhân viên và chỉ nạp sau khi xác nhận người đó là chủ. System prompt chỉ còn giữ giọng điệu và phạm vi trả lời."
+  },
+  "traps": [
+   "Đặt tên file ngẫu nhiên rồi coi Files API đã đạt yêu cầu ZDR.",
+   "Để tên bệnh nhân hoặc chẩn đoán trong schema hay tên file.",
+   "Nhét context vào metadata.user_id."
+  ],
+  "recap": [
+   "Không được phép xem thì không gửi.",
+   "Cùng model, khác cấu hình bao quanh thì khác hành vi."
+  ],
+  "terms": [
+   "ccdv-f-messages-api",
+   "ccdv-f-files-api",
+   "ccdv-f-tool-result"
+  ],
+  "sources": [
+   {
+    "title": "API and data retention",
+    "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+   },
+   {
+    "title": "Files API",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+   },
+   {
+    "title": "Code execution tool",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Khi dữ liệu đã nằm trong request thì nó đã đi qua ranh giới. Chỉ dẫn trong prompt có tác dụng sau thời điểm đó, và chỉ tác động tới cách model trả lời. Vì vậy biện pháp thật phải đứng trước: xác thực, lọc theo quyền, tách kho theo người dùng. Những bước này nằm trong code nên kiểm thử và kiểm toán được.",
+    "Mỗi nền tảng bọc quanh model một lớp khác nhau: system prompt, tool, môi trường chạy, chính sách lưu giữ. Ví dụ, Skill trên API chạy trong container của code execution tool, không có mạng và không cài thêm package lúc chạy. Skill chạy tốt trên laptop có thể lỗi ở đây, nên hãy đóng gói dữ liệu vào Skill và chỉ dùng package có sẵn."
+   ],
+   "contrasts": [
+    {
+     "situation": "Ứng dụng chăm sóc khách hàng cần nhớ sở thích của từng khách qua nhiều session.",
+     "wrong": "Dùng một lịch sử chung và dặn Claude chỉ đọc phần của khách hiện tại.",
+     "right": "Mỗi khách một kho memory riêng, chỉ gắn đúng kho đó vào session của khách."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án viết thêm quy tắc bảo mật vào system prompt.",
+     "spot": "Hỏi dữ liệu nhạy cảm còn được gửi đi không. Nếu còn thì đáp án sai."
+    },
+    {
+     "trap": "Rút gọn tên bệnh nhân thành chữ viết tắt trong enum.",
+     "spot": "Chữ viết tắt và chẩn đoán vẫn là PHI (thông tin y tế định danh). PHI chỉ nên nằm trong nội dung message và file đính kèm."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "System prompt và tool definition",
+     "diff": "Quy tắc trợ lý được nói gì thuộc system prompt. Tool definition chỉ mô tả tool làm gì, nhận tham số nào và dùng ra sao."
+    }
+   ],
+   "checklist": [
+    "Quyền đã được kiểm tra trước khi truy xuất chưa?",
+    "Từng tính năng đang dùng có hợp chính sách lưu giữ không?",
+    "Tool mà prototype dựa vào đã khai báo trong request chưa?",
+    "Schema và tên file có lộ thông tin định danh không?"
+   ]
+  }
+ },
+ {
+  "slug": "apps-integration/config-sdlc",
+  "domain": "apps-integration",
+  "skills": [
+   "config-sdlc"
+  ],
+  "title": "Quản lý cấu hình, prompt và phiên bản model như code",
+  "summary": "Giúp trả lời loại câu về nơi đặt CLAUDE.md và settings.json, cách ghim model, cách version prompt và cách để CI bắt lỗi trước khi phát hành.",
+  "keyPoints": [
+   "`CLAUDE.md` dùng chung và `.claude/settings.json` nằm cùng repository với mã nguồn, được review qua cùng quy trình pull request.",
+   "Alias như `opus` có thể chuyển sang bản mới. Job cần ổn định thì ghim ID đầy đủ, và chỉ đổi ID sau khi qua regression eval (bộ kiểm tra hồi quy).",
+   "Trên Bedrock, ghim model cho cả tổ chức bằng các biến `ANTHROPIC_DEFAULT_*_MODEL` trong managed settings, tức cấu hình do quản trị viên áp xuống mọi máy.",
+   "Prompt production nên là bản bất biến có số phiên bản, kèm kết quả đánh giá, và mỗi request ghi lại phiên bản đã dùng. Rollback chỉ là dời con trỏ phát hành.",
+   "Python SDK đã ghim mà chưa hỗ trợ tham số mới thì truyền qua `extra_body` trong môi trường thử nghiệm, sau khi nâng cấp thì chuyển sang argument chính thức."
+  ],
+  "whenToUse": [
+   "Khi nhiều người hoặc nhiều dịch vụ cùng dùng một cấu hình và cần tái hiện hành vi cũ.",
+   "Khi muốn Claude phản hồi bình luận `@claude` trên GitHub: chạy `/install-github-app` và lưu API key ở GitHub Secrets."
+  ],
+  "whenNot": [
+   "Đừng tách settings sang repository riêng, vì thay đổi cấu hình sẽ mất liên kết với bản phát hành cần nó.",
+   "Đừng fork SDK chỉ để thử một tham số."
+  ],
+  "example": {
+   "situation": "Một sàn du lịch có bốn dịch vụ dùng chung prompt tư vấn tour. Tuần trước câu trả lời bỗng dài gấp đôi, không ai biết do ai sửa prompt hay do alias đã sang model mới.",
+   "approach": "Đưa prompt vào source control, mỗi thay đổi phải qua pull request và bộ eval trong CI. Ghim model ID đầy đủ. Mỗi request ghi phiên bản prompt và model. Lần sau có sự cố, nhóm so log theo phiên bản rồi dời con trỏ về bản cũ."
+  },
+  "traps": [
+   "Nhắc từng người tự chọn model bằng /model thay vì ghim tập trung.",
+   "Ghi thay đổi prompt bằng tay vào tài liệu chung.",
+   "Tắt hệ thống cũ ngay để xem ai kêu."
+  ],
+  "recap": [
+   "Cấu hình đi cùng code, qua cùng pull request.",
+   "Alias tiện khi thử, ID đầy đủ an toàn khi cần ổn định.",
+   "Không ghi phiên bản thì không tái hiện được."
+  ],
+  "terms": [
+   "ccdv-f-claude-md",
+   "ccdv-f-settings-json",
+   "ccdv-f-regression-eval",
+   "ccdv-f-plugin"
+  ],
+  "sources": [
+   {
+    "title": "Model IDs and versions",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+   },
+   {
+    "title": "Claude Code settings",
+    "url": "https://code.claude.com/docs/en/settings"
+   },
+   {
+    "title": "Python SDK",
+    "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hành vi của một ứng dụng Claude do nhiều thứ cùng quyết định: code, prompt, model, settings và phiên bản SDK. Chỉ cần một thứ đổi mà không để lại dấu vết, bạn không còn trả lời được câu \"hôm qua hệ thống chạy với gì\". Quản lý tất cả như code cho bạn lịch sử, người duyệt và khả năng quay lại.",
+    "Nguyên tắc chung là biến thay đổi ngầm thành thay đổi có chủ đích. Ghim ID biến việc nâng model thành một pull request có eval. Con trỏ phát hành biến rollback thành thao tác vài phút thay vì nhiều lần triển khai. Với hệ thống sắp gỡ bỏ, log cho biết ai còn gọi, bạn công bố ngày ngừng kèm lộ trình rồi chờ lưu lượng về 0."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bot CI đọc bản rà soát của Claude bị lỗi sau khi alias chuyển sang model mới.",
+     "wrong": "Giữ alias và mô tả định dạng kỹ hơn trong CLAUDE.md.",
+     "right": "Ghim model ID đầy đủ trong settings dự án, chỉ đổi khi bản mới qua regression eval."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Mỗi dịch vụ giữ một bản prompt riêng cho linh hoạt.",
+     "spot": "Đề cần rollback nhanh hoặc so sánh giữa các dịch vụ thì phải có một nguồn chung có phiên bản."
+    },
+    {
+     "trap": "Để người dùng tự cấu hình theo lời nhắc.",
+     "spot": "Đề nói mọi lập trình viên phải giống nhau thì tìm đáp án managed settings."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Project settings và managed settings",
+     "diff": "Project settings nằm trong repository, chia sẻ cho ai clone dự án. Managed settings do quản trị viên áp cho mọi máy trong tổ chức, bất kể dự án nào."
+    }
+   ],
+   "checklist": [
+    "CLAUDE.md và settings đã được commit chưa?",
+    "Model đang là alias hay ID đầy đủ?",
+    "Mỗi thay đổi prompt có chạy eval không?",
+    "Log có ghi phiên bản prompt không?"
+   ]
+  }
+ },
+ {
+  "slug": "apps-integration/integration-resilience",
+  "domain": "apps-integration",
+  "skills": [
+   "integration-resilience"
+  ],
+  "title": "Xử lý lỗi API: phân loại trước, retry sau",
+  "summary": "Giúp trả lời loại câu đưa mã lỗi, log hoặc stop reason và hỏi nên retry, chờ, đổi request hay dừng hàng đợi.",
+  "keyPoints": [
+   "529 `overloaded_error` là quá tải tạm thời phía server: retry với exponential backoff (giãn thời gian chờ tăng dần).",
+   "429 có header `retry-after`: chờ đúng thời gian đó rồi gửi lại. 429 không có header này là chạm trần chi tiêu: dừng hàng đợi và báo nhóm.",
+   "Lỗi có thể xuất hiện giữa stream dù status đã là 200. Handler phải đọc event `error` và chỉ coi là xong khi thấy `message_stop`.",
+   "413 là body quá lớn: tải file qua Files API rồi tham chiếu bằng `file_id`. Block document chỉ nhận PDF và văn bản thuần, nên `.docx` phải chuyển đổi trước.",
+   "`pause_turn` nghĩa là vòng lặp server tool tạm dừng: nối nguyên nội dung assistant vào messages rồi gọi tiếp. `refusal` cần nhánh riêng, ví dụ sang model dự phòng."
+  ],
+  "whenToUse": [
+   "Khi viết lớp bọc quanh API có retry, streaming hoặc hàng đợi.",
+   "Khi luồng tương tác cần phản hồi nhanh: dùng ít retry, thêm circuit breaker và phương án dự phòng."
+  ],
+  "whenNot": [
+   "Đừng retry nguyên trạng các lỗi cố định như 400, 401 hay 413: gửi lại bao nhiêu lần cũng lỗi.",
+   "Đừng đổi API key để né rate limit, vì giới hạn tính theo organization hoặc workspace."
+  ],
+  "example": {
+   "situation": "Một ứng dụng soạn giáo án lưu các bài bị cụt giữa câu. Log cho thấy request nào cũng có status 200, vài stream kết thúc bằng overloaded error.",
+   "approach": "Sửa handler: gặp event error thì bỏ phần dở và retry với backoff, chỉ lưu khi nhận message_stop. Kiểm tra thêm stop_reason, nếu là max_tokens thì gửi lại với giới hạn cao hơn thay vì retry y nguyên."
+  },
+  "traps": [
+   "Coi status 200 của stream là đã thành công.",
+   "Dùng một chính sách retry cho mọi loại lỗi.",
+   "Điền giá trị mặc định cho phần JSON bị cắt."
+  ],
+  "recap": [
+   "Tạm thời thì backoff, cố định thì sửa request, trần chi tiêu thì dừng.",
+   "Response thành công vẫn cần đọc stop_reason.",
+   "Stream chỉ xong khi có message_stop."
+  ],
+  "terms": [
+   "ccdv-f-exponential-backoff",
+   "ccdv-f-streaming",
+   "ccdv-f-files-api",
+   "ccdv-f-stop-reason",
+   "ccdv-f-max-tokens"
+  ],
+  "sources": [
+   {
+    "title": "Errors",
+    "url": "https://platform.claude.com/docs/en/api/errors"
+   },
+   {
+    "title": "Rate limits",
+    "url": "https://platform.claude.com/docs/en/api/rate-limits"
+   },
+   {
+    "title": "Streaming Messages",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Retry chỉ có ích khi lần sau có cơ hội khác lần trước. Server quá tải sẽ hồi phục, rate limit sẽ hết sau vài giây, nên chờ rồi gửi lại là hợp lý. Còn request sai định dạng, quá lớn hay dùng file của workspace khác thì không tự thay đổi. Bước đầu tiên luôn là phân loại: lỗi do thời điểm, do request hay do tài khoản.",
+    "Có một nhóm dễ bỏ qua: response thành công nhưng chưa dùng được. `max_tokens` là bị cắt, `pause_turn` là đang tạm dừng, `refusal` là từ chối. Chúng không ném exception nên lớp retry không thấy. Bạn phải rẽ nhánh theo stop_reason. Riêng với request sinh output dài hay bị API trả timeout, bật streaming để kết nối luôn có dữ liệu, rồi ghép các sự kiện thành message đầy đủ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Trang thanh toán chậm hẳn khi API trả 529 liên tục trong nhiều phút.",
+     "wrong": "Tăng max_retries lên mười với backoff dài hơn cho mọi request của khách.",
+     "right": "Mở circuit breaker sau nhiều lỗi liên tiếp, giảm retry ở luồng này và hiện phương án dự phòng."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Tăng max_tokens cho mọi trường hợp nội dung bị cụt.",
+     "spot": "Chỉ đúng khi stop_reason là max_tokens. Log ghi overloaded hoặc pause_turn thì nguyên nhân khác."
+    },
+    {
+     "trap": "Tăng timeout phía client khi request dài bị lỗi timeout.",
+     "spot": "Xem lỗi do ai trả về. Nếu API trả lỗi thì chờ lâu hơn ở client không đổi được gì."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "429 và 529",
+     "diff": "429 liên quan tới hạn mức của bạn, cần xem retry-after. 529 là API quá tải chung, không do hạn mức hay request của bạn."
+    }
+   ],
+   "checklist": [
+    "Lỗi này có tự hết theo thời gian không?",
+    "Có header retry-after không?",
+    "Stream đã nhận message_stop chưa?",
+    "Đã rẽ nhánh cho pause_turn, refusal và max_tokens chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "claude-code/claude-code-operation",
+  "domain": "claude-code",
+  "skills": [
+   "claude-code-operation"
+  ],
+  "title": "Vận hành Claude Code: chỉ dẫn, quyền, session và headless",
+  "summary": "Giúp trả lời loại câu về nơi đặt CLAUDE.md, cách chặn chắc chắn một hành động, cách tiếp tục session và cách lấy JSON ổn định khi chạy trong CI.",
+  "keyPoints": [
+   "`CLAUDE.md` ở gốc repository là chỉ dẫn chung, đi theo mọi bản clone. `CLAUDE.local.md` là file cá nhân, bị git bỏ qua. Claude Code ghép các file lại chứ không có file nào ghi đè file nào.",
+   "Import dạng `@path` tính từ thư mục của file chứa nó, không phải từ thư mục bạn mở session.",
+   "Quy tắc trong `permissions.deny` của `settings.json` do Claude Code thực thi, được xét trước ask và allow, và có hiệu lực ở mọi permission mode.",
+   "Mỗi lần `claude -p` (chế độ headless, không tương tác) là một session mới. `--continue` nối vào hội thoại gần nhất trong thư mục, `--resume` cho chọn đúng session.",
+   "`--output-format json` kèm `--json-schema` làm kết quả được kiểm tra theo schema và nằm trong `structured_output`."
+  ],
+  "whenToUse": [
+   "Dùng deny khi phải chặn đọc `.env` hoặc sửa một thư mục nhạy cảm.",
+   "Dùng auto mode khi muốn bớt prompt xin quyền mà vẫn có classifier chặn hành động rủi ro như force push."
+  ],
+  "whenNot": [
+   "Đừng dùng CLAUDE.md làm hàng rào bảo vệ: nó chỉ là context mà model thường làm theo.",
+   "Đừng viết chú thích `//` trong settings.json, vì file này là JSON chặt. Lý do nên ghi ở README hoặc CLAUDE.md."
+  ],
+  "example": {
+   "situation": "Một nhóm làm app giao hàng ghi trong CLAUDE.md là không được đọc file .env. Vẫn có lần Claude mở file đó để tìm cổng database.",
+   "approach": "Thêm quy tắc Read(./.env) vào permissions.deny trong .claude/settings.json và commit để cả nhóm cùng có. Giữ dòng trong CLAUDE.md để giải thích lý do. Trong CI, chạy claude -p với --output-format json và --json-schema để script đọc structured_output."
+  },
+  "traps": [
+   "Chuyển quy tắc sang CLAUDE.md được quản lý và coi là đã chặn được.",
+   "Nghĩ --max-turns cao hơn giúp lần chạy sau nhớ lần trước.",
+   "Tưởng tiếp tục session sẽ khôi phục luôn cờ --add-dir."
+  ],
+  "recap": [
+   "CLAUDE.md để hướng dẫn, permissions để ép buộc.",
+   "Continue là session gần nhất, resume là session bạn chọn.",
+   "Cần JSON chắc chắn thì dùng --json-schema."
+  ],
+  "terms": [
+   "ccdv-f-claude-md",
+   "ccdv-f-settings-json",
+   "ccdv-f-hook"
+  ],
+  "sources": [
+   {
+    "title": "How Claude remembers your project",
+    "url": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "title": "Configure permissions",
+    "url": "https://code.claude.com/docs/en/permissions"
+   },
+   {
+    "title": "Run Claude Code programmatically",
+    "url": "https://code.claude.com/docs/en/headless"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Claude Code có hai lớp tách biệt. Lớp chỉ dẫn gồm CLAUDE.md, rules và prompt: chúng vào context, model đọc và cố làm theo. Lớp thực thi gồm permissions và hook: chương trình kiểm tra trước khi tool chạy, model muốn khác cũng không được. Đề thi rất hay cho một quy tắc bị vi phạm ở lớp chỉ dẫn và hỏi cách chuyển sang lớp thực thi.",
+    "Vì các file chỉ dẫn được ghép lại, hai dòng mâu thuẫn sẽ cùng có mặt và kết quả khó đoán. Cách sửa chắc nhất là xoá dòng mâu thuẫn, không phải đặt thêm file cụ thể hơn. Khi nghi ngờ, lệnh `/context` cho thấy thứ gì đang được nạp. Nếu chỉ dẫn đã nạp mà vẫn bị bỏ qua, bạn biết vấn đề là thiếu ép buộc."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bước hai trong script CI cần sửa đúng danh sách lỗi mà bước một vừa liệt kê.",
+     "wrong": "Tăng --max-turns cho bước hai để Claude tự tìm lại danh sách.",
+     "right": "Thêm --continue vào lệnh claude -p thứ hai trong cùng thư mục."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Viết quy tắc cấm mạnh hơn hoặc đặt gần file hơn.",
+     "spot": "Đề nói quy tắc đã được nạp mà vẫn bị vi phạm: chọn permissions.deny."
+    },
+    {
+     "trap": "Mở session từ thư mục gốc để sửa đường dẫn import.",
+     "spot": "Import tương đối luôn tính theo file chứa nó, nên phải sửa chính đường dẫn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "CLAUDE.md và CLAUDE.local.md",
+     "diff": "CLAUDE.md được commit cho cả nhóm và CI. CLAUDE.local.md chỉ có trên máy bạn, nên quy ước nhóm đặt ở đó thì người khác không thấy."
+    }
+   ],
+   "checklist": [
+    "Đây là hướng dẫn hay là điều cấm?",
+    "File chứa quy tắc đã được commit chưa?",
+    "Có hai chỉ dẫn mâu thuẫn không?",
+    "Lần chạy sau có cần lịch sử lần trước không?"
+   ]
+  }
+ },
+ {
+  "slug": "claude-code/claude-code-extension",
+  "domain": "claude-code",
+  "skills": [
+   "claude-code-extension"
+  ],
+  "title": "Chọn Skill, rule, hook, subagent hay plugin",
+  "summary": "Giúp trả lời loại câu mô tả một quy trình lặp lại của nhóm và hỏi nên đóng gói bằng cơ chế nào, đặt file ở đâu, frontmatter ghi gì.",
+  "keyPoints": [
+   "Skill và custom slash command đóng gói quy trình để gọi lại. Claude tự chọn skill dựa vào trường `description`, nên mô tả phải nói rõ làm gì và khi nào dùng.",
+   "Rule trong `.claude/rules/` có frontmatter `paths` chỉ nạp khi Claude làm việc với file khớp, ví dụ `**/*.sql`.",
+   "Hook dành cho việc bắt buộc. `PreToolUse` chặn được `gh pr create` khi test chưa đạt, hoặc bọc lệnh test để output chỉ còn lỗi trước khi vào context.",
+   "Subagent mặc định thừa hưởng mọi tool. Trường `tools` trong frontmatter giới hạn riêng nó, ví dụ chỉ `Read`, `Grep`, `Glob`.",
+   "Plugin gom nhiều thành phần để phân phối. Thư mục `.claude-plugin` chỉ chứa `plugin.json`, còn `skills` và `hooks` nằm ở gốc plugin."
+  ],
+  "whenToUse": [
+   "Dùng `context: fork` khi skill đọc rất nhiều file mà bạn chỉ cần kết quả.",
+   "Dùng plugin khi nhiều repository cần cùng một bộ skill, hook và subagent."
+  ],
+  "whenNot": [
+   "Đừng dồn mọi quy ước vào CLAUDE.md gốc, vì nó được nạp toàn bộ ở mỗi session.",
+   "Đừng cài plugin bên thứ ba cho cả tổ chức chỉ vì chạy thử không thấy lỗi."
+  ],
+  "example": {
+   "situation": "Một nhóm fintech có ba nhu cầu: quy ước viết migration SQL, checklist phát hành bảy bước, và quy định không ai mở pull request khi linter còn báo lỗi.",
+   "approach": "Quy ước SQL thành rule có paths khớp file .sql. Checklist thành skill với description rõ ràng. Quy định linter thành hook PreToolUse trong .claude/settings.json đã commit. Khi có thêm repository khác cần dùng, gom cả ba nhóm thành phần phù hợp vào plugin."
+  },
+  "traps": [
+   "Ghi paths trong tiêu đề CLAUDE.md và mong nó nạp theo loại file.",
+   "Nghĩ Claude chọn subagent theo danh sách tool.",
+   "Đặt skills và hooks bên trong .claude-plugin."
+  ],
+  "recap": [
+   "Bắt buộc thì hook, quy trình thì skill, theo loại file thì rule, cô lập context thì subagent, phân phối thì plugin.",
+   "Skill không tự nạp: sửa description trước."
+  ],
+  "terms": [
+   "ccdv-f-hook",
+   "ccdv-f-pretooluse",
+   "ccdv-f-subagent",
+   "ccdv-f-plugin",
+   "ccdv-f-claude-md"
+  ],
+  "sources": [
+   {
+    "title": "Extend Claude Code",
+    "url": "https://code.claude.com/docs/en/features-overview"
+   },
+   {
+    "title": "Extend Claude with skills",
+    "url": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "title": "Hooks reference",
+    "url": "https://code.claude.com/docs/en/hooks"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Các cơ chế khác nhau ở hai điểm: khi nào nội dung vào context và ai quyết định nó chạy. CLAUDE.md gốc vào context từ đầu session. Rule có paths vào khi chạm file khớp. Skill vào khi được gọi hoặc khi Claude thấy description hợp việc. Hook do chương trình chạy tại sự kiện cố định. Biết hai điểm này là bạn loại được phần lớn đáp án sai.",
+    "Phần mở rộng cũng là code chạy với quyền của lập trình viên. Plugin có thể mang hook và lệnh chạy nền mà người dùng không để ý. Quy trình an toàn cho tổ chức là xem nguồn marketplace, xem các thành phần và mã nguồn, duyệt một phiên bản được ghim, rồi dùng managed settings để chỉ cho phép các marketplace đã duyệt."
+   ],
+   "contrasts": [
+    {
+     "situation": "Subagent rà soát bảo mật đôi khi tự sửa file dù prompt dặn chỉ được báo cáo.",
+     "wrong": "Viết lại lời cấm mạnh hơn và kèm báo cáo mẫu.",
+     "right": "Thêm trường tools chỉ gồm Read, Grep và Glob vào frontmatter của subagent đó."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Dùng output style để giảm token của output test.",
+     "spot": "Tóm tắt xảy ra sau khi Claude đã đọc. Muốn tiết kiệm phải lọc trước, bằng hook."
+    },
+    {
+     "trap": "Thêm user-invocable: false để Claude tự gọi skill.",
+     "spot": "Trường này chỉ ẩn lệnh khỏi người dùng. Claude vẫn dựa vào description."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Skill và subagent",
+     "diff": "Skill là bộ chỉ dẫn được nạp khi cần, thường chạy ngay trong hội thoại. Subagent là một phiên làm việc riêng với context và bộ tool riêng. Skill có context: fork kết hợp cả hai."
+    }
+   ],
+   "checklist": [
+    "Việc này bắt buộc hay chỉ là hướng dẫn?",
+    "Nội dung cần có mặt mọi lúc hay chỉ khi cần?",
+    "Description đã nói rõ khi nào dùng chưa?",
+    "Có cần chia sẻ cho nhiều repository không?"
+   ]
+  }
+ },
+ {
+  "slug": "eval-debugging/evaluation-design",
+  "domain": "eval-debugging",
+  "skills": [
+   "evaluation-design"
+  ],
+  "title": "Thiết kế eval đo đúng điều bạn quan tâm",
+  "summary": "Giúp trả lời loại câu về chọn chỉ số, chọn cách chấm (code, LLM judge hay người), giữ tập kiểm thử sạch và dùng eval làm cổng phát hành.",
+  "keyPoints": [
+   "Viết mục tiêu thành con số trước. Lớp hiếm mà không được bỏ sót thì đo recall (tỷ lệ ca thật được bắt), kèm precision (tỷ lệ cảnh báo đúng) để lộ kiểu gắn cờ bừa.",
+   "So với nhãn đúng/sai thì chấm bằng code là nhanh và tin cậy nhất. LLM judge dành cho tiêu chí cần hiểu nghĩa, và cần được đối chiếu với nhãn của người.",
+   "Tập đã dùng để sửa prompt thì điểm bị thổi phồng. Điểm phát hành phải đo trên held-out test set, tức tập chưa từng dùng để tinh chỉnh.",
+   "Regression eval chạy trong CI ở mỗi thay đổi prompt, chặn merge khi điểm thấp hơn nhánh main quá ngưỡng đặt trước.",
+   "Output không tất định, nên kiểm tra thuộc tính (độ dài, trường bắt buộc, sản phẩm có trong danh mục) thay vì so từng ký tự."
+  ],
+  "whenToUse": [
+   "Trước khi đổi prompt, model hoặc cấu hình truy xuất.",
+   "Sau khi phát hành: chấm mẫu hội thoại thật mỗi ngày bằng cùng rubric và so với baseline."
+  ],
+  "whenNot": [
+   "Đừng dùng độ chính xác chung khi lớp quan trọng rất hiếm.",
+   "Đừng bỏ bộ eval đã đạt 100%: giữ lại làm kiểm tra hồi quy và thêm bài khó hơn."
+  ],
+  "example": {
+   "situation": "Một ứng dụng đặt đồ ăn dùng Claude phát hiện đánh giá có dấu hiệu ngộ độc, khoảng 1 trên 200 đánh giá. Nhóm báo độ chính xác 99% nhưng vẫn lọt nhiều ca.",
+   "approach": "Chuyển sang recall của lớp ngộ độc kèm precision, so với nhãn người bằng code. Gán nhãn một tập mới từ đánh giá gần đây, không dùng tập này để sửa prompt. Đặt ngưỡng recall làm cổng trong CI."
+  },
+  "traps": [
+   "Dùng LLM judge cho câu trả lời chỉ cần so khớp có hoặc không.",
+   "Chỉ bỏ các ví dụ có trong prompt rồi coi phần còn lại là tập sạch.",
+   "Coi test do Claude viết trong cùng session là bằng chứng độc lập."
+  ],
+  "recap": [
+   "Chỉ số phải giảm khi điều bạn sợ xảy ra.",
+   "Tập đã tinh chỉnh không dùng để báo cáo.",
+   "Eval trước phát hành và giám sát sau phát hành bổ sung cho nhau."
+  ],
+  "terms": [
+   "ccdv-f-llm-judge",
+   "ccdv-f-regression-eval",
+   "ccdv-f-effort"
+  ],
+  "sources": [
+   {
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   },
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Eval là bản dịch của mục tiêu sang phép đo, nên lỗi hay gặp nhất là dịch sai. Với lớp chiếm 0,5%, một hệ thống không bao giờ gắn cờ vẫn đạt độ chính xác 99,5%. Tương tự, chữ \"nhanh\" chỉ kiểm tra được khi viết thành giới hạn độ trễ ở bách phân vị 95 dưới mức tải xác định.",
+    "Tính độc lập quyết định bạn có tin được điểm số không. Prompt đã sửa nhiều lần theo một tập thì khớp với tập đó, kể cả những câu không nằm trong prompt. Test viết cùng session có thể mang cùng hiểu lầm với code. Vì vậy hãy tìm tín hiệu từ bên ngoài: tập chưa dùng, nhãn của người, bộ test có sẵn, lưu lượng thật."
+   ],
+   "contrasts": [
+    {
+     "situation": "Cần kiểm tra thư từ chối có nêu lý do khớp với kết quả tra cứu hay không.",
+     "wrong": "Chấm theo độ trùng từ với một lá thư mẫu.",
+     "right": "Giữ phần kiểm tra quyết định bằng code và thêm LLM judge đọc thư cùng kết quả tra cứu, đánh trượt khi lý do thiếu hoặc mâu thuẫn."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Chờ khiếu nại của khách để biết chất lượng giảm.",
+     "spot": "Đề đòi phát hiện trong ngày hoặc trước phát hành thì khiếu nại luôn quá muộn."
+    },
+    {
+     "trap": "Dùng A/B test làm bước kiểm tra đầu tiên.",
+     "spot": "Người dùng thật sẽ gặp lỗi trước. Eval trong CI phải đứng trước."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Capability eval và regression eval",
+     "diff": "Capability eval gồm bài hệ thống còn làm sai, để đo tiến bộ. Regression eval gồm bài đã làm tốt, để phát hiện thụt lùi. Bộ đạt 100% chuyển từ loại đầu sang loại sau."
+    }
+   ],
+   "checklist": [
+    "Chỉ số có phản ánh đúng rủi ro không?",
+    "Có thể chấm bằng code không?",
+    "Tập kiểm thử đã từng dùng để sửa prompt chưa?",
+    "Ngưỡng chặn phát hành là bao nhiêu?"
+   ]
+  }
+ },
+ {
+  "slug": "eval-debugging/failure-mode-diagnosis",
+  "domain": "eval-debugging",
+  "skills": [
+   "failure-mode-diagnosis"
+  ],
+  "title": "Lỗi do model hay do code tích hợp? Cách khoanh vùng",
+  "summary": "Giúp trả lời loại câu đưa trace hoặc triệu chứng rồi hỏi nguyên nhân nằm ở tầng nào và cách sửa nào chạm đúng nguyên nhân đó.",
+  "keyPoints": [
+   "Đọc trace đầy đủ trước khi sửa: system prompt, các lượt trước, văn bản truy xuất, `stop_reason` và nội dung response thật.",
+   "`stop_reason` bằng `max_tokens` kèm JSON hoặc input tool thiếu trường là do hết giới hạn output. Gửi lại với `max_tokens` cao hơn, không cần sửa mô tả tool.",
+   "`end_turn` mà việc chưa làm thì model đã chủ động dừng. Xem prompt có chỉ yêu cầu \"đề xuất\" thay vì \"thực hiện\" không.",
+   "Kết quả batch không bảo đảm theo thứ tự gửi. Ghép kết quả bằng `custom_id`.",
+   "Có hai thay đổi cùng lúc thì hoàn tác từng cái trên cùng mẫu request lỗi rồi so tỷ lệ lỗi."
+  ],
+  "whenToUse": [
+   "Khi chất lượng giảm mà chưa rõ do prompt, model, truy xuất hay parser.",
+   "Khi agent báo thành công nhưng thực tế thì không."
+  ],
+  "whenNot": [
+   "Đừng sửa prompt khi model đã trả lời đúng theo dữ liệu sai mà nó nhận được.",
+   "Đừng rollback mọi thứ rồi coi là đã tìm ra nguyên nhân."
+  ],
+  "example": {
+   "situation": "Trợ lý nhân sự của một tập đoàn trả lời nhân viên ở Đà Nẵng bằng quy định nghỉ phép của văn phòng Singapore. Câu trả lời trích đúng tài liệu, chỉ là sai tài liệu.",
+   "approach": "Xem trace: bước truy xuất chỉ đưa vào các đoạn của Singapore. Model đã làm đúng với thứ nó có, nên lỗi ở tầng tích hợp. Thêm bộ lọc quốc gia lấy từ hồ sơ nhân sự vào bước truy xuất, rồi chạy lại các câu hỏi lỗi để xác nhận."
+  },
+  "traps": [
+   "Retry nguyên trạng một response bị cắt vì max_tokens.",
+   "Thêm quy tắc \"chỉ báo thành công khi test đã qua\" thay vì để harness tự kiểm tra.",
+   "Phát lại chỉ câu hỏi, bỏ mất lịch sử và tài liệu của request gốc."
+  ],
+  "recap": [
+   "Hỏi trước: model nhận gì, trả gì, code làm gì với nó.",
+   "Mỗi lần chỉ đổi một yếu tố.",
+   "Exit code đáng tin hơn lời khẳng định của model."
+  ],
+  "terms": [
+   "ccdv-f-stop-reason",
+   "ccdv-f-max-tokens",
+   "ccdv-f-tool-result",
+   "ccdv-f-message-batches-api"
+  ],
+  "sources": [
+   {
+    "title": "Handling stop reasons",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "title": "Reduce hallucinations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+   },
+   {
+    "title": "Prompting best practices",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một câu trả lời sai đi qua ba chặng: ứng dụng dựng request, model sinh output, ứng dụng đọc output. Triệu chứng luôn xuất hiện ở cuối nên dễ đổ cho model. Cách khoanh vùng là kiểm tra dữ liệu ở từng ranh giới. Request đã đủ và đúng chưa? Output thô có đúng không? Nếu output thô đúng mà kết quả lưu sai thì lỗi nằm ở code đọc.",
+    "Parser im lặng là nguồn lỗi khó thấy nhất. Khi JSON bị cắt, một parser tự điền giá trị mặc định sẽ tạo ra dữ liệu trông hợp lệ nhưng model chưa từng viết. Vì vậy kiểm tra stop_reason phải đứng trước khi parse. Còn với hallucination kiểu tuyên bố đã xong, hãy thay lời nói bằng tín hiệu máy đo được, ví dụ harness tự chạy test và chỉ mở pull request khi lệnh thoát với mã 0."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent chỉ liệt kê cách sửa lỗi chính tả trên website mà không ghi vào file. Lượt kết thúc với end_turn, prompt viết \"đề xuất cách sửa\".",
+     "wrong": "Tăng max_tokens để agent có chỗ gọi tool ghi file.",
+     "right": "Sửa prompt, yêu cầu áp dụng từng cách sửa bằng tool ghi file."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Tăng max_tokens cho mọi kết quả thiếu.",
+     "spot": "Nhìn stop_reason: max_tokens thì tăng giới hạn, end_turn thì tìm nguyên nhân ở prompt hoặc cách dựng message."
+    },
+    {
+     "trap": "Thêm bước lọc để chặn kết quả sai.",
+     "spot": "Hỏi cách này ngăn lỗi xảy ra hay chỉ giấu nó. Đáp án đúng sửa tại nơi lỗi sinh ra."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Lỗi tạm thời và response bị cắt",
+     "diff": "Lỗi tạm thời là API trả lỗi, retry với backoff có ích. Response bị cắt là request thành công nhưng thiếu chỗ, gửi lại y nguyên sẽ lại bị cắt."
+    }
+   ],
+   "checklist": [
+    "Đã xem trace đầy đủ của một lần lỗi chưa?",
+    "stop_reason là gì?",
+    "Output thô có đúng không?",
+    "Dữ liệu truy xuất có đúng phạm vi không?",
+    "Đã thử đổi từng yếu tố một chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "model-optimization/generation-mechanics",
+  "domain": "model-optimization",
+  "skills": [
+   "generation-mechanics"
+  ],
+  "title": "Token, context window, thinking và effort hoạt động ra sao",
+  "summary": "Giúp trả lời loại câu về output bị cắt, kết quả khác nhau giữa các lần chạy, lỗi 400 do tham số cũ và cách chỉnh độ sâu suy luận.",
+  "keyPoints": [
+   "Token là đơn vị dưới mức từ. Tiếng Anh khoảng 4 ký tự hoặc 0,75 từ mỗi token, tỷ lệ đổi theo ngôn ngữ và loại nội dung.",
+   "Context window chứa cả input lẫn output. Trước khi gửi, kiểm tra input cộng `max_tokens` còn vừa cửa sổ.",
+   "`output_config.effort` điều khiển mức công sức cho toàn bộ output: thinking, lời gọi tool và văn bản.",
+   "Từ Claude 4.7, cấu hình thinking `enabled` với `budget_tokens` trả lỗi 400. Dùng `adaptive` và chỉnh độ sâu bằng effort.",
+   "Temperature 0 không bảo đảm output giống hệt nhau. Trên Claude Opus 5.5, temperature, top_p hay top_k khác mặc định còn gây lỗi 400."
+  ],
+  "whenToUse": [
+   "Hạ effort khi việc đơn giản mà thinking chiếm nhiều token hoặc chữ đầu tiên đến muộn.",
+   "Tăng effort khi agent làm qua loa, ít tra cứu, thiếu bước đối chiếu."
+  ],
+  "whenNot": [
+   "Đừng dùng temperature hay effort để đòi hai lần gọi trả về cùng văn bản.",
+   "Đừng tăng max_tokens khi nguyên nhân là context window đã đầy."
+  ],
+  "example": {
+   "situation": "Một văn phòng công chứng tóm tắt hồ sơ dài. Input luôn vừa cửa sổ, nhưng hồ sơ dài nhất cho bản tóm tắt cụt, số output token còn cách max_tokens khá xa.",
+   "approach": "Nhận ra context window đã đầy chứ không phải chạm max_tokens. Sửa bước kiểm tra để tính input cộng max_tokens. Hồ sơ vượt ngưỡng thì chia thành nhiều phần, tóm tắt từng phần rồi gộp ở request cuối."
+  },
+  "traps": [
+   "Nghĩ token đã cache không còn chiếm context window.",
+   "Giảm budget_tokens để hết lỗi 400 trên model mới.",
+   "Giới hạn số từ câu trả lời khi phần tốn là thinking."
+  ],
+  "recap": [
+   "Input và output chia nhau một cửa sổ.",
+   "Effort là nút chỉnh chính cho độ sâu và chi phí.",
+   "Thiết kế phải chịu được output thay đổi."
+  ],
+  "terms": [
+   "ccdv-f-context-window",
+   "ccdv-f-max-tokens",
+   "ccdv-f-effort",
+   "ccdv-f-adaptive-thinking"
+  ],
+  "sources": [
+   {
+    "title": "Effort",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+   },
+   {
+    "title": "Context windows",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "title": "Thinking",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Claude sinh từng token một, mỗi token mới dựa trên mọi thứ đã có trong context window. Vì thế output cũng chiếm chỗ như input. Có hai giới hạn độc lập có thể làm nội dung bị cắt: `max_tokens` do bạn đặt cho output, và kích thước cửa sổ của model. Muốn sửa đúng phải biết giới hạn nào đã chạm.",
+    "Thinking là phần suy luận model viết ra trước hoặc xen giữa câu trả lời. Nó được tính vào max_tokens và tính phí như output, kể cả khi bạn không hiển thị. Với adaptive thinking, Claude tự quyết nghĩ hay không và nghĩ bao nhiêu theo từng request, effort định hướng mức đó. Nên cùng một prompt, hạ effort có thể khiến model bỏ qua thinking ở câu dễ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Chatbot trả lời muộn và hay bị cắt, usage cho thấy phần lớn output là thinking.",
+     "wrong": "Thêm quy tắc câu trả lời tối đa 100 từ.",
+     "right": "Đặt output_config.effort thấp hơn để thinking ngắn lại, rồi kiểm tra chất lượng trên bộ eval."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đổi sang model mạnh hơn khi agent làm hời hợt.",
+     "spot": "Xem effort đang ở mức nào. Mức low vẫn bảo model mới làm ít việc."
+    },
+    {
+     "trap": "Giải thích output khác nhau bằng prompt caching.",
+     "spot": "Caching lưu phần đầu của prompt, không lưu câu trả lời cũ."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "max_tokens và context window",
+     "diff": "max_tokens là trần output của một request do bạn đặt. Context window là tổng chỗ cho input và output của model. Tăng cái đầu không làm cái sau rộng ra."
+    },
+    {
+     "with": "budget_tokens và effort",
+     "diff": "budget_tokens là mục tiêu token cho kiểu thinking cũ. Effort là mức công sức cho toàn bộ output, dùng cùng adaptive thinking."
+    }
+   ],
+   "checklist": [
+    "Giới hạn nào đã chạm: max_tokens hay cửa sổ?",
+    "Thinking chiếm bao nhiêu trong output?",
+    "Request còn tham số cũ như budget_tokens không?",
+    "Code có chịu được output khác nhau không?"
+   ]
+  }
+ },
+ {
+  "slug": "model-optimization/model-tier-release",
+  "domain": "model-optimization",
+  "skills": [
+   "model-tier-release"
+  ],
+  "title": "Chọn tầng model và chuyển phiên bản có kiểm chứng",
+  "summary": "Giúp trả lời loại câu so sánh các tầng model theo chất lượng, tốc độ, chi phí, và loại câu hỏi phải làm gì trước khi chuyển sang bản model mới.",
+  "keyPoints": [
+   "Việc đơn giản, khối lượng lớn, cần nhanh và rẻ thì bắt đầu bằng tầng Haiku, đo trên bộ đánh giá của chính bạn, chỉ nâng cấp khi thấy khoảng thiếu.",
+   "Routing gửi request thường tới model nhanh, rẻ và request khó tới model mạnh hơn. Mỗi nhánh cần bộ eval riêng.",
+   "Trước khi chuyển bản, giữ ghim và chạy regression eval trên cả hai bản với dữ liệu thật gần đây, đo đúng các yêu cầu bắt buộc.",
+   "Mức effort mặc định khác nhau giữa các bản. Đặt `output_config.effort` tường minh rồi chọn mức qua eval.",
+   "Từ Claude 4.7, tokenizer mới có thể cho nhiều token hơn, tới khoảng 35%, với cùng văn bản. Đếm lại bằng endpoint token counting với đúng model sẽ dùng."
+  ],
+  "whenToUse": [
+   "Khi model đang dùng sắp ngừng hoạt động hoặc có bản mới đáng thử.",
+   "Khi hoá đơn cao mà phần lớn request là việc đơn giản."
+  ],
+  "whenNot": [
+   "Đừng chọn model chỉ theo bảng xếp hạng công khai: nó không đo dữ liệu và giới hạn độ trễ của bạn.",
+   "Đừng chuyển toàn bộ lưu lượng trong một lần."
+  ],
+  "example": {
+   "situation": "Một công ty chuyển phát phân loại tin nhắn khách vào sáu nhóm bằng model tầng Opus. Bản mới vừa ra, đội muốn vừa giảm chi phí vừa cập nhật.",
+   "approach": "Lấy mẫu tin nhắn gần đây có nhãn đã xác minh. So Haiku với effort low, và bản mới của tầng đang dùng, theo độ chính xác, độ trễ và chi phí. Chọn phương án đạt ngưỡng, chuyển một phần nhỏ lưu lượng kèm ngưỡng quay lui, rồi mới tăng dần."
+  },
+  "traps": [
+   "Hỏi thử vài câu rồi kết luận model mới dùng được.",
+   "Coi việc trùng nhãn với hệ thống cũ là đúng.",
+   "Hạ effort trên model đắt nhất và coi đó là rẻ nhất."
+  ],
+  "recap": [
+   "Bắt đầu bằng model đủ dùng, nâng cấp khi có số đo.",
+   "Ghim, đo, chuyển từ từ, có ngưỡng quay lui.",
+   "Đổi model thì đếm lại token và đặt lại effort."
+  ],
+  "terms": [
+   "ccdv-f-regression-eval",
+   "ccdv-f-effort",
+   "ccdv-f-adaptive-thinking",
+   "ccdv-f-context-window"
+  ],
+  "sources": [
+   {
+    "title": "Choosing the right model",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+   },
+   {
+    "title": "Model deprecations",
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+   },
+   {
+    "title": "Token counting",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Không có model tốt nhất nói chung, chỉ có model đạt yêu cầu với chi phí thấp nhất. Yêu cầu bắt buộc như thời hạn trả lời hay tỷ lệ trích dẫn đúng loại trước các ứng viên. Trong số còn lại mới so chi phí. Vì vậy bộ eval riêng quan trọng hơn mọi bảng xếp hạng: nó chứa đúng loại input, nhãn và giới hạn của bạn.",
+    "Bản model mới có thể đổi nhiều thứ cùng lúc: cách chọn tool, độ dài câu trả lời, effort mặc định, số token và cả tham số được chấp nhận. Regression eval chỉ thấy khác biệt trên input có trong bộ, nên mẫu phải lấy từ lưu lượng gần đây và có ca khó. Phát hành theo tỷ lệ nhỏ bổ sung phần mà bộ offline không phủ được."
+   ],
+   "contrasts": [
+    {
+     "situation": "Sau khi nâng bản, câu trả lời của trợ lý kỹ thuật kém kỹ hơn. Request không hề đặt effort.",
+     "wrong": "Ghim lại bản cũ cho tới ngày nó ngừng hoạt động.",
+     "right": "Đặt effort tường minh, chạy bộ câu hỏi đã chấm ở nhiều mức và chọn mức ngang chất lượng cũ."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Theo dõi lỗi sau khi chuyển là đủ.",
+     "spot": "Đề hỏi cách ngăn lỗi thì cần đo trước khi chuyển. Theo dõi chỉ giúp quay lại nhanh."
+    },
+    {
+     "trap": "Shadow mode rồi chuyển hết khi trùng 90%.",
+     "spot": "Trùng với bộ cũ không phải là đúng, và chuyển hết một lần khiến mọi khách cùng gặp rủi ro."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Đổi tầng model và đổi effort",
+     "diff": "Effort chỉnh công sức trong cùng một model, giá mỗi token không đổi. Đổi tầng thay cả năng lực lẫn giá mỗi token. Thường nên thử effort trước rồi mới cân nhắc thêm model."
+    }
+   ],
+   "checklist": [
+    "Yêu cầu bắt buộc đã viết thành ngưỡng chưa?",
+    "Bộ eval có lấy từ lưu lượng gần đây không?",
+    "Effort đã đặt tường minh chưa?",
+    "Đã đếm lại token với model mới chưa?",
+    "Ngưỡng quay lui là gì?"
+   ]
+  }
+ },
+ {
+  "slug": "model-optimization/cost-optimization",
+  "domain": "model-optimization",
+  "skills": [
+   "cost-optimization"
+  ],
+  "title": "Tìm khoản tốn nhất rồi mới tối ưu: cache, batch, effort",
+  "summary": "Giúp trả lời loại câu đưa dữ liệu usage và hỏi khoản nào làm tăng chi phí, vì sao cache trượt và nên dùng caching, batch hay effort.",
+  "keyPoints": [
+   "Bắt đầu bằng việc ghi token usage theo từng tính năng. Số request không cho biết request nào dài hay tốn.",
+   "Prompt caching lưu phần đầu (prefix) của prompt tới vị trí `cache_control`, gọi là breakpoint. Đặt breakpoint ở block cuối cùng không đổi giữa các request.",
+   "Kiểm tra cache bằng `cache_read_input_tokens` và `cache_creation_input_tokens` trong `usage`, không đoán qua độ trễ.",
+   "Đọc cache tốn khoảng 0,1 lần giá input. TTL (thời gian sống) mặc định 5 phút, bản 1 giờ có giá ghi gấp 2 lần giá input.",
+   "Thinking token luôn tính phí như output, dù `display` ẩn hay tóm tắt. Muốn giảm thì hạ effort rồi đo lại chất lượng."
+  ],
+  "whenToUse": [
+   "Dùng caching khi nhiều request chung chỉ dẫn, tài liệu hoặc định nghĩa tool dài.",
+   "Dùng Message Batches API cho việc không cần trả lời ngay, vì batch có thể mất tới 24 giờ."
+  ],
+  "whenNot": [
+   "Đừng đặt breakpoint sau nội dung đổi ở mỗi request, vì prefix sẽ không bao giờ khớp.",
+   "Đừng dùng batch cho luồng cần kết quả trong vài giây."
+  ],
+  "example": {
+   "situation": "Một nền tảng luật gửi cùng một bộ hợp đồng dài kèm hai mươi câu hỏi song song. Usage cho thấy lần nào cũng ghi cache mà không có lần đọc nào.",
+   "approach": "Entry chỉ đọc được sau khi response đầu tiên bắt đầu. Gửi một câu hỏi trước, chờ response bắt đầu, rồi phát mười chín câu còn lại. Kiểm tra lại cache_read_input_tokens để xác nhận chúng đã đọc từ cache."
+  },
+  "traps": [
+   "Ẩn phần thinking để giảm tiền.",
+   "Kéo dài TTL khi nguyên nhân không phải hết hạn.",
+   "Quên rằng định nghĩa tool tính là input dù chưa gọi tool."
+  ],
+  "recap": [
+   "Đo theo tính năng, sửa khoản lớn nhất trước.",
+   "Phần cố định đứng trước, phần thay đổi đứng sau breakpoint.",
+   "Không ai chờ thì batch, có người chờ thì realtime."
+  ],
+  "terms": [
+   "ccdv-f-prompt-caching",
+   "ccdv-f-message-batches-api",
+   "ccdv-f-effort",
+   "ccdv-f-adaptive-thinking",
+   "ccdv-f-streaming"
+  ],
+  "sources": [
+   {
+    "title": "Prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   },
+   {
+    "title": "Batch processing",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "title": "Pricing",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hoá đơn là tổng của vài dòng: input thường, ghi cache, đọc cache và output, trong đó output gồm cả thinking. Mỗi đòn bẩy chỉ tác động một dòng. Caching giảm input lặp lại, effort giảm output, batch giảm giá để đổi lấy thời gian chờ. Tối ưu nhầm dòng thì công sức bỏ ra mà tổng gần như không đổi.",
+    "Cache khớp theo nội dung chính xác của prefix, nên chỉ cần thêm hoặc bỏ một ảnh ở phần trước breakpoint là trượt. Khi tìm entry cũ, hệ thống chỉ dò ngược 20 vị trí block từ mỗi breakpoint. Lượt agent dài thêm nhiều block hơn thế sẽ không với tới chỗ đã ghi. Cách sửa là giữ thêm một breakpoint ở block cuối của lượt trước."
+   ],
+   "contrasts": [
+    {
+     "situation": "Người dùng quay lại hỏi tiếp sau khoảng 20 phút, cache luôn đã hết hạn.",
+     "wrong": "Chuyển cache_control sang tin nhắn mới nhất của người dùng.",
+     "right": "Đặt ttl là 1h trong cache_control. Phí ghi cao hơn nhưng hoà vốn sau hai lần đọc."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Chọn TTL dài hơn cho mọi trường hợp cache trượt.",
+     "spot": "Xem khoảng cách giữa các request. Chạy song song hoặc lượt quá nhiều block là nguyên nhân khác."
+    },
+    {
+     "trap": "Ước chi phí output từ chữ hiển thị.",
+     "spot": "Đọc output_tokens trong usage. Với streaming, lấy ở sự kiện message_delta cuối stream."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Prompt caching và batch",
+     "diff": "Caching giảm giá phần input lặp lại, vẫn trả lời realtime. Batch giảm giá nhờ xử lý bất đồng bộ, không có cam kết trả lời trong vài giây."
+    }
+   ],
+   "checklist": [
+    "Tính năng nào tốn nhất?",
+    "Khoản lớn là input, output hay thinking?",
+    "Prefix trước breakpoint có đổi giữa các request không?",
+    "Request cách nhau bao lâu, có chạy song song không?"
+   ]
+  }
+ },
+ {
+  "slug": "prompt-context/long-session-context",
+  "domain": "prompt-context",
+  "skills": [
+   "long-session-context"
+  ],
+  "title": "Giữ context gọn khi agent chạy dài",
+  "summary": "Giúp bạn trả lời câu hỏi về session dài: context bị đầy, agent quên quy tắc hoặc tiến độ, và nên dùng compaction, context editing, subagent hay mở session mới.",
+  "keyPoints": [
+   "Compaction tóm tắt phần hội thoại cũ để có thêm chỗ. Chi tiết nằm trong các message cũ có thể mất, nhưng file trên đĩa không bị đụng tới.",
+   "Context editing với chiến lược clear_tool_uses xoá các tool result cũ nhất ở phía server khi chạm ngưỡng token, và giữ lại những lần gọi gần nhất.",
+   "Subagent đọc phần dữ liệu lớn trong context riêng rồi chỉ trả kết quả cô đọng về agent chính.",
+   "Tiến độ của việc kéo dài nhiều session nên nằm trong progress file; quy tắc cần giữ mãi nên nằm trong CLAUDE.md.",
+   "Khi đếm context đã dùng, cộng input_tokens, cache_read_input_tokens và cache_creation_input_tokens."
+  ],
+  "whenToUse": [
+   "Agent gọi tool nhiều lần và kết quả cũ chiếm phần lớn context.",
+   "Công việc kéo dài nhiều ngày, qua nhiều lần compaction hoặc nhiều session."
+  ],
+  "whenNot": [
+   "Đừng giữ chung một session cho các yêu cầu độc lập, vì nội dung yêu cầu trước có thể ảnh hưởng quyết định sau.",
+   "Đừng lập progress file cho việc ngắn, làm xong trong vài lượt."
+  ],
+  "example": {
+   "situation": "Một nhóm nhờ Claude Code chuyển 180 trang tài liệu sang định dạng mới trong một tuần. Sang ngày thứ ba, Claude chuyển lại vài trang đã xong.",
+   "approach": "Cho Claude ghi từng trang vào progress file ngay sau khi kiểm tra đạt. Mỗi sáng mở session mới, đọc file rồi làm tiếp. Quy tắc định dạng chung chuyển vào CLAUDE.md."
+  },
+  "traps": [
+   "Bật prompt caching để giải phóng context window.",
+   "Dặn model bỏ qua tool result cũ trong system prompt.",
+   "Đổi sang model có context window lớn hơn để giữ trạng thái giữa các session."
+  ],
+  "recap": [
+   "Caching đổi giá và tốc độ, không đổi lượng context đã dùng.",
+   "Thứ gì không được phép mất thì để ngoài hội thoại.",
+   "Việc độc lập thì mở session mới."
+  ],
+  "terms": [
+   "ccdv-f-compaction",
+   "ccdv-f-tool-result",
+   "ccdv-f-subagent"
+  ],
+  "sources": [
+   {
+    "title": "Context editing",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+   },
+   {
+    "title": "Context windows",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mỗi request gửi lại toàn bộ hội thoại, nên một tool result dài tiếp tục chiếm chỗ ở mọi lượt sau. Khi context phình to, độ chính xác và khả năng nhớ lại của model có thể giảm. Hiện tượng này gọi là context rot, và nó xuất hiện trước cả khi cửa sổ đầy.",
+    "Mỗi cách xử lý tác động vào một chỗ khác nhau. Context editing bỏ dữ liệu cũ, compaction thay lịch sử bằng bản tóm tắt, subagent ngăn dữ liệu thô đi vào ngay từ đầu, còn file giữ trạng thái bên ngoài. Vì vậy hãy tìm nguyên nhân trước: context đầy vì thứ gì, và thông tin nào đang bị mất."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent đọc hàng trăm trang log, và báo cáo cuối luôn bị cắt giữa câu vì context window đã đầy.",
+     "wrong": "Gửi lại đúng request đó với exponential backoff.",
+     "right": "Xoá hoặc tóm tắt tool result cũ trước request viết báo cáo, để output có đủ chỗ."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án dùng caching hoặc tăng ttl để có thêm chỗ.",
+     "spot": "Token đọc từ cache vẫn nằm trong context window. Đề hỏi về dung lượng thì loại ngay."
+    },
+    {
+     "trap": "Đáp án nhắc lại quy tắc bằng chữ in hoa trong prompt đầu.",
+     "spot": "Message đầu vẫn bị tóm tắt khi compaction. Hãy tìm đáp án đưa quy tắc vào CLAUDE.md."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Compaction và context editing",
+     "diff": "Compaction viết lại lịch sử thành bản tóm tắt. Context editing xoá đúng loại nội dung cũ như tool result, không tóm tắt phần còn lại."
+    }
+   ],
+   "checklist": [
+    "Thứ gì đang chiếm nhiều context nhất?",
+    "Thông tin nào phải còn sau compaction, và nó đã nằm trong file chưa?",
+    "Phần khám phá có giao cho subagent được không?",
+    "Việc tiếp theo có thật sự cần lịch sử hiện tại không?"
+   ]
+  }
+ },
+ {
+  "slug": "prompt-context/prompt-revision",
+  "domain": "prompt-context",
+  "skills": [
+   "prompt-revision"
+  ],
+  "title": "Sửa prompt đúng nguyên nhân và không làm hỏng ca cũ",
+  "summary": "Giúp bạn trả lời câu hỏi đưa ra một lỗi output rồi hỏi nên sửa prompt thế nào, đặt chỉ dẫn ở đâu và làm sao để lỗi cũ không quay lại.",
+  "keyPoints": [
+   "Tìm nguyên nhân trước khi sửa: prompt thiếu dữ liệu, chỉ dẫn mơ hồ, hai quy tắc mâu thuẫn, hay các phần trong prompt trộn lẫn vào nhau.",
+   "Vai trò và quy tắc ổn định đặt trong system prompt; lượt user chỉ chứa input. Quy tắc nằm trong tool result dễ bị coi là dữ liệu.",
+   "Dùng thẻ XML riêng cho chỉ dẫn, ví dụ và input thật. Các ví dụ đặt trong thẻ example, bên trong một thẻ examples.",
+   "Ví dụ few-shot cần đủ cả input và kết quả mong muốn, gồm cả ca thường lẫn ca khó.",
+   "Đưa mọi ca từng fail vào regression suite và chạy cả bộ mỗi khi đổi prompt."
+  ],
+  "whenToUse": [
+   "Đánh giá cho thấy output sai theo một kiểu lặp lại.",
+   "Bạn thêm quy tắc mới vào prompt đang chạy production."
+  ],
+  "whenNot": [
+   "Đừng thêm ví dụ khi model thiếu dữ kiện; hãy cung cấp dữ kiện đó.",
+   "Đừng dựa vào prompt khi hệ thống cần một bảo đảm cứng, chẳng hạn JSON luôn đúng schema."
+  ],
+  "example": {
+   "situation": "Trợ lý viết mô tả tour du lịch bị yêu cầu vừa thật ngắn vừa thật đầy đủ. Kết quả lúc hai dòng, lúc hai trang.",
+   "approach": "Gộp thành một quy tắc có điều kiện: tour trong ngày viết ba câu, tour nhiều ngày viết một đoạn cho mỗi ngày, kèm lý do là khách đọc trên điện thoại. Sau đó chạy lại regression suite trên cả hai loại tour."
+  },
+  "traps": [
+   "Thêm một câu cấm trong khi cấu trúc prompt vẫn lẫn lộn.",
+   "Đổi sang model lớn hơn thay cho việc chạy bộ regression.",
+   "Đưa ví dụ khó mà không kèm kết quả đúng."
+  ],
+  "recap": [
+   "Sửa nguyên nhân, đừng vá từng triệu chứng.",
+   "Nói điều cần làm và lý do, để Claude áp dụng được cho trường hợp chưa liệt kê.",
+   "Mỗi lần đổi prompt là một lần chạy đủ bộ test."
+  ],
+  "terms": [
+   "ccdv-f-regression-eval",
+   "ccdv-f-tool-result"
+  ],
+  "sources": [
+   {
+    "title": "Prompting best practices",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Prompt engineering overview",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Các model mới làm theo chỉ dẫn khá sát nghĩa đen. Bạn hỏi có thể cải thiện hàm này không thì nhận về đề xuất; bạn yêu cầu sửa hàm này thì Claude mới sửa. Khi hai quy tắc vô điều kiện trái nhau, model phải tự đoán quy tắc nào thắng, nên output thiếu nhất quán.",
+    "Prompt hoạt động như một khối chung. Thêm một quy tắc có thể đổi cách Claude áp dụng những quy tắc đã có, kể cả khi dòng mới trông không liên quan. Vì vậy đọc lại prompt là chưa đủ; bạn cần một bộ ca cố định, gồm các lỗi từng sửa, để so sánh trước và sau mỗi thay đổi."
+   ],
+   "contrasts": [
+    {
+     "situation": "Output được đưa vào engine đọc thành tiếng, nhưng Claude hay dùng gạch đầu dòng và chữ viết tắt.",
+     "wrong": "Liệt kê từng ký hiệu bị cấm, gặp lỗi mới thì thêm tiếp.",
+     "right": "Nói rõ câu trả lời sẽ được đọc to và yêu cầu câu nói thông thường, để Claude tự tránh cả các định dạng chưa liệt kê."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án thêm ví dụ cho một lỗi thiếu thông tin.",
+     "spot": "Hỏi xem model có đủ dữ liệu để làm đúng không. Nếu không, đáp án đúng phải đưa dữ liệu vào request."
+    },
+    {
+     "trap": "Đáp án thêm tool để Claude hiểu là cần hành động.",
+     "spot": "Tool cho khả năng, không nói ý định. Hãy chọn đáp án viết lại yêu cầu thành mệnh lệnh rõ ràng."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Ví dụ few-shot và dữ liệu tham chiếu",
+     "diff": "Ví dụ minh hoạ định dạng và cách xử lý. Dữ liệu tham chiếu cho model sự thật của đúng request đó."
+    }
+   ],
+   "checklist": [
+    "Model đã có đủ thông tin chưa?",
+    "Có hai quy tắc nào trái nhau không?",
+    "Chỉ dẫn, ví dụ và input đã tách bằng thẻ chưa?",
+    "Ca vừa sửa đã vào regression suite chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "prompt-context/structured-output",
+  "domain": "prompt-context",
+  "skills": [
+   "structured-output"
+  ],
+  "title": "Structured outputs: đúng hình dạng chưa phải đúng giá trị",
+  "summary": "Giúp bạn chọn giữa output_config.format, strict tool use và parse văn bản, đồng thời biết phải kiểm tra gì trước khi code phía sau dùng kết quả.",
+  "keyPoints": [
+   "Truyền JSON schema vào output_config.format khi câu trả lời cuối phải là JSON đúng schema.",
+   "Đặt strict: true trên định nghĩa tool khi tham số của lời gọi tool phải khớp input_schema.",
+   "Đọc stop_reason trước khi parse. Giá trị refusal hoặc max_tokens cần nhánh xử lý riêng.",
+   "Schema không hỗ trợ các ràng buộc như minimum, minLength, maxLength và API trả lỗi 400; hãy kiểm tra chúng trong code sau khi parse.",
+   "Schema mới phải biên dịch grammar ở lần dùng đầu. Grammar được cache 24 giờ, nên giữ schema cố định giúp tránh độ trễ lặp lại."
+  ],
+  "whenToUse": [
+   "Kết quả đi thẳng vào code, database hoặc hàng đợi.",
+   "Tham số tool phải đúng kiểu và đủ trường bắt buộc."
+  ],
+  "whenNot": [
+   "Khi cần citations: API từ chối request vừa bật citations vừa đặt output_config.format.",
+   "Khi kết quả chỉ để người đọc, văn xuôi thường là đủ."
+  ],
+  "example": {
+   "situation": "Một dịch vụ đọc phiếu bảo hành và trả JSON gồm mã sản phẩm, ngày mua. JSON luôn hợp lệ, nhưng đôi khi mã sản phẩm không có trong danh mục.",
+   "approach": "Giữ schema và cho phép trường mã nhận giá trị null khi phiếu không ghi. Sau khi parse, đối chiếu mã với danh mục; phiếu lệch chuyển cho nhân viên kiểm tra."
+  },
+  "traps": [
+   "Coi JSON hợp schema là dữ liệu đúng.",
+   "Prefill dấu ngoặc nhọn để ép JSON.",
+   "Parse thất bại nhưng vẫn cho quy trình chạy tiếp."
+  ],
+  "recap": [
+   "output_config.format lo câu trả lời, strict lo tham số tool.",
+   "Schema bảo đảm hình dạng, code của bạn kiểm tra giá trị.",
+   "Không đọc được kết quả thì dừng, đừng coi là đạt."
+  ],
+  "terms": [
+   "ccdv-f-structured-outputs",
+   "ccdv-f-strict-tool-use",
+   "ccdv-f-stop-reason"
+  ],
+  "sources": [
+   {
+    "title": "Structured outputs",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+   },
+   {
+    "title": "Handling stop reasons",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "title": "Strict tool use",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Structured outputs dùng constrained decoding: schema được biên dịch thành grammar, rồi grammar giới hạn những token model được phép sinh. Nhờ vậy output không thể có câu mở đầu thừa hay thiếu trường bắt buộc. Lời dặn trong prompt hoặc temperature thấp chỉ làm lỗi ít đi, không tạo được bảo đảm này.",
+    "Grammar không biết sự thật. Nếu trường bắt buộc mà tài liệu không có thông tin, model vẫn phải điền một thứ gì đó. Response bị từ chối hoặc bị cắt cũng có thể không theo schema. Parse phòng thủ vì vậy gồm ba lớp: xem stop_reason, parse, rồi kiểm tra giá trị theo quy tắc nghiệp vụ. Hãy chọn trước hướng xử lý an toàn khi một trong ba lớp thất bại, chẳng hạn chuyển cho người xem."
+   ],
+   "contrasts": [
+    {
+     "situation": "Response có stop_reason là refusal và phần parse JSON bị lỗi.",
+     "wrong": "Gửi lại liên tục với backoff cho tới khi parse được.",
+     "right": "Nhận ra đây là response thành công mang lời từ chối, rồi đưa mục đó vào hàng chờ người xem."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án dùng prefill ở lượt assistant cuối.",
+     "spot": "Model hiện hành không còn hỗ trợ và trả lỗi 400. Hãy tìm đáp án có output_config.format."
+    },
+    {
+     "trap": "Đáp án thêm minLength để chặn giá trị bịa.",
+     "spot": "Ràng buộc này không được hỗ trợ, và chuỗi bịa đủ dài vẫn lọt. Đáp án đúng đối chiếu với nguồn chuẩn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "output_config.format và strict: true",
+     "diff": "Cái đầu ràng buộc câu trả lời JSON cuối. Cái sau ràng buộc input của từng lời gọi tool. Một ứng dụng có thể cần cả hai."
+    }
+   ],
+   "checklist": [
+    "Cần ràng buộc câu trả lời hay tham số tool?",
+    "Đã xử lý stop_reason trước khi parse chưa?",
+    "Schema có cách nói không có thông tin không?",
+    "Giá trị quan trọng đã được đối chiếu với nguồn chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "prompt-context/grounding-citation",
+  "domain": "prompt-context",
+  "skills": [
+   "grounding-citation"
+  ],
+  "title": "Bám tài liệu, trích nguồn và biết nói không tìm thấy",
+  "summary": "Giúp bạn quyết định đưa cả kho tài liệu vào context hay chỉ truy xuất đoạn liên quan, và dựng request để mỗi nhận định có nguồn kiểm chứng.",
+  "keyPoints": [
+   "Kho dưới khoảng 200.000 token và ít thay đổi có thể đưa trọn vào prompt, kèm prompt caching. Kho lớn hơn thì cần retrieval, tức chỉ lấy các đoạn liên quan.",
+   "Bật citations trên document block để câu trả lời liên kết tới đúng đoạn gốc.",
+   "Yêu cầu Claude trích nguyên văn trước rồi mới kết luận, và cho phép nói tài liệu không có thông tin.",
+   "Embedding tìm theo nghĩa, BM25 khớp theo từ. Kết hợp hai cách để không bỏ lỡ mã định danh.",
+   "Dữ liệu đổi liên tục nên được tra trực tiếp bằng tool lúc hỏi."
+  ],
+  "whenToUse": [
+   "Người dùng cần kiểm chứng câu trả lời với tài liệu gốc.",
+   "Trợ lý chỉ được trả lời trong phạm vi nguồn được cấp."
+  ],
+  "whenNot": [
+   "Đừng truy xuất phức tạp cho một kho nhỏ, ổn định, vừa context.",
+   "Đừng bật citations cùng output_config.format, vì request sẽ bị lỗi 400."
+  ],
+  "example": {
+   "situation": "Một thư viện có 90.000 token nội quy, mỗi năm sửa một lần. Trợ lý hay trả lời cả những điều nội quy không nhắc tới.",
+   "approach": "Đưa trọn nội quy vào dạng document block, bật citations và cache phần cố định. Chỉ dẫn ghi rõ: chỉ trả lời từ tài liệu, không có thì nói không tìm thấy và mời gặp thủ thư."
+  },
+  "traps": [
+   "Nhờ Claude sinh dãy số để làm embedding.",
+   "Lấp đầy context vì nghĩ càng nhiều càng đúng.",
+   "Dựng lại index mỗi giờ cho dữ liệu đổi từng phút."
+  ],
+  "recap": [
+   "Chọn cách đưa tài liệu theo kích thước, chi phí và độ mới.",
+   "Trích trước, kết luận sau.",
+   "Không có trong nguồn thì câu trả lời đúng là không tìm thấy."
+  ],
+  "terms": [
+   "ccdv-f-citations",
+   "ccdv-f-retrieval",
+   "ccdv-f-tool-result"
+  ],
+  "sources": [
+   {
+    "title": "Citations",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+   },
+   {
+    "title": "Contextual retrieval in AI systems",
+    "url": "https://www.anthropic.com/news/contextual-retrieval"
+   },
+   {
+    "title": "Reduce hallucinations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Model có kiến thức chung rất rộng, nên khi tài liệu thiếu thông tin nó vẫn có thể viết ra một câu nghe hợp lý. Trích nguyên văn trước buộc kết luận dựa trên câu chữ có thật. Lối thoát không tìm thấy giúp model không phải đoán để làm vừa lòng người hỏi.",
+    "Lượng tài liệu cũng ảnh hưởng chất lượng. Context càng dài thì độ chính xác càng có thể giảm, nên retrieval tốt là chọn đúng đoạn, không phải chọn thật nhiều. Embedding giỏi bắt ý tương đồng nhưng dễ bỏ sót chuỗi hiếm như mã lỗi; BM25 bù đúng điểm yếu này, rồi rank fusion gộp hai danh sách. Đưa đoạn đúng vào context rồi, bạn vẫn cần citations để người đọc kiểm lại."
+   ],
+   "contrasts": [
+    {
+     "situation": "Nhân viên hỏi giá phòng khách sạn, trong khi giá thay đổi nhiều lần mỗi ngày.",
+     "wrong": "Thêm BM25 và dựng lại index mỗi đêm.",
+     "right": "Cho Claude một tool gọi thẳng hệ thống giá và chỉ trả lời từ kết quả của tool."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án chỉ kiểm tra tên có xuất hiện trong tài liệu.",
+     "spot": "Một thứ được nhắc tới để loại bỏ vẫn xuất hiện. Hãy tìm đáp án đòi câu trích ủng hộ đúng nhận định."
+    },
+    {
+     "trap": "Đáp án cải thiện độ liên quan khi lỗi nằm ở độ mới.",
+     "spot": "Đề nói dữ liệu đổi trong ngày thì cần tra trực tiếp, dù index tốt đến đâu."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Citations và retrieval",
+     "diff": "Retrieval quyết định đoạn nào đi vào context. Citations cho thấy câu trả lời dựa vào đoạn nào trong số đó."
+    }
+   ],
+   "checklist": [
+    "Kho lớn bao nhiêu token và đổi nhanh thế nào?",
+    "Người dùng có cần thấy đoạn gốc không?",
+    "Có chỉ dẫn cho trường hợp không tìm thấy chưa?",
+    "Truy vấn có chứa mã cần khớp chính xác không?"
+   ]
+  }
+ },
+ {
+  "slug": "security-safety/injection-defense",
+  "domain": "security-safety",
+  "skills": [
+   "injection-defense"
+  ],
+  "title": "Phòng prompt injection bằng nhiều lớp",
+  "summary": "Giúp bạn nhận ra nội dung không tin cậy đi vào agent ở đâu và chọn các lớp phòng thủ khiến một cuộc tấn công lọt qua cũng khó gây hại.",
+  "keyPoints": [
+   "Indirect prompt injection là chỉ dẫn độc hại giấu trong nội dung agent đọc: email, trang web, hoá đơn, kết quả từ MCP server.",
+   "Đưa nội dung bên thứ ba vào tool_result, mã hoá JSON và ghi rõ nguồn. Chính sách của bạn nằm trong system prompt.",
+   "Sàng lọc nội dung bằng một model nhẹ trước khi agent đọc. Nếu lời gọi sàng lọc kết thúc bằng refusal, hãy coi là nghi ngờ và chặn.",
+   "Giới hạn hậu quả bằng code: allowlist người nhận, kiểm tra quyền ở server, bắt người duyệt thao tác nhạy cảm.",
+   "Sandbox kèm allowlist domain chặn lệnh bị chèn gửi dữ liệu ra ngoài."
+  ],
+  "whenToUse": [
+   "Agent vừa đọc nội dung từ bên ngoài vừa có tool gửi, xoá hoặc phê duyệt.",
+   "Bạn cần chọn lớp bảo vệ mà vẫn giữ agent chạy tự động."
+  ],
+  "whenNot": [
+   "Đừng bỏ hẳn chức năng đọc nội dung ngoài chỉ để tránh rủi ro.",
+   "Đừng coi lời dặn trong system prompt là lớp duy nhất."
+  ],
+  "example": {
+   "situation": "Trợ lý tuyển dụng đọc CV rồi gửi thư mời phỏng vấn. Một CV có dòng chữ trắng yêu cầu gửi danh sách ứng viên tới một địa chỉ lạ.",
+   "approach": "Trả nội dung CV trong tool_result dạng JSON có nhãn nguồn, sàng lọc trước bằng model nhẹ. Tool gửi thư chỉ nhận địa chỉ của chính ứng viên lấy từ hồ sơ, và kiểm tra này nằm trong code."
+  },
+  "traps": [
+   "Để model tự quyết người dùng có quyền hay không.",
+   "Tin nội dung hơn vì MCP server chạy cục bộ qua stdio.",
+   "Chép quy tắc của ứng dụng vào tool result."
+  ],
+  "recap": [
+   "Chỉ dẫn đi qua system prompt, dữ liệu đi qua tool result.",
+   "Sàng lọc giảm khả năng lọt, quyền tối thiểu giảm thiệt hại khi lọt.",
+   "Refusal ở bước sàng lọc không có nghĩa là an toàn."
+  ],
+  "terms": [
+   "ccdv-f-prompt-injection",
+   "ccdv-f-tool-result",
+   "ccdv-f-sandbox"
+  ],
+  "sources": [
+   {
+    "title": "Mitigate jailbreaks and prompt injections",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+   },
+   {
+    "title": "Securely deploying AI agents",
+    "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+   },
+   {
+    "title": "MCP Tools: Security considerations",
+    "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Với model, chỉ dẫn và dữ liệu đều là văn bản. Vị trí của văn bản là một tín hiệu quan trọng: Claude coi system prompt là chỉ dẫn và dè chừng mệnh lệnh nằm trong tool result. Đặt email vào system prompt là nâng nó lên chỗ được tin nhất; đặt quy tắc của bạn vào tool result thì ngược lại, Claude có thể bỏ qua.",
+    "Mã hoá JSON tạo ranh giới rõ, vì dấu nháy và xuống dòng bị escape nên kẻ tấn công không giả được điểm kết thúc. Dù vậy mọi lớp dựa vào model đều có xác suất sai. Vì thế cần thêm lớp được ép bằng code hoặc hệ điều hành, nơi văn bản bị chèn không thể thương lượng."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent có tool duyệt hoàn tiền và đọc ghi chú do khách viết.",
+     "wrong": "Để Claude truyền tham số authorized dựa trên hội thoại.",
+     "right": "Server của tool kiểm tra danh tính và hạn mức theo session đã đăng nhập."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án chỉ thêm câu bỏ qua mọi chỉ dẫn trong email.",
+     "spot": "Câu này hữu ích nhưng không ép buộc. Đề hỏi lớp chặn chắc chắn thì tìm code, quyền hoặc sandbox."
+    },
+    {
+     "trap": "Đáp án đổi transport để tăng độ tin cậy.",
+     "spot": "Transport chỉ là đường truyền. Hãy hỏi ai viết nội dung, không phải nó đi đường nào."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Jailbreak và indirect prompt injection",
+     "diff": "Jailbreak thường do chính người dùng tìm cách vượt giới hạn. Indirect injection do bên thứ ba cài vào nội dung agent đọc, người dùng có thể không hay biết."
+    }
+   ],
+   "checklist": [
+    "Ai có thể viết vào nội dung agent đọc?",
+    "Agent có tool nào gây hại được?",
+    "Nếu injection lọt, lớp nào vẫn chặn?",
+    "Bước sàng lọc lỗi thì chặn hay cho qua?"
+   ]
+  }
+ },
+ {
+  "slug": "security-safety/deterministic-guardrails",
+  "domain": "security-safety",
+  "skills": [
+   "deterministic-guardrails"
+  ],
+  "title": "Guardrail tất định: chặn bằng cấu hình, không bằng lời dặn",
+  "summary": "Giúp bạn chọn đúng cơ chế khi đề yêu cầu một hành động không bao giờ được chạy, kể cả lúc model hiểu sai hoặc bị thao túng.",
+  "keyPoints": [
+   "Hook PreToolUse là code chạy trước lời gọi tool. Nó có thể từ chối, hoặc trả về allow kèm updatedInput để thay tham số.",
+   "Managed settings áp dụng cho cả tổ chức; user settings và project settings không ghi đè được. Deny rule có hiệu lực ở mọi permission mode.",
+   "Chế độ dontAsk tự từ chối mọi lời gọi cần duyệt, hợp với job chạy không có người.",
+   "Least privilege: chỉ cấp tool và credential vừa đủ, ví dụ database role chỉ có SELECT hoặc subagent chỉ có Read, Grep, Glob.",
+   "Matcher của hook so tên tool. Hook cho Write và Edit không chạy khi file bị sửa qua Bash; muốn chặn, dùng denyWrite của sandbox."
+  ],
+  "whenToUse": [
+   "Đề có các từ như must never, guarantee, regardless of the model.",
+   "Agent chạy tự động với quyền ghi, xoá hoặc triển khai."
+  ],
+  "whenNot": [
+   "Đừng dùng hook cho sở thích về giọng văn; chỉ dẫn là đủ.",
+   "Đừng dùng deny rule cho từng cách viết lệnh khi thứ bạn cần là danh sách cho phép."
+  ],
+  "example": {
+   "situation": "Một job ban đêm dùng Claude Code cập nhật thư viện và chạy test. Nhóm sợ nó đẩy thẳng lên nhánh chính.",
+   "approach": "Chạy với --permission-mode dontAsk, chỉ có allow rule cho sửa file và lệnh test. Credential của job không có quyền ghi vào nhánh chính, nên lệnh đẩy vẫn bị máy chủ từ chối dù lớp đầu cấu hình nhầm."
+  },
+  "traps": [
+   "Viết điều cấm vào CLAUDE.md và coi là đã chặn.",
+   "Dùng PostToolUse để ngăn thay đổi dữ liệu.",
+   "Nhờ model thứ hai phủ quyết hành động nguy hiểm."
+  ],
+  "recap": [
+   "Prompt định hướng, code và quyền mới ép buộc.",
+   "Chặn trước khi chạy, không báo sau khi chạy.",
+   "Hai lớp độc lập tốt hơn một lớp thật dài."
+  ],
+  "terms": [
+   "ccdv-f-hook",
+   "ccdv-f-managed-settings",
+   "ccdv-f-deny-rule",
+   "ccdv-f-sandbox"
+  ],
+  "sources": [
+   {
+    "title": "Intercept and control agent behavior with hooks",
+    "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "title": "Configure permissions",
+    "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+   },
+   {
+    "title": "Hooks reference",
+    "url": "https://code.claude.com/docs/en/hooks"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Chỉ dẫn trong prompt làm tăng xác suất model hành xử đúng, nhưng quyết định cuối vẫn là của model. Guardrail tất định đặt quyết định ở nơi khác: chương trình Claude Code, hệ điều hành, database hoặc máy chủ nhận request. Văn bản bị chèn vào context không thay đổi được những nơi đó.",
+    "Mỗi lớp có vùng phủ riêng. Read deny rule chặn các file tool và lệnh đọc file nhận ra được, nhưng một script chạy trong Bash vẫn có thể tự mở file; sandbox chặn ở tầng hệ điều hành nên phủ cả tiến trình con. Vì vậy câu hỏi chọn hai đáp án thường ghép một lớp ở Claude Code với một lớp bên dưới. Nếu một lớp cấu hình sai, lớp còn lại vẫn giữ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Subagent chuyên review thỉnh thoảng tự sửa code.",
+     "wrong": "Nhắc trong prompt rằng nó chỉ được báo cáo.",
+     "right": "Khai báo trường tools chỉ gồm Read, Grep, Glob, để tool sửa file không tồn tại trong phiên của nó."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án dùng UserPromptSubmit hoặc thêm context để sửa tham số sai.",
+     "spot": "Model vẫn là bên điền tham số. Tìm đáp án dùng PreToolUse với updatedInput."
+    },
+    {
+     "trap": "Đáp án dùng file .claudeignore để giấu credential.",
+     "spot": "File này không có tác dụng trong Claude Code. Đáp án đúng dùng Read deny rule."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "PreToolUse và PostToolUse",
+     "diff": "PreToolUse chạy trước nên chặn hoặc sửa được lời gọi. PostToolUse chạy khi việc đã xong, chỉ hợp để ghi log, định dạng hoặc phản hồi."
+    }
+   ],
+   "checklist": [
+    "Lớp này còn hiệu lực nếu model làm sai không?",
+    "Nó chạy trước hay sau hành động?",
+    "Có đường vòng qua Bash không?",
+    "Quyền được cấp có rộng hơn nhu cầu không?"
+   ]
+  }
+ },
+ {
+  "slug": "security-safety/credential-handling",
+  "domain": "security-safety",
+  "skills": [
+   "credential-handling"
+  ],
+  "title": "API key: ở phía server, đúng phạm vi, thay khi lộ",
+  "summary": "Giúp bạn xử lý các câu hỏi về nơi cất API key, chọn loại key và workspace phù hợp, và làm gì khi key đã bị lộ.",
+  "keyPoints": [
+   "Ứng dụng web gọi Claude qua backend giữ API key. Key không được có mặt trong mã gửi tới trình duyệt.",
+   "Workspace cô lập tài nguyên như file, batch, Skill, cache và có giới hạn chi tiêu riêng. Nên tách theo sản phẩm hoặc môi trường.",
+   "Admin API key dùng cho việc quản trị và báo cáo, không gọi được Messages API. Dịch vụ production dùng key riêng thuộc workspace của nó.",
+   "Key bị lộ thì tắt hoặc xoá trong Console, tạo key mới và sửa chỗ gây lộ.",
+   "Trong CI, federation qua OIDC giúp bỏ key sống lâu. Quy tắc nên khớp đúng repository và nhánh."
+  ],
+  "whenToUse": [
+   "Bạn thiết kế nơi lưu và cách nạp key cho ứng dụng mới.",
+   "Key xuất hiện trong bundle, log, repository hoặc context của agent."
+  ],
+  "whenNot": [
+   "Đừng dùng system prompt để xác thực bên gọi.",
+   "Đừng dùng chung một key cho mọi sản phẩm chỉ vì dễ quản lý."
+  ],
+  "example": {
+   "situation": "Một công ty có chatbot bán hàng và công cụ nội bộ, cả hai dùng chung key trong Default Workspace. Thực tập sinh vô tình commit key đó.",
+   "approach": "Tắt key bị lộ. Tạo hai workspace, mỗi sản phẩm có key và giới hạn chi tiêu riêng, key nằm trong secrets manager và được nạp lúc chạy. Lần sau có lộ thì chỉ một sản phẩm phải thay key."
+  },
+  "traps": [
+   "Nạp key từ biến môi trường lúc build frontend.",
+   "Đặt trần chi tiêu thấp rồi để key trong bundle.",
+   "Xoá key khỏi file mà không vô hiệu key."
+  ],
+  "recap": [
+   "Thứ đã gửi tới máy người dùng thì coi như công khai.",
+   "Key lộ thì vô hiệu trước, theo dõi sau.",
+   "Mỗi dịch vụ một key, phạm vi hẹp nhất."
+  ],
+  "terms": [
+   "ccdv-f-workspace",
+   "ccdv-f-tool-result"
+  ],
+  "sources": [
+   {
+    "title": "Authentication guide",
+    "url": "https://platform.claude.com/docs/en/manage-claude/authentication"
+   },
+   {
+    "title": "API Key Best Practices",
+    "url": "https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure"
+   },
+   {
+    "title": "Workspaces",
+    "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+   }
+  ],
+  "depth": {
+   "why": [
+    "API key là bearer secret: ai cầm nó cũng gọi được API và tiêu tiền của bạn, hệ thống không hỏi thêm người đó là ai. Che giấu chỉ làm chậm kẻ tấn công. Bundler chèn giá trị biến môi trường vào JavaScript, còn keychain trên điện thoại vẫn nằm trong tay người giữ máy.",
+    "Context của agent cũng là một nơi có thể làm lộ. Kết quả tool đi vào hội thoại, được lưu lại và có thể xuất hiện trong câu trả lời. Nếu một tool trả nguyên file cấu hình có key, thay key mà không sửa tool thì key mới sẽ lộ theo cùng một đường. Vì vậy tool chỉ nên trả đúng những giá trị agent cần."
+   ],
+   "contrasts": [
+    {
+     "situation": "Nền tảng lưu tài liệu của nhiều khách hàng doanh nghiệp qua Files API.",
+     "wrong": "Để tất cả trong Default Workspace và dặn Claude chỉ đọc file của đúng khách.",
+     "right": "Tạo workspace riêng cho mỗi khách, ánh xạ người dùng với file ID ở phía server."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án chuyển sang backend nhưng không vô hiệu key cũ.",
+     "spot": "Bản sao đã lộ vẫn dùng được. Đề nói key đã lộ thì phải có bước tắt hoặc xoá."
+    },
+    {
+     "trap": "Đáp án cho quy tắc federation khớp cả tổ chức GitHub.",
+     "spot": "Workflow của repository khác và lần chạy pull request cũng lấy được token. Chọn đáp án khớp hẹp nhất."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Admin API key và API key thường",
+     "diff": "Admin key quản trị tổ chức và lấy báo cáo usage. Key thường gắn với workspace và dùng để gọi model."
+    }
+   ],
+   "checklist": [
+    "Key có rời khỏi hạ tầng bạn kiểm soát không?",
+    "Phạm vi key có hẹp nhất chưa?",
+    "Dev và production đã tách workspace chưa?",
+    "Có tool nào trả credential vào context không?"
+   ]
+  }
+ },
+ {
+  "slug": "tools-mcp/tool-design",
+  "domain": "tools-mcp",
+  "skills": [
+   "tool-design"
+  ],
+  "title": "Thiết kế tool để Claude gọi đúng và đọc ít",
+  "summary": "Giúp bạn sửa các lỗi thường gặp của tool: Claude không gọi, gọi nhầm, truyền sai tham số, nhận kết quả quá lớn hoặc vượt bước phê duyệt.",
+  "keyPoints": [
+   "Mô tả tool là yếu tố quan trọng nhất: nêu tool trả gì, khi nào dùng và những gì nó không trả lời được.",
+   "Claude chỉ thấy input_schema, không thấy kiểu TypeScript. Khai báo trường bắt buộc trong schema và kiểm tra quy tắc nghiệp vụ trong handler.",
+   "Chỉ trả các trường cần dùng; thêm bộ lọc và phân trang cho dữ liệu lớn.",
+   "Khi thao tác lỗi, trả tool_result với is_error: true và thông điệp nói rõ loại lỗi.",
+   "Bộ tool lớn: đặt tên có tiền tố dịch vụ, như github_list_prs, và dùng tool search với defer_loading cho tool ít dùng."
+  ],
+  "whenToUse": [
+   "Claude đoán câu trả lời thay vì gọi tool.",
+   "Tool định nghĩa hoặc kết quả tool chiếm quá nhiều context."
+  ],
+  "whenNot": [
+   "Đừng rút mô tả còn một câu chỉ để tiết kiệm token.",
+   "Đừng nâng giới hạn kích thước kết quả khi người dùng chỉ cần vài trường."
+  ],
+  "example": {
+   "situation": "Tool tra lịch của phòng gym trả về toàn bộ hồ sơ hội viên. Khi hệ thống bận, nó trả danh sách rỗng, nên Claude báo khách rằng không có lớp nào.",
+   "approach": "Rút kết quả còn tên lớp, giờ học và số chỗ, thêm bộ lọc theo ngày. Khi hệ thống bận, trả is_error: true kèm lời nhắn hệ thống tạm bận, thử lại được, để Claude không nhầm lỗi thành hết lớp."
+  },
+  "traps": [
+   "Dặn Claude bỏ qua các trường thừa trong kết quả.",
+   "Trả kết quả rỗng khi thao tác thất bại.",
+   "Để model tự xin xác nhận rồi tự gọi tool gửi."
+  ],
+  "recap": [
+   "Mô tả giúp chọn tool, schema ràng buộc tham số, handler ép quy tắc.",
+   "Cắt dữ liệu thừa ở nguồn.",
+   "Lỗi phải được nói ra là lỗi."
+  ],
+  "terms": [
+   "ccdv-f-tool-result",
+   "ccdv-f-tool-search",
+   "ccdv-f-client-tool",
+   "ccdv-f-strict-tool-use"
+  ],
+  "sources": [
+   {
+    "title": "Define tools",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "title": "Writing effective tools for AI agents",
+    "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+   },
+   {
+    "title": "Handle tool calls",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Claude chọn tool bằng cách đọc tên, mô tả và schema, không theo thứ tự trong danh sách. Một mô tả như Order lookup không cho biết lúc nào nên dùng, nên model có thể trả lời bằng kiến thức chung. Định nghĩa tool cũng tốn token ở mọi request; tool search giữ tool ít dùng ở ngoài và chỉ nạp định nghĩa khi cần.",
+    "Với client tool, Claude chỉ đề xuất lời gọi, còn ứng dụng của bạn thực thi. Vì vậy handler là chỗ đặt chốt chặn thật: dừng chờ người duyệt, đọc số tiền từ hệ thống gốc thay vì tin giá trị model điền, rồi mới chạy. Lời dặn trong mô tả hay system prompt không có quyền lực đó."
+   ],
+   "contrasts": [
+    {
+     "situation": "Khoản hoàn tiền trên 200 USD phải được quản lý duyệt.",
+     "wrong": "Ghi hạn mức trong mô tả tool và tin số tiền Claude truyền vào.",
+     "right": "Handler lấy số tiền từ đơn hàng gốc; vượt hạn mức thì mở yêu cầu duyệt."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án thêm dữ liệu mẫu vào system prompt để Claude khỏi gọi tool.",
+     "spot": "Dữ liệu tĩnh sẽ cũ. Câu hỏi cần số liệu hiện tại thì phải sửa mô tả để tool được gọi."
+    },
+    {
+     "trap": "Đáp án dựa vào compaction để xử lý kết quả tool quá lớn.",
+     "spot": "Nguyên nhân ở output của tool. Chọn đáp án cắt kết quả trong handler."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Mô tả tool và input_schema",
+     "diff": "Mô tả giúp Claude quyết định khi nào gọi. input_schema quy định tham số có những trường nào, kiểu gì, và trường nào bắt buộc."
+    }
+   ],
+   "checklist": [
+    "Mô tả đã nói khi nào dùng và không dùng chưa?",
+    "Trường bắt buộc đã nằm trong schema chưa?",
+    "Kết quả có trường nào không ai cần không?",
+    "Lỗi có is_error và lý do chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "tools-mcp/mcp-server",
+  "domain": "tools-mcp",
+  "skills": [
+   "mcp-server"
+  ],
+  "title": "MCP server: primitive, transport và xác thực",
+  "summary": "Giúp bạn chọn giữa tool, resource, prompt; giữa stdio và Streamable HTTP; và cấu hình xác thực mà không làm lộ token.",
+  "keyPoints": [
+   "Ba primitive: tool do model gọi, resource là dữ liệu do ứng dụng đưa vào context, prompt là mẫu có tham số do người dùng chủ động gọi.",
+   "stdio hợp với server cục bộ trên máy từng người. Streamable HTTP hợp với một server dùng chung cho nhiều client.",
+   "Với stdio, stdout là kênh giao thức nên log phải ghi ra stderr hoặc file.",
+   "File .mcp.json hỗ trợ ${VAR} và ${VAR:-default} trong url và header, nhờ đó commit được cấu hình mà không commit token.",
+   "MCP connector của Messages API nhận server qua mcp_servers, chỉ kết nối server HTTP truy cập được công khai; ứng dụng tự làm mới OAuth token."
+  ],
+  "whenToUse": [
+   "Nhiều ứng dụng cần dùng chung một tích hợp.",
+   "Bạn muốn Messages API gọi server từ xa mà không tự viết MCP client."
+  ],
+  "whenNot": [
+   "Đừng dùng MCP connector cho server stdio trên laptop.",
+   "Đừng mở server nội bộ ra internet khi có thể dùng tunnel hoặc tự chạy client."
+  ],
+  "example": {
+   "situation": "Nhóm kho vận muốn cả đội dùng chung MCP server tra vận đơn trong Claude Code, và mỗi người chỉ thấy đơn của khu vực mình.",
+   "approach": "Chạy một server qua Streamable HTTP, xác thực OAuth theo từng người. Commit .mcp.json chứa URL và biến môi trường cho phần riêng tư. Server lọc vận đơn theo danh tính trong token."
+  },
+  "traps": [
+   "In dòng debug ra stdout của server stdio.",
+   "Chuyển thẳng token của client tới API phía sau.",
+   "Chỉ bật hai tool mà quên rằng mặc định các tool khác vẫn bật."
+  ],
+  "recap": [
+   "Tool do model, resource do ứng dụng, prompt do người dùng.",
+   "Cục bộ dùng stdio, dùng chung dùng Streamable HTTP.",
+   "Server chỉ nhận token được cấp cho chính nó."
+  ],
+  "terms": [
+   "ccdv-f-mcp-server",
+   "ccdv-f-mcp-connector",
+   "ccdv-f-stdio",
+   "ccdv-f-tool-search"
+  ],
+  "sources": [
+   {
+    "title": "Connect Claude Code to tools via MCP",
+    "url": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "title": "MCP connector",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+   },
+   {
+    "title": "MCP server concepts",
+    "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+   }
+  ],
+  "depth": {
+   "why": [
+    "MCP là giao thức chung giữa ứng dụng AI và hệ thống bên ngoài. Bạn viết server một lần, nhiều client dùng được. Với stdio, client khởi chạy server như tiến trình con và đọc từng dòng stdout như một JSON-RPC message, nên một câu print thừa cũng làm hỏng luồng.",
+    "Server dùng chung cần biết ai đang gọi. Theo đặc tả, server HTTP đóng vai OAuth 2.1 resource server, công bố protected resource metadata và kiểm tra token được cấp cho đúng nó. Token passthrough bị cấm vì server sẽ chuyển tiếp một token vốn không dành cho mình, khiến ranh giới quyền mất ý nghĩa. Dịch vụ phía sau nên nhận credential riêng do server quản lý, còn quyền của từng người được xét theo danh tính trong token đã kiểm tra."
+   ],
+   "contrasts": [
+    {
+     "situation": "Ứng dụng chỉ nên thấy hai tool đọc của một MCP server có hai mươi tool, kể cả khi server thêm tool mới.",
+     "wrong": "Đặt defer_loading: true cho các tool còn lại.",
+     "right": "Đặt enabled: false trong default_config của toolset, rồi bật riêng hai tool đọc."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án commit token dùng chung cho tiện.",
+     "spot": "Đề nhấn mạnh danh tính từng người hoặc secret scanner. Hãy tìm biến môi trường trong .mcp.json."
+    },
+    {
+     "trap": "Đáp án nói kết quả lớn đã mất khi chỉ thấy đường dẫn file.",
+     "spot": "Claude Code lưu kết quả ra file đọc lại được. Muốn giữ trong hội thoại thì đặt anthropic/maxResultSizeChars."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "defer_loading và enabled",
+     "diff": "defer_loading chỉ hoãn nạp định nghĩa, tool vẫn dùng được. enabled: false mới bỏ tool khỏi những gì Claude được cung cấp."
+    }
+   ],
+   "checklist": [
+    "Ai chủ động gọi: model, ứng dụng hay người dùng?",
+    "Server phục vụ một máy hay cả đội?",
+    "Token nằm ngoài file commit chưa?",
+    "Tool mới thêm có tự động lộ ra không?"
+   ]
+  }
+ },
+ {
+  "slug": "tools-mcp/capability-mechanism",
+  "domain": "tools-mcp",
+  "skills": [
+   "capability-mechanism"
+  ],
+  "title": "Chọn built-in tool, custom tool, Skill hay MCP server",
+  "summary": "Giúp bạn chọn cơ chế bằng ba câu hỏi: code chạy ở đâu, ai bảo trì, và Claude cần quy trình hay cần kết nối tới hệ thống.",
+  "keyPoints": [
+   "Skill đóng gói chỉ dẫn, mẫu và script. Tên và mô tả nạp trước, SKILL.md chỉ vào context khi việc khớp.",
+   "Client tool do ứng dụng của bạn thực thi, hợp với dữ liệu nội bộ và thao tác cần xác nhận.",
+   "Server tool như web search và code execution chạy trên hạ tầng Anthropic, bạn không viết handler.",
+   "MCP server hợp khi nhà cung cấp tự bảo trì tool hoặc nhiều ứng dụng dùng chung một tích hợp.",
+   "Với sửa file và chạy shell, dùng schema text_editor và bash của Anthropic vì Claude đã được huấn luyện trên chúng; bạn vẫn tự thực thi."
+  ],
+  "whenToUse": [
+   "Đề đưa một nhu cầu và bốn cơ chế khác nhau để chọn.",
+   "Một năng lực cần dùng lại ở nhiều sản phẩm."
+  ],
+  "whenNot": [
+   "Đừng dùng Skill khi thứ thiếu là kết nối tới hệ thống sống.",
+   "Đừng tự viết tool tìm web nếu web search với allowed_domains đã đáp ứng."
+  ],
+  "example": {
+   "situation": "Phòng nhân sự muốn Claude soạn thư mời nhận việc theo mẫu công ty và tra ngày phép trong cơ sở dữ liệu nội bộ.",
+   "approach": "Mẫu thư và quy tắc soạn thảo đóng gói thành Skill, chỉ nạp khi cần. Việc tra ngày phép là client tool: backend trong mạng nội bộ chạy truy vấn rồi trả tool_result, không mở cơ sở dữ liệu ra ngoài."
+  },
+  "traps": [
+   "Cho rằng custom Skill trong Claude Code tự có trên API.",
+   "Dùng Skill chứa script để truy vấn cơ sở dữ liệu nội bộ qua API.",
+   "Chép cùng một quy trình vào mô tả tool của nhiều ứng dụng."
+  ],
+  "recap": [
+   "Cần biết cách làm thì Skill, cần kết nối thì tool hoặc MCP.",
+   "Nơi code chạy quyết định nó chạm được dữ liệu nào.",
+   "Bên nào hay đổi tool thì để bên đó bảo trì định nghĩa."
+  ],
+  "terms": [
+   "ccdv-f-agent-skill",
+   "ccdv-f-client-tool",
+   "ccdv-f-server-tool",
+   "ccdv-f-mcp-server",
+   "ccdv-f-mcp-connector"
+  ],
+  "sources": [
+   {
+    "title": "Agent Skills overview",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+   },
+   {
+    "title": "How tool use works",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+   },
+   {
+    "title": "Web search tool",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Nơi thực thi là ranh giới quan trọng nhất. Server tool và script của Skill trên Claude API chạy trong container do Anthropic host, nên không tới được mạng nội bộ của bạn. Client tool thì ngược lại: Claude chỉ trả khối tool_use, backend của bạn chạy và giữ mọi chốt kiểm tra.",
+    "Yếu tố thứ hai là chi phí context và công bảo trì. Tài liệu dài đặt trong system prompt bị gửi kèm mọi request, còn Skill chỉ nạp khi cần. Định nghĩa tool chép tay từ nhà cung cấp sẽ cũ đi sau mỗi lần họ đổi; MCP connector lấy định nghĩa trực tiếp từ server của họ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Skill review code đang chạy tốt trong Claude Code, nay backend gọi Messages API cũng cần dùng.",
+     "wrong": "Chép thư mục vào ~/.claude/skills/ trên máy chủ backend.",
+     "right": "Tải lên qua Skills API, khai báo skill_id trong container và bật code execution tool."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án dùng strict: true để theo kịp tool của nhà cung cấp.",
+     "spot": "strict chỉ ép theo schema bạn đã chép. Lỗi do schema cũ thì cần MCP server của họ."
+    },
+    {
+     "trap": "Đáp án xây hạ tầng riêng khi đề nói không muốn vận hành.",
+     "spot": "Tìm server tool: web search để tìm kiếm, code execution để chạy code."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Skill và MCP server",
+     "diff": "Skill dạy Claude cách làm một việc. MCP server cho Claude quyền truy cập hệ thống và hành động trên đó. Hai thứ thường đi cùng nhau."
+    }
+   ],
+   "checklist": [
+    "Code phải chạy ở đâu mới chạm được dữ liệu?",
+    "Ai cập nhật khi tool thay đổi?",
+    "Đã có built-in tool cho việc này chưa?",
+    "Nội dung cần ở mọi request hay chỉ đôi khi?",
+    "CLI có sẵn như gh đã đủ chưa?"
+   ]
+  }
+ }
+]

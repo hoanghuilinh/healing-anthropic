@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { certSlug } from "@/data/certs.ts";
-import { getLesson } from "@/data/lessons/index.ts";
+import { lessonMeta } from "@/data/lessons/meta.ts";
 import { recordAttempt, useHydrated, useStoredState, useStoredValue, type Attempt, type LangMode } from "@/lib/storage.ts";
 import { POS_KEY, RESET_KEY, lastResults, positionKey, resetPractice, savePosition, type PracticePositions, type PracticeResets } from "@/lib/practice.ts";
 import { prefetchQuestions, useQuestions } from "@/lib/questionLoader.ts";
@@ -53,7 +53,7 @@ export function Practice({
   const domainParam = params.get("domain");
   const domain = cert.domains.find((d) => d.id === domainParam);
   // Lọc theo bài học qua ?lesson=<slug> (nút "Luyện các câu của bài này").
-  const lesson = getLesson(params.get("lesson") ?? "");
+  const lesson = lessonMeta(params.get("lesson") ?? "");
   // Lọc theo kỹ năng qua ?skill=<id> (trang Thống kê và Lộ trình dẫn sang đây).
   const skillParam = params.get("skill");
   const skill = lesson ? undefined : cert.domains.flatMap((d) => d.skills ?? []).find((k) => k.id === skillParam);

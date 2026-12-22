@@ -1,5 +1,5 @@
 /**
- * Bảng thuật ngữ CCAO-F. Danh sách rút từ các khái niệm xuất hiện nhiều trong đề
+ * Bảng thuật ngữ. Phần viết trong file này là của CCAO-F (chứng chỉ khác ở src/data/glossary/<mã>.json); danh sách rút từ các khái niệm xuất hiện nhiều trong đề
  * (xem docs/ccao-f-analysis.md); định nghĩa và ví dụ là tự viết.
  *
  * Thuật ngữ cũng dùng cho tooltip trong đề (RichText): mỗi thuật ngữ chỉ gắn tooltip
@@ -8,6 +8,10 @@
  */
 import type { CertCode } from "@/lib/types.ts";
 import { CERTS } from "./certs.ts";
+import ccarF from "./glossary/ccar-f.json" with { type: "json" };
+import ccarP from "./glossary/ccar-p.json" with { type: "json" };
+import ccdvF from "./glossary/ccdv-f.json" with { type: "json" };
+import ccdvP from "./glossary/ccdv-p.json" with { type: "json" };
 
 export interface GlossaryTerm {
   /** Mã duy nhất, dùng trong URL (#id) và lịch flashcard. */
@@ -20,7 +24,7 @@ export interface GlossaryTerm {
   /** Định nghĩa ngắn bằng tiếng Việt (cũng là nội dung tooltip). */
   vi: string;
   example: { en: string; vi: string };
-  /** Domain CCAO-F (khớp src/data/certs.ts). */
+  /** Domain của chứng chỉ (khớp src/data/certs.ts). */
   domain: string;
   sources?: { title: string; url: string }[];
   /**
@@ -31,7 +35,7 @@ export interface GlossaryTerm {
 }
 
 /**
- * Thuật ngữ của một chứng chỉ, xét theo domain (domain id duy nhất giữa các chứng chỉ). Hiện mọi thuật ngữ là của CCAO-F;
+ * Thuật ngữ của một chứng chỉ, xét theo domain (domain id duy nhất giữa các chứng chỉ);
  * chứng chỉ chưa có thuật ngữ trả mảng rỗng: trang Thuật ngữ, Flashcard hiện "Sắp có", câu hỏi không gắn popup thuật ngữ.
  */
 export function termsFor(code: CertCode): GlossaryTerm[] {
@@ -46,6 +50,14 @@ export function hasGlossary(code: CertCode): boolean {
 
 /** Nhãn cho thuật ngữ extended, dùng chung ở Thuật ngữ, Flashcard và popup thuật ngữ. */
 export const EXTENDED_LABEL = "Ngoài trọng tâm thi";
+
+export interface ConfusablePair {
+  a: string;
+  b: string;
+  vi: string;
+}
+/** Thuật ngữ và cặp dễ nhầm của các chứng chỉ khác CCAO-F. */
+const EXTRA = [ccdvF, ccdvP, ccarF, ccarP] as { terms: GlossaryTerm[]; pairs: ConfusablePair[] }[];
 
 const SRC = {
   projects: { title: "How can I create and manage projects?", url: "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects" },
@@ -89,7 +101,8 @@ const SRC = {
   retention: { title: "How long do you store my data?", url: "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data" },
 };
 
-export const GLOSSARY: GlossaryTerm[] = [
+/** Thuật ngữ CCAO-F. Chứng chỉ khác: src/data/glossary/<mã>.json. */
+const CCAO_F_TERMS: GlossaryTerm[] = [
   // Project, Skill và ghi nhớ
   {
     id: "project", term: "Project", aliases: ["Projects"], caseSensitive: true, domain: "config-knowledge",
@@ -522,36 +535,50 @@ export const GLOSSARY: GlossaryTerm[] = [
   },
 ];
 
-/** Tìm các thuật ngữ xuất hiện trong một đoạn văn (dùng chung cho tooltip và liên kết câu hỏi). */
+/** Mọi thuật ngữ của mọi chứng chỉ (id duy nhất: chứng chỉ khác CCAO-F có tiền tố "<mã>-"). */
+export const GLOSSARY: GlossaryTerm[] = [...CCAO_F_TERMS, ...EXTRA.flatMap((g) => g.terms)];
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const FORMS = GLOSSARY.flatMap((g) => [g.term, ...(g.aliases ?? [])].map((form) => ({ form, g })));
-FORMS.sort((a, b) => b.form.length - a.form.length);
-export const GLOSSARY_RE = new RegExp(`(?<![\\w-])(${FORMS.map((f) => escape(f.form)).join("|")})(?![\\w-])`, "gi");
-
-/** Trả về thuật ngữ ứng với một chuỗi khớp, hoặc undefined nếu sai cách viết hoa với thuật ngữ caseSensitive. */
-export function termForMatch(text: string): GlossaryTerm | undefined {
-  const lower = text.toLowerCase();
-  const hit = FORMS.find((f) => f.form.toLowerCase() === lower);
-  if (!hit) return undefined;
-  if (hit.g.caseSensitive && hit.form !== text) return undefined;
-  return hit.g;
+/** Bộ nhận diện thuật ngữ của một chứng chỉ: chỉ gồm thuật ngữ của chính chứng chỉ đó (cùng một từ có thể có định nghĩa khác nhau). */
+interface TermMatcher {
+  source: string;
+  match: (text: string) => GlossaryTerm | undefined;
+}
+const matchers = new Map<CertCode, TermMatcher | null>();
+export function termMatcher(cert: CertCode): TermMatcher | null {
+  if (matchers.has(cert)) return matchers.get(cert)!;
+  const forms = termsFor(cert).flatMap((g) => [g.term, ...(g.aliases ?? [])].map((form) => ({ form, g })));
+  forms.sort((a, b) => b.form.length - a.form.length);
+  const m: TermMatcher | null = forms.length
+    ? {
+        source: `(?<![\\w-])(${forms.map((f) => escape(f.form)).join("|")})(?![\\w-])`,
+        /** Thuật ngữ ứng với một chuỗi khớp, hoặc undefined nếu sai cách viết hoa với thuật ngữ caseSensitive. */
+        match: (text) => {
+          const lower = text.toLowerCase();
+          const hit = forms.find((f) => f.form.toLowerCase() === lower);
+          return !hit || (hit.g.caseSensitive && hit.form !== text) ? undefined : hit.g;
+        },
+      }
+    : null;
+  matchers.set(cert, m);
+  return m;
 }
 
-export function termsInText(text: string): Set<string> {
-  const ids = new Set<string>();
-  for (const m of text.matchAll(GLOSSARY_RE)) {
-    const t = termForMatch(m[0]);
-    if (t) ids.add(t.id);
-  }
-  return ids;
+/** Các thuật ngữ của chứng chỉ xuất hiện trong một đoạn văn, theo thứ tự bảng thuật ngữ. */
+export function termsInText(text: string, cert: CertCode): GlossaryTerm[] {
+  const m = termMatcher(cert);
+  if (!m) return [];
+  const found = new Set([...text.matchAll(new RegExp(m.source, "gi"))].map((x) => m.match(x[0])));
+  return termsFor(cert).filter((t) => found.has(t));
 }
 
 /**
  * Cặp thuật ngữ hay bị nhầm (đề hay đánh bẫy bằng cách đổi chỗ hai khái niệm).
  * Mỗi cặp hiện ở cả hai thẻ trong trang Thuật ngữ; `vi` nói ngắn điểm khác nhau.
  */
-export const CONFUSABLE_PAIRS: { a: string; b: string; vi: string }[] = [
+export const CONFUSABLE_PAIRS: ConfusablePair[] = [
+  ...EXTRA.flatMap((g) => g.pairs),
   { a: "project", b: "skill", vi: "Project gom bối cảnh cho một mảng việc; Skill là quy trình lặp lại, chỉ nạp khi cần và dùng được ở mọi cuộc chat." },
   { a: "project-instructions", b: "preferences", vi: "Project instructions chỉ áp dụng trong Project đó; personal preferences áp dụng cho mọi cuộc chat." },
   { a: "project-knowledge", b: "upload", vi: "Project knowledge dùng cho mọi chat trong Project; file tải lên một cuộc chat chỉ dùng trong chat đó." },

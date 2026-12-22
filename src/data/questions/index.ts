@@ -1,4 +1,5 @@
 import type { CertCode, Question, QuestionMeta } from "@/lib/types.ts";
+import { lessonForSkill } from "../lessons/index.ts";
 // CCAO-F: bộ Udemy (630 câu, id ccao-f-0001…0630, docs/CCAO-F-UDEMY-PLAN.md), mỗi lô 25 câu, xem ccao-f/udemy/index.ts
 import { CCAO_F_UDEMY } from "./ccao-f/udemy/index.ts";
 // 4 chứng chỉ còn lại: chỉ có Bộ đề chính (nguồn NxSkillUp), id <mã>-0001… giữ số gốc; xem <mã>/team/index.ts
@@ -12,12 +13,15 @@ function order(a: Question, b: Question): number {
   return (a.original?.n ?? 0) - (b.original?.n ?? 0);
 }
 
+/** Câu để trống lessonRef (4 chứng chỉ mới) thì lấy bài học của kỹ năng của câu. */
+const withLesson = (q: Question): Question => (q.lessonRef ? q : { ...q, lessonRef: lessonForSkill(q.domain, q.skill)?.slug ?? "" });
+
 export const QUESTIONS: Record<CertCode, Question[]> = {
   "CCAO-F": [...CCAO_F_UDEMY].sort(order),
-  "CCDV-F": [...CCDV_F_TEAM].sort(order),
-  "CCDV-P": [...CCDV_P_TEAM].sort(order),
-  "CCAR-F": [...CCAR_F_TEAM].sort(order),
-  "CCAR-P": [...CCAR_P_TEAM].sort(order),
+  "CCDV-F": CCDV_F_TEAM.map(withLesson).sort(order),
+  "CCDV-P": CCDV_P_TEAM.map(withLesson).sort(order),
+  "CCAR-F": CCAR_F_TEAM.map(withLesson).sort(order),
+  "CCAR-P": CCAR_P_TEAM.map(withLesson).sort(order),
 };
 
 /** Mọi câu của mọi chứng chỉ theo id (id duy nhất toàn bộ dữ liệu). Dùng cho tệp tĩnh /data/q/<id>. */

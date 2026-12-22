@@ -419,7 +419,7 @@ function Running({
           )
         }
       >
-        <OptionText option={o} lang="english" glossary={false} />
+        <OptionText option={o} lang="english" />
       </OptionCard>
     );
   });

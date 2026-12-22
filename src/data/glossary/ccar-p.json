@@ -1,0 +1,868 @@
+{
+ "terms": [
+  {
+   "id": "ccar-p-augmented-llm",
+   "term": "augmented LLM",
+   "domain": "solution-design",
+   "vi": "Một lần gọi model được bổ sung truy xuất, tool hoặc tài liệu trong context. Đây là mẫu đơn giản nhất, nên xét trước khi nghĩ tới workflow hay agent.",
+   "example": {
+    "en": "An augmented LLM answers policy questions from retrieved passages.",
+    "vi": "Một augmented LLM trả lời câu hỏi chính sách từ các đoạn được truy xuất."
+   },
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-orchestrator",
+   "term": "orchestrator",
+   "aliases": [
+    "coordinator",
+    "supervisor"
+   ],
+   "domain": "solution-design",
+   "vi": "Agent điều phối: chia việc lớn thành phần nhỏ, giao cho subagent và tổng hợp kết quả.",
+   "example": {
+    "en": "The orchestrator assigns one supplier to each subagent.",
+    "vi": "Orchestrator giao mỗi nhà cung cấp cho một subagent."
+   },
+   "sources": [
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-subagent",
+   "term": "subagent",
+   "aliases": [
+    "subagents"
+   ],
+   "domain": "solution-design",
+   "vi": "Agent phụ làm một phần việc trong context window riêng. Nó chỉ biết những gì được ghi trong lời giao và cấu hình của nó, không tự thấy lịch sử của agent chính.",
+   "example": {
+    "en": "Each subagent returns a short table to the main agent.",
+    "vi": "Mỗi subagent trả một bảng ngắn về cho agent chính."
+   },
+   "sources": [
+    {
+     "title": "Subagents in the SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-managed-agents",
+   "term": "Claude Managed Agents",
+   "aliases": [
+    "Managed Agents"
+   ],
+   "caseSensitive": true,
+   "domain": "solution-design",
+   "vi": "Runtime agent do Anthropic vận hành: chạy vòng lặp agent và lưu phiên giúp bạn. Vì lịch sử phiên nằm ở dịch vụ nên không đủ điều kiện zero data retention.",
+   "example": {
+    "en": "Claude Managed Agents stores the session history on the service side.",
+    "vi": "Claude Managed Agents lưu lịch sử phiên ở phía dịch vụ."
+   },
+   "sources": [
+    {
+     "title": "Claude Managed Agents",
+     "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-zero-data-retention",
+   "term": "zero data retention",
+   "aliases": [
+    "zero-data-retention"
+   ],
+   "domain": "solution-design",
+   "vi": "Thoả thuận theo đó nhà cung cấp không giữ lại nội dung request và response sau khi xử lý. Bạn phải tự lưu những gì cần cho phiên hay kiểm toán.",
+   "example": {
+    "en": "The contract requires zero data retention for client files.",
+    "vi": "Hợp đồng yêu cầu zero data retention với hồ sơ khách hàng."
+   },
+   "sources": [
+    {
+     "title": "API and data retention",
+     "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-model-tier",
+   "term": "model tier",
+   "aliases": [
+    "model tiers"
+   ],
+   "domain": "models-prompting-context",
+   "vi": "Tầng model Claude, mỗi tầng cân bằng khác nhau giữa năng lực, tốc độ và giá. Ví dụ Haiku nhanh và rẻ, Opus mạnh hơn nhưng chậm và đắt hơn.",
+   "example": {
+    "en": "Pick the cheapest model tier that passes every hard limit.",
+    "vi": "Chọn tầng model rẻ nhất qua được mọi giới hạn cứng."
+   },
+   "sources": [
+    {
+     "title": "Choosing the right model",
+     "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-system-prompt",
+   "term": "system prompt",
+   "aliases": [
+    "system prompts"
+   ],
+   "domain": "models-prompting-context",
+   "vi": "Phần chỉ dẫn nền đặt vai trò, phạm vi và quy tắc cho Claude trong cả hội thoại. Nó hướng dẫn hành vi nhưng không phải cơ chế cưỡng chế quyền.",
+   "example": {
+    "en": "The system prompt explains who reads each summary.",
+    "vi": "System prompt giải thích ai đọc từng bản tóm tắt."
+   },
+   "sources": [
+    {
+     "title": "Prompting best practices",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-few-shot",
+   "term": "few-shot",
+   "domain": "models-prompting-context",
+   "vi": "Kỹ thuật đưa vài ví dụ mẫu vào prompt để model thấy định dạng, độ dài và giọng văn mong muốn. Ví dụ cần đa dạng để model không chép một khuôn.",
+   "example": {
+    "en": "Few-shot examples fixed the tone of the product descriptions.",
+    "vi": "Các ví dụ few-shot đã sửa được giọng văn của mô tả sản phẩm."
+   },
+   "sources": [
+    {
+     "title": "Prompting best practices",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-effort",
+   "term": "effort",
+   "domain": "models-prompting-context",
+   "vi": "Thiết lập quyết định model bỏ ra bao nhiêu công suy luận và token cho một request. Mức cao giúp câu nhiều bước nhưng chậm và tốn hơn.",
+   "example": {
+    "en": "Run simple lookups at low effort.",
+    "vi": "Chạy các tra cứu đơn giản ở mức effort thấp."
+   },
+   "sources": [
+    {
+     "title": "Effort",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-prompt-caching",
+   "term": "prompt caching",
+   "aliases": [
+    "prompt cache"
+   ],
+   "domain": "models-prompting-context",
+   "vi": "Tính năng dùng lại phần đầu prompt đã xử lý khi request sau có phần đầu giống hệt. Giảm giá và thời gian đọc, nhưng nội dung vẫn chiếm chỗ trong context.",
+   "example": {
+    "en": "Prompt caching cuts the cost of the repeated policy text.",
+    "vi": "Prompt caching giảm chi phí cho phần văn bản chính sách lặp lại."
+   },
+   "sources": [
+    {
+     "title": "Prompt caching",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-cache-breakpoint",
+   "term": "cache breakpoint",
+   "aliases": [
+    "cache breakpoints"
+   ],
+   "domain": "models-prompting-context",
+   "vi": "Điểm đánh dấu nơi phần prompt được cache kết thúc. Nên đặt ngay sau khối nội dung ổn định.",
+   "example": {
+    "en": "Place a cache breakpoint after the shared clause library.",
+    "vi": "Đặt một cache breakpoint sau thư viện điều khoản dùng chung."
+   },
+   "sources": [
+    {
+     "title": "Prompt caching",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-compaction",
+   "term": "compaction",
+   "domain": "models-prompting-context",
+   "vi": "Thay phần hội thoại cũ bằng một bản tóm tắt để giải phóng context. Chi tiết chính xác có thể mất qua các lần tóm tắt.",
+   "example": {
+    "en": "Trigger compaction after each section is saved.",
+    "vi": "Kích hoạt compaction sau khi mỗi phần đã được lưu."
+   },
+   "sources": [
+    {
+     "title": "Threshold compaction",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-context-editing",
+   "term": "context editing",
+   "domain": "models-prompting-context",
+   "vi": "Tính năng phía server tự xoá tool result cũ khi hội thoại vượt ngưỡng cấu hình, giữ kết quả gần đây và tin nhắn hội thoại.",
+   "example": {
+    "en": "Context editing removes old search results from the session.",
+    "vi": "Context editing xoá các kết quả tìm kiếm cũ khỏi phiên."
+   },
+   "sources": [
+    {
+     "title": "Context editing",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-memory-tool",
+   "term": "memory tool",
+   "domain": "models-prompting-context",
+   "vi": "Tool cho Claude ghi và đọc file nằm ngoài context window. File còn lại qua các phiên, hợp để giữ tiến độ, quy ước và giá trị phải chính xác.",
+   "example": {
+    "en": "The agent saves each decision with the memory tool.",
+    "vi": "Agent lưu từng quyết định bằng memory tool."
+   },
+   "sources": [
+    {
+     "title": "Memory tool",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-skill",
+   "term": "Skill",
+   "aliases": [
+    "Skills",
+    "Agent Skills"
+   ],
+   "caseSensitive": true,
+   "domain": "models-prompting-context",
+   "vi": "Gói gồm chỉ dẫn, tài nguyên và script cho một quy trình, chỉ nạp khi liên quan và dùng lại được ở nhiều ứng dụng. Skill không giới hạn tool nào đang được gắn.",
+   "example": {
+    "en": "Package the audit procedure as a Skill.",
+    "vi": "Đóng gói quy trình kiểm toán thành một Skill."
+   },
+   "sources": [
+    {
+     "title": "Agent Skills overview",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-mcp-server",
+   "term": "MCP server",
+   "aliases": [
+    "MCP servers"
+   ],
+   "domain": "integration",
+   "vi": "Dịch vụ cung cấp tool và dữ liệu cho ứng dụng Claude theo chuẩn Model Context Protocol. Hợp khi nhiều ứng dụng cần cùng một kết nối có kiểm soát.",
+   "example": {
+    "en": "Enable only two tools from the MCP server.",
+    "vi": "Chỉ bật hai tool từ MCP server."
+   },
+   "sources": [
+    {
+     "title": "Model Context Protocol: Introduction",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-least-privilege",
+   "term": "least privilege",
+   "aliases": [
+    "least-privilege"
+   ],
+   "domain": "integration",
+   "vi": "Nguyên tắc chỉ cấp đúng quyền và tool mà việc hiện tại cần, không hơn. Quyền không cấp thì không thể bị dùng sai.",
+   "example": {
+    "en": "Least privilege means the report agent gets read tools only.",
+    "vi": "Least privilege nghĩa là agent báo cáo chỉ có tool đọc."
+   },
+   "sources": [
+    {
+     "title": "Zero Trust for AI agents",
+     "url": "https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-trace",
+   "term": "trace",
+   "aliases": [
+    "traces",
+    "tracing"
+   ],
+   "domain": "integration",
+   "vi": "Bản ghi có liên kết về mọi bước của một request qua model, truy xuất và tool. Dùng để tìm lỗi bắt đầu ở bước nào.",
+   "example": {
+    "en": "The trace shows the refund tool was called twice.",
+    "vi": "Trace cho thấy tool hoàn tiền bị gọi hai lần."
+   },
+   "sources": [
+    {
+     "title": "OpenTelemetry tracing overview",
+     "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-reranking",
+   "term": "reranking",
+   "aliases": [
+    "rerank",
+    "reranker",
+    "reranks"
+   ],
+   "domain": "integration",
+   "vi": "Bước chấm lại các đoạn đã truy xuất theo mức liên quan với câu hỏi, để chỉ đưa đoạn tốt nhất vào context.",
+   "example": {
+    "en": "Reranking moved the correct clause to the top.",
+    "vi": "Reranking đưa điều khoản đúng lên đầu."
+   },
+   "sources": [
+    {
+     "title": "Contextual Retrieval",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-tool-search",
+   "term": "tool search",
+   "domain": "integration",
+   "vi": "Cách để Claude tìm tool trong một danh mục lớn rồi chỉ nạp định nghĩa đầy đủ của tool khớp, thay vì nạp tất cả từ đầu.",
+   "example": {
+    "en": "Tool search keeps 300 tool definitions out of the context.",
+    "vi": "Tool search giữ 300 định nghĩa tool ở ngoài context."
+   },
+   "sources": [
+    {
+     "title": "Tool search tool",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-exponential-backoff",
+   "term": "exponential backoff",
+   "aliases": [
+    "backoff"
+   ],
+   "domain": "integration",
+   "vi": "Cách thử lại với thời gian chờ tăng dần sau mỗi lần lỗi, thường kèm jitter (lệch ngẫu nhiên). Chỉ có ích với lỗi tạm thời.",
+   "example": {
+    "en": "Use exponential backoff when the service is overloaded.",
+    "vi": "Dùng exponential backoff khi dịch vụ bị quá tải."
+   },
+   "sources": [
+    {
+     "title": "API errors",
+     "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-idempotency",
+   "term": "idempotency",
+   "aliases": [
+    "idempotent",
+    "idempotency key",
+    "idempotency keys"
+   ],
+   "domain": "integration",
+   "vi": "Tính chất khiến một thao tác được gọi lại nhiều lần vẫn chỉ có một tác dụng, thường nhờ một mã duy nhất cho mỗi yêu cầu.",
+   "example": {
+    "en": "Idempotency stops a retry from sending a second payment.",
+    "vi": "Idempotency ngăn lần thử lại gửi khoản thanh toán thứ hai."
+   },
+   "sources": [
+    {
+     "title": "Handle tool calls",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-groundedness",
+   "term": "groundedness",
+   "aliases": [
+    "grounded",
+    "grounding"
+   ],
+   "domain": "evaluation-optimization",
+   "vi": "Mức độ câu trả lời có căn cứ trong nguồn được cung cấp. Câu trả lời trôi chảy nhưng nêu điều không có trong nguồn thì groundedness thấp.",
+   "example": {
+    "en": "We measure groundedness by checking every cited clause against the source document.",
+    "vi": "Chúng tôi đo groundedness bằng cách đối chiếu mọi điều khoản được trích với tài liệu nguồn."
+   },
+   "sources": [
+    {
+     "title": "Reduce hallucinations",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-regression-suite",
+   "term": "regression suite",
+   "aliases": [
+    "regression set",
+    "regression test",
+    "regression tests",
+    "regression",
+    "regressions"
+   ],
+   "domain": "evaluation-optimization",
+   "vi": "Bộ ca test gồm những hành vi đã biết là đúng và những lỗi đã sửa, chạy lại trước mỗi lần thay đổi. Regression là khi việc trước đây làm đúng nay bị hỏng.",
+   "example": {
+    "en": "Run the regression suite before you release a new prompt version.",
+    "vi": "Chạy bộ regression trước khi phát hành phiên bản prompt mới."
+   },
+   "sources": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-llm-judge",
+   "term": "LLM-as-judge",
+   "aliases": [
+    "judge",
+    "LLM judge",
+    "model judge"
+   ],
+   "domain": "evaluation-optimization",
+   "vi": "Cách dùng một model để chấm output của model khác theo tiêu chí cho trước. Cần hiệu chỉnh với người chấm vì judge có thể thiên lệch theo vị trí, độ dài hoặc họ model.",
+   "example": {
+    "en": "The judge prefers whichever answer appears first.",
+    "vi": "Judge ưa câu trả lời nào xuất hiện trước."
+   },
+   "sources": [
+    {
+     "title": "Define success criteria and build evaluations",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-rubric",
+   "term": "rubric",
+   "aliases": [
+    "rubrics"
+   ],
+   "domain": "evaluation-optimization",
+   "vi": "Bảng tiêu chí chấm điểm, nói rõ thế nào là đạt ở từng khía cạnh, thường kèm ví dụ. Rubric giúp nhiều lần chấm cho kết quả nhất quán.",
+   "example": {
+    "en": "The rubric scores accuracy and completeness, not length.",
+    "vi": "Rubric chấm độ chính xác và đầy đủ, không chấm độ dài."
+   },
+   "sources": [
+    {
+     "title": "Define success criteria and build evaluations",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-batches-api",
+   "term": "Message Batches API",
+   "aliases": [
+    "Batch API",
+    "Batches API",
+    "batch processing"
+   ],
+   "domain": "evaluation-optimization",
+   "vi": "API xử lý nhiều request bất đồng bộ với 50% giá chuẩn. Hợp với việc chờ được như job ban đêm, không hợp với màn hình có người đang chờ.",
+   "example": {
+    "en": "Send the nightly summaries through the Message Batches API.",
+    "vi": "Gửi các bản tóm tắt hằng đêm qua Message Batches API."
+   },
+   "sources": [
+    {
+     "title": "Message Batches API",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-guardrail",
+   "term": "guardrail",
+   "aliases": [
+    "guardrails"
+   ],
+   "domain": "governance-risk",
+   "vi": "Lớp kiểm soát giới hạn những gì hệ thống được nhận, trả ra hoặc thực thi. Guardrail trong code hay trong tool chắc hơn lời dặn trong prompt.",
+   "example": {
+    "en": "The guardrail blocks exports of raw customer records.",
+    "vi": "Guardrail chặn việc xuất hồ sơ khách hàng thô."
+   },
+   "sources": [
+    {
+     "title": "Mitigate jailbreaks and prompt injections",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-prompt-injection",
+   "term": "prompt injection",
+   "aliases": [
+    "injection",
+    "injected instructions"
+   ],
+   "domain": "governance-risk",
+   "vi": "Kiểu tấn công cài chỉ dẫn vào nội dung mà model sẽ đọc, như tài liệu, trang web hay tool result, để lái hành vi của nó.",
+   "example": {
+    "en": "A supplier PDF contained a prompt injection that asked for a new bank account.",
+    "vi": "Một file PDF của nhà cung cấp chứa prompt injection đòi đổi tài khoản ngân hàng."
+   },
+   "sources": [
+    {
+     "title": "Mitigate jailbreaks and prompt injections",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-tool-result",
+   "term": "tool result",
+   "aliases": [
+    "tool results",
+    "tool_result"
+   ],
+   "domain": "governance-risk",
+   "vi": "Khối dữ liệu ứng dụng gửi lại cho Claude sau khi chạy tool mà Claude yêu cầu. Đây cũng là chỗ nên đặt nội dung của bên thứ ba, vì nó được xem là dữ liệu chứ không phải chỉ dẫn.",
+   "example": {
+    "en": "Return the scanned text as a tool result, not in the system prompt.",
+    "vi": "Trả văn bản đã quét về dưới dạng tool result, không đặt trong system prompt."
+   },
+   "sources": [
+    {
+     "title": "Handle tool calls",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-human-review",
+   "term": "human review",
+   "aliases": [
+    "human reviewer",
+    "human approval",
+    "human-in-the-loop"
+   ],
+   "domain": "governance-risk",
+   "vi": "Bước có người xem và quyết định trước khi output hay hành động có hiệu lực. Đặt ở việc khó đảo ngược hoặc ảnh hưởng lớn.",
+   "example": {
+    "en": "Irreversible payments need human review before they run.",
+    "vi": "Các khoản thanh toán không đảo ngược được cần người duyệt trước khi chạy."
+   },
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-automation-bias",
+   "term": "automation bias",
+   "aliases": [],
+   "domain": "governance-risk",
+   "vi": "Xu hướng tin và chấp nhận đề xuất của máy mà không kiểm tra. Giảm bằng cách cho xem bằng chứng trước, có tiêu chí rõ và theo dõi tỷ lệ ghi đè.",
+   "example": {
+    "en": "Approving every suggestion in two seconds is a sign of automation bias.",
+    "vi": "Duyệt mọi đề xuất trong hai giây là dấu hiệu của automation bias."
+   },
+   "sources": [
+    {
+     "title": "Zero Trust for AI agents, Agent implementation workflow",
+     "url": "https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-audit-log",
+   "term": "audit log",
+   "aliases": [
+    "audit trail",
+    "audit logs",
+    "audit trails"
+   ],
+   "domain": "governance-risk",
+   "vi": "Bản ghi ai đã làm gì, lúc nào, với tham số và kết quả nào, đủ để kiểm toán viên tái hiện lại. Là kiểm soát phát hiện, không tự chặn được hành động.",
+   "example": {
+    "en": "The audit log links each approval to the exact change that ran.",
+    "vi": "Audit log nối mỗi lần duyệt với đúng thay đổi đã chạy."
+   },
+   "sources": [
+    {
+     "title": "Compliance API",
+     "url": "https://platform.claude.com/docs/en/manage-claude/compliance-api"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-sla",
+   "term": "SLA",
+   "aliases": [
+    "SLAs",
+    "service level"
+   ],
+   "caseSensitive": true,
+   "domain": "stakeholder-lifecycle",
+   "vi": "Thoả thuận mức dịch vụ: chỉ số, ngưỡng phải giữ và nghĩa vụ khi vi phạm. Thường viết theo p95 hoặc p99 thay vì số trung bình.",
+   "example": {
+    "en": "The SLA requires 95 percent of replies within four seconds.",
+    "vi": "SLA yêu cầu 95 phần trăm câu trả lời có trong vòng bốn giây."
+   },
+   "sources": [
+    {
+     "title": "Deploying AI from pilot to production",
+     "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-adr",
+   "term": "decision record",
+   "aliases": [
+    "decision records",
+    "architecture decision record",
+    "ADR",
+    "ADRs"
+   ],
+   "domain": "stakeholder-lifecycle",
+   "vi": "Hồ sơ ghi một quyết định kiến trúc: bối cảnh, phương án đã xét, lựa chọn, đánh đổi và rủi ro còn lại. Thường gọi tắt là ADR.",
+   "example": {
+    "en": "The decision record states the accuracy we gave up for speed.",
+    "vi": "Decision record nêu rõ phần độ chính xác đã đánh đổi lấy tốc độ."
+   },
+   "sources": [
+    {
+     "title": "Lay the foundation",
+     "url": "https://claude.com/resources/guides/the-enterprise-ai-transformation-guide/lay-the-foundation"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-runbook",
+   "term": "runbook",
+   "aliases": [
+    "runbooks"
+   ],
+   "domain": "stakeholder-lifecycle",
+   "vi": "Tài liệu hướng dẫn từng bước để vận hành hoặc xử lý một loại sự cố, gồm cách nhận biết, việc cần làm và người phụ trách.",
+   "example": {
+    "en": "The runbook tells the on-call engineer which pages to resubmit.",
+    "vi": "Runbook cho kỹ sư trực biết cần gửi lại những trang nào."
+   },
+   "sources": [
+    {
+     "title": "Deploying AI from pilot to production",
+     "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-managed-settings",
+   "term": "managed settings",
+   "aliases": [
+    "managed policy"
+   ],
+   "domain": "developer-productivity",
+   "vi": "Lớp cấu hình Claude Code do tổ chức áp tập trung, đứng trên cấu hình của người dùng và dự án nên không bị ghi đè.",
+   "example": {
+    "en": "Put the mandatory hook in managed settings so no team can remove it.",
+    "vi": "Đặt hook bắt buộc trong managed settings để không nhóm nào gỡ được."
+   },
+   "sources": [
+    {
+     "title": "Managed settings",
+     "url": "https://code.claude.com/docs/en/managed-settings.md"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-plugin",
+   "term": "plugin",
+   "aliases": [
+    "plugins"
+   ],
+   "domain": "developer-productivity",
+   "vi": "Gói mở rộng của Claude Code, gom skill, subagent, hook, command và cấu hình MCP thành một đơn vị có phiên bản. Các nhóm cài plugin từ marketplace.",
+   "example": {
+    "en": "Each team installs the review plugin from the internal marketplace.",
+    "vi": "Mỗi nhóm cài plugin review từ marketplace nội bộ."
+   },
+   "sources": [
+    {
+     "title": "Plugin components",
+     "url": "https://code.claude.com/docs/en/plugins/components.md"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-hook",
+   "term": "hook",
+   "aliases": [
+    "hooks"
+   ],
+   "domain": "developer-productivity",
+   "vi": "Lệnh Claude Code tự chạy khi có một sự kiện, ví dụ trước hoặc sau khi dùng tool. Hook chạy tất định, không phụ thuộc model có nhớ hay không.",
+   "example": {
+    "en": "A hook runs the formatter after every file edit.",
+    "vi": "Một hook chạy công cụ format sau mỗi lần sửa file."
+   },
+   "sources": [
+    {
+     "title": "Hooks reference",
+     "url": "https://code.claude.com/docs/en/hooks"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-deny-rule",
+   "term": "deny rule",
+   "aliases": [
+    "deny rules"
+   ],
+   "domain": "developer-productivity",
+   "vi": "Quy tắc quyền cấm hẳn một tool hoặc lệnh trong Claude Code. Được xét trước permission mode, có hiệu lực ở mọi chế độ và áp cho cả subagent.",
+   "example": {
+    "en": "Add a deny rule for the merge tool in the CI settings.",
+    "vi": "Thêm deny rule cho tool merge trong settings của CI."
+   },
+   "sources": [
+    {
+     "title": "Configure permissions",
+     "url": "https://code.claude.com/docs/en/permissions"
+    }
+   ]
+  },
+  {
+   "id": "ccar-p-permission-mode",
+   "term": "permission mode",
+   "aliases": [
+    "dontAsk",
+    "acceptEdits",
+    "bypassPermissions"
+   ],
+   "domain": "developer-productivity",
+   "vi": "Chế độ quyết định Claude Code xử lý thế nào với lời gọi tool chưa có rule: hỏi, từ chối hay cho chạy. Ví dụ default, acceptEdits, plan, dontAsk, bypassPermissions.",
+   "example": {
+    "en": "Choose a permission mode that denies unlisted commands in CI.",
+    "vi": "Chọn permission mode từ chối các lệnh ngoài danh sách khi chạy trong CI."
+   },
+   "sources": [
+    {
+     "title": "Configure permissions (Agent SDK)",
+     "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "ccar-p-compaction",
+   "b": "ccar-p-context-editing",
+   "vi": "Compaction thay hội thoại cũ bằng bản tóm tắt nên có thể mất chi tiết. Context editing chỉ xoá tool result cũ, phần còn lại giữ nguyên văn."
+  },
+  {
+   "a": "ccar-p-compaction",
+   "b": "ccar-p-memory-tool",
+   "vi": "Compaction nén những gì đang ở trong context của phiên. Memory tool lưu dữ kiện ra file ngoài context, còn nguyên qua nhiều phiên."
+  },
+  {
+   "a": "ccar-p-orchestrator",
+   "b": "ccar-p-subagent",
+   "vi": "Orchestrator chia việc và tổng hợp. Subagent làm một phần trong context riêng và chỉ biết những gì được giao."
+  },
+  {
+   "a": "ccar-p-skill",
+   "b": "ccar-p-mcp-server",
+   "vi": "Skill cho Claude biết cách làm một quy trình. MCP server cho Claude tool để chạm tới hệ thống và dữ liệu thật."
+  },
+  {
+   "a": "ccar-p-prompt-caching",
+   "b": "ccar-p-tool-search",
+   "vi": "Prompt caching làm phần nạp sẵn rẻ hơn nhưng nó vẫn nằm trong context. Tool search giữ định nghĩa chưa cần ở ngoài context."
+  },
+  {
+   "a": "ccar-p-model-tier",
+   "b": "ccar-p-effort",
+   "vi": "Model tier là chọn model nào. Effort là chọn model đó suy luận nhiều hay ít."
+  },
+  {
+   "a": "ccar-p-exponential-backoff",
+   "b": "ccar-p-idempotency",
+   "vi": "Backoff quyết định khi nào thử lại. Idempotency bảo đảm việc thử lại không tạo tác dụng lần hai."
+  },
+  {
+   "a": "ccar-p-prompt-caching",
+   "b": "ccar-p-cache-breakpoint",
+   "vi": "Prompt caching là tính năng dùng lại phần đầu prompt. Cache breakpoint là vị trí bạn đánh dấu phần đó kết thúc."
+  },
+  {
+   "a": "ccar-p-llm-judge",
+   "b": "ccar-p-rubric",
+   "vi": "Judge là model đi chấm; rubric là bảng tiêu chí judge (hoặc người) dựa vào để chấm."
+  },
+  {
+   "a": "ccar-p-prompt-caching",
+   "b": "ccar-p-batches-api",
+   "vi": "Prompt caching giảm giá phần prompt lặp lại và vẫn trả lời ngay; Message Batches API giảm giá cả request nhưng phải chờ kết quả."
+  },
+  {
+   "a": "ccar-p-guardrail",
+   "b": "ccar-p-human-review",
+   "vi": "Guardrail là kiểm tra tự động áp cho mọi lần; human review là người phán đoán ở những việc hệ trọng."
+  },
+  {
+   "a": "ccar-p-audit-log",
+   "b": "ccar-p-trace",
+   "vi": "Audit log ghi ai làm gì để giải trình và kiểm toán; trace ghi các bước kỹ thuật của một request để tìm lỗi."
+  },
+  {
+   "a": "ccar-p-deny-rule",
+   "b": "ccar-p-permission-mode",
+   "vi": "Deny rule cấm một tool cụ thể ở mọi chế độ; permission mode quyết định cách xử lý những gì chưa có rule."
+  },
+  {
+   "a": "ccar-p-plugin",
+   "b": "ccar-p-managed-settings",
+   "vi": "Plugin để chia sẻ workflow mà nhóm có thể tự chỉnh; managed settings để áp quy tắc mà nhóm không gỡ được."
+  },
+  {
+   "a": "ccar-p-adr",
+   "b": "ccar-p-runbook",
+   "vi": "ADR giải thích vì sao chọn thiết kế này; runbook chỉ cách vận hành và xử lý khi có sự cố."
+  }
+ ]
+}

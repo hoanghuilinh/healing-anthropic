@@ -1,0 +1,762 @@
+[
+ {
+  "slug": "prompting/audience-and-context",
+  "domain": "task-prompting",
+  "title": "Nêu rõ người đọc, mục đích và bối cảnh"
+ },
+ {
+  "slug": "prompting/structure-and-format",
+  "domain": "task-prompting",
+  "title": "Cấu trúc yêu cầu và định dạng đầu ra"
+ },
+ {
+  "slug": "prompting/few-shot-examples",
+  "domain": "task-prompting",
+  "title": "Few-shot: dạy bằng ví dụ"
+ },
+ {
+  "slug": "prompting/iterative-refinement",
+  "domain": "task-prompting",
+  "title": "Sửa dần qua nhiều vòng"
+ },
+ {
+  "slug": "prompting/prompt-chaining",
+  "domain": "task-prompting",
+  "title": "Prompt chaining và chia nhỏ nhiệm vụ"
+ },
+ {
+  "slug": "prompting/brainstorming",
+  "domain": "task-prompting",
+  "title": "Brainstorm với Claude"
+ },
+ {
+  "slug": "reliability/reducing-hallucinations",
+  "domain": "output-quality",
+  "title": "Hallucination: nhận diện và giảm thiểu"
+ },
+ {
+  "slug": "reliability/verify-against-source",
+  "domain": "output-quality",
+  "title": "Kiểm chứng với nguồn gốc"
+ },
+ {
+  "slug": "reliability/leading-questions",
+  "domain": "output-quality",
+  "title": "Câu hỏi dẫn dắt"
+ },
+ {
+  "slug": "reliability/testing-prompts",
+  "domain": "output-quality",
+  "title": "Kiểm thử prompt trước khi dùng rộng"
+ },
+ {
+  "slug": "features/artifacts",
+  "domain": "output-quality",
+  "title": "Artifact"
+ },
+ {
+  "slug": "responsible-use/human-oversight",
+  "domain": "output-quality",
+  "title": "Con người giám sát các quyết định có hệ quả"
+ },
+ {
+  "slug": "reliability/fitness-for-purpose",
+  "domain": "output-quality",
+  "title": "Output có đạt mục đích không: dùng được, cần sửa hay cần người sửa"
+ },
+ {
+  "slug": "features/research-vs-web-search",
+  "domain": "capability-selection",
+  "title": "Research, web search hay chat thường?"
+ },
+ {
+  "slug": "features/code-execution-and-files",
+  "domain": "capability-selection",
+  "title": "Code execution, tạo file và tải file lên"
+ },
+ {
+  "slug": "models-context/choosing-a-model",
+  "domain": "capability-selection",
+  "title": "Chọn model: Haiku, Sonnet, Opus hay Fable"
+ },
+ {
+  "slug": "models-context/effort-and-thinking",
+  "domain": "capability-selection",
+  "title": "Effort và extended thinking"
+ },
+ {
+  "slug": "models-context/long-conversations",
+  "domain": "capability-selection",
+  "title": "Context window, token và cuộc chat dài"
+ },
+ {
+  "slug": "projects-skills/memory-and-incognito",
+  "domain": "capability-selection",
+  "title": "Memory, chat search, preferences và incognito"
+ },
+ {
+  "slug": "ai-fluency/four-ds",
+  "domain": "workflow-design",
+  "title": "Khung 4D của AI Fluency"
+ },
+ {
+  "slug": "ai-fluency/delegation",
+  "domain": "workflow-design",
+  "title": "Delegation: chia việc giữa người và AI"
+ },
+ {
+  "slug": "projects-skills/shared-templates",
+  "domain": "workflow-design",
+  "title": "Project dùng chung cho nhóm"
+ },
+ {
+  "slug": "ai-fluency/end-to-end-workflows",
+  "domain": "workflow-design",
+  "title": "Làm một sản phẩm trọn vẹn với Claude: từ yêu cầu tới kế hoạch"
+ },
+ {
+  "slug": "ai-fluency/capability-communication",
+  "domain": "workflow-design",
+  "title": "Giải thích Claude làm được gì cho người ít biết về AI"
+ },
+ {
+  "slug": "features/connectors",
+  "domain": "config-knowledge",
+  "title": "Connector và MCP"
+ },
+ {
+  "slug": "projects-skills/what-are-projects",
+  "domain": "config-knowledge",
+  "title": "Project là gì và khi nào nên dùng"
+ },
+ {
+  "slug": "projects-skills/project-instructions",
+  "domain": "config-knowledge",
+  "title": "Viết và cập nhật Project instructions, Project knowledge"
+ },
+ {
+  "slug": "projects-skills/skills",
+  "domain": "config-knowledge",
+  "title": "Skill: đóng gói quy trình lặp lại"
+ },
+ {
+  "slug": "projects-skills/config-lifecycle",
+  "domain": "config-knowledge",
+  "title": "Khi Project đang chạy tốt bỗng kém đi: tìm đúng lớp gây lỗi"
+ },
+ {
+  "slug": "responsible-use/ai-policy",
+  "domain": "responsible-governance",
+  "title": "Làm việc trong khuôn khổ chính sách AI của tổ chức"
+ },
+ {
+  "slug": "responsible-use/data-minimization",
+  "domain": "responsible-governance",
+  "title": "Dữ liệu nhạy cảm và tối giản dữ liệu"
+ },
+ {
+  "slug": "responsible-use/disclosure",
+  "domain": "responsible-governance",
+  "title": "Minh bạch về việc dùng AI"
+ },
+ {
+  "slug": "responsible-use/prompt-injection",
+  "domain": "responsible-governance",
+  "title": "Prompt injection"
+ },
+ {
+  "slug": "responsible-use/use-case-appropriateness",
+  "domain": "responsible-governance",
+  "title": "Việc này có nên giao cho Claude không: phù hợp, cần biện pháp bảo vệ, hay không phù hợp"
+ },
+ {
+  "slug": "agents-workflows/architecture-runtime",
+  "domain": "agents-workflows",
+  "title": "Workflow, agent hay một lần gọi API: chọn kiến trúc và nơi chạy"
+ },
+ {
+  "slug": "agents-workflows/agent-sdk-hooks",
+  "domain": "agents-workflows",
+  "title": "Agent SDK và hook: việc bắt buộc phải do code chạy"
+ },
+ {
+  "slug": "agents-workflows/agent-pattern-diagnosis",
+  "domain": "agents-workflows",
+  "title": "Đọc trace để tìm mẫu thiết kế agent bị thiếu"
+ },
+ {
+  "slug": "apps-integration/messages-api",
+  "domain": "apps-integration",
+  "title": "Messages API: hợp đồng giữa code của bạn và Claude"
+ },
+ {
+  "slug": "apps-integration/app-boundary",
+  "domain": "apps-integration",
+  "title": "Ranh giới ứng dụng: dữ liệu nào được đi vào request"
+ },
+ {
+  "slug": "apps-integration/config-sdlc",
+  "domain": "apps-integration",
+  "title": "Quản lý cấu hình, prompt và phiên bản model như code"
+ },
+ {
+  "slug": "apps-integration/integration-resilience",
+  "domain": "apps-integration",
+  "title": "Xử lý lỗi API: phân loại trước, retry sau"
+ },
+ {
+  "slug": "claude-code/claude-code-operation",
+  "domain": "claude-code",
+  "title": "Vận hành Claude Code: chỉ dẫn, quyền, session và headless"
+ },
+ {
+  "slug": "claude-code/claude-code-extension",
+  "domain": "claude-code",
+  "title": "Chọn Skill, rule, hook, subagent hay plugin"
+ },
+ {
+  "slug": "eval-debugging/evaluation-design",
+  "domain": "eval-debugging",
+  "title": "Thiết kế eval đo đúng điều bạn quan tâm"
+ },
+ {
+  "slug": "eval-debugging/failure-mode-diagnosis",
+  "domain": "eval-debugging",
+  "title": "Lỗi do model hay do code tích hợp? Cách khoanh vùng"
+ },
+ {
+  "slug": "model-optimization/generation-mechanics",
+  "domain": "model-optimization",
+  "title": "Token, context window, thinking và effort hoạt động ra sao"
+ },
+ {
+  "slug": "model-optimization/model-tier-release",
+  "domain": "model-optimization",
+  "title": "Chọn tầng model và chuyển phiên bản có kiểm chứng"
+ },
+ {
+  "slug": "model-optimization/cost-optimization",
+  "domain": "model-optimization",
+  "title": "Tìm khoản tốn nhất rồi mới tối ưu: cache, batch, effort"
+ },
+ {
+  "slug": "prompt-context/long-session-context",
+  "domain": "prompt-context",
+  "title": "Giữ context gọn khi agent chạy dài"
+ },
+ {
+  "slug": "prompt-context/prompt-revision",
+  "domain": "prompt-context",
+  "title": "Sửa prompt đúng nguyên nhân và không làm hỏng ca cũ"
+ },
+ {
+  "slug": "prompt-context/structured-output",
+  "domain": "prompt-context",
+  "title": "Structured outputs: đúng hình dạng chưa phải đúng giá trị"
+ },
+ {
+  "slug": "prompt-context/grounding-citation",
+  "domain": "prompt-context",
+  "title": "Bám tài liệu, trích nguồn và biết nói không tìm thấy"
+ },
+ {
+  "slug": "security-safety/injection-defense",
+  "domain": "security-safety",
+  "title": "Phòng prompt injection bằng nhiều lớp"
+ },
+ {
+  "slug": "security-safety/deterministic-guardrails",
+  "domain": "security-safety",
+  "title": "Guardrail tất định: chặn bằng cấu hình, không bằng lời dặn"
+ },
+ {
+  "slug": "security-safety/credential-handling",
+  "domain": "security-safety",
+  "title": "API key: ở phía server, đúng phạm vi, thay khi lộ"
+ },
+ {
+  "slug": "tools-mcp/tool-design",
+  "domain": "tools-mcp",
+  "title": "Thiết kế tool để Claude gọi đúng và đọc ít"
+ },
+ {
+  "slug": "tools-mcp/mcp-server",
+  "domain": "tools-mcp",
+  "title": "MCP server: primitive, transport và xác thực"
+ },
+ {
+  "slug": "tools-mcp/capability-mechanism",
+  "domain": "tools-mcp",
+  "title": "Chọn built-in tool, custom tool, Skill hay MCP server"
+ },
+ {
+  "slug": "agent-architecture/multi-agent-orchestration",
+  "domain": "agent-architecture",
+  "title": "Điều phối nhiều agent: giao việc rõ, biết cái gì được chia sẻ"
+ },
+ {
+  "slug": "agent-architecture/durable-execution",
+  "domain": "agent-architecture",
+  "title": "Agent chạy lâu: lưu trạng thái để crash vẫn làm tiếp được"
+ },
+ {
+  "slug": "agent-architecture/architecture-at-scale",
+  "domain": "agent-architecture",
+  "title": "Chọn workflow hay agent dựa trên số liệu production"
+ },
+ {
+  "slug": "agent-architecture/context-memory-architecture",
+  "domain": "agent-architecture",
+  "title": "Context và memory: xoá gì, tóm tắt gì, lưu gì ra ngoài"
+ },
+ {
+  "slug": "production-integration/reliability-engineering",
+  "domain": "production-integration",
+  "title": "Độ tin cậy: đọc đúng loại lỗi rồi mới retry hay fallback"
+ },
+ {
+  "slug": "production-integration/scale-throughput",
+  "domain": "production-integration",
+  "title": "Thông lượng: tìm đúng giới hạn đang chặn bạn"
+ },
+ {
+  "slug": "production-integration/mcp-change-management",
+  "domain": "production-integration",
+  "title": "Đổi tool, prompt hay model mà không làm vỡ production"
+ },
+ {
+  "slug": "production-integration/retrieval-grounding",
+  "domain": "production-integration",
+  "title": "Truy xuất và trích nguồn: sửa đúng bước đang yếu"
+ },
+ {
+  "slug": "observability/telemetry-instrumentation",
+  "domain": "observability",
+  "title": "Gắn đo hệ Claude: ghi đủ để gỡ lỗi mà không lộ nội dung"
+ },
+ {
+  "slug": "observability/monitoring-alerting",
+  "domain": "observability",
+  "title": "Giám sát: đo kết quả công việc, không chỉ đo lỗi HTTP"
+ },
+ {
+  "slug": "observability/trace-analysis",
+  "domain": "observability",
+  "title": "Phân tích hàng nghìn trace: so nhóm thay vì đọc từng cái"
+ },
+ {
+  "slug": "debugging-incidents/complex-failure-diagnosis",
+  "domain": "debugging-incidents",
+  "title": "Chẩn đoán lỗi: model, harness, tool hay dữ liệu?"
+ },
+ {
+  "slug": "debugging-incidents/incident-response",
+  "domain": "debugging-incidents",
+  "title": "Ứng phó sự cố: chặn thiệt hại trước, tìm nguyên nhân sau"
+ },
+ {
+  "slug": "evaluation-engineering/evaluation-system-design",
+  "domain": "evaluation-engineering",
+  "title": "Bộ đánh giá offline đủ tin để chặn một bản phát hành"
+ },
+ {
+  "slug": "evaluation-engineering/llm-as-judge",
+  "domain": "evaluation-engineering",
+  "title": "Hiệu chỉnh LLM judge trước khi cho nó quyền chặn"
+ },
+ {
+  "slug": "evaluation-engineering/online-quality",
+  "domain": "evaluation-engineering",
+  "title": "Đo chất lượng trên traffic thật mà không bị số liệu đánh lừa"
+ },
+ {
+  "slug": "cost-latency/cost-architecture",
+  "domain": "cost-latency",
+  "title": "Giảm chi phí toàn hệ: cache, batch, cascade và dự báo"
+ },
+ {
+  "slug": "cost-latency/latency-engineering",
+  "domain": "cost-latency",
+  "title": "Chẩn đoán độ trễ: chậm ở chữ đầu tiên hay ở cả câu"
+ },
+ {
+  "slug": "guardrails-security/runtime-guardrails",
+  "domain": "guardrails-security",
+  "title": "Guardrail lúc chạy: ép bằng code, hỏng thì chặn đúng chỗ"
+ },
+ {
+  "slug": "guardrails-security/threat-defense",
+  "domain": "guardrails-security",
+  "title": "Khi injection đã lọt: giới hạn thiệt hại của agent"
+ },
+ {
+  "slug": "guardrails-security/identity-secrets-audit",
+  "domain": "guardrails-security",
+  "title": "Bỏ API key tĩnh, cấp quyền hẹp và ghi audit đủ"
+ },
+ {
+  "slug": "agent-fleet/parallel-agents",
+  "domain": "agent-fleet",
+  "title": "Chạy nhiều coding agent song song mà không giẫm chân nhau"
+ },
+ {
+  "slug": "agent-fleet/ai-code-review",
+  "domain": "agent-fleet",
+  "title": "Đưa AI code review vào làm cổng merge một cách an toàn"
+ },
+ {
+  "slug": "agent-fleet/unattended-agents",
+  "domain": "agent-fleet",
+  "title": "Agent chạy không người trông: kích hoạt, dừng và chuyển cấp"
+ },
+ {
+  "slug": "agent-fleet/org-agent-config",
+  "domain": "agent-fleet",
+  "title": "Cấu hình Claude Code cho cả tổ chức bằng managed settings"
+ },
+ {
+  "slug": "agentic-architecture/agentic-loops",
+  "domain": "agentic-architecture",
+  "title": "Agentic loop: để stop_reason quyết định đi tiếp hay dừng"
+ },
+ {
+  "slug": "agentic-architecture/multi-agent-orchestration",
+  "domain": "agentic-architecture",
+  "title": "Coordinator và subagent: chia việc, gom kết quả, lấp khoảng trống"
+ },
+ {
+  "slug": "agentic-architecture/subagent-context",
+  "domain": "agentic-architecture",
+  "title": "Subagent chỉ biết những gì bạn truyền cho nó"
+ },
+ {
+  "slug": "agentic-architecture/workflow-enforcement",
+  "domain": "agentic-architecture",
+  "title": "Bước bắt buộc phải do code giữ, không do prompt nhắc"
+ },
+ {
+  "slug": "agentic-architecture/agent-sdk-hooks",
+  "domain": "agentic-architecture",
+  "title": "Hook PreToolUse để chặn, PostToolUse để làm sạch dữ liệu"
+ },
+ {
+  "slug": "agentic-architecture/task-decomposition",
+  "domain": "agentic-architecture",
+  "title": "Chia nhỏ việc: chuỗi cố định hay thích ứng theo phát hiện"
+ },
+ {
+  "slug": "agentic-architecture/session-management",
+  "domain": "agentic-architecture",
+  "title": "Session: resume, fork hay mở phiên mới kèm tóm tắt"
+ },
+ {
+  "slug": "tool-design-mcp/tool-interfaces",
+  "domain": "tool-design-mcp",
+  "title": "Viết mô tả tool để Claude chọn đúng ngay lần đầu"
+ },
+ {
+  "slug": "tool-design-mcp/mcp-error-responses",
+  "domain": "tool-design-mcp",
+  "title": "Lỗi của MCP tool phải cho agent biết nên làm gì tiếp"
+ },
+ {
+  "slug": "tool-design-mcp/tool-distribution",
+  "domain": "tool-design-mcp",
+  "title": "Mỗi agent ít tool đúng vai, và dùng tool_choice đúng lúc"
+ },
+ {
+  "slug": "tool-design-mcp/mcp-integration",
+  "domain": "tool-design-mcp",
+  "title": "Cấu hình MCP server: phạm vi, bí mật và danh mục dữ liệu"
+ },
+ {
+  "slug": "tool-design-mcp/built-in-tools",
+  "domain": "tool-design-mcp",
+  "title": "Read, Write, Edit, Grep, Glob, Bash: chọn đúng tool cho đúng việc"
+ },
+ {
+  "slug": "claude-code-config/claude-md-hierarchy",
+  "domain": "claude-code-config",
+  "title": "CLAUDE.md: đặt chỉ dẫn đúng phạm vi và giữ file gọn"
+ },
+ {
+  "slug": "claude-code-config/slash-commands-skills",
+  "domain": "claude-code-config",
+  "title": "Skill và slash command: workflow gọi khi cần"
+ },
+ {
+  "slug": "claude-code-config/path-specific-rules",
+  "domain": "claude-code-config",
+  "title": "Rule theo đường dẫn: chỉ nạp quy ước khi chạm đúng file"
+ },
+ {
+  "slug": "claude-code-config/plan-mode",
+  "domain": "claude-code-config",
+  "title": "Plan mode hay làm trực tiếp: nhìn vào phạm vi và số hướng làm"
+ },
+ {
+  "slug": "claude-code-config/iterative-refinement",
+  "domain": "claude-code-config",
+  "title": "Lặp có phương pháp: ví dụ, test, phỏng vấn và biết lúc làm lại"
+ },
+ {
+  "slug": "claude-code-config/ci-cd-integration",
+  "domain": "claude-code-config",
+  "title": "Claude Code trong CI: chạy không tương tác, output đúng schema"
+ },
+ {
+  "slug": "prompt-structured-output/explicit-criteria",
+  "domain": "prompt-structured-output",
+  "title": "Viết tiêu chí rõ để bot review bớt báo sai"
+ },
+ {
+  "slug": "prompt-structured-output/few-shot",
+  "domain": "prompt-structured-output",
+  "title": "Few-shot: vài ví dụ đúng chỗ thay cho lời dặn dài"
+ },
+ {
+  "slug": "prompt-structured-output/structured-output",
+  "domain": "prompt-structured-output",
+  "title": "Structured output: schema bảo đảm được gì và không gì"
+ },
+ {
+  "slug": "prompt-structured-output/validation-retry",
+  "domain": "prompt-structured-output",
+  "title": "Kiểm tra rồi retry: gửi lại gì và khi nào nên dừng"
+ },
+ {
+  "slug": "prompt-structured-output/batch-processing",
+  "domain": "prompt-structured-output",
+  "title": "Message Batches API: việc nào gửi lô, việc nào gọi ngay"
+ },
+ {
+  "slug": "prompt-structured-output/multi-pass-review",
+  "domain": "prompt-structured-output",
+  "title": "Review nhiều lượt: tách người viết khỏi người kiểm"
+ },
+ {
+  "slug": "context-reliability/context-preservation",
+  "domain": "context-reliability",
+  "title": "Giữ số liệu và cam kết không rơi mất trong hội thoại dài"
+ },
+ {
+  "slug": "context-reliability/escalation",
+  "domain": "context-reliability",
+  "title": "Khi nào chuyển cho người, khi nào hỏi lại, khi nào tự làm"
+ },
+ {
+  "slug": "context-reliability/error-propagation",
+  "domain": "context-reliability",
+  "title": "Báo lỗi giữa các agent sao cho coordinator xử lý được"
+ },
+ {
+  "slug": "context-reliability/codebase-exploration",
+  "domain": "context-reliability",
+  "title": "Khám phá codebase lớn mà không làm đầy context"
+ },
+ {
+  "slug": "context-reliability/human-review-calibration",
+  "domain": "context-reliability",
+  "title": "Giảm người review an toàn: đo theo nhóm và hiệu chỉnh"
+ },
+ {
+  "slug": "context-reliability/provenance-uncertainty",
+  "domain": "context-reliability",
+  "title": "Giữ nguồn cho từng nhận định khi tổng hợp nhiều nguồn"
+ },
+ {
+  "slug": "solution-design/human-ai-delegation",
+  "domain": "solution-design",
+  "title": "Phân việc giữa Claude và người theo khả năng đảo ngược"
+ },
+ {
+  "slug": "solution-design/end-to-end-architecture",
+  "domain": "solution-design",
+  "title": "Đọc kiến trúc đầu cuối và tìm thành phần hỏng trước"
+ },
+ {
+  "slug": "solution-design/pattern-selection",
+  "domain": "solution-design",
+  "title": "Chọn augmented LLM, workflow, agent hay Skill"
+ },
+ {
+  "slug": "solution-design/orchestrator-decomposition",
+  "domain": "solution-design",
+  "title": "Chia việc cho orchestrator và subagent mà không mất ngữ cảnh"
+ },
+ {
+  "slug": "solution-design/value-based-decisions",
+  "domain": "solution-design",
+  "title": "Quyết định kiến trúc theo giá trị đo được và trần chi phí"
+ },
+ {
+  "slug": "solution-design/deployment-surface-runtime",
+  "domain": "solution-design",
+  "title": "Chọn nền tảng triển khai và agent runtime theo ràng buộc dữ liệu"
+ },
+ {
+  "slug": "models-prompting-context/model-tier",
+  "domain": "models-prompting-context",
+  "title": "Chọn tầng model: lọc ràng buộc trước, tối ưu sau"
+ },
+ {
+  "slug": "models-prompting-context/system-prompt-revision",
+  "domain": "models-prompting-context",
+  "title": "Tìm chỗ mơ hồ trong system prompt và sửa vừa đủ"
+ },
+ {
+  "slug": "models-prompting-context/prompting-technique",
+  "domain": "models-prompting-context",
+  "title": "Chọn kỹ thuật prompt theo đúng kiểu lỗi quan sát được"
+ },
+ {
+  "slug": "models-prompting-context/token-economics",
+  "domain": "models-prompting-context",
+  "title": "Giảm token mà không mất thông tin cần cho việc"
+ },
+ {
+  "slug": "models-prompting-context/cache-packaging",
+  "domain": "models-prompting-context",
+  "title": "Đặt cache breakpoint và đóng gói prompt để dùng lại"
+ },
+ {
+  "slug": "models-prompting-context/effort-context-lifecycle",
+  "domain": "models-prompting-context",
+  "title": "Phân bổ effort và giữ agent chạy lâu không mất dữ kiện"
+ },
+ {
+  "slug": "integration/least-privilege-tools",
+  "domain": "integration",
+  "title": "Cấu hình tool theo quyền tối thiểu và gọn context"
+ },
+ {
+  "slug": "integration/auth-posture",
+  "domain": "integration",
+  "title": "Xác thực và phân quyền: chặn lộ credential và leo quyền"
+ },
+ {
+  "slug": "integration/binding-constraint",
+  "domain": "integration",
+  "title": "Gỡ đúng ràng buộc hiệu năng đang giới hạn hệ thống"
+ },
+ {
+  "slug": "integration/monitoring-gaps",
+  "domain": "integration",
+  "title": "Tìm lỗ hổng đo đạc khi lỗi lọt qua mà không ai biết"
+ },
+ {
+  "slug": "integration/retrieval-architecture",
+  "domain": "integration",
+  "title": "Chọn RAG, agentic search hay nạp cả kho vào context"
+ },
+ {
+  "slug": "integration/connection-mechanism",
+  "domain": "integration",
+  "title": "Chọn MCP, API hay CLI trực tiếp, hoặc chuyển giao agent"
+ },
+ {
+  "slug": "integration/progressive-discovery",
+  "domain": "integration",
+  "title": "Khám phá dần hay nạp sẵn: tính theo tỷ lệ dùng"
+ },
+ {
+  "slug": "integration/reliability-controls",
+  "domain": "integration",
+  "title": "Retry, idempotency và fallback khi hệ thống gặp lỗi"
+ },
+ {
+  "slug": "evaluation-optimization/eval-coverage-gaps",
+  "domain": "evaluation-optimization",
+  "title": "Lỗi lọt ra production: bộ đánh giá đang thiếu chiều nào"
+ },
+ {
+  "slug": "evaluation-optimization/business-derived-evals",
+  "domain": "evaluation-optimization",
+  "title": "Rút bài đánh giá từ quy trình nghiệp vụ thật"
+ },
+ {
+  "slug": "evaluation-optimization/llm-judge-bias",
+  "domain": "evaluation-optimization",
+  "title": "LLM-as-judge lệch với người chấm: gọi tên thiên lệch rồi sửa"
+ },
+ {
+  "slug": "evaluation-optimization/experimental-design",
+  "domain": "evaluation-optimization",
+  "title": "So hai cấu hình trong ngân sách mà vẫn đọc được kết quả"
+ },
+ {
+  "slug": "evaluation-optimization/root-cause-isolation",
+  "domain": "evaluation-optimization",
+  "title": "Đọc trace để biết lỗi nằm ở truy xuất, prompt, tool hay model"
+ },
+ {
+  "slug": "evaluation-optimization/cost-latency-optimization",
+  "domain": "evaluation-optimization",
+  "title": "Giảm chi phí và độ trễ mà không tụt dưới ngưỡng chất lượng"
+ },
+ {
+  "slug": "evaluation-optimization/model-migration",
+  "domain": "evaluation-optimization",
+  "title": "Chuyển phiên bản model: ghim, chỉnh prompt hay đặt lại mốc"
+ },
+ {
+  "slug": "governance-risk/guardrail-placement",
+  "domain": "governance-risk",
+  "title": "Đặt guardrail đúng chỗ trên đường lạm dụng"
+ },
+ {
+  "slug": "governance-risk/injection-controls",
+  "domain": "governance-risk",
+  "title": "Prompt injection: giữ nội dung lạ ở vai trò dữ liệu"
+ },
+ {
+  "slug": "governance-risk/risk-ranking",
+  "domain": "governance-risk",
+  "title": "Xếp hạng rủi ro theo mức phơi nhiễm còn lại"
+ },
+ {
+  "slug": "governance-risk/hitl-checkpoints",
+  "domain": "governance-risk",
+  "title": "Đặt điểm người duyệt: đúng hành động, đủ thông tin"
+ },
+ {
+  "slug": "governance-risk/compliance-controls",
+  "domain": "governance-risk",
+  "title": "Khớp biện pháp kiến trúc với từng nghĩa vụ tuân thủ"
+ },
+ {
+  "slug": "governance-risk/bias-mitigation",
+  "domain": "governance-risk",
+  "title": "Chênh lệch giữa các nhóm: tìm nguồn trước khi sửa"
+ },
+ {
+  "slug": "stakeholder-lifecycle/unsupportable-commitments",
+  "domain": "stakeholder-lifecycle",
+  "title": "Phát hiện cam kết không giữ được trong yêu cầu và SLA"
+ },
+ {
+  "slug": "stakeholder-lifecycle/decision-records",
+  "domain": "stakeholder-lifecycle",
+  "title": "Viết ADR nêu rõ đánh đổi và không nói quá bằng chứng"
+ },
+ {
+  "slug": "stakeholder-lifecycle/handoff-completeness",
+  "domain": "stakeholder-lifecycle",
+  "title": "Gói bàn giao vận hành: thiếu gì thì nhóm nhận sẽ kẹt"
+ },
+ {
+  "slug": "developer-productivity/workflow-distribution",
+  "domain": "developer-productivity",
+  "title": "Phân phối workflow Claude Code: plugin và managed settings"
+ },
+ {
+  "slug": "developer-productivity/sdk-claude-code-config",
+  "domain": "developer-productivity",
+  "title": "Permission mode, rule và hook: cấu hình cho phiên không người trông"
+ },
+ {
+  "slug": "developer-productivity/ai-code-accountability",
+  "domain": "developer-productivity",
+  "title": "Giữ người chịu trách nhiệm với code do AI viết"
+ }
+]

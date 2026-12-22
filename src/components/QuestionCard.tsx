@@ -48,6 +48,9 @@ function idTitle(q: Question): string {
 const POSITION_LABELS = ["A", "B", "C", "D", "E", "F"] as const;
 const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
+/** Bố cục khung cố định của Luyện tập (bản thử). */
+export type PracticeLayout = "split" | "focus";
+
 export type OptionState = "idle" | "picked" | "correct" | "missed" | "wrong" | "dim";
 
 export function QuestionCard({
@@ -57,7 +60,7 @@ export function QuestionCard({
   onAnswered,
   review,
   order,
-  split = false,
+  layout,
   actionSlot,
 }: {
   q: Question;
@@ -72,13 +75,15 @@ export function QuestionCard({
    */
   order?: OptionKey[];
   /**
-   * Khung thi: không có thẻ bao ngoài, chiếm hết vùng làm bài. Từ 56rem: đề và giải thích bên trái, đáp án bên phải,
-   * mỗi bên cuộn riêng. Hẹp hơn: một cột cuộn chung.
+   * Khung cố định: không có thẻ bao ngoài, chiếm hết vùng làm bài; hẹp hơn 56rem là một cột cuộn chung.
+   * `split`: đề và giải thích bên trái, đáp án bên phải. `focus`: một cột giữa màn hình, trả lời xong giải thích mở ở cột phải
+   * (dòng Đúng / Sai do thanh dưới hiện nên không lặp lại trong giải thích).
    */
-  split?: boolean;
+  layout?: PracticeLayout;
   /** Nơi đặt nút "Kiểm tra" (thanh dưới của khung thi). Bỏ trống thì nút nằm dưới các đáp án. */
   actionSlot?: HTMLElement | null;
 }) {
+  const split = layout !== undefined;
   const uid = useId();
   const [picked, setPicked] = useState<OptionKey[]>(review ?? []);
   const [checked, setChecked] = useState(review !== undefined);
@@ -191,10 +196,13 @@ export function QuestionCard({
     </>
   );
 
+  // `focus`: đáp án xếp lưới hai cột dưới đề khi đủ rộng, để cả đề và đáp án nằm gọn một màn hình.
+  const listClass = cn("flex flex-col", split ? "gap-2" : "gap-3", layout === "focus" && "@3xl/main:grid @3xl/main:grid-cols-2");
+
   const answers = (
     <>
       {isMulti ? (
-        <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className={cn("flex flex-col", split ? "gap-2" : "gap-3")}>
+        <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className={listClass}>
           {optionCards}
         </div>
       ) : (
@@ -202,7 +210,7 @@ export function QuestionCard({
           aria-label="Đáp án"
           value={picked[0] ?? ""}
           disabled={checked}
-          className={cn("flex flex-col", split ? "gap-2" : "gap-3")}
+          className={listClass}
           onKeyDown={(e) => {
             if (ARROW_KEYS.has(e.key)) arrowKey.current = true;
             if (e.key === "Enter") check(picked);
@@ -225,7 +233,7 @@ export function QuestionCard({
 
   const explanation = checked && (
     <section aria-live="polite" className="flex min-w-0 flex-col gap-4 self-start rounded-2xl bg-muted/50 p-4 text-sm">
-      <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
+      <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", layout === "focus" && "md:sr-only", correct ? "text-success" : "text-destructive")}>
         {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
         {correct
           ? "Chính xác!"
@@ -356,6 +364,31 @@ export function QuestionCard({
       </div>
     </section>
   );
+
+  if (layout === "focus") {
+    return (
+      <div className="@container/question relative flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto @4xl/question:flex-row @4xl/question:overflow-hidden">
+          <div className="@container/main min-w-0 @4xl/question:flex-1 @4xl/question:overflow-y-auto">
+            <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4 sm:p-6">
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">{badges}</div>
+                {stem}
+              </div>
+              {answers}
+              {actionSlot ? createPortal(checkButton, actionSlot) : checkButton}
+            </div>
+          </div>
+          {/* Đủ rộng (116rem) thì cột giải thích nằm trong lề trống bên phải, câu hỏi không bị xê dịch. */}
+          {explanation && (
+            <div className="px-4 pb-4 sm:px-6 sm:pb-6 @4xl/question:w-96 @4xl/question:shrink-0 @4xl/question:overflow-y-auto @4xl/question:border-l @4xl/question:p-4 @[116rem]/question:absolute @[116rem]/question:inset-y-0 @[116rem]/question:right-0 @[116rem]/question:w-104">
+              {explanation}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (split) {
     return (

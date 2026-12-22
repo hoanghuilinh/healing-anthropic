@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Grid3x3, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, CircleX, Grid3x3, RotateCcw } from "lucide-react";
 import { certSlug } from "@/data/certs.ts";
 import { getLesson } from "@/data/lessons/index.ts";
 import { recordAttempt, useHydrated, useStoredState, useStoredValue, type Attempt, type LangMode } from "@/lib/storage.ts";
 import { POS_KEY, RESET_KEY, lastResults, positionKey, resetPractice, savePosition, type PracticePositions, type PracticeResets } from "@/lib/practice.ts";
 import { prefetchQuestions, useQuestions } from "@/lib/questionLoader.ts";
 import type { Cert, QuestionMeta } from "@/lib/types.ts";
-import { QuestionCard } from "./QuestionCard.tsx";
+import { QuestionCard, type PracticeLayout } from "./QuestionCard.tsx";
 import { QuestionLoading } from "./QuestionLoading.tsx";
 import { QuestionList } from "./QuestionList.tsx";
 import { LoginNudge } from "./LoginNudge.tsx";
@@ -29,6 +29,7 @@ import {
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
 import { useFocusMode } from "./FocusMode.tsx";
 import { PracticePanel } from "./PracticePanel.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
@@ -43,12 +44,15 @@ const NO_RESETS: PracticeResets = {};
 export function Practice({
   cert,
   questions: certQuestions,
-  split = false,
+  layout,
 }: {
   cert: Cert;
   questions: QuestionMeta[];
-  /** Khung thi: thanh dưới (chuyển câu) và bảng câu bên phải đứng yên, chỉ vùng câu hỏi cuộn. */
-  split?: boolean;
+  /**
+   * Khung cố định, chỉ vùng câu hỏi cuộn (bản thử; bỏ trống là bố cục đang dùng). `split`: bảng câu ghim bên phải.
+   * `focus`: một câu giữa màn hình, bảng câu mở từ thanh dưới, thanh dưới đổi màu theo kết quả.
+   */
+  layout?: PracticeLayout;
 }) {
   const router = useRouter();
   const [lang, setLang] = useStoredState<LangMode>("lang", "bilingual");
@@ -82,10 +86,11 @@ export function Practice({
   const last = useMemo(() => lastResults(attempts, resets), [attempts, resets]);
   const [confirmReset, setConfirmReset] = useState(false);
   // Khung thi: thanh bên thu về icon cho rộng chỗ; Sheet bảng câu (dưới lg); chỗ đặt nút "Kiểm tra"; câu vừa trả lời.
-  useFocusMode(split);
+  useFocusMode(layout !== undefined);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [gridOpen, setGridOpen] = useState(false);
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
-  const [justAnswered, setJustAnswered] = useState<string | null>(null);
+  const [justAnswered, setJustAnswered] = useState<{ id: string; correct: boolean } | null>(null);
   const ids = useMemo(() => questions.map((x) => x.id), [questions]);
   const answered = ids.filter((id) => last.has(id));
 
@@ -217,8 +222,9 @@ export function Practice({
     </AlertDialog>
   );
 
-  if (split) {
-    const answeredNow = !!q && justAnswered === q.id;
+  if (layout) {
+    const focus = layout === "focus";
+    const answeredNow = !!q && justAnswered?.id === q.id;
     const panel = (
       <PracticePanel
         ids={ids}
@@ -226,10 +232,12 @@ export function Practice({
         last={last}
         onPick={(i) => {
           setPanelOpen(false);
+          setGridOpen(false);
           goTo(i, false);
         }}
         onReset={() => {
           setPanelOpen(false);
+          setGridOpen(false);
           setConfirmReset(true);
         }}
       >
@@ -256,10 +264,10 @@ export function Practice({
               q={q}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
-              split
+              layout={layout}
               actionSlot={actionSlot}
               onAnswered={(correct, picked) => {
-                setJustAnswered(q.id);
+                setJustAnswered({ id: q.id, correct });
                 recordAttempt({ qid: q.id, correct, picked, at: Date.now() });
               }}
             />
@@ -268,14 +276,54 @@ export function Practice({
               <QuestionLoading failed={loaded.failed} onRetry={loaded.retry} />
             </div>
           )}
-          <nav aria-label="Chuyển câu" className="flex shrink-0 items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
+          {focus && (
+            <Progress
+              className="order-first h-1 rounded-none"
+              value={questions.length ? (answered.length / questions.length) * 100 : 0}
+              aria-label="Số câu đã làm trong bộ lọc"
+            />
+          )}
+          <nav
+            aria-label="Chuyển câu"
+            className={cn(
+              "grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-t px-4 py-3 sm:px-6",
+              focus && answeredNow && (justAnswered.correct ? "border-success bg-success/10" : "border-destructive bg-destructive/10"),
+            )}
+          >
+            <div className="flex items-center gap-4">
             <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)} aria-label="Câu trước">
               <ChevronLeft data-icon="inline-start" aria-hidden />
               <span className="hidden sm:inline">Câu trước</span>
             </Button>
-            <span className="hidden text-sm font-medium tabular-nums lg:inline">
-              Câu {index + 1}/{questions.length}
-            </span>
+            {focus && answeredNow && q && (
+              <p
+                className={cn(
+                  "m-0 hidden items-center gap-2 font-semibold md:flex",
+                  justAnswered.correct ? "text-success" : "text-destructive",
+                )}
+              >
+                {justAnswered.correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+                {justAnswered.correct ? "Chính xác!" : `Chưa đúng. Đáp án: ${[...q.answer].sort().join(", ")}`}
+              </p>
+            )}
+            </div>
+            {focus ? (
+              <Popover open={gridOpen} onOpenChange={setGridOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="lg" className="hidden tabular-nums lg:inline-flex">
+                    <Grid3x3 data-icon="inline-start" aria-hidden />
+                    Câu {index + 1}/{questions.length}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent side="top" sideOffset={16} aria-label="Chọn câu" className="h-144 max-h-(--radix-popover-content-available-height) w-96 gap-0 p-0">
+                  {panel}
+                </PopoverContent>
+              </Popover>
+            ) : (
+              <span className="hidden text-sm font-medium tabular-nums lg:inline">
+                Câu {index + 1}/{questions.length}
+              </span>
+            )}
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="lg" className="tabular-nums lg:hidden">
@@ -291,7 +339,7 @@ export function Practice({
                 {panel}
               </SheetContent>
             </Sheet>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2">
               <div ref={setActionSlot} className="contents" />
               {/* Chưa trả lời thì "Câu tiếp" là bỏ qua (nút phụ); trả lời xong mới là hành động chính. */}
               <Button
@@ -308,9 +356,11 @@ export function Practice({
             </div>
           </nav>
         </div>
-        <aside aria-label="Bảng câu hỏi" className="hidden min-h-0 w-80 shrink-0 flex-col border-l lg:flex">
-          {panel}
-        </aside>
+        {!focus && (
+          <aside aria-label="Bảng câu hỏi" className="hidden min-h-0 w-80 shrink-0 flex-col border-l lg:flex">
+            {panel}
+          </aside>
+        )}
         {resetDialog}
       </div>
     );

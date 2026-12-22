@@ -56,6 +56,7 @@ export function QuestionCard({
   onAnswered,
   review,
   order,
+  split = false,
 }: {
   q: Question;
   domain?: Domain;
@@ -68,6 +69,8 @@ export function QuestionCard({
    * (A, B, C…) thay vì mã gốc; dữ liệu chấm điểm vẫn dùng mã gốc.
    */
   order?: OptionKey[];
+  /** Hai cột khi thẻ đủ rộng (từ 56rem): đề và giải thích bên trái, đáp án bên phải. Hẹp hơn thì một cột, khoảng cách gọn. */
+  split?: boolean;
 }) {
   const uid = useId();
   const [picked, setPicked] = useState<OptionKey[]>(review ?? []);
@@ -118,6 +121,7 @@ export function QuestionCard({
         state={state}
         letter={labelOf(o.key)}
         square={isMulti}
+        compact={split}
         control={
           isMulti ? (
             <Checkbox
@@ -154,18 +158,29 @@ export function QuestionCard({
     );
   });
 
-  return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{domain ? domain.name.vi : q.domain}</Badge>
-        <Badge variant="outline">{isMulti ? `Chọn ${q.answer.length} đáp án` : "Chọn 1 đáp án"}</Badge>
-        <Badge variant="outline" className="tabular-nums" title={idTitle(q)}>
-          Câu #{q.original?.n}
-        </Badge>
-      </CardHeader>
+  const badges = (
+    <>
+      <Badge variant="secondary">{domain ? domain.name.vi : q.domain}</Badge>
+      <Badge variant="outline">{isMulti ? `Chọn ${q.answer.length} đáp án` : "Chọn 1 đáp án"}</Badge>
+      <Badge variant="outline" className="tabular-nums" title={idTitle(q)}>
+        Câu #{q.original?.n}
+      </Badge>
+    </>
+  );
 
-      <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
+  return (
+    <Card className={cn(split && "@container/question")}>
+      {!split && <CardHeader className="flex flex-wrap items-center gap-2">{badges}</CardHeader>}
+
+      <CardContent
+        className={cn(
+          split
+            ? "grid gap-4 @4xl/question:grid-cols-2 @4xl/question:grid-rows-[auto_1fr] @4xl/question:gap-x-8"
+            : "flex flex-col gap-5",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-2">
+          {split && <div className="flex flex-wrap items-center gap-2">{badges}</div>}
           <QuestionStem q={q} lang={lang} revealEn={checked || hint} marks={stemMarks} />
           {!checked && q.keywords.length > 0 && (
             <Button variant="ghost" size="sm" className="self-start" aria-pressed={hint} onClick={() => setHint((h) => !h)}>
@@ -179,36 +194,38 @@ export function QuestionCard({
           )}
         </div>
 
-        {isMulti ? (
-          <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className="flex flex-col gap-3">
-            {optionCards}
-          </div>
-        ) : (
-          <RadioGroup
-            aria-label="Đáp án"
-            value={picked[0] ?? ""}
-            disabled={checked}
-            className="flex flex-col gap-3"
-            onKeyDown={(e) => {
-              if (ARROW_KEYS.has(e.key)) arrowKey.current = true;
-              if (e.key === "Enter") check(picked);
-            }}
-            onKeyUp={() => {
-              arrowKey.current = false;
-            }}
-          >
-            {optionCards}
-          </RadioGroup>
-        )}
+        <div className={split ? "flex min-w-0 flex-col gap-4 @4xl/question:row-span-2" : "contents"}>
+          {isMulti ? (
+            <div role="group" aria-label={`Đáp án, chọn ${q.answer.length}`} className={cn("flex flex-col", split ? "gap-2" : "gap-3")}>
+              {optionCards}
+            </div>
+          ) : (
+            <RadioGroup
+              aria-label="Đáp án"
+              value={picked[0] ?? ""}
+              disabled={checked}
+              className={cn("flex flex-col", split ? "gap-2" : "gap-3")}
+              onKeyDown={(e) => {
+                if (ARROW_KEYS.has(e.key)) arrowKey.current = true;
+                if (e.key === "Enter") check(picked);
+              }}
+              onKeyUp={() => {
+                arrowKey.current = false;
+              }}
+            >
+              {optionCards}
+            </RadioGroup>
+          )}
 
-        {!checked && (isMulti || picked.length > 0) && (
-          <Button size="lg" className="self-start" disabled={picked.length === 0} onClick={() => check(picked)}>
-            Kiểm tra
-          </Button>
-        )}
+          {!checked && (isMulti || picked.length > 0) && (
+            <Button size="lg" className="self-start" disabled={picked.length === 0} onClick={() => check(picked)}>
+              Kiểm tra
+            </Button>
+          )}
+        </div>
 
         {checked && (
-          <section aria-live="polite" className="flex flex-col gap-4 rounded-2xl bg-muted/50 p-4 text-sm">
+          <section aria-live="polite" className="flex min-w-0 flex-col gap-4 self-start rounded-2xl bg-muted/50 p-4 text-sm">
             <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
               {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
               {correct
@@ -218,7 +235,7 @@ export function QuestionCard({
                   : `Chưa đúng. Đáp án: ${answerLabels}`}
             </p>
 
-            <dl className="m-0 grid gap-x-4 gap-y-3 sm:grid-cols-[8rem_1fr]">
+            <dl className={cn("m-0 grid", split ? "grid-cols-1 gap-1 [&>dd:not(:last-child)]:mb-2" : "gap-x-4 gap-y-3 sm:grid-cols-[8rem_1fr]")}>
               {q.asks && (
                 <>
                   <dt className="font-medium text-muted-foreground">Đề hỏi gì</dt>
@@ -252,7 +269,7 @@ export function QuestionCard({
                   <dd className="m-0 flex flex-col gap-2">
                     {q.trapTags.map((t) => (
                       <div key={t} className="flex flex-col items-start gap-1">
-                        <Badge variant="outline">{trapName(t)}</Badge>
+                        <Badge variant="outline" className="h-auto max-w-full whitespace-normal">{trapName(t)}</Badge>
                         {TRAP_SHORT[t] && <span className="text-xs text-muted-foreground">{TRAP_TAGS[t]}</span>}
                       </div>
                     ))}
@@ -324,10 +341,10 @@ export function QuestionCard({
             <div className="flex flex-wrap gap-2">
               {/* Chứng chỉ chưa có bài học thì câu để lessonRef rỗng: không có nút học lại. */}
               {q.lessonRef && (
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" className="max-w-full" asChild>
                   <Link href={`/lessons/${q.cert.toLowerCase()}/${q.lessonRef}`}>
                     <BookOpen data-icon="inline-start" aria-hidden />
-                    Học lại bài: {getLesson(q.lessonRef)?.title ?? q.lessonRef}
+                    <span className="truncate">Học lại bài: {getLesson(q.lessonRef)?.title ?? q.lessonRef}</span>
                   </Link>
                 </Button>
               )}
@@ -487,6 +504,7 @@ export function OptionCard({
   state,
   letter,
   square,
+  compact = false,
   control,
   children,
 }: {
@@ -494,6 +512,8 @@ export function OptionCard({
   state: OptionState;
   letter: string;
   square: boolean;
+  /** Đệm trong nhỏ hơn (bố cục hai cột). */
+  compact?: boolean;
   control: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -502,7 +522,8 @@ export function OptionCard({
     <label
       htmlFor={htmlFor}
       className={cn(
-        "relative flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition-colors",
+        "relative flex items-start gap-3 rounded-2xl border bg-card text-left transition-colors",
+        compact ? "p-3" : "p-4",
         "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
         CARD_STATE[state],
       )}

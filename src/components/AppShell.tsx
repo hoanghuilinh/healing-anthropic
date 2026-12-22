@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AppSidebar />
         <SidebarInset className="min-w-0">
           <TopBar />
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 has-data-wide:max-w-6xl has-data-wide:gap-4 has-data-wide:py-4 sm:px-6 sm:py-8 sm:has-data-wide:py-4">
             {/* Đang làm bài thi (chế độ tập trung) thì ẩn để không phân tán. */}
             {!focus && <PlanBar section={section} cert={cert} />}
             {children}

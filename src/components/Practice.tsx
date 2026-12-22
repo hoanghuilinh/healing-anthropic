@@ -26,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog.tsx";
+import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
@@ -39,9 +40,12 @@ const NO_RESETS: PracticeResets = {};
 export function Practice({
   cert,
   questions: certQuestions,
+  split = false,
 }: {
   cert: Cert;
   questions: QuestionMeta[];
+  /** Bố cục gọn: một thanh công cụ thay phần tiêu đề, thẻ câu hỏi hai cột, hàng chuyển câu luôn hiện ở đáy. */
+  split?: boolean;
 }) {
   const router = useRouter();
   const [lang, setLang] = useStoredState<LangMode>("lang", "bilingual");
@@ -128,8 +132,48 @@ export function Practice({
     router.replace(`/practice/${certSlug(cert.code)}${id ? `?domain=${id}` : ""}`);
   };
 
+  const domainSelect = (
+    <Select value={domain?.id ?? "all"} onValueChange={(v) => setDomain(v === "all" ? "" : v)}>
+      <SelectTrigger className="w-full min-w-0" aria-label="Lọc theo domain">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectItem value="all">Tất cả domain ({allQuestions.length} câu)</SelectItem>
+        </SelectGroup>
+        <SelectSeparator />
+        <SelectGroup>
+          <SelectLabel>Theo domain</SelectLabel>
+          {cert.domains.map((d) => (
+            <SelectItem key={d.id} value={d.id}>
+              {d.name.vi} ({allQuestions.filter((x) => x.domain === d.id).length} câu)
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className={cn("flex flex-col", split ? "flex-1 gap-4" : "gap-6")} data-wide={split || undefined}>
+      {split ? (
+        <div className="flex flex-col gap-3">
+          <h1 className="sr-only">Luyện tập {cert.code}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {meta && <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />}
+            <span className="ml-auto text-xs text-muted-foreground tabular-nums lg:order-last">
+              Đã làm {answered.length}/{questions.length}
+            </span>
+            <div className="grid w-full grid-cols-2 gap-2 *:min-w-0 lg:flex lg:w-auto lg:flex-1">
+              <SetPicker cert={cert.code} questions={certQuestions} value={qset} onChange={setQset} className="lg:w-52" />
+              <div className="lg:w-64">{domainSelect}</div>
+              <LangToggle value={lang} onChange={setLang} className="col-span-2 sm:w-full lg:w-fit" />
+            </div>
+          </div>
+          <Progress value={questions.length ? (answered.length / questions.length) * 100 : 0} aria-label="Số câu đã làm trong bộ lọc" />
+        </div>
+      ) : (
+      <>
       <PageHeader
         title={`Luyện tập ${cert.code}`}
         description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này, đăng nhập để đồng bộ giữa các máy."
@@ -144,29 +188,13 @@ export function Practice({
             value={qset}
             onChange={setQset}
           />
-          <Select value={domain?.id ?? "all"} onValueChange={(v) => setDomain(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-full min-w-0" aria-label="Lọc theo domain">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="all">Tất cả domain ({allQuestions.length} câu)</SelectItem>
-              </SelectGroup>
-              <SelectSeparator />
-              <SelectGroup>
-                <SelectLabel>Theo domain</SelectLabel>
-                {cert.domains.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.name.vi} ({allQuestions.filter((x) => x.domain === d.id).length} câu)
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          {domainSelect}
           <LangToggle value={lang} onChange={setLang} className="sm:w-full" />
         </div>
         <SetNote value={qset} />
       </div>
+      </>
+      )}
 
       <LoginNudge />
 
@@ -203,7 +231,7 @@ export function Practice({
         </p>
       ) : (
         <>
-          <div className="flex flex-col gap-3">
+          {!split && (<div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />
               <span className="text-xs text-muted-foreground tabular-nums">
@@ -211,9 +239,9 @@ export function Practice({
               </span>
             </div>
             <Progress value={(answered.length / questions.length) * 100} aria-label="Số câu đã làm trong bộ lọc" />
-          </div>
+          </div>)}
 
-          {resumed && (
+          {resumed && !split && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-2 text-sm">
               <p className="m-0 tabular-nums">Tiếp tục từ câu {index + 1}, nơi bạn dừng lần trước.</p>
               <Button variant="ghost" size="sm" onClick={() => goTo(0)}>
@@ -229,6 +257,7 @@ export function Practice({
               q={q}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
+              split={split}
               onAnswered={(correct, picked) => {
                 recordAttempt({ qid: q.id, correct, picked, at: Date.now() });
               }}
@@ -237,7 +266,13 @@ export function Practice({
             <QuestionLoading failed={loaded.failed} onRetry={loaded.retry} />
           )}
 
-          <nav aria-label="Chuyển câu" className="flex justify-between gap-2">
+          <nav
+            aria-label="Chuyển câu"
+            className={cn(
+              "flex justify-between gap-2",
+              split && "sticky bottom-0 z-10 mt-auto last:-mb-4 -mx-4 border-t bg-background/80 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6",
+            )}
+          >
             <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)}>
               <ChevronLeft data-icon="inline-start" aria-hidden />
               Câu trước

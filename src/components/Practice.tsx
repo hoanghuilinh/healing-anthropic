@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { certSlug } from "@/data/certs.ts";
 import { getLesson } from "@/data/lessons/index.ts";
 import { recordAttempt, useHydrated, useStoredState, useStoredValue, type Attempt, type LangMode } from "@/lib/storage.ts";
-import { POS_KEY, lastResults, positionKey, savePosition, type PracticePositions } from "@/lib/practice.ts";
+import { POS_KEY, RESET_KEY, lastResults, positionKey, resetPractice, savePosition, type PracticePositions, type PracticeResets } from "@/lib/practice.ts";
 import { prefetchQuestions, useQuestions } from "@/lib/questionLoader.ts";
 import type { Cert, QuestionMeta } from "@/lib/types.ts";
 import { QuestionCard } from "./QuestionCard.tsx";
@@ -16,6 +16,16 @@ import { QuestionList } from "./QuestionList.tsx";
 import { LoginNudge } from "./LoginNudge.tsx";
 import { SetNote, SetPicker, useQuestionSet } from "./SetPicker.tsx";
 import { filterBySet } from "@/data/questionSets.ts";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
@@ -24,6 +34,7 @@ import { PageHeader } from "./PageHeader.tsx";
 
 const NO_ATTEMPTS: Attempt[] = [];
 const NO_POSITIONS: PracticePositions = {};
+const NO_RESETS: PracticeResets = {};
 
 export function Practice({
   cert,
@@ -60,7 +71,9 @@ export function Practice({
 
   // Kết quả lần trả lời gần nhất của từng câu: trạng thái trong danh sách câu, tiến độ thật.
   const attempts = useStoredValue<Attempt[]>("attempts", NO_ATTEMPTS);
-  const last = useMemo(() => lastResults(attempts), [attempts]);
+  const resets = useStoredValue<PracticeResets>(RESET_KEY, NO_RESETS);
+  const last = useMemo(() => lastResults(attempts, resets), [attempts, resets]);
+  const [confirmReset, setConfirmReset] = useState(false);
   const ids = useMemo(() => questions.map((x) => x.id), [questions]);
   const answered = ids.filter((id) => last.has(id));
 
@@ -192,7 +205,7 @@ export function Practice({
         <>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} />
+              <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />
               <span className="text-xs text-muted-foreground tabular-nums">
                 Đã làm {answered.length}/{questions.length}
               </span>
@@ -204,14 +217,15 @@ export function Practice({
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-2 text-sm">
               <p className="m-0 tabular-nums">Tiếp tục từ câu {index + 1}, nơi bạn dừng lần trước.</p>
               <Button variant="ghost" size="sm" onClick={() => goTo(0)}>
-                Làm lại từ câu 1
+                Về câu 1
               </Button>
             </div>
           )}
 
           {q ? (
             <QuestionCard
-              key={q.id}
+              // Làm lại từ đầu thì dựng lại thẻ để câu về trạng thái chưa trả lời.
+              key={`${q.id}:${resets[q.id] ?? 0}`}
               q={q}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
@@ -237,6 +251,38 @@ export function Practice({
               <ChevronRight data-icon="inline-end" aria-hidden />
             </Button>
           </nav>
+
+          {answered.length === questions.length && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm">
+              <p className="m-0 tabular-nums">Bạn đã làm hết {questions.length} câu.</p>
+              <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>
+                <RotateCcw data-icon="inline-start" aria-hidden />
+                Làm lại từ đầu
+              </Button>
+            </div>
+          )}
+
+          <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Làm lại {questions.length} câu này từ đầu?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Các câu đang lọc trở về chưa làm và bắt đầu lại từ câu 1. Thống kê, Lộ trình và Ôn câu sai vẫn giữ nguyên.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Huỷ</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    resetPractice(ids);
+                    goTo(0);
+                  }}
+                >
+                  Làm lại từ đầu
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </div>

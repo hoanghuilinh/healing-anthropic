@@ -169,9 +169,10 @@ Khung do `src/components/AppShell.tsx` dựng (shadcn `Sidebar`, `collapsible="i
 - **Luyện tập** (`Practice`):
   - Nhận bộ lọc qua URL: `?domain=`, `?lesson=` (bài học), `?skill=` (kỹ năng, từ Thống kê và Lộ trình). Đang lọc theo bài học hoặc kỹ năng thì có dải `rounded-2xl bg-muted/50` nói đang luyện bao nhiêu câu của bài hay kỹ năng nào, kèm nút `ghost` "Luyện tất cả câu".
   - Dòng trên thanh tiến độ: nút `outline` `size="sm"` "Câu 200/810" (icon `Grid3x3`) mở **danh sách câu** (`Sheet`, `QuestionList`); bên phải là tiến độ thật của bộ lọc "Đã làm 200/810" (tính từ các lần trả lời đã lưu, không về 0 khi tải lại trang; không ghi phần trăm đúng vì đoán được câu đang làm đúng hay sai, xem ở Thống kê). `Progress` thể hiện số câu đã làm, không phải vị trí câu đang xem.
-  - Danh sách câu: chú thích màu kèm số câu (Chưa làm, Đúng, Sai, Đang xem), `ToggleGroup` lọc Tất cả / Chưa làm / Sai / Đúng, ô `Input` "Tới câu số", lưới ô số chia nhóm 50 câu, nút chính "Tới câu chưa làm tiếp theo". Bấm một ô thì nhảy tới câu đó và đóng Sheet; mở Sheet thì cuộn và focus ô đang xem.
+  - Danh sách câu: chú thích màu kèm số câu (Chưa làm, Đúng, Sai; không có "Đang xem" vì ô đang xem đã có vòng đen), `ToggleGroup` lọc Tất cả / Chưa làm / Sai / Đúng, ô `Input` "Tới câu số", lưới ô số chia nhóm 50 câu, nút chính "Tới câu chưa làm tiếp theo", nút `outline` "Làm lại từ đầu" (icon `RotateCcw`, chỉ hiện khi đã làm ít nhất một câu; đã làm hết thì thành nút chính). Bấm một ô thì nhảy tới câu đó và đóng Sheet; mở Sheet thì cuộn và focus ô đang xem.
   - Ô số: chưa làm `border`; đúng `border-success bg-success/10 text-success`; sai `border-destructive bg-destructive/10 text-destructive`; đang xem thêm `ring-2 ring-foreground ring-offset-2` (trung tính, không dùng `primary`: xem mục 2), `aria-current`. Mỗi ô có `aria-label` nói rõ trạng thái ("Câu 12, sai"), không chỉ dựa vào màu. Trạng thái lấy theo lần trả lời gần nhất của câu (mọi chế độ).
-  - Vị trí câu đang xem được nhớ theo từng bộ lọc (chứng chỉ, bộ đề, domain hoặc bài học), lưu bằng mã câu ở khoá `practice:pos`, đồng bộ qua tài khoản như tiến độ khác. Mở lại ở giữa danh sách thì hiện dòng "Tiếp tục từ câu N" kèm nút `ghost` "Làm lại từ câu 1".
+  - Vị trí câu đang xem được nhớ theo từng bộ lọc (chứng chỉ, bộ đề, domain hoặc bài học), lưu bằng mã câu ở khoá `practice:pos`, đồng bộ qua tài khoản như tiến độ khác. Mở lại ở giữa danh sách thì hiện dòng "Tiếp tục từ câu N" kèm nút `ghost` "Về câu 1" (chỉ chuyển câu, không xoá trạng thái).
+  - **Làm lại từ đầu:** hỏi xác nhận bằng `AlertDialog`, rồi các câu của bộ lọc đang luyện về chưa làm và tới câu 1. Chỉ ghi mốc thời gian theo từng câu (khoá `practice:reset`), không xoá lịch sử trả lời, nên Thống kê, Lộ trình, Ôn câu sai giữ nguyên. Đã làm hết bộ lọc thì dưới hàng nút chuyển câu có dải "Bạn đã làm hết N câu" kèm nút này.
   - Trước khi kiểm tra, thẻ câu hỏi không hiện kết quả lần làm trước (đúng / sai, đáp án đã chọn) vì làm lộ đáp án (Linh chốt 2026-12-22). Trạng thái từng câu chỉ xem trong danh sách câu, khi người học tự mở.
 - **Lộ trình** (`Roadmap`, `src/lib/plan.ts`): lộ trình ôn theo 4 giai đoạn, tự đánh dấu hoàn thành từ dữ liệu đã có (bài đã đọc, câu đã làm, điểm thi thử), người học không tự tick.
   - Thiết lập (`PlanSetup`): 3 câu hỏi bấm chọn, không bắt gõ: ngày thi (`Input type="date"` hoặc "Chưa có ngày"), số phút mỗi ngày (`ToggleGroup` 15 / 30 / 60), đã dùng Claude chưa (`ToggleGroup`). Nút chính "Tạo lộ trình", nút `ghost` "Bỏ qua, tự học". Lưu ở khoá `plan:<MÃ>` (đồng bộ qua tài khoản); đổi lại bằng nút `outline` "Đổi thiết lập" (mở `Dialog`).
@@ -270,7 +271,7 @@ Ký hiệu A/B/C/D: ô tròn `size-6 rounded-full border text-xs font-medium`, �
 | Sáng / tối | `Sun` / `Moon` |
 | Thời gian thi, chế độ Thi thử | `Timer` |
 | Chế độ Luyện tập / Theo domain | `ListChecks` / `LayoutGrid` |
-| Chế độ Ôn câu sai | `RotateCcw` |
+| Chế độ Ôn câu sai, làm lại từ đầu | `RotateCcw` |
 | Thuật ngữ / Thống kê | `BookA` / `ChartColumn` |
 | Danh sách câu (Luyện tập), danh sách thẻ (Flashcard) | `Grid3x3` |
 | Xáo thẻ | `Shuffle` |

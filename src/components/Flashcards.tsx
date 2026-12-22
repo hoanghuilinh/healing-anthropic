@@ -6,7 +6,7 @@ import { BookA, ChevronLeft, ChevronRight, Grid3x3, Shuffle } from "lucide-react
 import { EXTENDED_LABEL, type GlossaryTerm } from "@/data/glossary.ts";
 import { readJSON, writeJSON } from "@/lib/kv.ts";
 import { useStoredState } from "@/lib/storage.ts";
-import { SORTED_TERMS, WEAK_FILTER } from "@/lib/terms.ts";
+import { SORTED_TERMS } from "@/lib/terms.ts";
 import type { Cert } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
@@ -17,7 +17,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 import { PageHeader } from "./PageHeader.tsx";
-import { WeakToggle, useWeakTerms } from "./WeakTerm.tsx";
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
@@ -72,12 +71,10 @@ export function Flashcards({ cert }: { cert: Cert }) {
   const [flipped, setFlipped] = useState(false);
   const cardRef = useRef<HTMLButtonElement>(null);
   const positions = asPositions(rawPos);
-  const { ids: weak, toggle: toggleWeak } = useWeakTerms();
 
   const byId = new Map(SORTED_TERMS.map((t) => [t.id, t]));
-  const validDomain = domain === WEAK_FILTER || cert.domains.some((d) => d.id === domain) ? domain : "";
-  const inDomain = (t: GlossaryTerm) =>
-    !validDomain || (validDomain === WEAK_FILTER ? weak.includes(t.id) : t.domain === validDomain);
+  const validDomain = cert.domains.some((d) => d.id === domain) ? domain : "";
+  const inDomain = (t: GlossaryTerm) => !validDomain || t.domain === validDomain;
   const shuffleOk = Array.isArray(shuffleIds) && shuffleIds.length === SORTED_TERMS.length && shuffleIds.every((id) => byId.has(id));
   const deck =
     order === "shuffle" && shuffleOk ? shuffleIds.map((id) => byId.get(id)!).filter(inDomain) : SORTED_TERMS.filter(inDomain);
@@ -107,13 +104,6 @@ export function Flashcards({ cert }: { cert: Cert }) {
     setRawPos(rest);
     setFlipped(false);
   };
-
-  // Mở từ thẻ Hôm nay (?filter=weak): học riêng các thẻ chưa nắm.
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("filter") !== WEAK_FILTER) return;
-    writeJSON(DOMAIN_KEY, WEAK_FILTER);
-    window.history.replaceState(null, "", window.location.pathname);
-  }, []);
 
   // Mở từ trang Thuật ngữ (?term=<mã>): tới đúng thẻ đó, bỏ lọc domain nếu thẻ nằm ngoài domain đang lọc.
   useEffect(() => {
@@ -202,7 +192,6 @@ export function Flashcards({ cert }: { cert: Cert }) {
           <SelectContent>
             <SelectGroup>
               <SelectItem value="all">Tất cả domain ({SORTED_TERMS.length} thẻ)</SelectItem>
-              <SelectItem value={WEAK_FILTER}>Chưa nắm ({weak.length})</SelectItem>
             </SelectGroup>
             <SelectSeparator />
             <SelectGroup>
@@ -261,26 +250,17 @@ export function Flashcards({ cert }: { cert: Cert }) {
         </ToggleGroup>
       </div>
 
-      {!t && validDomain === WEAK_FILTER && (
-        <p className="m-0 text-sm text-muted-foreground">
-          Chưa có thẻ nào được đánh dấu chưa nắm. Bấm &quot;Chưa nắm&quot; trên thẻ bạn hay quên (ở đây hoặc trang Thuật ngữ) để
-          ôn riêng các thẻ đó.
-        </p>
-      )}
       {t && (
         <>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <CardList deck={deck} index={index} onPick={goTo} focusAfterPick={() => cardRef.current?.focus()} />
-              <div className="flex items-center gap-1">
-                <WeakToggle active={weak.includes(t.id)} onToggle={() => toggleWeak(t.id)} />
-                {order === "shuffle" && (
-                  <Button variant="ghost" size="sm" onClick={reshuffle}>
-                    <Shuffle data-icon="inline-start" aria-hidden />
-                    Xáo lại
-                  </Button>
-                )}
-              </div>
+              {order === "shuffle" && (
+                <Button variant="ghost" size="sm" onClick={reshuffle}>
+                  <Shuffle data-icon="inline-start" aria-hidden />
+                  Xáo lại
+                </Button>
+              )}
             </div>
             <Progress value={((index + 1) / total) * 100} aria-label="Vị trí thẻ" />
           </div>
@@ -301,9 +281,9 @@ export function Flashcards({ cert }: { cert: Cert }) {
             aria-label={flipped ? "Mặt sau của thẻ, bấm để lật lại" : "Mặt trước của thẻ, bấm để lật"}
             className="relative flex min-h-64 w-full touch-pan-y flex-col items-center justify-center gap-4 rounded-3xl bg-card px-6 pt-10 pb-6 text-center shadow-sm ring-1 ring-foreground/5 outline-none transition-colors hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/30 dark:ring-foreground/10"
           >
-            {(!validDomain || validDomain === WEAK_FILTER || t.extended) && (
+            {(!validDomain || t.extended) && (
               <span className="absolute top-4 right-5 left-5 truncate text-left text-xs text-muted-foreground">
-                {[!validDomain || validDomain === WEAK_FILTER ? domainName(t.domain) : null, t.extended ? EXTENDED_LABEL : null]
+                {[!validDomain ? domainName(t.domain) : null, t.extended ? EXTENDED_LABEL : null]
                   .filter(Boolean)
                   .join(" · ")}
               </span>

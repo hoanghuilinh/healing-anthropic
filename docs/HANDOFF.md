@@ -11,7 +11,7 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
   - **Ôn câu sai:** lặp lại ngắt quãng 1/3/7 ngày.
   - **Lộ trình** 4 giai đoạn (thiết lập 3 câu hỏi), thẻ **Hôm nay** ở Trang chủ. Dưới lộ trình: tự đánh giá theo 21 kỹ năng (`selfcheck:<MÃ>`) và việc thực hành trên Claude theo mục 6 exam guide (`prep:<MÃ>`, `src/data/prep.ts`).
   - **Thống kê** có tỷ lệ đúng theo 21 kỹ năng; Luyện tập lọc theo kỹ năng `?skill=`.
-  - **Flashcard** 68 thẻ thuật ngữ, vào là học ngay (không lịch ôn), lọc được thẻ "Chưa nắm"; **Bài học** (34 bài, 3–5 phút); **Thuật ngữ** (68, có "Đừng nhầm với" và đánh dấu "Chưa nắm").
+  - **Flashcard** 68 thẻ thuật ngữ, vào là học ngay (không lịch ôn); **Bài học** (34 bài, 3–5 phút); **Thuật ngữ** (68, có "Đừng nhầm với"; đã bỏ đánh dấu "Chưa nắm" ngày 2026-12-22).
   - **Thống kê:** mức sẵn sàng, có công thức minh bạch.
   - Tiến độ học lưu ở localStorage.
 - Bộ lọc bộ đề (`SetPicker`) có ở Luyện tập, Ôn câu sai và Thống kê (Thi thử chọn đề ngay trong danh sách đề). Lựa chọn dùng chung giữa các trang; lịch sử thi ghi lại bộ đề.

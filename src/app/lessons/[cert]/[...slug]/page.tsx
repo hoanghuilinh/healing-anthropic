@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Lightbulb, X } from "lucide-react";
 import { ReadToggle } from "@/components/LessonRead.tsx";
-import { LessonTerms } from "@/components/WeakTerm.tsx";
+import { LessonTerms } from "@/components/TermInfo.tsx";
 import { SectionTitle } from "@/components/PageHeader.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent } from "@/components/ui/card.tsx";

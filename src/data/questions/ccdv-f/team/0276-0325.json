@@ -74,23 +74,25 @@
     "source": "team",
     "original": {
       "n": 277,
-      "explanationEn": "Correct option:\n\n**Declare quantity as an integer, set strict: true on the tool so inputs follow the schema, and check in the executor that quantity is at least 1 before any stock is reserved**\n\nThe schema is the contract, and it currently allows any string. Declaring quantity as an integer states the real requirement.\n\nWith strict: true on the tool definition, the tool_use input strictly follows the input_schema, so a value such as \"many\" or \"2.5\" cannot reach the executor.\n\nStrict schemas do not support numerical constraints such as minimum, so the positive-value rule is checked in the executor before any stock is reserved. Together, these stop malformed calls before the reservation starts. Errors then surface as clear validation failures rather than half-completed reservations.\n\nIncorrect options:\n\n**Keep quantity as a string and add a description saying that it must be a positive whole number, so that Claude formats the value correctly while the schema itself stays exactly as it is today** - Good descriptions help Claude choose correct inputs, but they are guidance. The schema would still accept any string, so malformed values remain possible.\n\nThe team asked for calls to be stopped before the executor runs, which requires enforcement in the schema and code. Malformed calls would keep reaching the executor and failing mid-reservation.\n\n**Take quantity out of the schema and let the executor reserve one unit by default, so that malformed values can no longer reach the inventory service at all** - Taking out the parameter removes the capability. Customers asking for five units would get one, which is a silent functional failure.\n\nThe defect is a wrong type, not the existence of the parameter. Customers would receive the wrong quantity with no error to explain why. A missing parameter is a bigger contract break than a wrong type. The fix belongs in the type, not in deleting the input.\n\n**Keep the schema and wrap the executor call in parseInt, treating any value that fails to parse as zero and not reserving anything for that call** - parseInt(\"2.5\") returns 2, silently changing the order, and treating unparseable values as zero hides errors instead of reporting them.\n\nCoercing bad input in the executor leaves the contract wrong and turns visible failures into quiet data problems. The schema would still invite the same bad values on every call.\n\nReferences:\n\n[Claude Platform documentation: Strict tool use – How it works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works)\n\n[Claude Platform documentation: Structured outputs – JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations)\n\n[Claude Platform documentation: Define tools – Best practices for tool definitions](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Declare quantity as an integer, set strict: true on the tool so inputs follow the schema, and check in the executor that quantity is at least 1 before any stock is reserved**\n\nThe schema is the contract, and it currently allows any string. Declaring quantity as an integer states the real requirement.\n\nWith strict: true on the tool definition, the `tool_use` input strictly follows the `input_schema`, so a value such as \"many\" or \"2.5\" cannot reach the executor.\n\nStrict schemas do not support numerical constraints such as minimum, so the positive-value rule is checked in the executor before any stock is reserved. Together, these stop malformed calls before the reservation starts. Errors then surface as clear validation failures rather than half-completed reservations.\n\nIncorrect options:\n\n**Keep quantity as a string and add a description saying that it must be a positive whole number, so that Claude formats the value correctly while the schema itself stays exactly as it is today** - Good descriptions help Claude choose correct inputs, but they are guidance. The schema would still accept any string, so malformed values remain possible.\n\nThe team asked for calls to be stopped before the executor runs, which requires enforcement in the schema and code. Malformed calls would keep reaching the executor and failing mid-reservation.\n\n**Take quantity out of the schema and let the executor reserve one unit by default, so that malformed values can no longer reach the inventory service at all** - Taking out the parameter removes the capability. Customers asking for five units would get one, which is a silent functional failure.\n\nThe defect is a wrong type, not the existence of the parameter. Customers would receive the wrong quantity with no error to explain why. A missing parameter is a bigger contract break than a wrong type. The fix belongs in the type, not in deleting the input.\n\n**Keep the schema, wrap the executor call in `parseInt`, treat any value that fails to parse as zero, and reserve no stock at all for that particular call** - `parseInt`(\"2.5\") returns 2, silently changing the order, and treating unparseable values as zero hides errors instead of reporting them.\n\nThe schema would still declare quantity as a string, so Claude could keep sending bad values on every call. Declaring an integer with strict: true makes the tool input follow the schema before the executor runs.\n\nReferences:\n\n[Claude Platform documentation: Strict tool use – How it works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works)\n\n[Claude Platform documentation: Structured outputs – JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations)\n\n[Claude Platform documentation: Define tools – Best practices for tool definitions](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
     "skill": "tool-design",
     "type": "single",
     "stem": {
-      "en": "A TypeScript tool schema, shown below, declares quantity as a string, but the inventory executor needs a positive whole number. Claude sometimes sends values such as \"many\" or \"2.5\", and the executor fails partway through a reservation. The team wants malformed calls stopped before the executor runs.\n\n`const tool = {\n name: \"reserve_stock\",\n input_schema: {\n   type: \"object\",\n   properties: { sku: { type: \"string\" }, quantity: { type: \"string\" } },\n   required: [\"sku\", \"quantity\"]\n }\n};\n`\n\nWhich correction best addresses the contract defect?",
+      "en": "A TypeScript tool schema, shown below, declares quantity as a string, but the inventory executor needs a positive whole number. Claude sometimes sends values such as \"many\" or \"2.5\", and the executor fails partway through a reservation. The team wants malformed calls stopped before the executor runs.\n\nconst tool = {\nname: \"reserve_stock\",\ninput_schema: {\n   type: \"object\",\n   properties: { sku: { type: \"string\" }, quantity: { type: \"string\" } },\n   required: [\"sku\", \"quantity\"]\n}\n};\n\nWhich correction best addresses the contract defect?",
       "vi": "Một tool schema TypeScript bên dưới khai báo quantity là string, nhưng executor của hệ thống tồn kho cần một số nguyên dương. Đôi khi Claude gửi giá trị như \"many\" hoặc \"2.5\", và executor lỗi giữa chừng khi đang giữ hàng. Nhóm muốn chặn các lời gọi sai dạng trước khi executor chạy.\n\n`const tool = {\n name: \"reserve_stock\",\n input_schema: {\n   type: \"object\",\n   properties: { sku: { type: \"string\" }, quantity: { type: \"string\" } },\n   required: [\"sku\", \"quantity\"]\n }\n};\n`\n\nCách sửa nào xử lý tốt nhất lỗi trong hợp đồng của tool?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Keep the schema and wrap the executor call in parseInt, treating any value that fails to parse as zero and not reserving anything for that call",
-        "vi": "Giữ schema và bọc lời gọi executor bằng parseInt, coi mọi giá trị không parse được là 0 và không giữ hàng nào cho lời gọi đó",
-        "why": "Sai. Schema vẫn cho phép mọi chuỗi, còn parseInt biến \"2.5\" thành 2 một cách âm thầm; lỗi hợp đồng chỉ bị che đi sau khi lời gọi sai đã tới executor."
+        "en": "Declare quantity as an integer, set strict: true on the tool so inputs follow the schema, and check in the executor that quantity is at least 1 before any stock is reserved",
+        "vi": "Khai báo quantity là integer, đặt strict: true cho tool để input theo đúng schema, và kiểm tra trong executor rằng quantity ít nhất là 1 trước khi giữ hàng",
+        "why": "Đúng. Kiểu integer nói đúng yêu cầu, strict: true bảo đảm input khớp schema; strict schema không hỗ trợ ràng buộc số như minimum nên điều kiện dương được kiểm tra trong executor."
       },
       {
         "key": "B",
@@ -100,19 +102,19 @@
       },
       {
         "key": "C",
-        "en": "Declare quantity as an integer, set strict: true on the tool so inputs follow the schema, and check in the executor that quantity is at least 1 before any stock is reserved",
-        "vi": "Khai báo quantity là integer, đặt strict: true cho tool để input theo đúng schema, và kiểm tra trong executor rằng quantity ít nhất là 1 trước khi giữ hàng",
-        "why": "Đúng. Kiểu integer nói đúng yêu cầu, strict: true bảo đảm input khớp schema; strict schema không hỗ trợ ràng buộc số như minimum nên điều kiện dương được kiểm tra trong executor."
-      },
-      {
-        "key": "D",
         "en": "Take quantity out of the schema and let the executor reserve one unit by default, so that malformed values can no longer reach the inventory service at all",
         "vi": "Bỏ quantity khỏi schema và để executor mặc định giữ một đơn vị, để giá trị sai dạng không bao giờ tới được dịch vụ tồn kho nữa",
         "why": "Sai. Bỏ tham số làm mất khả năng giữ nhiều đơn vị theo nhu cầu thật; đây là né lỗi bằng cách cắt chức năng chứ không sửa hợp đồng của tool."
+      },
+      {
+        "key": "D",
+        "en": "Keep the schema, wrap the executor call in `parseInt`, treat any value that fails to parse as zero, and reserve no stock at all for that particular call",
+        "vi": "Giữ schema, bọc lời gọi executor bằng parseInt, coi mọi giá trị không parse được là 0, và không giữ chút hàng nào cho riêng lời gọi đó",
+        "why": "Sai. parseInt biến \"2.5\" thành 2 một cách âm thầm, coi giá trị lỗi là 0 thì che lỗi thay vì báo; schema vẫn khai báo string nên giá trị sai vẫn tiếp tục tới."
       }
     ],
     "answer": [
-      "C"
+      "A"
     ],
     "keywords": [
       {
@@ -371,8 +373,10 @@
     "source": "team",
     "original": {
       "n": 281,
-      "explanationEn": "Correct option:\n\n**Ask for a general solution that works for all valid inputs, state that tests verify correctness rather than define it, and ask Claude to flag incorrect tests**\n\nAnthropic's prompting guidance notes that Claude can sometimes focus too heavily on making tests pass at the expense of more general solutions.\n\nIts sample prompt asks for a high-quality, general-purpose solution that works for all valid inputs, tells Claude not to hard-code values for specific test inputs, and says that tests are there to verify correctness, not to define the solution.\n\nIt also asks Claude to say when a task is unreasonable or a test is incorrect, which keeps the test-driven workflow while steering away from special cases. Pairing the prompt with code review keeps the general logic honest over time.\n\nIncorrect options:\n\n**Hide the tests from the agent's context so Claude cannot see the expected values and must reason about the pricing rules from scratch** - Hiding the tests removes the verification the team relies on, and Claude would lose a clear signal of whether its fix works.\n\nThe problem is how Claude treats the tests, not their visibility. The guidance keeps tests and changes the instructions around them. Hiding them also removes Claude's feedback loop.\n\n**Add more test cases with additional inputs, so that hard-coded answers fail more often and Claude is pushed toward the general logic over time** - More tests make hard-coding harder but not impossible, and the prompt still implies that passing tests is the goal.\n\nThe team would chase special cases with ever more inputs. Stating that tests verify rather than define the solution addresses the behavior directly. Special-casing would simply grow to match. The prompt must change.\n\n**Tell Claude that passing the tests is the only measure of success, so it treats the tests as the full specification of the pricing behavior** - Making tests the sole measure of success encourages exactly the special-casing the reviewers found.\n\nThe guidance says the opposite: tests verify correctness, and the solution should implement the actual logic for all valid inputs. That framing rewards the shortcut the reviewers flagged, so the special-casing would increase rather than stop.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Avoid focusing on passing tests and hardcoding](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#avoid-focusing-on-passing-tests-and-hard-coding)\n\n[Claude Platform documentation: Prompting best practices – Overeagerness](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#overeagerness)\n\n[Claude Platform documentation: Prompting best practices – Be clear and direct](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Ask for a general solution that works for all valid inputs, state that tests verify correctness rather than define it, and ask Claude to flag incorrect tests**\n\nAnthropic's prompting guidance notes that Claude can sometimes focus too heavily on making tests pass at the expense of more general solutions.\n\nIts sample prompt asks for a high-quality, general-purpose solution that works for all valid inputs, tells Claude not to hard-code values for specific test inputs, and says that tests are there to verify correctness, not to define the solution.\n\nIt also asks Claude to say when a task is unreasonable or a test is incorrect, which keeps the test-driven workflow while steering away from special cases. Pairing the prompt with code review keeps the general logic honest over time.\n\nIncorrect options:\n\n**Hide the tests from the agent's context so Claude cannot see the expected values and must reason about the pricing rules from scratch** - Hiding the tests removes the verification the team relies on, and Claude would lose a clear signal of whether its fix works.\n\nThe problem is how Claude treats the tests, not their visibility. The guidance keeps tests and changes the instructions around them. Hiding them also removes Claude's feedback loop.\n\n**Add test cases with more inputs, edge-case prices, and discount combinations so hard-coded answers fail more often and Claude drifts toward general logic** - More inputs, edge-case prices and discount combinations make hard-coding harder but not impossible, and the prompt still implies that passing tests is the goal. Claude would keep special-casing whatever the suite happens to check.\n\nAnthropic's guidance changes the instructions instead: ask for a solution that works for all valid inputs, and state that tests verify correctness rather than define the solution.\n\n**Tell Claude that passing the tests is the only measure of success, so it treats the tests as the full specification of the pricing behavior** - Making tests the sole measure of success encourages exactly the special-casing the reviewers found.\n\nThe guidance says the opposite: tests verify correctness, and the solution should implement the actual logic for all valid inputs. That framing rewards the shortcut the reviewers flagged, so the special-casing would increase rather than stop.\n\nReferences:\n\n[Claude Platform documentation: Prompting best practices – Avoid focusing on passing tests and hardcoding](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#avoid-focusing-on-passing-tests-and-hard-coding)\n\n[Claude Platform documentation: Prompting best practices – Overeagerness](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#overeagerness)\n\n[Claude Platform documentation: Prompting best practices – Be clear and direct](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -385,31 +389,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Tell Claude that passing the tests is the only measure of success, so it treats the tests as the full specification of the pricing behavior",
-        "vi": "Nói với Claude rằng qua được test là thước đo thành công duy nhất, để nó coi test là toàn bộ đặc tả cho hành vi tính giá",
-        "why": "Sai. Coi test là đặc tả duy nhất chính là lý do Claude hard-code theo input của test; chỉ dẫn này làm lỗi nặng thêm."
-      },
-      {
-        "key": "B",
-        "en": "Add more test cases with additional inputs, so that hard-coded answers fail more often and Claude is pushed toward the general logic over time",
-        "vi": "Thêm nhiều test case với input khác, để câu trả lời hard-code trượt thường xuyên hơn và dần đẩy Claude về phía logic tổng quát",
-        "why": "Sai. Thêm test chỉ làm hard-code khó hơn chứ không đổi cách Claude hiểu nhiệm vụ; đề hỏi cách sửa prompt, và Claude vẫn có thể bám theo các test mới."
-      },
-      {
-        "key": "C",
         "en": "Ask for a general solution that works for all valid inputs, state that tests verify correctness rather than define it, and ask Claude to flag incorrect tests",
         "vi": "Yêu cầu lời giải tổng quát đúng với mọi input hợp lệ, nói rõ test để kiểm chứng chứ không định nghĩa sự đúng đắn, và bảo Claude báo test sai",
         "why": "Đúng. Đây là mẫu prompt Anthropic khuyến nghị: đòi lời giải tổng quát, không hard-code theo test, coi test để kiểm chứng và báo khi test sai, vẫn giữ quy trình test-driven."
       },
       {
-        "key": "D",
+        "key": "B",
         "en": "Hide the tests from the agent's context so Claude cannot see the expected values and must reason about the pricing rules from scratch",
         "vi": "Ẩn test khỏi context của agent để Claude không thấy giá trị mong đợi và phải tự suy luận quy tắc tính giá từ đầu",
         "why": "Sai. Ẩn test là bỏ chính quy trình test-driven mà nhóm muốn giữ, và Claude mất cách tự kiểm chứng bản sửa của mình."
+      },
+      {
+        "key": "C",
+        "en": "Add test cases with more inputs, edge-case prices, and discount combinations so hard-coded answers fail more often and Claude drifts toward general logic",
+        "vi": "Thêm test case với nhiều input hơn, các mức giá ở ca biên và các tổ hợp giảm giá, để câu trả lời hard-code trượt thường xuyên hơn và Claude dần chuyển sang logic tổng quát",
+        "why": "Sai. Thêm test chỉ làm hard-code khó hơn chứ không loại được; prompt vẫn ngụ ý qua test là mục tiêu nên Claude sẽ tiếp tục xử lý riêng những gì bộ test kiểm tra."
+      },
+      {
+        "key": "D",
+        "en": "Tell Claude that passing the tests is the only measure of success, so it treats the tests as the full specification of the pricing behavior",
+        "vi": "Nói với Claude rằng qua được test là thước đo thành công duy nhất, để nó coi test là toàn bộ đặc tả cho hành vi tính giá",
+        "why": "Sai. Coi test là đặc tả duy nhất chính là lý do Claude hard-code theo input của test; chỉ dẫn này làm lỗi nặng thêm."
       }
     ],
     "answer": [
-      "C"
+      "A"
     ],
     "keywords": [
       {
@@ -2513,16 +2517,18 @@
     "source": "team",
     "original": {
       "n": 311,
-      "explanationEn": "Two separate weaknesses produce the wrong pull requests. First, the report format is only requested in the prompt, so the final message is free-form text that may or may not be valid JSON. Second, the harness treats a report it cannot read as a passing report. Fixing either one stops the defect, and the two fixes are different principles: **schema-validated structured output** and **defensive parsing that fails closed** (when the check cannot be completed, the action is not taken).\n\nWith structured output in the Agent SDK, the team passes a JSON schema as the output format. The SDK validates the agent's answer against that schema, asks the agent to correct an answer that does not match, and puts the validated object in `structured_output` on the result message. The harness reads `tests_passed` from that object and does not parse the final text. The harness should open a pull request only when the result is not an error and `structured_output` is present. If the agent cannot produce a valid object after its retries, the result has an error subtype and no `structured_output`, so no pull request is opened. The underlying API feature is described in [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). That page also lists cases where output may not match the schema, such as a refusal or a response stopped at the output limit, so code that uses the result must still check for a missing or incomplete object.\n\nThe second fix changes one line of logic: *when parsing fails, it logs a warning and still opens the pull request* becomes \"when parsing fails, skip the pull request and queue the service for another run\". An unreadable report then counts as \"unknown\", and \"unknown\" must not open a pull request, because each service has to pass its existing tests and no person is watching the overnight run. The same idea applies to any model response: decide what to do from explicit signals, as described in [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), and do not assume that a response is usable.\n\nThe other changes leave the cause in place. Opening the pull request with a label still sends services with failing tests to the owning teams and relies on reviewers to notice. A prompt rule that asks for JSON with no other text lowers the number of parse failures but cannot guarantee the format, and the harness would still open a pull request on every remaining failure. A higher turn limit helps a run that stops too early, but these runs finished and wrote a complete report with extra sentences before it.",
-      "notes": []
+      "explanationEn": "Two separate weaknesses produce the wrong pull requests. First, the report format is only requested in the prompt, so the final message is free-form text that may or may not be valid JSON. Second, the harness treats a report it cannot read as a passing report. The second weakness is the one that opens the wrong pull requests, and the fix is **defensive parsing that fails closed** (when the check cannot be completed, the action is not taken).\n\nThe fix changes one line of logic: *when parsing fails, it logs a warning and still opens the pull request* becomes \"when parsing fails, skip the pull request and queue the service for another run\". An unreadable report then counts as \"unknown\", and \"unknown\" must not open a pull request, because each service has to pass its existing tests and no person is watching the overnight run. The same idea applies to any model response: decide what to do from explicit signals, as described in [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), and do not assume that a response is usable.\n\nSchema-validated structured output is a useful second layer: with a JSON schema as the Agent SDK output format, the harness reads `tests_passed` from a validated `structured_output` object instead of parsing free text. See [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Even then, the harness must not open a pull request when that object is missing.\n\nThe other changes leave the cause in place. Opening the pull request with a label still sends services with failing tests to the owning teams and relies on reviewers to notice. A prompt rule that asks for JSON with no other text lowers the number of parse failures but cannot guarantee the format, and the harness would still open a pull request on every remaining failure. A higher turn limit helps a run that stops too early, but these runs finished and wrote a complete report with extra sentences before it.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
     "skill": "structured-output",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Ostrander Bank is migrating 1,400 Java services from an old logging library to a new one. A team built an agent with the Claude Agent SDK that edits one service at a time, runs its tests and opens a pull request. Each service must still pass its existing tests after the change. Pull requests must be reviewed by the owning team. The agent runs overnight without supervision, and it must not change files outside the service it is working on. Some services are large, with hundreds of files.\n\nQUESTION: The system prompt asks the migration agent to end each run with a JSON report containing a \"tests_passed\" field. The team's harness parses the final message, and when parsing fails it logs a warning and still opens the pull request. On several large services the final message had sentences before the JSON, so pull requests were opened for services with failing tests. Which two changes most directly fix the defect?",
-      "vi": "SCENARIO: Ostrander Bank đang chuyển 1.400 dịch vụ Java từ một thư viện logging cũ sang thư viện mới. Một nhóm đã xây agent bằng Claude Agent SDK, mỗi lần sửa một dịch vụ, chạy test của dịch vụ đó và mở pull request. Mỗi dịch vụ vẫn phải qua các test hiện có sau khi thay đổi. Pull request phải được nhóm sở hữu review. Agent chạy qua đêm không có người giám sát và không được sửa file nằm ngoài dịch vụ đang làm. Một số dịch vụ lớn, có hàng trăm file.\n\nQUESTION: System prompt yêu cầu agent chuyển đổi kết thúc mỗi lần chạy bằng một báo cáo JSON có trường \"tests_passed\". Harness của nhóm parse message cuối, và khi parse thất bại thì ghi cảnh báo rồi vẫn mở pull request. Với một số dịch vụ lớn, message cuối có vài câu đứng trước JSON, nên pull request được mở cho các dịch vụ có test lỗi. Hai thay đổi nào sửa lỗi trực tiếp nhất?"
+      "en": "SCENARIO: Ostrander Bank is migrating 1,400 Java services from an old logging library to a new one. A team built an agent with the Claude Agent SDK that edits one service at a time, runs its tests and opens a pull request. Each service must still pass its existing tests after the change. Pull requests must be reviewed by the owning team. The agent runs overnight without supervision, and it must not change files outside the service it is working on. Some services are large, with hundreds of files.\n\nQUESTION: The system prompt asks the migration agent to end each run with a JSON report containing a \"tests_passed\" field. The team's harness parses the final message, and when parsing fails it logs a warning and still opens the pull request. On several large services the final message had sentences before the JSON, so pull requests were opened for services with failing tests. Which change most directly fixes the defect?",
+      "vi": "SCENARIO: Ostrander Bank đang chuyển 1.400 dịch vụ Java từ một thư viện logging cũ sang thư viện mới. Một nhóm đã xây agent bằng Claude Agent SDK, mỗi lần sửa một dịch vụ, chạy test của dịch vụ đó và mở pull request. Mỗi dịch vụ vẫn phải qua các test hiện có sau khi thay đổi. Pull request phải được nhóm sở hữu review. Agent chạy qua đêm không có người giám sát và không được sửa file nằm ngoài dịch vụ đang làm. Một số dịch vụ lớn, có hàng trăm file.\n\nQUESTION: System prompt yêu cầu agent chuyển đổi kết thúc mỗi lần chạy bằng một báo cáo JSON có trường \"tests_passed\". Harness của nhóm parse message cuối, và khi parse thất bại thì ghi cảnh báo rồi vẫn mở pull request. Với một số dịch vụ lớn, message cuối có vài câu đứng trước JSON, nên pull request được mở cho các dịch vụ có test lỗi. Thay đổi nào sửa lỗi trực tiếp nhất?"
     },
     "options": [
       {
@@ -2533,45 +2539,34 @@
       },
       {
         "key": "B",
+        "en": "Raise the agent's turn limit for large services, so that long runs are not stopped before the agent can write a complete JSON report in its final message.",
+        "vi": "Tăng giới hạn số lượt của agent cho dịch vụ lớn, để các lần chạy dài không bị dừng trước khi agent viết xong báo cáo JSON đầy đủ trong message cuối.",
+        "why": "Sai. Message cuối đã có JSON, chỉ là có câu đứng trước; agent không bị dừng sớm nên thêm lượt không sửa được lỗi."
+      },
+      {
+        "key": "C",
         "en": "Add a system prompt rule telling the agent to output the JSON report with no text before or after it, so that the final message can be parsed on each run.",
         "vi": "Thêm quy tắc vào system prompt bảo agent xuất báo cáo JSON không có chữ nào trước hay sau, để message cuối parse được ở mọi lần chạy.",
         "why": "Sai. Định dạng đã được yêu cầu qua prompt mà vẫn bị lệch; thêm chỉ dẫn chỉ tăng xác suất, còn harness vẫn mở pull request khi parse lỗi."
       },
       {
-        "key": "C",
-        "en": "Set the Agent SDK output format to a JSON schema requiring \"tests_passed\" and read \"structured_output\" from the result message, so the decision uses validated data.",
-        "vi": "Đặt output format của Agent SDK là JSON schema bắt buộc có \"tests_passed\" và đọc \"structured_output\" từ result message, để quyết định dùng dữ liệu đã kiểm tra.",
-        "why": "Đúng. Structured output của Agent SDK kiểm tra câu trả lời theo schema và yêu cầu agent sửa khi lệch, nên harness quyết định dựa trên trường tests_passed đã kiểm tra."
-      },
-      {
         "key": "D",
-        "en": "Raise the agent's turn limit for large services, so that long runs are not stopped before the agent can write a complete JSON report in its final message.",
-        "vi": "Tăng giới hạn số lượt của agent cho dịch vụ lớn, để các lần chạy dài không bị dừng trước khi agent viết xong báo cáo JSON trong message cuối.",
-        "why": "Sai. Message cuối đã có JSON, chỉ là có câu đứng trước; agent không bị dừng sớm nên thêm lượt không sửa được lỗi."
-      },
-      {
-        "key": "E",
         "en": "Change the parse-failure branch to open the pull request with a \"report unreadable\" label, so that the owning team checks the test results during its required review.",
         "vi": "Đổi nhánh parse thất bại thành mở pull request kèm nhãn \"report unreadable\", để nhóm sở hữu kiểm tra kết quả test trong lần review bắt buộc.",
         "why": "Sai. Pull request vẫn được mở cho dịch vụ có test lỗi; đẩy việc phát hiện sang người review là xử lý sau, không chặn được lỗi."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "A"
     ],
     "keywords": [
       {
         "stem": "when parsing fails it logs a warning and still opens the pull request",
         "option": "skip the pull request"
-      },
-      {
-        "stem": "a JSON report containing a \"tests_passed\" field",
-        "option": "read \"structured_output\" from the result message"
       }
     ],
-    "tip": "Đề có \"parse báo cáo lỗi mà harness vẫn tiếp tục hành động\" thì chọn \"fail closed và structured output theo schema\".",
-    "asks": "Hai cách sửa để harness không mở pull request khi báo cáo của agent không đọc được.",
+    "tip": "Đề có \"parse báo cáo lỗi mà harness vẫn tiếp tục hành động\" thì chọn \"fail closed: bỏ qua hành động và xếp hàng chạy lại\".",
+    "asks": "Cách sửa để harness không mở pull request khi báo cáo của agent không đọc được.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",

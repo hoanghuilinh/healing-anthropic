@@ -83,10 +83,12 @@ export interface PlanInput {
   last: Map<string, { correct: boolean; at: number }>;
   exams: ExamRecord[];
   /**
-   * Đề gốc của chứng chỉ (bộ đề con, ví dụ Maarek 1–6, Kane 1–3 của CCAO-F). Có thì giai đoạn Thi thử là
+   * Đề gốc của chứng chỉ (bộ đề con, ví dụ Maarek 1–6, Kane 1–3). Có thì giai đoạn Thi thử là
    * thi lần lượt từng đề, mỗi đề đạt mốc; không có thì là EXAMS_IN_A_ROW đề đầy đủ liên tiếp đạt mốc.
    */
   examSets?: { id: string; name: string; cert: Cert["code"] }[];
+  /** Chứng chỉ đã có thẻ thuật ngữ. */
+  hasCards?: boolean;
   settings: PlanSettings;
   now: number;
 }
@@ -104,7 +106,7 @@ export function parseDate(s: string): number {
 const daysBetween = (a: number, b: number) => Math.round((startOfDay(b) - startOfDay(a)) / DAY);
 
 export function buildPlan(input: PlanInput) {
-  const { cert, slug, questions, lessons, readLessons, last, exams, examSets = [], settings, now } = input;
+  const { cert, slug, questions, lessons, readLessons, last, exams, examSets = [], hasCards = true, settings, now } = input;
   const optionalReading = settings.level === "regular";
 
   // Giai đoạn 1: mỗi domain một chặng.
@@ -296,7 +298,9 @@ export function buildPlan(input: PlanInput) {
         done: false,
       },
       { key: "exam", label: "Thi thử cách ngày", detail: "Một đề đầy đủ, rồi xem lại câu sai", href: `/exam/${slug}`, done: false },
-      { key: "cards", label: "Lật thẻ thuật ngữ", detail: "Lướt nhanh thẻ thuật ngữ, nhất là thẻ còn quên", href: `/flashcards/${slug}`, done: false },
+      ...(hasCards
+        ? [{ key: "cards", label: "Lật thẻ thuật ngữ", detail: "Lướt nhanh thẻ thuật ngữ, nhất là thẻ còn quên", href: `/flashcards/${slug}`, done: false }]
+        : []),
     ],
   };
 
@@ -319,7 +323,9 @@ export function buildPlan(input: PlanInput) {
   }
 
   const phases: PlanPhase[] = [
-    { id: 1, title: "Nền tảng", description: "Mỗi domain: đọc bài học, rồi luyện cho tới khi 20 câu gần nhất đúng từ 70%.", steps: domainSteps },
+    { id: 1, title: "Nền tảng", description: lessons.length
+        ? "Mỗi domain: đọc bài học, rồi luyện cho tới khi 20 câu gần nhất đúng từ 70%."
+        : "Mỗi domain: luyện cho tới khi 20 câu gần nhất đúng từ 70%.", steps: domainSteps },
     { id: 2, title: "Luyện sâu", description: `${DEEP_COVERAGE >= 1 ? "Làm hết" : `Làm tới ${Math.round(DEEP_COVERAGE * 100)}%`} ngân hàng câu, ưu tiên domain yếu; ôn câu sai đến hạn mỗi ngày.`, steps: [deepStep] },
     { id: 3, title: "Thi thử", description: boards.length
         ? `Thi lần lượt ${boards.length} đề gốc có đồng hồ như đề thật, xem lại câu sai sau mỗi đề.`

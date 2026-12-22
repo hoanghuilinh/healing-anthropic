@@ -25,18 +25,18 @@ import {
 } from "@/components/ui/select.tsx";
 
 /**
- * Bộ đề đang chọn, lưu trên máy và dùng chung cho Luyện tập, Thi thử, Ôn câu sai và Thống kê.
- * Có `cert` thì bộ đề con của chứng chỉ khác (ví dụ Maarek 1 của CCAO-F khi đang ở CCDV-F) coi như tất cả bộ đề.
+ * Bộ đề đang chọn của một chứng chỉ, lưu trên máy và dùng chung cho Luyện tập, Ôn câu sai và Thống kê.
+ * Mỗi chứng chỉ nhớ lựa chọn riêng; CCAO-F giữ khoá "questionSet" có từ trước.
  */
-export function useQuestionSet(cert?: CertCode) {
-  const [value, set] = useStoredState<QuestionSetFilter>("questionSet", "all");
+export function useQuestionSet(cert: CertCode) {
+  const [value, set] = useStoredState<QuestionSetFilter>(cert === "CCAO-F" ? "questionSet" : `questionSet:${cert}`, "all");
   // Giá trị lạ (bộ đề đã bỏ, dữ liệu hỏng) thì coi như tất cả bộ đề.
   return [isValidSetFilter(value, cert) ? value : "all", set] as const;
 }
 
 /**
  * Ô chọn bộ đề kèm số câu; bộ chưa có câu nào hiện `emptyLabel` và không chọn được.
- * Mục đầu là "Tất cả bộ đề" (cả ngân hàng); dưới là các bộ đề cùng cấp (CCAO-F: Maarek 1–6, Kane 1–3 trên Udemy).
+ * Mục đầu là "Tất cả bộ đề" (cả ngân hàng); dưới là các bộ đề cùng cấp (đề gốc trên Udemy, ví dụ Maarek 1–6, Kane 1–3).
  * Không liệt kê "Bộ đề chính" ("core"): bộ này là cả ngân hàng nên trùng "Tất cả bộ đề" (Linh bỏ ngày 2026-12-22).
  * Thêm bộ mới: thêm vào EXAM_SETS để hiện cùng cấp với các đề gốc.
  * `questions` là tập để đếm: ngân hàng câu (Luyện tập, Thi thử, Thống kê) hoặc các câu trong hàng ôn (Ôn câu sai).

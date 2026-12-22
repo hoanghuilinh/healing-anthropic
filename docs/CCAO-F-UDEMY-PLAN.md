@@ -18,7 +18,7 @@ So khớp với bộ cũ: `docs/udemy-ccao-f-compare.md` (177 câu giống hệt
 | File nguồn 630 câu | `npm run udemy:build-ccao-f` ghi `data/source/ccao-f-udemy.json` (cấu trúc ở `data/source/README.md`) |
 | Tạo nháp một lô | `npm run enrich:prepare-udemy -- 1 25` hoặc `npm run enrich:prepare-udemy -- --lot 1`, ghi `data/drafts/ccao-f-udemy/0001-0025.json` |
 | Chỗ đặt câu đã làm giàu | `src/data/questions/ccao-f/udemy/0001-0025.json`…, liệt kê trong `ccao-f/udemy/index.ts`, nạp vào app ở `src/data/questions/index.ts` |
-| Bộ đề con (Maarek 1–6, Kane 1–3) | `npm run udemy:exam-sets-ccao-f` ghi `src/data/examSets.json` |
+| Bộ đề con (Maarek 1–6, Kane 1–3) | `npm run udemy:exam-sets` ghi `src/data/examSets.json` |
 | Kiểm | `npm run validate`: câu có `original.udemy` được so với `ccao-f-udemy.json`; mặc định chặn mọi câu CCAO-F ngoài bộ Udemy và đòi đủ 630 câu |
 
 Nháp điền sẵn theo trạng thái của câu (`status` trong file nguồn):

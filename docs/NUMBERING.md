@@ -29,7 +29,7 @@ Linh quyết định web CCAO-F chỉ còn 630 câu của 2 khoá Udemy và cho 
 - Số trong id bằng `n` trong `data/source/ccao-f-udemy.json` và bằng `original.n`. `original.udemy` ghi khoá, đề, vị trí, id Udemy; `original.oldN` ghi số câu cũ trong `ccao-f-810.json` (177 câu giống hệt, 182 câu đã sửa) chỉ để tra cứu.
 - Id 4 chữ số không trùng id cũ 3 chữ số (`ccao-f-001`).
 - Giai đoạn 3 (`docs/CCAO-F-UDEMY-PLAN.md`, xong 2026-12-21) đã xoá bộ cũ khỏi app: câu team `ccao-f-001…810`, câu tự viết `ccao-f-ai-001…654`, câu sưu tầm `ccao-f-x-001…118`. Các id này không dùng lại. Tiến độ học theo id cũ bị bỏ (`pruneRetired` trong `src/lib/syncMerge.ts`, phiên bản dữ liệu 3 trong `src/lib/kv.ts`).
-- Bộ đề con theo đề gốc (Maarek 1–6, Kane 1–3) ở `src/data/examSets.json`, tạo bằng `npm run udemy:exam-sets-ccao-f`; nhãn "Câu #12" có chú thích vị trí trong đề gốc.
+- Bộ đề con theo đề gốc (Maarek 1–6, Kane 1–3) ở `src/data/examSets.json`, tạo bằng `npm run udemy:exam-sets`; nhãn "Câu #12" có chú thích vị trí trong đề gốc.
 - Câu Udemy lấy thêm sau (nếu khoá thêm đề) nối tiếp từ 0631, không đánh số lại.
 - Validator kiểm id `ccao-f-NNNN` theo thư mục `udemy/`, `original.n`, khoảng tên file, và so với `data/source/ccao-f-udemy.json`: đề (kể cả các bước câu sắp xếp), danh sách và chữ đáp án theo thứ tự Udemy, đáp án đúng, `original.udemy`. Domain khác `section` của Udemy chỉ cảnh báo.
 

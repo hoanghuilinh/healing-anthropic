@@ -150,16 +150,18 @@
     "source": "team",
     "original": {
       "n": 753,
-      "explanationEn": "Tracing a flow through a codebase is a search problem before it is a reading problem. The built-in **Grep** tool searches file contents. It is the right way to find where citation-related identifiers, imports, or references appear. This shows the entry points and call sites of the flow, even when the agent does not yet know any specific function name. By default, `Grep` returns only the matching file paths (its `files_with_matches` mode). In `content` mode it can return the matching lines with file names and line numbers. So the agent gets a compact map of the relevant code at a very low context cost. Both results are documented in the [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference).\n\nThe agent then uses the **Read** tool on only the files that Grep found. Each of those files has import statements that name the next modules in the chain. So the agent switches between reading a file and searching for the next symbol or import, and its understanding grows one step at a time. Read is built for this targeted use. A single call returns at most 25,000 tokens, and large files should be read in pages with `offset` and `limit`. This is a strong sign that the tool is not meant to load a whole source tree. Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) support the same approach: read the relevant files before answering, and do not speculate about code that has not been opened.\n\nThink of context as a budget. Spend it on the files that matter, in the order that the flow actually passes through them. Reading everything at the start spends the budget according to the directory listing, not according to relevance. That is why the agent in this scenario ran out of space before it traced anything. Starting a subagent for each file splits the picture into pieces instead of connecting it. Each subagent sees one file alone, and no agent holds the trace across files. The prompting guidance specifically notes that subagents are overused for exploration that a direct grep call handles faster. Note that `Glob` would also be the wrong first step in this case, because it matches file names and paths, not the identifiers inside the files.",
-      "notes": []
+      "explanationEn": "Tracing a flow through a codebase is a search problem before it is a reading problem. The built-in **Grep** tool searches file contents. It is the right way to find where citation-related identifiers, imports, or references appear. This shows the entry points and call sites of the flow, even when the agent does not yet know any specific function name. By default, `Grep` returns only the matching file paths (its `files_with_matches` mode). In `content` mode it can return the matching lines with file names and line numbers. So the agent gets a compact map of the relevant code at a very low context cost. Both results are documented in the [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference).\n\nThe agent then uses the **Read** tool on only the files that Grep found. Each of those files has import statements that name the next modules in the chain. So the agent switches between reading a file and searching for the next symbol or import, and its understanding grows one step at a time. Read is built for this targeted use. A single call returns at most 25,000 tokens, and large files should be read in pages with `offset` and `limit`. This is a strong sign that the tool is not meant to load a whole source tree. Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) support the same approach: read the relevant files before answering, and do not speculate about code that has not been opened.\n\nThink of context as a budget. Spend it on the files that matter, in the order that the flow actually passes through them. Reading everything at the start spends the budget according to the directory listing, not according to relevance. That is why the agent in this scenario ran out of space before it traced anything. Starting a subagent for each file splits the picture into pieces instead of connecting it. Each subagent sees one file alone, and no agent holds the trace across files. The prompting guidance specifically notes that subagents are overused for exploration that a direct grep call handles faster. `Glob` is the wrong first step in this case, because it matches file names and paths, not the identifiers inside the files.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "codebase-exploration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Asked to trace how citations flow from the search subagent to the report generator in this system's codebase, an agent with Read, Grep, and Glob reads every file under \"src/\" and exhausts its context. Which TWO instructions correct its exploration strategy? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Khi được yêu cầu lần theo cách citation đi từ search subagent tới report generator trong codebase của hệ thống này, một agent có Read, Grep và Glob đọc mọi file trong \"src/\" và dùng cạn context. HAI chỉ dẫn nào sửa đúng chiến lược khám phá của nó? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Asked to trace how citations flow from the search subagent to the report generator in this system's codebase, an agent with Read, Grep, and Glob reads every file under \"src/\" and exhausts its context. Which instruction corrects its exploration strategy?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Khi được yêu cầu lần theo cách citation đi từ search subagent tới report generator trong codebase của hệ thống này, một agent có Read, Grep và Glob đọc mọi file trong \"src/\" và dùng cạn context. Chỉ dẫn nào sửa đúng chiến lược khám phá của nó?"
     },
     "options": [
       {
@@ -176,9 +178,9 @@
       },
       {
         "key": "C",
-        "en": "Read the files Grep returned, then follow their imports to the next files to trace.",
-        "vi": "Read các file mà Grep trả về, rồi lần theo import của chúng tới các file tiếp theo.",
-        "why": "Đúng. Đọc có chọn lọc các file Grep tìm ra, rồi theo import sang module kế tiếp, giúp hiểu luồng từng bước thay vì nạp toàn bộ."
+        "en": "Glob for files whose contents mention citations, then read only the files it returns.",
+        "vi": "Glob các file có nội dung nhắc tới citation, rồi chỉ đọc những file nó trả về.",
+        "why": "Sai. Glob khớp tên file và đường dẫn, không tìm định danh bên trong file; tìm theo nội dung là việc của Grep."
       },
       {
         "key": "D",
@@ -188,21 +190,16 @@
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
       {
         "stem": "reads every file under \"src/\" and exhausts its context",
         "option": "Grep for citation-related identifiers"
-      },
-      {
-        "stem": "trace how citations flow from the search subagent to the report generator",
-        "option": "follow their imports to the next files to trace"
       }
     ],
-    "tip": "Đề có agent đọc hết thư mục và cạn context khi lần theo luồng thì chọn Grep tìm điểm vào rồi Read có chọn lọc theo import.",
-    "asks": "Hai chỉ dẫn khám phá codebase từng bước để không cạn context.",
+    "tip": "Đề có agent đọc hết thư mục và cạn context khi lần theo luồng thì chọn Grep định danh liên quan để tìm điểm vào trước.",
+    "asks": "Chỉ dẫn khám phá codebase để không cạn context.",
     "lessonRef": "",
     "trapTags": [
       "change-everything",
@@ -1507,23 +1504,25 @@
     "source": "team",
     "original": {
       "n": 772,
-      "explanationEn": "When a coordinator delegates to subagents, it is in effect choosing among tool definitions. Claude makes that choice based on the user request and on each tool's **name** and **description**. In this scenario, the two names differ only by a generic noun, and the descriptions are identical word for word. The model has no signal that tells the tools apart. It will pick one based on how similar the words look to the request, and that produces the inconsistent routing seen in this scenario. The documented diagnosis for selecting the wrong tool is *description ambiguity*. The documented fix is to make the definitions clearer, so that they differ by *when* each tool applies, not only by what it does.\n\nThe two changes that fix the root cause are both in the tool interface itself. Renaming the web-search tool to something like `summarize_web_page` removes the near-duplicate name. This follows the broader practice of making names show their service or source, so that selection stays unambiguous as the number of tools grows. Rewriting the descriptions to state when each tool applies (\"use for pages retrieved from a URL; do not use for uploaded files\" versus \"use for uploaded PDFs, Word documents, and spreadsheets\") gives the model the distinguishing information it reads when it selects a tool. Anthropic calls detailed descriptions the single most important factor in tool performance. It recommends that they cover what the tool does, when it should and should not be used, and its caveats.\n\nThe other approaches treat the symptom, not the cause. Few-shot routing examples in the coordinator prompt cost tokens on every call, and they only change probabilities while the overlapping definitions remain. A pre-routing classifier builds new infrastructure to work around a defect that a few sentences of description would remove. The classifier also becomes another component to maintain and tune. As a general rule, when tool selection is wrong, fix the names and descriptions first. That change has the most effect for the lowest cost.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices and naming guidance, and [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use) for the diagnosis of wrong-tool selection.",
-      "notes": []
+      "explanationEn": "When a coordinator delegates to subagents, it is in effect choosing among tool definitions. Claude makes that choice based on the user request and on each tool's **name** and **description**. In this scenario, the two names differ only by a generic noun, and the descriptions are identical word for word. The model has no signal that tells the tools apart. It will pick one based on how similar the words look to the request, and that produces the inconsistent routing seen in this scenario. The documented diagnosis for selecting the wrong tool is *description ambiguity*. The documented fix is to make the definitions clearer, so that they differ by *when* each tool applies, not only by what it does.\n\nThe change that fixes the root cause is in the tool interface itself. Rewriting the descriptions to state when each tool applies (\"use for pages retrieved from a URL; do not use for uploaded files\" versus \"use for uploaded PDFs, Word documents, and spreadsheets\") gives the model the distinguishing information it reads when it selects a tool. Anthropic calls detailed descriptions the single most important factor in tool performance. It recommends that they cover what the tool does, when it should and should not be used, and its caveats.\n\nThe other approaches treat the symptom, not the cause. Forcing `summarize_document` with `tool_choice` makes Claude call that tool on every summary request, including requests about fetched web pages, so it replaces one wrong route with another. Few-shot routing examples in the coordinator prompt cost tokens on every call, and they only change probabilities while the overlapping definitions remain. A pre-routing classifier builds new infrastructure to work around a defect that a few sentences of description would remove. The classifier also becomes another component to maintain and tune. As a general rule, when tool selection is wrong, fix the names and descriptions first. That change has the most effect for the lowest cost.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices and naming guidance, and [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use) for the diagnosis of wrong-tool selection.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator chooses between two summarizing tools: \"summarize_source\", run by the web-search agent, and \"summarize_document\", run by the document agent. Both tools have the description \"summarizes a source and returns key points.\" Requests to summarize uploaded whitepapers often go to \"summarize_source\". Which TWO changes most directly resolve the misrouting? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator chọn giữa hai tool tóm tắt: \"summarize_source\" do agent tìm kiếm web chạy, và \"summarize_document\" do agent phân tích tài liệu chạy. Cả hai tool có cùng description \"summarizes a source and returns key points.\" Yêu cầu tóm tắt whitepaper được tải lên thường bị chuyển tới \"summarize_source\". HAI thay đổi nào giải quyết trực tiếp nhất việc định tuyến sai? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator chooses between two summarizing tools: \"summarize_source\", run by the web-search agent, and \"summarize_document\", run by the document agent. Both tools have the description \"summarizes a source and returns key points.\" Requests to summarize uploaded whitepapers often go to \"summarize_source\". Which change most directly resolves the misrouting?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator chọn giữa hai tool tóm tắt: \"summarize_source\" do agent tìm kiếm web chạy, và \"summarize_document\" do agent phân tích tài liệu chạy. Cả hai tool có cùng description \"summarizes a source and returns key points.\" Yêu cầu tóm tắt whitepaper được tải lên thường bị chuyển tới \"summarize_source\". Thay đổi nào giải quyết trực tiếp nhất việc định tuyến sai?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Rewrite both descriptions to state when each applies, such as fetched URLs versus uploaded files.",
-        "vi": "Viết lại cả hai description để nêu khi nào dùng từng tool, như URL lấy về so với file được tải lên.",
-        "why": "Đúng. Description giống hệt thì model không có tín hiệu phân biệt; nêu rõ khi nào dùng từng tool, URL hay file tải lên, sửa đúng gốc của việc chọn sai."
+        "en": "Add few-shot routing examples to the coordinator prompt showing uploads going to the document agent.",
+        "vi": "Thêm ví dụ few-shot định tuyến vào prompt coordinator cho thấy file tải lên được giao cho agent tài liệu.",
+        "why": "Sai. Ví dụ few-shot chỉ vá triệu chứng ở prompt coordinator, còn hai định nghĩa tool vẫn mơ hồ như cũ."
       },
       {
         "key": "B",
@@ -1533,33 +1532,28 @@
       },
       {
         "key": "C",
-        "en": "Rename the web-search agent's tool to \"summarize_web_page\" so its name no longer mirrors the document tool.",
-        "vi": "Đổi tên tool của agent tìm kiếm web thành \"summarize_web_page\" để tên không còn gần giống tool tài liệu.",
-        "why": "Đúng. Tên gần như trùng chỉ khác một danh từ chung; tên summarize_web_page nói rõ phạm vi, giúp model chọn đúng tool."
+        "en": "Set \"tool_choice\" to force \"summarize_document\" on every request that asks for a summary.",
+        "vi": "Đặt \"tool_choice\" để ép dùng \"summarize_document\" ở mọi yêu cầu cần một bản tóm tắt.",
+        "why": "Sai. Ép như vậy khiến cả yêu cầu tóm tắt trang web cũng đi tới summarize_document, tức là thay một hướng sai bằng một hướng sai khác."
       },
       {
         "key": "D",
-        "en": "Add few-shot routing examples to the coordinator prompt showing uploads going to the document agent.",
-        "vi": "Thêm ví dụ few-shot định tuyến vào prompt coordinator cho thấy file tải lên được giao cho agent tài liệu.",
-        "why": "Sai. Ví dụ few-shot chỉ vá triệu chứng ở prompt coordinator, còn hai định nghĩa tool vẫn mơ hồ như cũ."
+        "en": "Rewrite both descriptions to state when each applies, such as fetched URLs versus uploaded files.",
+        "vi": "Viết lại cả hai description để nêu khi nào dùng từng tool, như URL lấy về so với file được tải lên.",
+        "why": "Đúng. Description giống hệt thì model không có tín hiệu phân biệt; nêu rõ khi nào dùng từng tool, URL hay file tải lên, sửa đúng gốc của việc chọn sai."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "Both tools have the description \"summarizes a source and returns key points.\"",
         "option": "Rewrite both descriptions to state when each applies"
-      },
-      {
-        "stem": "Requests to summarize uploaded whitepapers often go to \"summarize_source\"",
-        "option": "Rename the web-search agent's tool to \"summarize_web_page\""
       }
     ],
-    "tip": "Đề có hai tool tên và description gần giống nhau nên bị chọn nhầm thì chọn viết lại description nêu khi nào dùng và đổi tên cho rõ phạm vi.",
-    "asks": "Hai thay đổi định nghĩa tool giúp coordinator định tuyến đúng.",
+    "tip": "Đề có hai tool trùng description nên bị chọn nhầm thì chọn viết lại cả hai description, nêu khi nào dùng từng tool.",
+    "asks": "Thay đổi giúp coordinator định tuyến đúng giữa hai tool tóm tắt.",
     "lessonRef": "",
     "trapTags": [
       "overengineering",
@@ -2961,59 +2955,56 @@
     "source": "team",
     "original": {
       "n": 792,
-      "explanationEn": "Claude Code's print mode (`claude -p`) is how you run the agent inside scripts and pipelines. `--output-format json` changes the shape of what comes back. Instead of plain text, the CLI outputs a JSON **envelope**. It contains the model's text in `result`, along with metadata such as `session_id`. That envelope is convenient for scripting, but it says nothing about the structure of the answer itself. The output format controls the *wrapper*, while `--json-schema` controls the *payload*. Only when a schema is passed does Claude Code check the agent's final answer against it and put the matching object in `structured_output`. This is why the documented pattern pipes the response to `jq '.structured_output'`.\n\nThis design matters for a review pipeline because the agent still runs its normal workflow first. It can read files, grep the diff, and run tests. Only at the end must it produce JSON that matches the schema. Validation happens after the tool use completes, so you keep the full agent behavior and still get a typed result. The validation guarantees that the syntax and structure are correct, for example that required fields are present and enum values are respected. It does not guarantee that a flagged line number is correct or that a severity is well chosen. So a script that posts comments should still apply any business checks it needs. Note also that `format` annotations such as `\"format\": \"email\"` are accepted but not enforced. An invalid schema makes the CLI exit with an error before any review runs.\n\nReliable callers also check the outcome instead of assuming the data is always there. A result can report success without a `structured_output` field. If the agent cannot produce JSON that matches the schema within the retry limit, the result subtype is `error_max_structured_output_retries`. Treat a run as successful only when the subtype is success and `structured_output` exists. This keeps the comment poster from losing a run without any warning. Asking for JSON in the prompt and hoping the envelope's text parses, or looping until it does, gives up these built-in guarantees. It relies on probabilistic compliance instead and adds cost. Finally, producing findings that can be parsed is separate from the posting step. In the official GitHub Actions workflow, CLI flags are passed through `claude_args`, and inline comments require the GitHub comment capability to be enabled. The structured output is the input to that step. It does not replace it.\n\nSee [Run Claude Code programmatically](https://code.claude.com/docs/en/headless), [Agent SDK structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs), and [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions).",
-      "notes": []
+      "explanationEn": "Claude Code's print mode (`claude -p`) is how you run the agent inside scripts and pipelines. `--output-format json` changes the shape of what comes back. Instead of plain text, the CLI outputs a JSON **envelope**. It contains the model's text in `result`, along with metadata such as `session_id`. That envelope is convenient for scripting, but it says nothing about the structure of the answer itself. The output format controls the *wrapper*, while `--json-schema` controls the *payload*. Only when a schema is passed does Claude Code check the agent's final answer against it and put the matching object in `structured_output`. This is why the documented pattern pipes the response to `jq '.structured_output'`.\n\nThis design matters for a review pipeline because the agent still runs its normal workflow first. It can read files, grep the diff, and run tests. Only at the end must it produce JSON that matches the schema. Validation happens after the tool use completes, so you keep the full agent behavior and still get a typed result. The validation guarantees that the syntax and structure are correct, for example that required fields are present and enum values are respected. It does not guarantee that a flagged line number is correct or that a severity is well chosen. So a script that posts comments should still apply any business checks it needs. Note also that `format` annotations such as `\"format\": \"email\"` are accepted but not enforced. An invalid schema makes the CLI exit with an error before any review runs.\n\nReliable callers also check the outcome instead of assuming the data is always there. A result can report success without a `structured_output` field. If the agent cannot produce JSON that matches the schema within the retry limit, the result subtype is `error_max_structured_output_retries`. Treat a run as successful only when the subtype is success and `structured_output` exists. This keeps the comment poster from losing a run without any warning. Asking for JSON in the prompt and hoping the envelope's text parses, or looping until it does, gives up these built-in guarantees. It relies on probabilistic compliance instead and adds cost. Switching to `stream-json` output does not help either. It streams newline-delimited JSON messages in real time, but it validates nothing about the findings. Finally, producing findings that can be parsed is separate from the posting step. In the official GitHub Actions workflow, CLI flags are passed through `claude_args`, and inline comments require the GitHub comment capability to be enabled. The structured output is the input to that step. It does not replace it.\n\nSee [Run Claude Code programmatically](https://code.claude.com/docs/en/headless), [Agent SDK structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs), and [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "ci-cd-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: This team's pipeline script runs \"claude -p\" to review each pull request and must parse the findings (file, line, severity, message) before posting them as inline comments. Which two practices make the output reliably machine-parseable? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Script pipeline của nhóm này chạy \"claude -p\" để review mỗi pull request và phải phân tích các phát hiện (file, dòng, mức độ, thông điệp) trước khi đăng chúng thành comment inline. Hai cách làm nào khiến đầu ra phân tích được bằng máy một cách đáng tin cậy? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: This team's pipeline script runs \"claude -p\" to review each pull request and must parse the findings (file, line, severity, message) before posting them as inline comments. Which practice makes the output reliably machine-parseable?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Script pipeline của nhóm này chạy \"claude -p\" để review mỗi pull request và phải phân tích các phát hiện (file, dòng, mức độ, thông điệp) trước khi đăng chúng thành comment inline. Cách làm nào khiến đầu ra phân tích được bằng máy một cách đáng tin cậy?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Supply the findings schema through \"--json-schema\" together with \"--output-format json\" so the run returns validated structured output.",
-        "vi": "Cung cấp schema phát hiện qua \"--json-schema\" cùng \"--output-format json\" để lượt chạy trả về đầu ra có cấu trúc đã được kiểm.",
-        "why": "Đúng. --output-format json chỉ quyết định vỏ bọc, còn --json-schema ràng buộc phần nội dung; dùng cùng nhau thì đáp án cuối được kiểm theo schema phát hiện."
+        "en": "Tell Claude in the prompt to reply only with valid JSON and rely on \"--output-format json\" by itself to enforce the findings schema.",
+        "vi": "Bảo Claude trong prompt chỉ trả lời bằng JSON hợp lệ và dựa vào riêng \"--output-format json\" để áp dụng schema phát hiện.",
+        "why": "Sai. --output-format json không áp dụng schema nào cho nội dung, và chỉ dẫn trong prompt chỉ tăng xác suất, không bảo đảm."
       },
       {
         "key": "B",
-        "en": "Read the \"structured_output\" field from the JSON envelope instead of parsing the prose in the \"result\" field.",
-        "vi": "Đọc trường \"structured_output\" trong vỏ JSON thay vì phân tích văn xuôi trong trường \"result\".",
-        "why": "Đúng. Đối tượng đã kiểm theo schema nằm trong structured_output; đọc trường này thay vì bóc tách văn bản trong result giúp script nhận đúng file, dòng, mức độ."
-      },
-      {
-        "key": "C",
         "en": "Wrap the command in a retry loop that reruns the review until the \"result\" text parses as valid findings JSON.",
         "vi": "Bọc lệnh trong một vòng thử lại, chạy lại review cho tới khi văn bản \"result\" parse được thành JSON phát hiện hợp lệ.",
         "why": "Sai. Thử lại tới khi parse được tốn thêm lượt chạy và vẫn không bảo đảm khớp schema phát hiện; đây là vá triệu chứng."
       },
       {
+        "key": "C",
+        "en": "Use \"--output-format stream-json\" so each finding arrives as its own validated JSON event.",
+        "vi": "Dùng \"--output-format stream-json\" để mỗi phát hiện đến dưới dạng một sự kiện JSON riêng đã được kiểm.",
+        "why": "Sai. stream-json chỉ truyền các message JSON theo từng dòng trong thời gian thực; nó không kiểm gì về cấu trúc của các phát hiện."
+      },
+      {
         "key": "D",
-        "en": "Instruct the prompt to reply only with valid JSON and rely on \"--output-format json\" by itself to enforce the findings schema.",
-        "vi": "Dặn trong prompt chỉ trả lời bằng JSON hợp lệ và dựa vào riêng \"--output-format json\" để áp dụng schema phát hiện.",
-        "why": "Sai. --output-format json không áp dụng schema nào cho nội dung, và chỉ dẫn trong prompt chỉ tăng xác suất, không bảo đảm."
+        "en": "Supply the findings schema through \"--json-schema\" together with \"--output-format json\" so the run returns validated structured output.",
+        "vi": "Cung cấp schema phát hiện qua \"--json-schema\" cùng \"--output-format json\" để lượt chạy trả về đầu ra có cấu trúc đã được kiểm.",
+        "why": "Đúng. --output-format json chỉ quyết định vỏ bọc, còn --json-schema ràng buộc phần nội dung; dùng cùng nhau thì đáp án cuối được kiểm theo schema phát hiện."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "D"
     ],
     "keywords": [
       {
         "stem": "must parse the findings (file, line, severity, message)",
         "option": "Supply the findings schema through \"--json-schema\""
-      },
-      {
-        "stem": "make the output reliably machine-parseable",
-        "option": "Read the \"structured_output\" field from the JSON envelope"
       }
     ],
-    "tip": "Đề có claude -p trong pipeline cần đầu ra parse được tin cậy thì chọn --json-schema cùng --output-format json và đọc structured_output.",
-    "asks": "Hai cách lấy đầu ra có cấu trúc tin cậy từ claude -p.",
+    "tip": "Đề có claude -p trong pipeline cần đầu ra parse được tin cậy thì chọn --json-schema cùng --output-format json.",
+    "asks": "Cách lấy đầu ra có cấu trúc tin cậy từ claude -p.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",

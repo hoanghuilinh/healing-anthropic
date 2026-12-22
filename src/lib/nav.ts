@@ -48,6 +48,9 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/** Trang chủ của chứng chỉ khác mặc định: `/home/<cert>`. Chứng chỉ mặc định dùng `/`. */
+export const HOME_SECTION = "home";
+
 const SECTIONS = new Set(NAV.flatMap((g) => g.items.map((i) => i.section)).filter(Boolean));
 /** Đoạn script chạy trước khi trang hiện: đặt data-cert trên <html> để màu thương hiệu đúng ngay từ đầu (không nháy màu). */
 export function certThemeScript(): string {
@@ -60,15 +63,16 @@ export const DEFAULT_CERT = certSlug(CERTS.find((c) => c.status === "active")!.c
 /** Mục và chứng chỉ (slug, chữ thường) của một đường dẫn. Trang không thuộc chứng chỉ nào dùng chứng chỉ mặc định. */
 export function parsePath(pathname: string): { section: string; cert: string } {
   const [first = "", second] = pathname.split("/").filter(Boolean);
-  if (SECTIONS.has(first)) {
+  if (first === HOME_SECTION || SECTIONS.has(first)) {
     const cert = CERTS.find((c) => certSlug(c.code) === second);
-    return { section: first, cert: cert ? certSlug(cert.code) : DEFAULT_CERT };
+    return { section: first === HOME_SECTION ? "" : first, cert: cert ? certSlug(cert.code) : DEFAULT_CERT };
   }
   return { section: "", cert: DEFAULT_CERT };
 }
 
 export function navHref(item: Pick<NavItem, "section">, cert: string): string {
-  return item.section ? `/${item.section}/${cert}` : "/";
+  if (item.section) return `/${item.section}/${cert}`;
+  return cert === DEFAULT_CERT ? "/" : `/${HOME_SECTION}/${cert}`;
 }
 
 export function navLabel(section: string): string {

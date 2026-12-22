@@ -1399,8 +1399,10 @@
     "source": "team",
     "original": {
       "n": 20,
-      "explanationEn": "Correct option:\n\n**Use low effort for lint explanations and keep a higher effort for debugging, then compare quality, latency, and cost for each workload on the current model**\n\nThe effort parameter trades capability for speed and cost within a single model. It affects all output tokens, including text, tool calls, and thinking, and Anthropic notes that tuning effort is often a better lever than switching models.\n\nAnthropic recommends low effort for simple, speed-sensitive tasks and higher effort for complex reasoning, adjusted by task complexity. Evaluating each workload at its effort level shows whether the savings come without unacceptable quality loss.\n\nEffort should stay constant within a conversation that relies on cache hits. Per-message effort changes are available on some models for mixed conversations.\n\nIncorrect options:\n\n**Move all requests to the smallest available model and accept lower debugging quality, as cost reduction is the team's main goal for both kinds of request** - Moving everything to the smallest model sacrifices debugging quality, which the team did not agree to give up. Cost is the goal for routine work only.\n\nIt also skips the evaluation step the team required before changing models, so the trade-off would be made without any evidence about either workload.\n\n**Set max_tokens very low on each request so responses stay short, as output length is the only factor that affects the cost of each request to the model** - A very low max_tokens truncates responses, including the long debugging analyses that need room. Output length is also not the only factor in cost or latency.\n\nEffort adjusts how much Claude spends on each response without cutting answers off partway, which is the safer lever to test first. Long debugging answers would be cut off before they reach a conclusion.\n\n**Add a second, smaller model for lint explanations right away and route requests by keyword, without measuring how the current model performs at different settings** - Adding a second model immediately contradicts the team's condition that evaluations must show it is needed. Keyword routing can also misclassify requests.\n\nTesting effort levels on the current model first may achieve the savings without the cost of maintaining a second model and a router. Evidence should come before new architecture.\n\nReferences:\n\n[Claude Platform documentation: Effort – How effort works](https://platform.claude.com/docs/en/build-with-claude/effort#how-effort-works)\n\n[Claude Platform documentation: Effort – Best practices](https://platform.claude.com/docs/en/build-with-claude/effort#best-practices)\n\n[Claude Platform documentation: Choosing the right model – Establish key criteria](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#establish-key-criteria)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Use low effort for lint explanations and keep a higher effort for debugging, then compare quality, latency, and cost for each workload on the current model**\n\nThe effort parameter trades capability for speed and cost within a single model. It affects all output tokens, including text, tool calls, and thinking, and Anthropic notes that tuning effort is often a better lever than switching models.\n\nAnthropic recommends low effort for simple, speed-sensitive tasks and higher effort for complex reasoning, adjusted by task complexity. Evaluating each workload at its effort level shows whether the savings come without unacceptable quality loss.\n\nEffort should stay constant within a conversation that relies on cache hits. Per-message effort changes are available on some models for mixed conversations.\n\nvia - [Claude Platform documentation: Effort – Effort levels](https://platform.claude.com/docs/en/build-with-claude/effort#effort-levels)\n\nIncorrect options:\n\n**Move all requests to the smallest available model and accept lower debugging quality, as cost reduction is the team's main goal for both kinds of request** - Moving everything to the smallest model sacrifices debugging quality, which the team did not agree to give up. Cost is the goal for routine work only.\n\nIt also skips the evaluation step the team required before changing models, so the trade-off would be made without any evidence about either workload.\n\n**Set `max_tokens` very low on each request so responses stay short, as output length is the only factor that affects the cost of each request to the model** - A very low `max_tokens` truncates responses, including the long debugging analyses that need room. Output length is also not the only factor in cost or latency.\n\nEffort adjusts how much Claude spends on each response without cutting answers off partway, which is the safer lever to test first. Long debugging answers would be cut off before they reach a conclusion.\n\n**Add a second, smaller model for lint explanations right away, route requests to it by keyword, and leave the current model's settings unmeasured before making the switch** - Adding a second model straight away breaks the team's condition that evaluations must first show one is needed, and keyword routing can send requests to the wrong model. No baseline would exist for comparison.\n\nTesting low and higher effort on the current model may deliver the savings without a second model, a router or the upkeep they bring.\n\nReferences:\n\n[Claude Platform documentation: Effort – How effort works](https://platform.claude.com/docs/en/build-with-claude/effort#how-effort-works)\n\n[Claude Platform documentation: Effort – Best practices](https://platform.claude.com/docs/en/build-with-claude/effort#best-practices)\n\n[Claude Platform documentation: Choosing the right model – Establish key criteria](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#establish-key-criteria)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -1413,31 +1415,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Use low effort for lint explanations and keep a higher effort for debugging, then compare quality, latency, and cost for each workload on the current model",
-        "vi": "Dùng effort thấp cho giải thích lint và giữ effort cao hơn cho debug, rồi so chất lượng, độ trễ và chi phí của từng khối lượng công việc trên model hiện tại",
-        "why": "Đúng. Effort đổi năng lực lấy tốc độ và chi phí ngay trong một model, ảnh hưởng mọi output token; Anthropic nói chỉnh effort thường hiệu quả hơn đổi model, rồi đo từng loại việc."
-      },
-      {
-        "key": "B",
         "en": "Move all requests to the smallest available model and accept lower debugging quality, as cost reduction is the team's main goal for both kinds of request",
         "vi": "Chuyển mọi request sang model nhỏ nhất hiện có và chấp nhận chất lượng debug thấp hơn, vì giảm chi phí là mục tiêu chính của nhóm cho cả hai loại request",
         "why": "Sai. Nhóm không chấp nhận hy sinh chất lượng debug; mục tiêu chi phí chỉ áp cho việc thường ngày, và phương án này còn bỏ qua bước đánh giá."
       },
       {
-        "key": "C",
-        "en": "Set max_tokens very low on each request so responses stay short, as output length is the only factor that affects the cost of each request to the model",
+        "key": "B",
+        "en": "Set `max_tokens` very low on each request so responses stay short, as output length is the only factor that affects the cost of each request to the model",
         "vi": "Đặt max_tokens rất thấp cho mỗi request để câu trả lời ngắn, vì độ dài output là yếu tố duy nhất ảnh hưởng tới chi phí của mỗi request gửi tới model",
         "why": "Sai. max_tokens thấp cắt cụt câu trả lời, nhất là phân tích debug dài; độ dài output cũng không phải yếu tố duy nhất quyết định chi phí."
       },
       {
+        "key": "C",
+        "en": "Use low effort for lint explanations and keep a higher effort for debugging, then compare quality, latency, and cost for each workload on the current model",
+        "vi": "Dùng effort thấp cho giải thích lint và giữ effort cao hơn cho debug, rồi so chất lượng, độ trễ và chi phí của từng khối lượng công việc trên model hiện tại",
+        "why": "Đúng. Effort đổi năng lực lấy tốc độ và chi phí ngay trong một model, ảnh hưởng mọi output token; Anthropic nói chỉnh effort thường hiệu quả hơn đổi model, rồi đo từng loại việc."
+      },
+      {
         "key": "D",
-        "en": "Add a second, smaller model for lint explanations right away and route requests by keyword, without measuring how the current model performs at different settings",
-        "vi": "Thêm ngay một model nhỏ hơn thứ hai cho giải thích lint và định tuyến request theo từ khoá, không đo xem model hiện tại hoạt động thế nào ở các mức thiết lập khác nhau",
-        "why": "Sai. Thêm model ngay trái với điều kiện phải có kết quả đánh giá trước; định tuyến theo từ khoá còn dễ phân loại nhầm request."
+        "en": "Add a second, smaller model for lint explanations right away, route requests to it by keyword, and leave the current model's settings unmeasured before making the switch",
+        "vi": "Thêm ngay một model nhỏ hơn thứ hai cho giải thích lint, định tuyến request tới nó theo từ khoá, và để các thiết lập của model hiện tại không được đo đạc trước khi chuyển",
+        "why": "Sai. Thêm model ngay trái với điều kiện phải có đánh giá chứng minh là cần; định tuyến theo từ khoá dễ gửi nhầm model, và không có baseline để so sánh."
       }
     ],
     "answer": [
-      "A"
+      "C"
     ],
     "keywords": [
       {
@@ -1473,8 +1475,10 @@
     "source": "team",
     "original": {
       "n": 21,
-      "explanationEn": "Correct option:\n\n**Wrap the Claude call in a circuit breaker that opens after repeated overload errors, lower max_retries on this interactive path, and show a fallback while the breaker is open**\n\nA 529 overloaded_error means the API is temporarily overloaded, which can happen during high traffic across all users. The SDKs retry such errors twice by default with exponential backoff, and max_retries configures that behavior.\n\nOn an interactive path, long retry chains hold a worker for each waiting shopper, so a few minutes of overload can exhaust the service.\n\nA circuit breaker stops calling Claude after repeated overload errors, fails fast with a fallback such as a \"help is busy\" message, and probes again after a pause. Fewer retries keep each failure short while the breaker is closed.\n\nIncorrect options:\n\n**Raise max_retries to ten with longer backoff, so each shopper's request keeps waiting until the API recovers and eventually returns a complete answer to the shopper** - More retries with longer backoff make each request wait even longer, which is exactly what filled the worker threads during the surge.\n\nShoppers would see a slower page for the whole episode, and the answers would arrive too late to help at checkout. Retry depth suits background work, not a responsive interactive path.\n\n**Add more worker threads to the checkout service, so that requests waiting on retries no longer block the other shoppers while the overload continues on the API** - Extra threads delay exhaustion but do not change the cause: each request still waits through retries against an overloaded API.\n\nDuring a longer episode the new threads fill up as well, and the added load on the service can slow other parts of checkout. Failing fast addresses the waiting itself.\n\n**Move checkout questions to the Message Batches API, so the requests queue on Anthropic's side and complete once capacity becomes available again** - Message Batches process requests asynchronously and suit bulk work that does not need immediate results. Shoppers at checkout need answers in seconds.\n\nMoving interactive questions to a batch queue would make every answer slow, not only those during overload. The page needs a fast failure path, not deferred processing. Batching fits nightly jobs, not live checkout.\n\nReferences:\n\n[Claude Platform documentation: Errors – HTTP errors](https://platform.claude.com/docs/en/api/errors#http-errors)\n\n[Claude Platform documentation: Batch processing – How the Message Batches API works](https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works)\n\n[Claude Platform documentation: TypeScript SDK – Retries](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#retries)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Wrap the Claude call in a circuit breaker that opens after repeated overload errors, lower `max_retries` on this interactive path, and show a fallback while the breaker is open**\n\nA 529 `overloaded_error` means the API is temporarily overloaded, which can happen during high traffic across all users. The SDKs retry such errors twice by default with exponential backoff, and `max_retries` configures that behavior.\n\nOn an interactive path, long retry chains hold a worker for each waiting shopper, so a few minutes of overload can exhaust the service.\n\nA circuit breaker stops calling Claude after repeated overload errors, fails fast with a fallback such as a \"help is busy\" message, and probes again after a pause. Fewer retries keep each failure short while the breaker is closed.\n\nIncorrect options:\n\n**Raise `max_retries` to ten, use a longer backoff between attempts, and let each shopper's request keep waiting until the API recovers and sends back a complete answer** - Ten retries with longer backoff make each shopper's request hold a worker thread even longer, which is the exact cause of the slowdown during the surge. The checkout page would stay slow until the API recovered.\n\nDeep retries suit background jobs that can wait. An interactive checkout path needs few retries and a fast fallback, which a circuit breaker provides.\n\n**Add more worker threads to the checkout service, so that requests waiting on retries no longer block the other shoppers while the overload continues on the API** - Extra threads delay exhaustion but do not change the cause: each request still waits through retries against an overloaded API.\n\nDuring a longer episode the new threads fill up as well, and the added load on the service can slow other parts of checkout. Failing fast addresses the waiting itself.\n\n**Move checkout questions to the Message Batches API, so the requests queue on Anthropic's side and complete once capacity becomes available again** - Message Batches process requests asynchronously and suit bulk work that does not need immediate results. Shoppers at checkout need answers in seconds.\n\nMoving interactive questions to a batch queue would make every answer slow, not only those during overload. The page needs a fast failure path, not deferred processing. Batching fits nightly jobs, not live checkout.\n\nReferences:\n\n[Claude Platform documentation: Errors – HTTP errors](https://platform.claude.com/docs/en/api/errors#http-errors)\n\n[Claude Platform documentation: Batch processing – How the Message Batches API works](https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works)\n\n[Claude Platform documentation: TypeScript SDK – Retries](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#retries)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -1487,27 +1491,27 @@
     "options": [
       {
         "key": "A",
-        "en": "Wrap the Claude call in a circuit breaker that opens after repeated overload errors, lower max_retries on this interactive path, and show a fallback while the breaker is open",
+        "en": "Wrap the Claude call in a circuit breaker that opens after repeated overload errors, lower `max_retries` on this interactive path, and show a fallback while the breaker is open",
         "vi": "Bọc lệnh gọi Claude trong một circuit breaker mở sau nhiều lỗi overloaded liên tiếp, giảm max_retries trên luồng tương tác này, và hiện phương án dự phòng khi breaker đang mở",
         "why": "Đúng. Circuit breaker ngừng gọi Claude sau nhiều lỗi 529, trả ngay thông báo dự phòng rồi thử lại sau; ít retry hơn giữ mỗi lần lỗi ngắn, worker không bị giữ lâu."
       },
       {
         "key": "B",
-        "en": "Move checkout questions to the Message Batches API, so the requests queue on Anthropic's side and complete once capacity becomes available again",
-        "vi": "Chuyển câu hỏi thanh toán sang Message Batches API, để request xếp hàng phía Anthropic và hoàn tất khi năng lực xử lý có lại",
-        "why": "Sai. Message Batches xử lý bất đồng bộ cho việc không cần kết quả ngay; người mua ở trang thanh toán cần câu trả lời trong vài giây."
+        "en": "Raise `max_retries` to ten, use a longer backoff between attempts, and let each shopper's request keep waiting until the API recovers and sends back a complete answer",
+        "vi": "Tăng max_retries lên mười, dùng backoff dài hơn giữa các lần thử, và để request của mỗi người mua tiếp tục chờ tới khi API phục hồi và gửi về câu trả lời đầy đủ",
+        "why": "Sai. Mười lần retry với backoff dài hơn giữ worker thread lâu hơn nữa, đúng nguyên nhân làm trang chậm; retry sâu chỉ hợp với việc chạy nền chờ được."
       },
       {
         "key": "C",
-        "en": "Raise max_retries to ten with longer backoff, so each shopper's request keeps waiting until the API recovers and eventually returns a complete answer to the shopper",
-        "vi": "Tăng max_retries lên mười với backoff dài hơn, để request của mỗi người mua tiếp tục chờ tới khi API phục hồi và cuối cùng trả về câu trả lời đầy đủ cho người mua",
-        "why": "Sai. Retry nhiều hơn với backoff dài hơn làm mỗi request chờ lâu hơn, chính là điều đã lấp đầy worker thread trong đợt tăng tải."
-      },
-      {
-        "key": "D",
         "en": "Add more worker threads to the checkout service, so that requests waiting on retries no longer block the other shoppers while the overload continues on the API",
         "vi": "Thêm worker thread cho dịch vụ thanh toán, để các request đang chờ retry không còn chặn những người mua khác trong lúc API vẫn đang quá tải",
         "why": "Sai. Thêm thread chỉ làm chậm lúc cạn tài nguyên chứ không đổi nguyên nhân: mỗi request vẫn chờ qua các lần retry vào một API đang quá tải."
+      },
+      {
+        "key": "D",
+        "en": "Move checkout questions to the Message Batches API, so the requests queue on Anthropic's side and complete once capacity becomes available again",
+        "vi": "Chuyển câu hỏi thanh toán sang Message Batches API, để request xếp hàng phía Anthropic và hoàn tất khi năng lực xử lý có lại",
+        "why": "Sai. Message Batches xử lý bất đồng bộ cho việc không cần kết quả ngay; người mua ở trang thanh toán cần câu trả lời trong vài giây."
       }
     ],
     "answer": [
@@ -1546,8 +1550,10 @@
     "source": "team",
     "original": {
       "n": 22,
-      "explanationEn": "Correct options:\n\n**Package the review procedure as a Skill and install it on each surface that needs it, as custom Skills do not sync between Claude Code and the API on their own**\n\nSkills package instructions and reference material that Claude loads when a task calls for them, which suits a stable review procedure.\n\nCustom Skills do not sync across surfaces: Claude Code skills are filesystem-based, and API skills are uploaded separately. Installing the same Skill on each surface keeps the guidance identical in both places.\n\nClaude loads the Skill's full instructions only when a review task calls for them.\n\n**Expose the issue tracker's read and update operations through one MCP server that each Claude application connects to for live data**\n\nAn MCP server exposes tools that many Claude applications can share, and it is maintained in one place.\n\nThat fits live access to an internal system that several applications need.\n\nRead and update operations become tools with defined inputs, so each application gets the same contract without duplicating integration code. Access control for the tracker can also be enforced once, inside the server.\n\nIncorrect options:\n\n**Implement both capabilities as custom tools inside each application, copying the review procedure into each tool's description and calling the issue tracker's API directly from each application's own code** - Copying the procedure into tool descriptions in every application duplicates it, so the copies drift. Each application also maintains its own tracker integration.\n\nNeither capability becomes reusable; both are repeated in every codebase. Every application would carry its own copy of the same logic. Updates would have to be repeated many times.\n\n**Store the review procedure in a shared database table, and have each application query the table and paste the latest procedure text into its prompts** - A database can store text, but each application would need its own code to fetch it and insert it into prompts, recreating what Skills already provide.\n\nThe procedure would also load into every prompt rather than only when a review is needed. Skills already solve storage, distribution, and on-demand loading. A custom table recreates that with more work and fewer features.\n\n**Place the review procedure and a nightly export of open issues in one large system prompt that each application loads at the start of its sessions** - A nightly export goes stale within hours, so the issue data is not live. Large system prompts also add tokens to every request.\n\nThere is also no way to update issues from a static prompt, which the second capability requires. Static exports cannot support updates at all. The design fails the live-access requirement in two ways.\n\nReferences:\n\n[Claude Platform documentation: Agent Skills – Cross-surface availability](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#cross-surface-availability)\n\n[Claude Platform documentation: Agent Skills – How Skills work](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#how-skills-work)\n\n[Model Context Protocol: Understanding MCP servers – Core server features](https://modelcontextprotocol.io/docs/learn/server-concepts#core-server-features)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Package the review procedure as a Skill and install it on each surface that needs it, as custom Skills do not sync between Claude Code and the API on their own**\n\nSkills package instructions and reference material that Claude loads when a task calls for them, which suits a stable review procedure.\n\nCustom Skills do not sync across surfaces: Claude Code skills are filesystem-based, and API skills are uploaded separately. Installing the same Skill on each surface keeps the guidance identical in both places.\n\nClaude loads the Skill's full instructions only when a review task calls for them.\n\n**Expose the issue tracker's read and update operations as tools on one shared MCP server that each Claude application connects to for live access to issue data**\n\nAn MCP server exposes tools that many Claude applications can share, and it is maintained in one place.\n\nThat fits live access to an internal system that several applications need.\n\nRead and update operations become tools with defined inputs, so each application gets the same contract without duplicating integration code. Access control for the tracker can also be enforced once, inside the server.\n\nIncorrect options:\n\n**Implement both capabilities as custom tools inside each application, copying the review procedure into each tool's description and calling the issue tracker's API directly from each application's own code** - Copying the procedure into tool descriptions in every application duplicates it, so the copies drift. Each application also maintains its own tracker integration.\n\nNeither capability becomes reusable; both are repeated in every codebase. Every application would carry its own copy of the same logic. Updates would have to be repeated many times.\n\n**Store the review procedure in a shared database table, and have each application query the table and paste the latest procedure text into its system prompts at startup** - A database table can store text, but each application would need its own code to fetch it and paste it into prompts, recreating what Skills already provide.\n\nThe procedure would also enter every system prompt at startup rather than loading only when a review task calls for it. Packaging it as a Skill gives on-demand loading with far less custom work.\n\n**Place the review procedure and a nightly export of open issues from the tracker in one large system prompt that each application loads at the start of its sessions** - A nightly export of open issues goes stale within hours, so the tracker data is not live, and a large system prompt adds tokens to each request in every session.\n\nA static prompt also offers no way to update issues, which the second capability requires. The design fails the live-access requirement that an MCP server with read and update tools meets.\n\nReferences:\n\n[Claude Platform documentation: Agent Skills – Cross-surface availability](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#cross-surface-availability)\n\n[Claude Platform documentation: Agent Skills – How Skills work](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#how-skills-work)\n\n[Model Context Protocol: Understanding MCP servers – Core server features](https://modelcontextprotocol.io/docs/learn/server-concepts#core-server-features)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
@@ -1560,38 +1566,38 @@
     "options": [
       {
         "key": "A",
+        "en": "Implement both capabilities as custom tools inside each application, copying the review procedure into each tool's description and calling the issue tracker's API directly from each application's own code",
+        "vi": "Hiện thực cả hai năng lực thành custom tool trong từng ứng dụng, chép quy trình review vào phần mô tả của mỗi tool và gọi API của issue tracker trực tiếp từ code riêng của mỗi ứng dụng",
+        "why": "Sai. Chép quy trình vào mô tả tool ở mọi ứng dụng làm các bản sao lệch nhau, mỗi ứng dụng lại tự giữ tích hợp tracker riêng; không năng lực nào dùng lại được."
+      },
+      {
+        "key": "B",
         "en": "Package the review procedure as a Skill and install it on each surface that needs it, as custom Skills do not sync between Claude Code and the API on their own",
         "vi": "Đóng gói quy trình review thành một Skill và cài nó trên từng nền tảng cần dùng, vì custom Skill không tự đồng bộ giữa Claude Code và API",
         "why": "Đúng. Skill đóng gói chỉ dẫn mà Claude chỉ nạp khi việc cần; Skill của Claude Code nằm trên filesystem, Skill API tải lên riêng, nên cài cùng Skill ở mỗi nơi."
       },
       {
-        "key": "B",
-        "en": "Place the review procedure and a nightly export of open issues in one large system prompt that each application loads at the start of its sessions",
-        "vi": "Đặt quy trình review và bản xuất các issue đang mở mỗi đêm vào một system prompt lớn mà mỗi ứng dụng nạp lúc bắt đầu session",
-        "why": "Sai. Bản xuất mỗi đêm cũ đi sau vài giờ nên không phải dữ liệu trực tiếp, prompt tĩnh cũng không cập nhật issue được, lại thêm token cho mọi request."
-      },
-      {
         "key": "C",
-        "en": "Expose the issue tracker's read and update operations through one MCP server that each Claude application connects to for live data",
-        "vi": "Đưa các thao tác đọc và cập nhật của issue tracker ra qua một MCP server duy nhất mà mỗi ứng dụng Claude kết nối tới để lấy dữ liệu trực tiếp",
-        "why": "Đúng. MCP server cung cấp tool dùng chung cho nhiều ứng dụng và bảo trì ở một chỗ; mọi ứng dụng có cùng hợp đồng đọc, cập nhật, kiểm soát truy cập đặt một lần trong server."
-      },
-      {
-        "key": "D",
-        "en": "Store the review procedure in a shared database table, and have each application query the table and paste the latest procedure text into its prompts",
-        "vi": "Lưu quy trình review trong một bảng cơ sở dữ liệu dùng chung, và cho mỗi ứng dụng truy vấn bảng rồi dán nội dung quy trình mới nhất vào prompt",
+        "en": "Store the review procedure in a shared database table, and have each application query the table and paste the latest procedure text into its system prompts at startup",
+        "vi": "Lưu quy trình review trong một bảng cơ sở dữ liệu dùng chung, và cho mỗi ứng dụng truy vấn bảng rồi dán nội dung quy trình mới nhất vào system prompt lúc khởi động",
         "why": "Sai. Mỗi ứng dụng phải tự viết code lấy và chèn văn bản, dựng lại thứ Skill đã có, và quy trình bị nạp vào mọi prompt thay vì chỉ khi cần review."
       },
       {
+        "key": "D",
+        "en": "Place the review procedure and a nightly export of open issues from the tracker in one large system prompt that each application loads at the start of its sessions",
+        "vi": "Đặt quy trình review và bản xuất mỗi đêm các issue đang mở từ tracker vào một system prompt lớn mà mỗi ứng dụng nạp lúc bắt đầu session",
+        "why": "Sai. Bản xuất mỗi đêm cũ đi sau vài giờ nên không phải dữ liệu trực tiếp, prompt tĩnh cũng không cập nhật issue được, lại thêm token cho mọi request."
+      },
+      {
         "key": "E",
-        "en": "Implement both capabilities as custom tools inside each application, copying the review procedure into each tool's description and calling the issue tracker's API directly from each application's own code",
-        "vi": "Hiện thực cả hai năng lực thành custom tool trong từng ứng dụng, chép quy trình review vào phần mô tả của mỗi tool và gọi API của issue tracker trực tiếp từ code riêng của mỗi ứng dụng",
-        "why": "Sai. Chép quy trình vào mô tả tool ở mọi ứng dụng làm các bản sao lệch nhau, mỗi ứng dụng lại tự giữ tích hợp tracker riêng; không năng lực nào dùng lại được."
+        "en": "Expose the issue tracker's read and update operations as tools on one shared MCP server that each Claude application connects to for live access to issue data",
+        "vi": "Đưa các thao tác đọc và cập nhật của issue tracker ra thành tool trên một MCP server dùng chung mà mỗi ứng dụng Claude kết nối tới để truy cập trực tiếp dữ liệu issue",
+        "why": "Đúng. MCP server cung cấp tool dùng chung cho nhiều ứng dụng và bảo trì ở một chỗ; mọi ứng dụng có cùng hợp đồng đọc, cập nhật, kiểm soát truy cập đặt một lần trong server."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "B",
+      "E"
     ],
     "keywords": [
       {
@@ -1600,7 +1606,7 @@
       },
       {
         "stem": "live access to an internal issue tracker",
-        "option": "one MCP server"
+        "option": "tools on one shared MCP server"
       }
     ],
     "tip": "Đề có \"quy trình, hướng dẫn dùng lại ở nhiều nơi\" thì chọn \"Skill\"; có \"truy cập trực tiếp hệ thống nội bộ cho nhiều ứng dụng\" thì chọn \"MCP server\".",
@@ -1772,65 +1778,56 @@
     "source": "team",
     "original": {
       "n": 25,
-      "explanationEn": "A `CLAUDE.md` file can import another file with a line of the form `@path/to/file`. Claude Code then loads the imported text into the session together with the file that imports it. This lets one team keep a single rules file while several directories load it, which matches the inventory team's wish to maintain one version.\n\nTwo parsing rules explain the failures. First, **imports inside code spans and fenced code blocks are ignored**. Claude Code treats that text as an example, so it never follows the line `@../inventory/RULES.md` in `sales/CLAUDE.md`. Moving the line into ordinary text makes it an import. Second, **a relative import path resolves from the directory of the file that contains it**, not from the working directory or the repository root. The line `@inventory/RULES.md` in `warehouse/CLAUDE.md` therefore points to `warehouse/inventory/RULES.md`, and that file does not exist. The line should be `@../inventory/RULES.md`.\n\nThe other changes do not fix these causes. Starting warehouse sessions from the repository root does not change how the path resolves. Also, in a session started from the root, a `CLAUDE.md` in a subdirectory loads only when Claude works with files in that subdirectory. Copying the rules text into both files does load the rules. But it creates extra copies that can become different from the original after the next edit, so the inventory team no longer maintains one version. A `Read` rule in `permissions.allow` controls whether Claude may open a file without asking. It does not add the file's content to the session.\n\nNote that loaded `CLAUDE.md` content is guidance for Claude, not enforcement. A rule as important as the 24-hour release should also be checked by a test. See [How Claude remembers your project](https://code.claude.com/docs/en/memory.md) for the import and loading rules.",
-      "notes": []
+      "explanationEn": "A `CLAUDE.md` file can import another file with a line of the form `@path/to/file`. Claude Code then loads the imported text into the session together with the file that imports it. This lets one team keep a single rules file while several directories load it, which matches the inventory team's wish to maintain one version.\n\nOne parsing rule explains the failure: **a relative import path resolves from the directory of the file that contains it**, not from the working directory or the repository root. The line `@inventory/RULES.md` in `warehouse/CLAUDE.md` therefore points to `warehouse/inventory/RULES.md`, and that file does not exist. The line should be `@../inventory/RULES.md`.\n\nThe other changes do not fix this cause. Starting warehouse sessions from the repository root does not change how the path resolves. Also, in a session started from the root, a `CLAUDE.md` in a subdirectory loads only when Claude works with files in that subdirectory. Copying the rules text into the warehouse file does load the rules. But it creates extra copies that can become different from the original after the next edit, so the inventory team no longer maintains one version. A `Read` rule in `permissions.allow` controls whether Claude may open a file without asking. It does not add the file's content to the session.\n\nNote that loaded `CLAUDE.md` content is guidance for Claude, not enforcement. A rule as important as the 24-hour release should also be checked by a test. See [How Claude remembers your project](https://code.claude.com/docs/en/memory.md) for the import and loading rules.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "claude-code",
     "skill": "claude-code-operation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Dalby Wholesale has three Claude applications: a sales assistant, a warehouse assistant and a buyer assistant. All three need to look up stock, reserve stock and check delivery dates in the same inventory system. The inventory team owns that system and wants one shared implementation of the inventory tools that it maintains. Reservations must be released if an order is not confirmed within 24 hours. Each application has its own users and permissions. The warehouse assistant runs on handheld scanners, so its replies must be short.\n\nQUESTION: The developers of Dalby Wholesale's sales assistant and warehouse assistant use Claude Code in one shared repository. The inventory team keeps the reservation rules in \"inventory/RULES.md\" (the path starts at the repository root). In \"sales/CLAUDE.md\", the line \"@../inventory/RULES.md\" is inside a fenced code block. In \"warehouse/CLAUDE.md\", the import line is \"@inventory/RULES.md\". Sessions started in \"sales/\" and in \"warehouse/\" write reservation code with no release step. Which two changes most directly load the rules in those sessions and still meet the inventory team's requirement?",
-      "vi": "TÌNH HUỐNG: Dalby Wholesale có ba ứng dụng Claude: trợ lý bán hàng, trợ lý kho và trợ lý mua hàng. Cả ba cần tra tồn kho, giữ hàng và kiểm tra ngày giao trong cùng một hệ thống tồn kho. Nhóm tồn kho sở hữu hệ thống đó và muốn có một bản hiện thực dùng chung duy nhất cho các tool tồn kho, do nhóm tự bảo trì. Hàng đã giữ phải được nhả ra nếu đơn không được xác nhận trong 24 giờ. Mỗi ứng dụng có người dùng và quyền riêng. Trợ lý kho chạy trên máy quét cầm tay, nên câu trả lời phải ngắn.\n\nCÂU HỎI: Lập trình viên của trợ lý bán hàng và trợ lý kho của Dalby Wholesale dùng Claude Code trong một repository chung. Nhóm tồn kho giữ quy tắc giữ hàng trong \"inventory/RULES.md\" (đường dẫn tính từ gốc repository). Trong \"sales/CLAUDE.md\", dòng \"@../inventory/RULES.md\" nằm trong một fenced code block. Trong \"warehouse/CLAUDE.md\", dòng import là \"@inventory/RULES.md\". Các session mở trong \"sales/\" và \"warehouse/\" viết code giữ hàng mà không có bước nhả hàng. Hai thay đổi nào nạp quy tắc vào các session đó trực tiếp nhất mà vẫn đáp ứng yêu cầu của nhóm tồn kho?"
+      "en": "SCENARIO: Dalby Wholesale has three Claude applications: a sales assistant, a warehouse assistant and a buyer assistant. All three need to look up stock, reserve stock and check delivery dates in the same inventory system. The inventory team owns that system and wants one shared implementation of the inventory tools that it maintains. Reservations must be released if an order is not confirmed within 24 hours. Each application has its own users and permissions. The warehouse assistant runs on handheld scanners, so its replies must be short.\n\nQUESTION: The developers of Dalby Wholesale's sales assistant and warehouse assistant use Claude Code in one shared repository. The inventory team keeps the reservation rules in \"inventory/RULES.md\" (the path starts at the repository root). In \"warehouse/CLAUDE.md\", the import line is \"@inventory/RULES.md\". Sessions started in \"warehouse/\" write reservation code with no release step. Which change most directly loads the rules in those sessions and still meets the inventory team's requirement?",
+      "vi": "TÌNH HUỐNG: Dalby Wholesale có ba ứng dụng Claude: trợ lý bán hàng, trợ lý kho và trợ lý mua hàng. Cả ba cần tra tồn kho, giữ hàng và kiểm tra ngày giao trong cùng một hệ thống tồn kho. Nhóm tồn kho sở hữu hệ thống đó và muốn có một bản hiện thực dùng chung duy nhất cho các tool tồn kho, do nhóm tự bảo trì. Hàng đã giữ phải được nhả ra nếu đơn không được xác nhận trong 24 giờ. Mỗi ứng dụng có người dùng và quyền riêng. Trợ lý kho chạy trên máy quét cầm tay, nên câu trả lời phải ngắn.\n\nCÂU HỎI: Lập trình viên của trợ lý bán hàng và trợ lý kho của Dalby Wholesale dùng Claude Code trong một repository chung. Nhóm tồn kho giữ quy tắc giữ hàng trong \"inventory/RULES.md\" (đường dẫn tính từ gốc repository). Trong \"warehouse/CLAUDE.md\", dòng import là \"@inventory/RULES.md\". Các session mở trong \"warehouse/\" viết code giữ hàng mà không có bước nhả hàng. Thay đổi nào nạp quy tắc vào các session đó trực tiếp nhất mà vẫn đáp ứng yêu cầu của nhóm tồn kho?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Move the import line in \"sales/CLAUDE.md\" out of the fenced code block into ordinary text, so that Claude Code reads the line as an import.",
-        "vi": "Chuyển dòng import trong \"sales/CLAUDE.md\" ra khỏi fenced code block thành văn bản thường, để Claude Code đọc dòng đó như một import.",
-        "why": "Đúng. Claude Code bỏ qua import nằm trong code span và fenced code block vì coi đó là ví dụ; đưa dòng ra văn bản thường thì quy tắc được nạp."
-      },
-      {
-        "key": "B",
-        "en": "Copy the text of \"inventory/RULES.md\" into \"sales/CLAUDE.md\" and \"warehouse/CLAUDE.md\", so that sessions in both directories load the rules without an import.",
-        "vi": "Chép nội dung \"inventory/RULES.md\" vào \"sales/CLAUDE.md\" và \"warehouse/CLAUDE.md\", để session ở cả hai thư mục nạp quy tắc mà không cần import.",
-        "why": "Sai. Cách này nạp được quy tắc nhưng tạo bản sao sẽ lệch khỏi bản gốc sau lần sửa tới, trái với yêu cầu nhóm tồn kho chỉ duy trì một bản."
-      },
-      {
-        "key": "C",
-        "en": "Add a \"Read\" rule for \"inventory/RULES.md\" to \"permissions.allow\" in the committed \".claude/settings.json\", so that both sessions may open the rules file without asking for approval.",
-        "vi": "Thêm quy tắc \"Read\" cho \"inventory/RULES.md\" vào \"permissions.allow\" trong \".claude/settings.json\" đã commit, để cả hai session được mở file quy tắc mà không cần xin phép.",
-        "why": "Sai. Quy tắc Read trong permissions.allow chỉ cho Claude mở file mà không phải hỏi; nó không đưa nội dung file vào session."
-      },
-      {
-        "key": "D",
         "en": "Start the warehouse sessions from the repository root, so that \"@inventory/RULES.md\" resolves against the working directory and finds the inventory team's file.",
         "vi": "Mở các session của kho từ gốc repository, để \"@inventory/RULES.md\" được phân giải theo thư mục làm việc và tìm thấy file của nhóm tồn kho.",
         "why": "Sai. Đường dẫn import tương đối phân giải theo thư mục của file chứa nó, không theo thư mục làm việc, nên mở session từ gốc không sửa được đường dẫn."
       },
       {
-        "key": "E",
+        "key": "B",
+        "en": "Add a \"Read\" rule for \"inventory/RULES.md\" to \"permissions.allow\" in the committed \".claude/settings.json\", so that warehouse sessions may open the rules file without asking for approval.",
+        "vi": "Thêm quy tắc \"Read\" cho \"inventory/RULES.md\" vào \"permissions.allow\" trong \".claude/settings.json\" đã commit, để các session trong warehouse được mở file quy tắc mà không cần xin phép.",
+        "why": "Sai. Quy tắc Read trong permissions.allow chỉ cho Claude mở file mà không phải hỏi; nó không đưa nội dung file vào session."
+      },
+      {
+        "key": "C",
         "en": "Change the line in \"warehouse/CLAUDE.md\" to \"@../inventory/RULES.md\", so that the path resolves from that file's own directory to the inventory team's file.",
         "vi": "Đổi dòng trong \"warehouse/CLAUDE.md\" thành \"@../inventory/RULES.md\", để đường dẫn phân giải từ thư mục của chính file đó tới file của nhóm tồn kho.",
         "why": "Đúng. Import tương đối tính từ thư mục của file chứa nó; @inventory/RULES.md trong warehouse/ trỏ tới warehouse/inventory/RULES.md vốn không tồn tại, thêm ../ là đúng."
+      },
+      {
+        "key": "D",
+        "en": "Copy the text of \"inventory/RULES.md\" into \"warehouse/CLAUDE.md\", so that sessions in that directory load the rules without an import.",
+        "vi": "Chép nội dung \"inventory/RULES.md\" vào \"warehouse/CLAUDE.md\", để session trong thư mục đó nạp quy tắc mà không cần import.",
+        "why": "Sai. Cách này nạp được quy tắc nhưng tạo bản sao sẽ lệch khỏi bản gốc sau lần sửa tới, trái với yêu cầu nhóm tồn kho chỉ duy trì một bản."
       }
     ],
     "answer": [
-      "A",
-      "E"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "is inside a fenced code block",
-        "option": "out of the fenced code block"
-      },
       {
         "stem": "the import line is",
         "option": "resolves from that file's own directory"
       }
     ],
-    "tip": "Đề có \"import trong CLAUDE.md không được nạp\" thì kiểm tra \"dòng có nằm trong code block không\" và \"đường dẫn tương đối tính từ file chứa nó\".",
-    "asks": "Vì sao import trong CLAUDE.md không được nạp và sửa thế nào mà vẫn giữ một bản quy tắc duy nhất.",
+    "tip": "Đề có \"dòng import @ trong CLAUDE.md ở thư mục con không nạp được\" thì chọn \"sửa đường dẫn tương đối tính từ thư mục của file chứa nó (thêm ../)\".",
+    "asks": "Vì sao dòng import trong CLAUDE.md của thư mục con không nạp được file, và sửa thế nào mà vẫn giữ một bản quy tắc duy nhất.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",

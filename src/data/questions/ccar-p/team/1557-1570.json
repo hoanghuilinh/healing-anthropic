@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "ccar-p-1557",
+    "source": "team",
+    "original": {
+      "n": 1557,
+      "explanationEn": "Correct option:\n\n**Let Claude request the four independent reads as parallel tool calls and return every result in one message, keeping dependent or state-changing calls sequential**\n\nThe four reads have no dependencies on each other, so Claude can request them as parallel tool calls in a single turn. The application runs them concurrently and returns all results together in one user message, as the tool-use docs describe.\n\nTool time then approaches the slowest single call rather than the sum of four, attacking the 3.2 seconds that traces identify as the bottleneck.\n\nCalls that depend on earlier results, or that change state, stay sequential for correctness. Each call still runs with its own authorization and fresh data, so neither constraint is weakened. The team should compare p95 latency before and after.\n\nvia - [Claude Platform Docs: Parallel tool use - Execution semantics](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics)\n\nIncorrect options:\n\n**Stream the drafted reply to the user as soon as the first lookup returns, and fill in the remaining account details as the other three calls complete** - Streaming improves perceived responsiveness, which users value. Drafting from the first result, however, means the reply is written before entitlement and service-health data arrive.\n\nLater details may contradict what was already shown, and total time is still set by four serial calls. Running the reads in parallel shortens real latency and keeps the reply grounded in complete data.\n\n**Cache each tool result for ten minutes and reuse it across turns so that later replies in the same conversation can skip all four of the lookups and respond faster** - Caching would remove repeated lookups and can be valid for slow-changing data. Ten-minute reuse, however, conflicts with the freshness requirement for ticket and service-health status.\n\nIt also does nothing for the first turn, where all four calls still run in sequence. The bottleneck is serial execution of independent reads, which parallel calls remove without serving stale data.\n\n**Switch routine replies to a faster model after confirming it meets the quality bar on sampled tickets, so that generation time no longer dominates each turn** - A faster model can reduce generation time, and confirming quality first is good practice. The traces, however, show tool calls taking 3.2 of the 4.5 seconds, so generation is not the main cost.\n\nSwitching models would trim a minority of the latency while leaving the serial reads untouched. The measured bottleneck points to running the independent calls concurrently.\n\nReferences:\n\n[Claude Platform Docs: Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use)\n\n[Claude Platform Docs: Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)\n\n[Claude Platform Docs: Reducing latency, How to measure latency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency#how-to-measure-latency)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "integration",
+    "skill": "binding-constraint",
+    "type": "single",
+    "stem": {
+      "en": "A support assistant fetches an account profile, open tickets, entitlement status, and service health before drafting each reply. Traces show these four independent read-only calls run one after another and take 3.2 of the 4.5 seconds per turn, while answer quality is acceptable. Latency must drop without weakening data freshness or authorization.\n\nWhat should the architect recommend?",
+      "vi": "Một trợ lý hỗ trợ khách hàng lấy hồ sơ tài khoản, các ticket đang mở, trạng thái quyền sử dụng (entitlement) và tình trạng dịch vụ trước khi soạn mỗi câu trả lời. Trace cho thấy bốn lời gọi chỉ đọc, độc lập với nhau này chạy lần lượt và chiếm 3,2 trong 4,5 giây của mỗi lượt, trong khi chất lượng câu trả lời chấp nhận được. Độ trễ phải giảm mà không làm yếu độ mới của dữ liệu hay việc phân quyền.\n\nKiến trúc sư nên đề xuất gì?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Stream the drafted reply to the user as soon as the first lookup returns, and fill in the remaining account details as the other three calls complete",
+        "vi": "Stream câu trả lời nháp cho người dùng ngay khi lượt tra cứu đầu tiên trả về, rồi điền các chi tiết tài khoản còn lại khi ba lời gọi kia hoàn tất",
+        "why": "Sai. Stream chỉ cải thiện cảm giác nhanh; câu trả lời được viết trước khi có dữ liệu entitlement và tình trạng dịch vụ nên có thể bị mâu thuẫn, còn tổng thời gian vẫn do bốn lời gọi tuần tự quyết định."
+      },
+      {
+        "key": "B",
+        "en": "Cache each tool result for ten minutes and reuse it across turns so that later replies in the same conversation can skip all four of the lookups and respond faster",
+        "vi": "Cache kết quả của mỗi tool trong mười phút và dùng lại qua các lượt, để những câu trả lời sau trong cùng hội thoại bỏ qua được cả bốn lượt tra cứu và phản hồi nhanh hơn",
+        "why": "Sai. Dùng lại kết quả trong mười phút trái với yêu cầu dữ liệu mới của ticket và tình trạng dịch vụ, và không giúp gì cho lượt đầu, nơi bốn lời gọi vẫn chạy tuần tự."
+      },
+      {
+        "key": "C",
+        "en": "Switch routine replies to a faster model after confirming it meets the quality bar on sampled tickets, so that generation time no longer dominates each turn",
+        "vi": "Chuyển các câu trả lời thường lệ sang model nhanh hơn sau khi xác nhận nó đạt ngưỡng chất lượng trên các ticket lấy mẫu, để thời gian sinh không còn chiếm phần lớn mỗi lượt",
+        "why": "Sai. Trace cho thấy tool chiếm 3,2 trong 4,5 giây, nên thời gian sinh không phải chi phí chính; đổi model chỉ bớt phần nhỏ và để nguyên các lượt đọc tuần tự."
+      },
+      {
+        "key": "D",
+        "en": "Let Claude request the four independent reads as parallel tool calls and return every result in one message, keeping dependent or state-changing calls sequential",
+        "vi": "Để Claude yêu cầu bốn lượt đọc độc lập bằng các lời gọi tool song song và trả mọi kết quả trong một message, còn lời gọi phụ thuộc nhau hoặc đổi trạng thái vẫn tuần tự",
+        "why": "Đúng. Bốn lượt đọc không phụ thuộc nhau nên chạy song song được, thời gian tool còn gần bằng lời gọi chậm nhất; mỗi lời gọi vẫn dùng phân quyền riêng và dữ liệu mới."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "four independent read-only calls run one after another",
+        "option": "parallel tool calls"
+      }
+    ],
+    "tip": "Đề có nhiều lời gọi chỉ đọc, độc lập, đang chạy lần lượt và chiếm phần lớn độ trễ thì chọn gọi tool song song, giữ tuần tự cho lời gọi phụ thuộc hoặc đổi trạng thái.",
+    "asks": "Đề hỏi thay đổi nào giảm được độ trễ do bốn lượt đọc tuần tự mà vẫn giữ dữ liệu mới và phân quyền.",
+    "lessonRef": "",
+    "trapTags": [
+      "misread-constraint",
+      "wrong-layer",
+      "plausible-but-unrelated"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: Parallel tool use - Execution semantics",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics"
+      },
+      {
+        "title": "Claude Platform Docs: Parallel tool use",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+      },
+      {
+        "title": "Claude Platform Docs: Handle tool calls",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+      },
+      {
+        "title": "Claude Platform Docs: Reducing latency, How to measure latency",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency#how-to-measure-latency"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1558",
+    "source": "team",
+    "original": {
+      "n": 1558,
+      "explanationEn": "Correct option:\n\n**Keep open commitments and unsettled issues, clear stale tool output with context editing, and compact finished quarters into summaries with sources**\n\nThe context is crowded by superseded material, but some history must survive: commitments, unresolved evidence, and the provenance behind conclusions. The strategy has to separate the two.\n\nContext editing clears superseded tool results that no longer inform decisions, and compaction turns completed phases into summaries that keep the provenance auditors and analysts need.\n\nDurable commitments and open issues stay in full, so later quarters build on them directly. The result is a context that stays focused on what matters now while keeping every later decision traceable to its basis.\n\nvia - [Claude Platform Docs: Context editing - Overview](https://platform.claude.com/docs/en/build-with-claude/context-editing#overview)\n\nIncorrect options:\n\n**Start a new session each quarter with a brief handoff note written by the lead analyst, listing the current conclusions and the open questions** - Fresh sessions with handoff notes keep context small, and a lead analyst knows the case. A brief note, however, depends on one person's memory and omits the provenance behind conclusions.\n\nUnresolved issues that the analyst forgets would disappear between quarters. Compaction with provenance preserves what matters systematically rather than relying on recall.\n\n**Keep the full history verbatim and rely on prompt caching to control the cost of resending all four quarters of evidence on every turn of the long session** - Prompt caching does reduce the cost of resending a stable prefix. It does not reduce how much context the history occupies, however, so superseded evidence still crowds out current reasoning on every turn.\n\nCost was not the stated problem; focus and traceability were. Clearing stale results and compacting phases address both.\n\n**Move the full history into the memory tool after each quarter, and let Claude reload whichever earlier phases it considers relevant to each new question it receives** - The memory tool is designed to persist information across sessions, so moving history there is a reasonable idea. Letting Claude reload whatever it considers relevant, however, makes traceability depend on the model's choices each time.\n\nSuperseded evidence is also kept rather than cleared, so it may be reloaded alongside current findings. Durable items should be curated deliberately, not left to retrieval judgment.\n\nReferences:\n\n[Claude Platform Docs: Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)\n\n[Claude Platform Docs: Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)\n\n[Claude Platform Docs: Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "models-prompting-context",
+    "skill": "effort-context-lifecycle",
+    "type": "single",
+    "stem": {
+      "en": "An internal investigation spans four quarters as analysts add interviews, transactions, tool results, commitments, and revised conclusions to one long-running agent session. The full history now uses about 170,000 tokens, much of it superseded evidence, but deleting earlier phases can erase unresolved issues and provenance. Later decisions must stay traceable.\n\nWhich context strategy is most appropriate?",
+      "vi": "Một cuộc điều tra nội bộ kéo dài bốn quý, trong đó các chuyên viên phân tích liên tục thêm phỏng vấn, giao dịch, kết quả tool, cam kết và kết luận đã sửa vào một phiên agent chạy dài. Toàn bộ lịch sử nay dùng khoảng 170.000 token, phần lớn là bằng chứng đã bị thay thế, nhưng xoá các giai đoạn trước có thể làm mất những vấn đề chưa giải quyết và nguồn gốc thông tin. Các quyết định về sau phải luôn truy vết được.\n\nChiến lược context nào phù hợp nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Keep open commitments and unsettled issues, clear stale tool output with context editing, and compact finished quarters into summaries with sources",
+        "vi": "Giữ các cam kết còn mở và vấn đề chưa ngã ngũ, dọn output tool đã cũ bằng context editing, và compact các quý đã xong thành bản tóm tắt có kèm nguồn",
+        "why": "Đúng. Context editing dọn kết quả tool đã bị thay thế, compaction rút gọn giai đoạn đã xong mà vẫn giữ nguồn, còn cam kết và vấn đề mở được giữ đầy đủ nên quyết định sau vẫn truy vết được."
+      },
+      {
+        "key": "B",
+        "en": "Start a new session each quarter with a brief handoff note written by the lead analyst, listing the current conclusions and the open questions",
+        "vi": "Bắt đầu một phiên mới mỗi quý với một ghi chú bàn giao ngắn do chuyên viên phân tích chính viết, liệt kê các kết luận hiện tại và các câu hỏi còn mở",
+        "why": "Sai. Ghi chú ngắn phụ thuộc vào trí nhớ của một người và bỏ mất nguồn gốc đằng sau kết luận; vấn đề chưa giải quyết mà người đó quên sẽ biến mất giữa các quý."
+      },
+      {
+        "key": "C",
+        "en": "Keep the full history verbatim and rely on prompt caching to control the cost of resending all four quarters of evidence on every turn of the long session",
+        "vi": "Giữ nguyên văn toàn bộ lịch sử và dựa vào prompt caching để kiểm soát chi phí gửi lại bằng chứng của cả bốn quý ở mỗi lượt trong phiên dài",
+        "why": "Sai. Prompt caching giảm chi phí gửi lại chứ không giảm chỗ mà lịch sử chiếm trong context, nên bằng chứng đã bị thay thế vẫn lấn át suy luận hiện tại ở mỗi lượt."
+      },
+      {
+        "key": "D",
+        "en": "Move the full history into the memory tool after each quarter, and let Claude reload whichever earlier phases it considers relevant to each new question it receives",
+        "vi": "Chuyển toàn bộ lịch sử vào memory tool sau mỗi quý, và để Claude nạp lại bất kỳ giai đoạn trước nào mà nó cho là liên quan tới từng câu hỏi mới nhận được",
+        "why": "Sai. Để Claude tự chọn nạp lại phần nào khiến khả năng truy vết phụ thuộc vào lựa chọn của model mỗi lần, và bằng chứng đã bị thay thế vẫn còn, có thể được nạp lẫn với phát hiện hiện tại."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "deleting earlier phases can erase unresolved issues and provenance",
+        "option": "compact finished quarters into summaries with sources"
+      }
+    ],
+    "tip": "Đề có phiên dài đầy bằng chứng cũ nhưng phải giữ vấn đề mở và nguồn gốc thì chọn context editing cho output tool cũ, kèm compaction có nguồn cho giai đoạn đã xong.",
+    "asks": "Đề hỏi cách quản lý context của phiên agent chạy dài để bỏ được bằng chứng cũ mà vẫn giữ vấn đề còn mở và khả năng truy vết.",
+    "lessonRef": "",
+    "trapTags": [
+      "summary-loses-state",
+      "api-misconception",
+      "detached-provenance"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: Context editing - Overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing#overview"
+      },
+      {
+        "title": "Claude Platform Docs: Context editing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+      },
+      {
+        "title": "Claude Platform Docs: Compaction",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+      },
+      {
+        "title": "Claude Platform Docs: Memory tool",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1559",
+    "source": "team",
+    "original": {
+      "n": 1559,
+      "explanationEn": "Correct option:\n\n**Have Claude propose classifications, let the outage management system apply grid and safety rules, and have dispatchers make final crew assignments**\n\nClaude is good at turning messy narratives from calls, messages, and field notes into proposed classifications, which speeds up triage during a 40,000-report storm.\n\nThe outage management system applies grid topology and public-safety rules deterministically, so priorities reflect the actual network and safety policy rather than the model's interpretation of them.\n\nDispatchers make the final crew assignments, so no generated label silently decides emergency response. Each step uses the component best suited to it, and accountability stays with people. Triage gets faster without losing control.\n\nIncorrect options:\n\n**Have Claude classify reports and assign crews automatically when several customers describe the same damaged equipment, with dispatchers handling the rest** - Matching multiple reports of the same damage is a reasonable signal, and dispatchers still handle the rest. Assigning crews automatically on that signal, however, lets generated labels decide emergency response without grid or safety rules being applied.\n\nSeveral reports of one fault may still be lower priority than a single report of a public-safety hazard. Dispatch needs governed rules and dispatcher decisions.\n\n**Have dispatchers classify and prioritize each report as they do today, and use Claude to write incident summaries after crews have been assigned** - Dispatchers keep full control, which is safe. Claude would add value only after the slow triage work is done, however, so triage gets no faster.\n\nInterpreting narratives is where Claude helps most. It should propose classifications while systems and dispatchers decide. Storm backlogs would grow while Claude waits for work to finish.\n\n**Have Claude classify and prioritize each report using grid and safety rules placed in its prompt, and let dispatchers override priorities they disagree with** - Override rights keep dispatchers involved, and including rules in the prompt seems thorough. Grid and safety rules applied by the model, however, are probabilistic, and dispatchers may not notice a wrong priority during a storm.\n\nSilent errors are exactly what leaders want to prevent. Rules should be applied by the governed system.\n\nReferences:\n\n[Claude Platform Docs: Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)\n\n[Anthropic Engineering: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)\n\n[Claude Platform Docs: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "solution-design",
+    "skill": "human-ai-delegation",
+    "type": "single",
+    "stem": {
+      "en": "An electric utility receives up to 40,000 outage reports a day during severe storms, through call transcripts, mobile messages, and field notes. Claude can interpret these narratives, but dispatch priorities depend on grid topology, public-safety rules, and current crew availability. Operations leaders want faster triage without letting generated labels silently decide emergency response.\n\nWhich responsibility allocation is most appropriate?",
+      "vi": "Một công ty điện lực nhận tới 40.000 báo cáo mất điện mỗi ngày trong các đợt bão lớn, qua bản ghi cuộc gọi, tin nhắn di động và ghi chú hiện trường. Claude có thể diễn giải các nội dung kể này, nhưng thứ tự ưu tiên điều phối phụ thuộc vào cấu trúc lưới điện, quy tắc an toàn công cộng và tình trạng sẵn sàng hiện tại của đội sửa chữa. Lãnh đạo vận hành muốn phân loại nhanh hơn mà không để nhãn do model sinh ra âm thầm quyết định việc ứng phó khẩn cấp.\n\nCách phân bổ trách nhiệm nào phù hợp nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Have Claude classify reports and assign crews automatically when several customers describe the same damaged equipment, with dispatchers handling the rest",
+        "vi": "Để Claude phân loại báo cáo và tự động phân công đội sửa chữa khi nhiều khách hàng mô tả cùng một thiết bị hỏng, còn điều phối viên xử lý phần còn lại",
+        "why": "Sai. Tự động phân công theo số báo cáo trùng nhau để nhãn do model sinh quyết định ứng phó khẩn cấp mà không áp quy tắc nào; nhiều báo cáo về một lỗi vẫn có thể kém khẩn hơn một báo cáo nguy hiểm công cộng."
+      },
+      {
+        "key": "B",
+        "en": "Have dispatchers classify and prioritize each report as they do today, and use Claude to write incident summaries after crews have been assigned",
+        "vi": "Để điều phối viên phân loại và xếp ưu tiên từng báo cáo như hiện nay, và dùng Claude viết bản tóm tắt sự cố sau khi đội sửa chữa đã được phân công",
+        "why": "Sai. Cách này an toàn nhưng Claude chỉ góp sức sau khi khâu phân loại chậm đã xong, nên việc phân loại không nhanh hơn và báo cáo vẫn dồn lại khi có bão."
+      },
+      {
+        "key": "C",
+        "en": "Have Claude propose classifications, let the outage management system apply grid and safety rules, and have dispatchers make final crew assignments",
+        "vi": "Để Claude đề xuất phân loại, hệ thống quản lý mất điện áp quy tắc lưới điện và an toàn, và điều phối viên quyết định phân công đội sửa chữa cuối cùng",
+        "why": "Đúng. Claude diễn giải nội dung kể để tăng tốc phân loại, hệ thống áp quy tắc một cách tất định, còn điều phối viên quyết định cuối nên không nhãn nào âm thầm điều khiển việc ứng phó."
+      },
+      {
+        "key": "D",
+        "en": "Have Claude classify and prioritize each report using grid and safety rules placed in its prompt, and let dispatchers override priorities they disagree with",
+        "vi": "Để Claude phân loại và xếp ưu tiên từng báo cáo theo quy tắc lưới điện và an toàn đặt trong prompt, và cho điều phối viên ghi đè những ưu tiên họ không đồng ý",
+        "why": "Sai. Quy tắc do model áp từ prompt chỉ mang tính xác suất, và điều phối viên có thể không nhận ra ưu tiên sai giữa cơn bão; lỗi âm thầm đúng là điều lãnh đạo muốn tránh."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "without letting generated labels silently decide emergency response",
+        "option": "have dispatchers make final crew assignments"
+      }
+    ],
+    "tip": "Đề có nội dung kể lộn xộn cộng với quy tắc an toàn cứng và quyết định hệ trọng thì chọn Claude đề xuất, hệ thống áp quy tắc, con người quyết định cuối.",
+    "asks": "Đề hỏi nên chia việc giữa Claude, hệ thống quy tắc và điều phối viên thế nào để phân loại nhanh hơn mà không mất kiểm soát.",
+    "lessonRef": "",
+    "trapTags": [
+      "prompt-not-enforcement",
+      "remove-human-review",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: Tool use with Claude",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      },
+      {
+        "title": "Anthropic Engineering: Building effective agents",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      },
+      {
+        "title": "Claude Platform Docs: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1560",
+    "source": "team",
+    "original": {
+      "n": 1560,
+      "explanationEn": "Correct option:\n\n**Log structured metadata for each conversation, redact personal data before storage, and keep fuller redacted traces for failed, flagged, and sampled ones**\n\nStructured metadata for every conversation, such as IDs, timestamps, model, tools called, and outcome, gives full coverage at low cost and without transcript content.\n\nRedacting personal data before storage satisfies the minimization policy, and keeping fuller redacted traces for failed, flagged, and sampled conversations preserves the detail responders need where incidents actually occur.\n\nThis tiered design concentrates storage where it has diagnostic value. Responders can reconstruct reported incidents, and sampled traces support ongoing quality review. Costs fall while incident reconstruction stays possible for the cases that matter.\n\nvia - [Claude Platform Docs: OpenTelemetry tracing for the Claude API - Content modes](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-a-content-mode)\n\nIncorrect options:\n\n**Store full transcripts for each conversation in encrypted storage with 30-day retention, so that responders can reconstruct any incident within that window** - Full transcripts make any incident reconstructable, and encryption with limited retention adds protection. Storing personal data from 3 million daily conversations, however, conflicts with the requirement to minimize it, and cost stays high. Most of it is never needed.\n\nEncryption protects data but does not minimize it. Redaction and tiered retention do. Cost stays high.\n\n**Store a random 1 percent of full transcripts unredacted and discard the rest, so that log volume falls while responders keep realistic examples** - Random sampling cuts volume sharply. Unredacted samples still store personal data, however, and a reported conversation is unlikely to be in a random 1 percent. Coverage of incidents is poor.\n\nResponders need the conversations that failed, not random ones. Targeted traces serve them better. Personal data would still be stored in the clear.\n\n**Log just error codes and timestamps for each conversation, so that no personal data is stored and responders can still see when failures happened** - Error codes and timestamps avoid personal data entirely. They are not enough to reconstruct what happened, however, such as which tool failed or what the assistant said. Context about each failure is missing.\n\nMinimization should not remove all diagnostic value. Redacted structured traces keep both. Diagnosis would be close to impossible.\n\nReferences:\n\n[Claude Platform Docs: Session observability](https://platform.claude.com/docs/en/managed-agents/session-observability)\n\n[Claude Platform Docs: API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)\n\n[Anthropic: Trust Center](https://trust.anthropic.com/)\n\n[Claude Platform Docs: OpenTelemetry tracing for the Claude API](https://platform.claude.com/docs/en/manage-claude/opentelemetry)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "integration",
+    "skill": "monitoring-gaps",
+    "type": "single",
+    "stem": {
+      "en": "A consumer assistant handles about 3 million conversations a day, and storing full transcripts for each one is costly and exposes personal data. Incident responders still need to reconstruct what happened in failed or reported conversations. Privacy policy requires that personal data in logs be minimized.\n\nWhich logging design best meets these needs?",
+      "vi": "Một trợ lý cho người tiêu dùng xử lý khoảng 3 triệu hội thoại mỗi ngày, và lưu toàn bộ transcript của từng hội thoại vừa tốn kém vừa làm lộ dữ liệu cá nhân. Người ứng phó sự cố vẫn cần dựng lại chuyện đã xảy ra trong các hội thoại bị lỗi hoặc bị báo cáo. Chính sách quyền riêng tư yêu cầu giảm tối đa dữ liệu cá nhân trong log.\n\nThiết kế log nào đáp ứng tốt nhất các nhu cầu này?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Log structured metadata for each conversation, redact personal data before storage, and keep fuller redacted traces for failed, flagged, and sampled ones",
+        "vi": "Ghi metadata có cấu trúc cho mỗi hội thoại, che dữ liệu cá nhân trước khi lưu, và giữ trace đầy đủ hơn đã che cho hội thoại lỗi, bị gắn cờ, lấy mẫu",
+        "why": "Đúng. Metadata cho độ phủ toàn bộ với chi phí thấp, che trước khi lưu đáp ứng chính sách tối thiểu dữ liệu, còn trace đầy đủ hơn chỉ giữ ở nơi sự cố thật sự xảy ra."
+      },
+      {
+        "key": "B",
+        "en": "Store full transcripts for each conversation in encrypted storage with 30-day retention, so that responders can reconstruct any incident within that window",
+        "vi": "Lưu toàn bộ transcript của mỗi hội thoại trong kho mã hoá với thời hạn lưu 30 ngày, để người ứng phó dựng lại được mọi sự cố trong khoảng thời gian đó",
+        "why": "Sai. Mã hoá bảo vệ dữ liệu chứ không giảm dữ liệu; lưu nội dung cá nhân của 3 triệu hội thoại mỗi ngày trái yêu cầu tối thiểu hoá và chi phí vẫn cao."
+      },
+      {
+        "key": "C",
+        "en": "Store a random 1 percent of full transcripts unredacted and discard the rest, so that log volume falls while responders keep realistic examples",
+        "vi": "Lưu ngẫu nhiên 1 phần trăm transcript đầy đủ không che và bỏ phần còn lại, để lượng log giảm mà người ứng phó vẫn có ví dụ thực tế",
+        "why": "Sai. Mẫu không che vẫn lưu dữ liệu cá nhân, và một hội thoại bị báo cáo khó mà nằm trong 1 phần trăm ngẫu nhiên, nên người ứng phó thiếu đúng ca họ cần."
+      },
+      {
+        "key": "D",
+        "en": "Log just error codes and timestamps for each conversation, so that no personal data is stored and responders can still see when failures happened",
+        "vi": "Chỉ ghi mã lỗi và mốc thời gian cho mỗi hội thoại, để không lưu dữ liệu cá nhân nào mà người ứng phó vẫn thấy được lỗi xảy ra khi nào",
+        "why": "Sai. Mã lỗi và mốc thời gian không đủ để dựng lại sự việc, chẳng hạn tool nào lỗi hay trợ lý đã nói gì; tối thiểu hoá không nên xoá hết giá trị chẩn đoán."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "personal data in logs be minimized",
+        "option": "redact personal data before storage"
+      }
+    ],
+    "tip": "Đề có lượng hội thoại rất lớn, phải giảm dữ liệu cá nhân mà vẫn dựng lại được sự cố thì chọn log theo tầng: metadata cho tất cả, trace đã che cho ca lỗi, bị gắn cờ và lấy mẫu.",
+    "asks": "Đề hỏi thiết kế log nào vừa rẻ, vừa giảm dữ liệu cá nhân, vừa đủ để dựng lại hội thoại lỗi hoặc bị báo cáo.",
+    "lessonRef": "",
+    "trapTags": [
+      "misread-constraint",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: OpenTelemetry tracing for the Claude API - Content modes",
+        "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-a-content-mode"
+      },
+      {
+        "title": "Claude Platform Docs: Session observability",
+        "url": "https://platform.claude.com/docs/en/managed-agents/session-observability"
+      },
+      {
+        "title": "Claude Platform Docs: API and data retention",
+        "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+      },
+      {
+        "title": "Anthropic: Trust Center",
+        "url": "https://trust.anthropic.com/"
+      },
+      {
+        "title": "Claude Platform Docs: OpenTelemetry tracing for the Claude API",
+        "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1561",
+    "source": "team",
+    "original": {
+      "n": 1561,
+      "explanationEn": "Correct option:\n\n**Ship the approved Skills in one central plugin from an approved marketplace, and use managed settings to restrict other marketplaces**\n\nDrift comes from copying. Packaging the approved Skills in one centrally maintained plugin means every team installs the same version, and updates reach all 40 teams together. There is nothing left to drift.\n\nDistributing the plugin through an approved marketplace gives teams a sanctioned source for shared Skills. Teams share one source.\n\nUsing managed settings to restrict which marketplaces teams can add addresses security's concern about unvetted public plugins. Teams can still add project-specific Skills in their repositories where they genuinely need them. Security and consistency improve together.\n\nvia - [Claude Code Docs: Manage Claude Code plugins for your organization - Allow the official marketplace and your own](https://code.claude.com/docs/en/plugins/org#allow-the-official-marketplace-and-your-own)\n\nIncorrect options:\n\n**Publish the 25 Skills on the internal wiki as documents, and ask developers to paste the relevant one into their Claude Code session when needed** - A wiki keeps one reference copy, which helps consistency. Pasting procedures into sessions by hand is unreliable, and Claude cannot load the Skill automatically when a task needs it.\n\nDevelopers would also need to remember which Skill applies. Packaged Skills load when relevant. Manual steps are easily skipped under time pressure.\n\n**Add the 25 Skills to each developer's personal settings during onboarding, and let teams install other public plugins they find useful afterward** - Personal settings put the Skills in front of each developer. They are copied per person rather than updated centrally, and allowing other public plugins ignores security's requirement.\n\nBoth drift and the marketplace risk would remain. Central distribution with marketplace restrictions solves both. Updates would also need to reach each developer separately.\n\n**Keep the Skills copied in each repository, and run a monthly script that compares each copy with the reference version and opens a fix request** - A comparison script makes drift visible, which is better than ignoring it. Copies would still diverge between monthly checks, and every update requires fix requests across 40 teams.\n\nDetecting drift is weaker than preventing it. A single distributed source removes copies entirely. Fix requests also pile up for teams to work through.\n\nReferences:\n\n[Claude Code Docs: Plugins](https://code.claude.com/docs/en/plugins)\n\n[Claude Code Docs: Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)\n\n[Claude Code Docs: Extend Claude with skills](https://code.claude.com/docs/en/skills)\n\n[Claude Code Docs: Manage Claude Code plugins for your organization](https://code.claude.com/docs/en/plugins/org)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "developer-productivity",
+    "skill": "workflow-distribution",
+    "type": "single",
+    "stem": {
+      "en": "An enterprise with about 40 development teams wants every team to use 25 approved Claude Code Skills, such as release checklists and incident runbooks. Teams currently copy Skills into their own repositories, and the copies have drifted. Security also wants to stop teams from installing unvetted plugins from public marketplaces.\n\nWhich distribution strategy is most appropriate?",
+      "vi": "Một doanh nghiệp có khoảng 40 nhóm phát triển muốn mọi nhóm dùng 25 Claude Code Skill đã được duyệt, như checklist phát hành và runbook sự cố. Hiện các nhóm chép Skill vào repository riêng, và các bản chép đã lệch nhau. Bộ phận bảo mật cũng muốn ngăn các nhóm cài plugin chưa thẩm định từ marketplace công khai.\n\nChiến lược phân phối nào phù hợp nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Publish the 25 Skills on the internal wiki as documents, and ask developers to paste the relevant one into their Claude Code session when needed",
+        "vi": "Đăng 25 Skill lên wiki nội bộ dưới dạng tài liệu, và yêu cầu lập trình viên dán Skill liên quan vào phiên Claude Code của mình khi cần",
+        "why": "Sai. Wiki giữ được một bản tham chiếu, nhưng dán tay vào phiên thì không đáng tin, và Claude không tự nạp được Skill khi công việc cần tới."
+      },
+      {
+        "key": "B",
+        "en": "Add the 25 Skills to each developer's personal settings during onboarding, and let teams install other public plugins they find useful afterward",
+        "vi": "Thêm 25 Skill vào settings cá nhân của từng lập trình viên khi onboarding, và cho các nhóm cài plugin công khai khác mà họ thấy hữu ích về sau",
+        "why": "Sai. Skill bị chép theo từng người thay vì cập nhật tập trung nên vẫn lệch, và cho cài plugin công khai khác là bỏ qua yêu cầu của bộ phận bảo mật."
+      },
+      {
+        "key": "C",
+        "en": "Ship the approved Skills in one central plugin from an approved marketplace, and use managed settings to restrict other marketplaces",
+        "vi": "Phát hành các Skill đã duyệt trong một plugin trung tâm từ marketplace được duyệt, và dùng managed settings để hạn chế các marketplace khác",
+        "why": "Đúng. Một plugin trung tâm cho mọi nhóm cùng phiên bản và cập nhật cùng lúc nên không còn bản chép để lệch, còn managed settings chặn các marketplace chưa thẩm định."
+      },
+      {
+        "key": "D",
+        "en": "Keep the Skills copied in each repository, and run a monthly script that compares each copy with the reference version and opens a fix request",
+        "vi": "Giữ các Skill được chép trong từng repository, và chạy script hằng tháng so mỗi bản chép với bản tham chiếu rồi mở yêu cầu sửa",
+        "why": "Sai. Script chỉ phát hiện lệch sau khi đã xảy ra; các bản chép vẫn tách nhau giữa hai lần kiểm, và mỗi cập nhật phải mở yêu cầu sửa ở 40 nhóm."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "the copies have drifted",
+        "option": "one central plugin from an approved marketplace"
+      }
+    ],
+    "tip": "Đề có Skill bị chép và lệch giữa nhiều nhóm, kèm yêu cầu chặn plugin lạ, thì chọn một plugin trung tâm trên marketplace được duyệt cộng managed settings.",
+    "asks": "Đề hỏi cách phân phối Skill đã duyệt cho 40 nhóm sao cho không lệch bản và chặn được plugin chưa thẩm định.",
+    "lessonRef": "",
+    "trapTags": [
+      "duplicate-source",
+      "after-the-fact",
+      "wrong-scope"
+    ],
+    "sources": [
+      {
+        "title": "Claude Code Docs: Manage Claude Code plugins for your organization - Allow the official marketplace and your own",
+        "url": "https://code.claude.com/docs/en/plugins/org#allow-the-official-marketplace-and-your-own"
+      },
+      {
+        "title": "Claude Code Docs: Plugins",
+        "url": "https://code.claude.com/docs/en/plugins"
+      },
+      {
+        "title": "Claude Code Docs: Plugin marketplaces",
+        "url": "https://code.claude.com/docs/en/plugin-marketplaces"
+      },
+      {
+        "title": "Claude Code Docs: Extend Claude with skills",
+        "url": "https://code.claude.com/docs/en/skills"
+      },
+      {
+        "title": "Claude Code Docs: Manage Claude Code plugins for your organization",
+        "url": "https://code.claude.com/docs/en/plugins/org"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1562",
+    "source": "team",
+    "original": {
+      "n": 1562,
+      "explanationEn": "Correct options:\n\n**Rubric-based model grading for explanation clarity and completeness, with criteria and examples written in the rubric**\n\nClarity and completeness need judgment, which a model grader can provide at scale. A rubric with explicit criteria and examples makes that judgment consistent across 1,500 cases.\n\nWriting examples into the rubric shows the grader what a clear and a confusing explanation look like, which improves agreement with human reviewers. Scores also become comparable across releases.\n\nRubric grading complements the code checks: code handles exact facts, and the rubric handles quality that cannot be checked by matching. Each grader handles what it does best.\n\n**A human-labeled calibration set used to measure the model grader's agreement before its scores are trusted as a gate**\n\nA model grader is only trustworthy once its agreement with human judgment has been measured. A human-labeled calibration set provides that measurement.\n\nIf agreement is low on some criterion, the rubric can be revised or that criterion kept under human review until the grader improves. Low-agreement criteria are revealed before they mislead release decisions.\n\nCalibration should be repeated when the rubric, the grader model, or the agent changes, so the gate stays trustworthy over time. Trust in the gate is earned through measured agreement rather than assumed.\n\n**Code-based checks that compare tool arguments, such as claim IDs and amounts, against the expected values for each test case**\n\nTool arguments have exact correct values, so code can check them reliably, quickly, and cheaply on every test case.\n\nAnthropic's guidance on evaluations recommends code-based grading wherever a clear right answer exists, because it removes grader judgment from criteria that do not need it. Results are fully reproducible, so a failing case fails the same way every time it runs.\n\nExact checks also catch errors that a model grader might overlook, such as a single wrong digit in a claim amount. They also run in seconds, so every release can be checked.\n\nvia - [Anthropic Engineering: Demystifying evals for AI agents - Types of graders for agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#types-of-graders-for-agents)\n\nIncorrect options:\n\n**Exact string matching of each explanation against a reference explanation, so that clarity is graded deterministically and cheaply** - Exact matching is deterministic and cheap. Two clear explanations can be worded very differently, however, so string matching would penalize good explanations that use different words. Reference wording is only one of many acceptable ways to explain a decision.\n\nClarity requires judgment. A calibrated rubric grader measures it far better. Scores would reward copying the reference.\n\n**Model grading for each criterion, including tool arguments, so that one consistent grader scores the full suite of 1,500 cases** - One grader for everything is simple and consistent. Model grading of tool arguments, however, replaces an exact check with a judgment that can be wrong, and the grader's reliability is never measured.\n\nExact criteria belong in code, and model grading needs calibration before it gates releases. Uncalibrated grading should not gate releases.\n\n**Human review of the 1,500 cases for each release, so that each judgment comes from an expert rather than a grader** - Expert review of every case gives authoritative judgments. It does not scale for each release, however, and experts would spend time on exact checks that code can do instantly. Experts are scarce.\n\nHuman effort is better spent on a calibration set and on ambiguous cases. Release cycles would slow considerably.\n\nReferences:\n\n[Claude Platform Docs: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)\n\n[Anthropic Engineering: Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)\n\n[Anthropic Research: Challenges in evaluating AI systems](https://www.anthropic.com/research/evaluating-ai-systems)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "evaluation-optimization",
+    "skill": "business-derived-evals",
+    "type": "multi",
+    "stem": {
+      "en": "A team evaluates an agent that files insurance claims through four tools, using about 1,500 test cases. Some checks have exact answers, such as tool arguments matching the case record, while others need judgment, such as whether the claimant explanation is clear and complete. The team wants trustworthy, scalable grading.\n\nWhich three elements should the evaluation framework include? (Select three)",
+      "vi": "Một nhóm đánh giá agent nộp hồ sơ yêu cầu bồi thường bảo hiểm qua bốn tool, dùng khoảng 1.500 ca kiểm thử. Một số kiểm tra có đáp án chính xác, như tham số tool khớp với hồ sơ vụ việc, còn số khác cần phán đoán, như lời giải thích cho người yêu cầu bồi thường có rõ ràng và đầy đủ không. Nhóm muốn việc chấm điểm đáng tin và mở rộng được.\n\nKhung đánh giá nên có ba yếu tố nào? (Chọn BA.)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Rubric-based model grading for explanation clarity and completeness, with criteria and examples written in the rubric",
+        "vi": "Chấm bằng model theo rubric cho độ rõ ràng và đầy đủ của lời giải thích, với tiêu chí và ví dụ được viết trong rubric",
+        "why": "Đúng. Độ rõ ràng và đầy đủ cần phán đoán, model chấm làm được ở quy mô lớn, còn rubric có tiêu chí và ví dụ giữ cho phán đoán nhất quán qua 1.500 ca."
+      },
+      {
+        "key": "B",
+        "en": "Exact string matching of each explanation against a reference explanation, so that clarity is graded deterministically and cheaply",
+        "vi": "So khớp chuỗi chính xác từng lời giải thích với một lời giải thích tham chiếu, để độ rõ ràng được chấm một cách tất định và rẻ",
+        "why": "Sai. Hai lời giải thích rõ ràng có thể dùng từ rất khác nhau, nên so khớp chuỗi sẽ phạt lời giải thích tốt chỉ vì khác cách viết với bản tham chiếu."
+      },
+      {
+        "key": "C",
+        "en": "Model grading for each criterion, including tool arguments, so that one consistent grader scores the full suite of 1,500 cases",
+        "vi": "Chấm bằng model cho mọi tiêu chí, gồm cả tham số tool, để một bộ chấm nhất quán chấm điểm toàn bộ 1.500 ca kiểm thử",
+        "why": "Sai. Dùng model chấm tham số tool là thay một kiểm tra chính xác bằng phán đoán có thể sai, và độ tin cậy của bộ chấm này cũng chưa hề được đo."
+      },
+      {
+        "key": "D",
+        "en": "Human review of the 1,500 cases for each release, so that each judgment comes from an expert rather than a grader",
+        "vi": "Cho người review cả 1.500 ca ở mỗi lần phát hành, để mọi phán đoán đều đến từ chuyên gia thay vì từ một bộ chấm",
+        "why": "Sai. Chuyên gia review mọi ca ở mỗi lần phát hành không mở rộng được, lại tốn công vào các kiểm tra chính xác mà code làm tức thì; nên dành sức người cho bộ hiệu chuẩn và ca mơ hồ."
+      },
+      {
+        "key": "E",
+        "en": "A human-labeled calibration set used to measure the model grader's agreement before its scores are trusted as a gate",
+        "vi": "Một bộ hiệu chuẩn do người gắn nhãn, dùng để đo mức đồng thuận của model chấm trước khi tin điểm của nó làm cổng",
+        "why": "Đúng. Model chấm chỉ đáng tin khi đã đo mức đồng thuận với người; tiêu chí nào đồng thuận thấp thì sửa rubric hoặc giữ cho người review trước khi dùng làm cổng."
+      },
+      {
+        "key": "F",
+        "en": "Code-based checks that compare tool arguments, such as claim IDs and amounts, against the expected values for each test case",
+        "vi": "Các kiểm tra bằng code so tham số tool, như mã hồ sơ và số tiền, với giá trị kỳ vọng của từng ca kiểm thử",
+        "why": "Đúng. Tham số tool có giá trị đúng chính xác nên code kiểm được nhanh, rẻ, lặp lại được trên mọi ca, và bắt được cả lỗi một chữ số trong số tiền."
+      }
+    ],
+    "answer": [
+      "A",
+      "E",
+      "F"
+    ],
+    "keywords": [
+      {
+        "stem": "Some checks have exact answers",
+        "option": "Code-based checks that compare tool arguments"
+      },
+      {
+        "stem": "others need judgment",
+        "option": "Rubric-based model grading"
+      }
+    ],
+    "tip": "Đề có cả tiêu chí đáp án chính xác lẫn tiêu chí cần phán đoán thì chọn code cho phần chính xác, model theo rubric cho phần phán đoán, và bộ nhãn người để hiệu chuẩn.",
+    "asks": "Đề hỏi ba thành phần nào giúp chấm 1.500 ca vừa đáng tin vừa mở rộng được khi có cả tiêu chí chính xác lẫn tiêu chí phán đoán.",
+    "lessonRef": "",
+    "trapTags": [
+      "unverified-judge",
+      "wrong-eval-metric",
+      "excessive-review"
+    ],
+    "sources": [
+      {
+        "title": "Anthropic Engineering: Demystifying evals for AI agents - Types of graders for agents",
+        "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#types-of-graders-for-agents"
+      },
+      {
+        "title": "Claude Platform Docs: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "title": "Anthropic Engineering: Demystifying evals for AI agents",
+        "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+      },
+      {
+        "title": "Anthropic Research: Challenges in evaluating AI systems",
+        "url": "https://www.anthropic.com/research/evaluating-ai-systems"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1563",
+    "source": "team",
+    "original": {
+      "n": 1563,
+      "explanationEn": "Correct options:\n\n**Use an adversarial critic to challenge the combined assessment, and have accountable leaders resolve material conflicts between disciplines**\n\nAn adversarial critic tests the combined assessment for weaknesses, including whether minority evidence has been discounted too easily.\n\nHaving accountable leaders resolve material conflicts keeps the decision with people who own it, rather than letting an algorithm or an agent settle disagreements silently. Leaders see the conflict and the evidence on each side, which is what an accountable decision requires.\n\nTogether with structured evidence, this preserves disagreement through the process and still ends in a clear, accountable decision on an $800 million investment. Dissent is resolved openly.\n\n**Require each discipline agent to submit structured evidence and the assumptions behind its risk view, including low-probability, high-impact concerns**\n\nMinority evidence disappears when only conclusions are reported. Requiring each discipline agent to submit structured evidence and its assumptions keeps the basis for every view visible. Assumptions stay visible.\n\nExplicitly including low-probability, high-impact concerns ensures that rare but severe risks, such as an environmental failure, are recorded even when other disciplines disagree. Assumptions can then be challenged directly by other disciplines.\n\nStructured submissions also make disagreements comparable, so leaders can see exactly where engineering and safety assumptions diverge rather than reading competing narratives. Nothing is lost.\n\nIncorrect options:\n\n**Average the agents' risk scores into one weighted rating, with safety weighted double, and show minority findings in an appendix to the executive summary** - Weighting safety more heavily acknowledges its importance, and an appendix keeps minority findings on record. The weighted average, however, still compresses disagreement into one number, and appendices are rarely read by decision makers.\n\nA credible low-probability risk can vanish inside an average. Evidence and conflicts must stay in the main decision path.\n\n**Have the agents exchange drafts until they all reach the same risk rating, so that leaders receive one agreed assessment** - Agreement makes the assessment easy to present. Pushing agents toward the same rating, however, rewards consensus over evidence and can suppress the minority view leaders are worried about losing.\n\nDisagreement is information. It should be preserved and resolved by accountable people. Agreement reached this way can be false comfort. Evidence matters more.\n\n**Have the lead agent reconcile disagreements and present the conclusion it judges most likely, with dissenting evidence summarized briefly** - A lead agent reconciling views produces a clear conclusion. Presenting only the most likely conclusion, however, is exactly how low-probability, high-impact risks get dismissed, and a brief summary of dissent loses its evidence.\n\nReconciliation should be done by accountable leaders with full evidence. Brevity strips evidence. Dissent vanishes. Leaders lose the evidence.\n\nReferences:\n\n[Claude Platform Docs: Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multi-agent)\n\n[Anthropic Engineering: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)\n\n[Anthropic Engineering: How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "solution-design",
+    "skill": "orchestrator-decomposition",
+    "type": "multi",
+    "stem": {
+      "en": "A capital program uses agents for engineering, finance, safety, and environmental review to challenge a proposed $800 million investment. Leaders worry that a consensus score could hide credible minority evidence about low-probability, high-impact risks. The architecture must preserve disagreement while still producing an accountable decision.\n\nWhich two controls best address this requirement? (Select two)",
+      "vi": "Một chương trình đầu tư vốn dùng các agent review về kỹ thuật, tài chính, an toàn và môi trường để phản biện một khoản đầu tư đề xuất trị giá 800 triệu USD. Lãnh đạo lo rằng một điểm số đồng thuận có thể che mất bằng chứng thiểu số đáng tin về các rủi ro xác suất thấp nhưng tác động lớn. Kiến trúc phải giữ được bất đồng mà vẫn đưa ra một quyết định có người chịu trách nhiệm.\n\nHai biện pháp nào đáp ứng tốt nhất yêu cầu này? (Chọn HAI.)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Use an adversarial critic to challenge the combined assessment, and have accountable leaders resolve material conflicts between disciplines",
+        "vi": "Dùng một agent phản biện đối kháng để thách thức bản đánh giá tổng hợp, và để các lãnh đạo chịu trách nhiệm giải quyết các xung đột trọng yếu giữa các chuyên ngành",
+        "why": "Đúng. Agent phản biện kiểm tra xem bằng chứng thiểu số có bị gạt đi quá dễ không, còn lãnh đạo giải quyết xung đột công khai nên quyết định có người chịu trách nhiệm."
+      },
+      {
+        "key": "B",
+        "en": "Average the agents' risk scores into one weighted rating, with safety weighted double, and show minority findings in an appendix to the executive summary",
+        "vi": "Lấy trung bình điểm rủi ro của các agent thành một điểm có trọng số, trong đó an toàn được nhân đôi, và đưa các phát hiện thiểu số vào phụ lục của bản tóm tắt điều hành",
+        "why": "Sai. Trung bình có trọng số vẫn nén bất đồng thành một con số, và người ra quyết định hiếm khi đọc phụ lục, nên rủi ro xác suất thấp đáng tin có thể biến mất."
+      },
+      {
+        "key": "C",
+        "en": "Require each discipline agent to submit structured evidence and the assumptions behind its risk view, including low-probability, high-impact concerns",
+        "vi": "Yêu cầu mỗi agent chuyên ngành nộp bằng chứng có cấu trúc và các giả định đằng sau quan điểm rủi ro của mình, gồm cả lo ngại xác suất thấp, tác động lớn",
+        "why": "Đúng. Bằng chứng thiểu số mất đi khi chỉ báo cáo kết luận; nộp bằng chứng và giả định có cấu trúc giữ căn cứ của mọi quan điểm và cho thấy các bên lệch nhau ở đâu."
+      },
+      {
+        "key": "D",
+        "en": "Have the agents exchange drafts until they all reach the same risk rating, so that leaders receive one agreed assessment",
+        "vi": "Cho các agent trao đổi bản nháp tới khi tất cả cùng đạt một mức điểm rủi ro, để lãnh đạo nhận được một bản đánh giá đã thống nhất",
+        "why": "Sai. Ép các agent về cùng một mức điểm là thưởng cho đồng thuận hơn là bằng chứng, và có thể dập mất đúng quan điểm thiểu số mà lãnh đạo sợ bị che."
+      },
+      {
+        "key": "E",
+        "en": "Have the lead agent reconcile disagreements and present the conclusion it judges most likely, with dissenting evidence summarized briefly",
+        "vi": "Để agent chính dung hoà các bất đồng và trình bày kết luận mà nó cho là khả dĩ nhất, kèm bằng chứng phản đối được tóm tắt ngắn gọn",
+        "why": "Sai. Chỉ trình bày kết luận khả dĩ nhất chính là cách rủi ro xác suất thấp, tác động lớn bị gạt đi; tóm tắt ngắn làm mất bằng chứng, và việc dung hoà nên thuộc về lãnh đạo."
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "hide credible minority evidence",
+        "option": "submit structured evidence and the assumptions"
+      },
+      {
+        "stem": "still producing an accountable decision",
+        "option": "have accountable leaders resolve material conflicts"
+      }
+    ],
+    "tip": "Đề có yêu cầu giữ bất đồng giữa nhiều agent mà vẫn ra quyết định có trách nhiệm thì chọn nộp bằng chứng có cấu trúc cộng phản biện đối kháng và lãnh đạo xử lý xung đột, tránh điểm trung bình hay ép đồng thuận.",
+    "asks": "Đề hỏi hai biện pháp giúp bằng chứng thiểu số về rủi ro lớn không bị che mà quyết định vẫn có người chịu trách nhiệm.",
+    "lessonRef": "",
+    "trapTags": [
+      "conflict-suppressed",
+      "summary-loses-state",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: Multiagent orchestration",
+        "url": "https://platform.claude.com/docs/en/managed-agents/multi-agent"
+      },
+      {
+        "title": "Anthropic Engineering: Building effective agents",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      },
+      {
+        "title": "Anthropic Engineering: How we built our multi-agent research system",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1564",
+    "source": "team",
+    "original": {
+      "n": 1564,
+      "explanationEn": "Correct option:\n\n**Use a bounded agent that picks its next query from read-only tools within a per-incident budget, and hands remediation proposals to on-call**\n\nEach incident needs a different investigation path, so the task is open-ended in the way Anthropic's agent guidance describes as a good fit for agents. A fixed sequence would waste effort on irrelevant data.\n\nBounding the agent with read-only tools and a $5 budget per incident limits what it can touch and what it can spend, so exploration stays safe and predictable in cost.\n\nHanding remediation proposals to the on-call engineer keeps any production change with a person. The agent speeds up investigation without gaining authority to act on its conclusions.\n\nvia - [Anthropic Engineering: Building effective agents - Agents](https://www.anthropic.com/engineering/building-effective-agents#agents)\n\nIncorrect options:\n\n**Use one augmented model call that receives the logs, metrics, traces, and deployment records for the incident window at once and writes a diagnosis** - A single call with all the data is simple and avoids agent overhead. Loading every log, metric, trace, and deployment record for an incident window can exceed context and the budget, and the call cannot follow leads it discovers.\n\nInvestigation is iterative by nature. An agent that chooses its next query fits better.\n\n**Use an autonomous agent with read and write access so that it can investigate and apply remediations directly, notifying the on-call engineer afterward** - An autonomous agent with write access could resolve some incidents faster. The stem requires read-only tools and hands remediation to the on-call engineer, so write access violates both constraints.\n\nNotifying the engineer afterward does not restore their control. Remediation must stay with people. Write access also widens what a manipulated agent could change.\n\n**Use a fixed workflow that queries logs, metrics, traces, and deployments in the same order for each incident, then summarizes the results for on-call** - A fixed workflow is predictable and easy to audit, which suits stable processes. Incident investigation, however, needs different paths each time, so querying every source in the same order wastes budget and may miss what matters.\n\nThe stem says the path cannot be fixed in advance. A bounded agent adapts within limits.\n\nReferences:\n\n[Anthropic Engineering: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)\n\n[Claude Code Docs: Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)\n\n[Anthropic: Zero Trust for AI agents, Agent implementation workflow](https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "solution-design",
+    "skill": "pattern-selection",
+    "type": "single",
+    "stem": {
+      "en": "An SRE team wants Claude to help investigate about 120 production incidents a month. Each incident needs a different path through logs, metrics, traces, and recent deployments, which cannot be fixed in advance. Investigations must stay within a $5 budget per incident, use read-only tools, and hand any remediation to the on-call engineer.\n\nWhich architectural pattern is most appropriate?",
+      "vi": "Một nhóm SRE muốn Claude giúp điều tra khoảng 120 sự cố production mỗi tháng. Mỗi sự cố cần một đường đi khác nhau qua log, metric, trace và các lần triển khai gần đây, không thể cố định trước. Việc điều tra phải nằm trong ngân sách 5 USD cho mỗi sự cố, dùng tool chỉ đọc, và giao mọi việc khắc phục cho kỹ sư trực.\n\nMẫu kiến trúc nào phù hợp nhất?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Use a bounded agent that picks its next query from read-only tools within a per-incident budget, and hands remediation proposals to on-call",
+        "vi": "Dùng một agent có giới hạn, tự chọn truy vấn tiếp theo từ các tool chỉ đọc trong ngân sách cho mỗi sự cố, và giao đề xuất khắc phục cho kỹ sư trực",
+        "why": "Đúng. Đường điều tra không định trước được nên hợp với agent; tool chỉ đọc và ngân sách 5 USD giới hạn phạm vi và chi phí, còn mọi thay đổi trên production vẫn do kỹ sư trực quyết."
+      },
+      {
+        "key": "B",
+        "en": "Use one augmented model call that receives the logs, metrics, traces, and deployment records for the incident window at once and writes a diagnosis",
+        "vi": "Dùng một lời gọi augmented model nhận cùng lúc log, metric, trace và bản ghi triển khai của khoảng thời gian xảy ra sự cố rồi viết chẩn đoán",
+        "why": "Sai. Nạp mọi dữ liệu của khoảng thời gian sự cố có thể vượt context và ngân sách, và một lời gọi duy nhất không lần theo được manh mối mới phát hiện."
+      },
+      {
+        "key": "C",
+        "en": "Use an autonomous agent with read and write access so that it can investigate and apply remediations directly, notifying the on-call engineer afterward",
+        "vi": "Dùng một agent tự chủ có quyền đọc và ghi để nó điều tra và áp dụng khắc phục trực tiếp, sau đó mới thông báo cho kỹ sư trực",
+        "why": "Sai. Quyền ghi vi phạm cả yêu cầu tool chỉ đọc lẫn yêu cầu giao khắc phục cho kỹ sư trực; báo sau không trả lại quyền kiểm soát cho họ."
+      },
+      {
+        "key": "D",
+        "en": "Use a fixed workflow that queries logs, metrics, traces, and deployments in the same order for each incident, then summarizes the results for on-call",
+        "vi": "Dùng một workflow cố định truy vấn log, metric, trace và các lần triển khai theo cùng một thứ tự cho mọi sự cố, rồi tóm tắt các kết quả cho kỹ sư trực",
+        "why": "Sai. Đề nói đường đi không thể cố định trước; truy vấn mọi nguồn theo cùng thứ tự làm phí ngân sách và có thể bỏ sót điều quan trọng."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "cannot be fixed in advance",
+        "option": "bounded agent that picks its next query"
+      }
+    ],
+    "tip": "Đề có đường điều tra không định trước được, kèm trần ngân sách và chỉ đọc, thì chọn agent có giới hạn rồi giao hành động cho người.",
+    "asks": "Đề hỏi mẫu kiến trúc nào hợp với việc điều tra sự cố có đường đi thay đổi, trong giới hạn chi phí, chỉ đọc và người thực hiện khắc phục.",
+    "lessonRef": "",
+    "trapTags": [
+      "rigid-workflow",
+      "misread-constraint",
+      "remove-human-review"
+    ],
+    "sources": [
+      {
+        "title": "Anthropic Engineering: Building effective agents - Agents",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents#agents"
+      },
+      {
+        "title": "Anthropic Engineering: Building effective agents",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      },
+      {
+        "title": "Claude Code Docs: Agent SDK overview",
+        "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+      },
+      {
+        "title": "Anthropic: Zero Trust for AI agents, Agent implementation workflow",
+        "url": "https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1565",
+    "source": "team",
+    "original": {
+      "n": 1565,
+      "explanationEn": "Correct option:\n\n**Enable Tool Search so Claude discovers deferred MCP definitions when the task needs them**\n\nTool Search allows supported deployments to defer tool definitions and retrieve relevant ones on demand. The full integration catalog can remain available without occupying the initial context in the same way.\n\nThe deployment supports Tool Search, and the disabled setting causes the definitions to load upfront. Enabling deferred discovery directly targets that measured overhead while retaining access to all configured integrations.\n\nThe team should confirm the effective configuration and inspect context usage after the change. It should also test that representative tasks can discover the necessary tools, since lower initial context is useful only if task capability remains intact.\n\nvia - [Claude Platform Docs: Tool search tool - How tool search works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#how-tool-search-works)\n\nIncorrect options:\n\n**Expand the session's instructions while preserving the upfront loading of every MCP definition** - Additional prose consumes more context and does not change the tool-loading strategy. The diagnosed overhead would remain in place.\n\nClear instructions can help other problems, but this one comes from upfront integration definitions. The configuration needs a discovery mechanism rather than a larger prompt.\n\n**Shorten the user task descriptions while leaving all MCP definitions loaded before the session starts** - Shorter task text can save some tokens after a user begins work, but it does not address definitions that consume context before that point. It may also remove useful task detail.\n\nThe direct fix is to defer the catalog definitions. The team should not compensate for configuration overhead by making engineers underspecify their requests.\n\n**Increase context capacity while keeping Tool Search disabled, assuming this reduces the tool-definition tokens loaded upfront** - A larger allowance changes capacity, not the number of definitions loaded. The same upfront tool content remains present and can still add processing and selection overhead.\n\nThe requirement is to address the overhead while retaining capability. On-demand discovery changes the loading behavior directly, whereas a larger context only accommodates the existing behavior.\n\nReferences:\n\n[Claude Code Docs: Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)\n\n[Claude Platform Docs: Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)\n\n[Anthropic Engineering: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "developer-productivity",
+    "skill": "sdk-claude-code-config",
+    "type": "single",
+    "stem": {
+      "en": "Engineers use a supported Claude Code deployment with 78 MCP tools across several servers. Tool Search has been disabled, and tool definitions consume much of the session context before useful work begins. The team needs to retain all integrations.\n\nWhich adjustment most directly addresses this overhead?",
+      "vi": "Các kỹ sư dùng một bản triển khai Claude Code được hỗ trợ với 78 MCP tool trên nhiều server. Tool Search đã bị tắt, và định nghĩa tool chiếm phần lớn context của phiên trước khi công việc có ích bắt đầu. Nhóm cần giữ lại toàn bộ tích hợp.\n\nĐiều chỉnh nào xử lý trực tiếp nhất phần chi phí thừa này?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Expand the session's instructions while preserving the upfront loading of every MCP definition",
+        "vi": "Mở rộng phần chỉ dẫn của phiên trong khi vẫn giữ việc nạp trước mọi định nghĩa MCP",
+        "why": "Sai. Thêm chỉ dẫn chỉ tốn thêm context và không đổi cách nạp tool, nên phần chi phí thừa từ định nghĩa nạp trước vẫn còn nguyên."
+      },
+      {
+        "key": "B",
+        "en": "Enable Tool Search so Claude discovers deferred MCP definitions when the task needs them",
+        "vi": "Bật Tool Search để Claude tìm ra các định nghĩa MCP được hoãn nạp khi công việc cần tới chúng",
+        "why": "Đúng. Tool Search hoãn nạp định nghĩa và chỉ lấy phần liên quan khi cần, nên nhắm thẳng vào phần context bị chiếm mà vẫn giữ đủ mọi tích hợp."
+      },
+      {
+        "key": "C",
+        "en": "Shorten the user task descriptions while leaving all MCP definitions loaded before the session starts",
+        "vi": "Rút ngắn phần mô tả công việc của người dùng trong khi vẫn nạp mọi định nghĩa MCP trước khi phiên bắt đầu",
+        "why": "Sai. Mô tả ngắn hơn chỉ tiết kiệm chút token sau khi bắt đầu làm việc, không đụng tới định nghĩa đã chiếm context từ trước, lại có thể mất chi tiết có ích."
+      },
+      {
+        "key": "D",
+        "en": "Increase context capacity while keeping Tool Search disabled, assuming this reduces the tool-definition tokens loaded upfront",
+        "vi": "Tăng dung lượng context trong khi vẫn tắt Tool Search, cho rằng việc này giảm số token định nghĩa tool được nạp trước",
+        "why": "Sai. Context lớn hơn chỉ đổi sức chứa, không đổi số định nghĩa được nạp; cùng lượng nội dung tool vẫn nằm đó và vẫn thêm chi phí xử lý, chọn tool."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "Tool Search has been disabled",
+        "option": "Enable Tool Search"
+      }
+    ],
+    "tip": "Đề có quá nhiều định nghĩa MCP tool chiếm context mà phải giữ mọi tích hợp thì chọn bật Tool Search để nạp khi cần.",
+    "asks": "Đề hỏi thay đổi cấu hình nào giảm trực tiếp phần context bị định nghĩa tool chiếm mà không bỏ tích hợp nào.",
+    "lessonRef": "",
+    "trapTags": [
+      "wrong-layer",
+      "plausible-but-unrelated",
+      "api-misconception"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform Docs: Tool search tool - How tool search works",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#how-tool-search-works"
+      },
+      {
+        "title": "Claude Code Docs: Connect Claude Code to tools via MCP",
+        "url": "https://code.claude.com/docs/en/mcp"
+      },
+      {
+        "title": "Claude Platform Docs: Tool search tool",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+      },
+      {
+        "title": "Anthropic Engineering: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1566",
+    "source": "team",
+    "original": {
+      "n": 1566,
+      "explanationEn": "A **deprecated** model version still works. It is no longer recommended, it has a named replacement, and it has a retirement date. After that date the version is **retired** and requests to it fail. Anthropic gives at least 60 days of notice for publicly released models and recommends testing the replacement well before retirement. The ten weeks are therefore working time for the migration, and no plan can depend on the current version after week ten. A pinned model identifier keeps the same version for as long as that identifier is available. Pinning does not move the retirement date. Dates can differ on partner-operated cloud platforms, but the same rule applies there. See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) and [Model IDs and versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions).\n\nThe regression results contain two signals. The first is that human reviewers rate the candidate lower on outage conversations, so the outage prompt needs to be re-tuned for the new version. A prompt written for one version often needs changes on the next version, and the router design allows the team to change one prompt without touching the other two. The second signal is about the evaluation. The judge rates the candidate higher on all three prompts, including outages, where human reviewers rate it lower. The candidate's answers are also about 40 percent longer. A judge that gives higher scores to longer answers will report a quality gain that is not real. The judge's scores already disagreed with the human scores before the migration, so they cannot be the baseline that decides when to switch.\n\nThe business defines success as no repeat contact within seven days. A replay of old conversations cannot measure this, because no customer received the candidate's answers. A split of live traffic can measure it, and seven days is short enough to run the comparison, adjust the outage prompt, and run it again inside ten weeks. This is what re-baselining (setting a new reference point for comparison) means in a migration: the team compares the new version with the old one on a task-specific success measure, not on a grader whose behavior has changed with the new output style. After the switch, the team should also re-check the judge against human labels on the candidate's output, and control for answer length, before its daily scores go back to the operations director. See [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests).\n\nThe other responses each fail on one of these points. Making the switch depend on the judge's scores uses a measure the candidate already passes while human reviewers see worse outage answers. Keeping outage conversations pinned until a better candidate appears has no planned end, because the current version will be retired. Switching everything immediately with a rollback tied to the judge's scores sends the weaker outage answers to every customer, and the rollback depends on a signal that already gives the wrong result.",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "evaluation-optimization",
+    "skill": "model-migration",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Tarrow Telecom's support assistant handles 500,000 conversations a month across billing, outages and device setup. The architecture sends each conversation to a router that picks one of three specialized prompts. The business counts a conversation as a success when the customer does not contact support again within seven days. An LLM judge scores a daily sample of 2,000 conversations, and its scores are reported to the operations director. Human reviewers score 200 conversations a week, and their scores have started to disagree with the judge's.\n\nQUESTION: The model version behind Tarrow Telecom's assistant has been deprecated and will be retired in ten weeks. The team replayed last month's conversations through the recommended replacement version with the three prompts unchanged. Results: the judge scored the candidate higher on billing, outages and device setup. Human reviewers scored it equal on billing and device setup, and lower on outages. Candidate answers were about 40 percent longer. Which response manages the behavior change within the retirement timeline without creating a new problem?",
+      "vi": "TÌNH HUỐNG: Trợ lý hỗ trợ của Tarrow Telecom xử lý 500.000 hội thoại mỗi tháng về hoá đơn, sự cố mất dịch vụ và cài đặt thiết bị. Kiến trúc gửi mỗi hội thoại tới một router, router chọn một trong ba prompt chuyên biệt. Doanh nghiệp tính một hội thoại là thành công khi khách hàng không liên hệ hỗ trợ lại trong vòng bảy ngày. Một LLM judge chấm một mẫu 2.000 hội thoại mỗi ngày, và điểm của nó được báo cáo cho giám đốc vận hành. Người review chấm 200 hội thoại mỗi tuần, và điểm của họ đã bắt đầu lệch với điểm của judge.\n\nCÂU HỎI: Phiên bản model đằng sau trợ lý của Tarrow Telecom đã bị deprecated và sẽ ngừng hoạt động (retired) sau mười tuần nữa. Nhóm đã chạy lại các hội thoại của tháng trước qua phiên bản thay thế được khuyến nghị, giữ nguyên ba prompt. Kết quả: judge chấm bản ứng viên cao hơn ở hoá đơn, sự cố mất dịch vụ và cài đặt thiết bị. Người review chấm nó ngang bằng ở hoá đơn và cài đặt thiết bị, và thấp hơn ở sự cố mất dịch vụ. Câu trả lời của bản ứng viên dài hơn khoảng 40 phần trăm. Cách xử lý nào kiểm soát được thay đổi hành vi trong thời hạn ngừng hoạt động mà không tạo ra vấn đề mới?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Re-tune the outage prompt, split live traffic between versions, and make the full switch once the candidate's daily judge scores match or exceed the current version's scores.",
+        "vi": "Chỉnh lại prompt về sự cố mất dịch vụ, chia lưu lượng thật giữa hai phiên bản, và chuyển hẳn khi điểm judge hằng ngày của bản ứng viên bằng hoặc vượt điểm của phiên bản hiện tại.",
+        "why": "Sai. Bản ứng viên vốn đã vượt điểm judge trong khi người review thấy câu trả lời về sự cố kém hơn; judge đã lệch với người nên không thể làm mốc quyết định chuyển."
+      },
+      {
+        "key": "B",
+        "en": "Move billing and device setup to the candidate now, and keep outage conversations pinned to the current version until a later candidate handles outages equally well.",
+        "vi": "Chuyển hoá đơn và cài đặt thiết bị sang bản ứng viên ngay, và giữ các hội thoại về sự cố mất dịch vụ ghim ở phiên bản hiện tại tới khi có một bản ứng viên sau xử lý chúng tốt ngang bằng.",
+        "why": "Sai. Ghim phiên bản không dời ngày ngừng hoạt động; chờ một bản ứng viên tốt hơn là kế hoạch không có điểm kết thúc, và sau tuần thứ mười các request tới bản cũ sẽ lỗi."
+      },
+      {
+        "key": "C",
+        "en": "Switch all traffic to the candidate now with a length limit in each prompt, and roll back if the judge's daily scores fall before the retirement date.",
+        "vi": "Chuyển toàn bộ lưu lượng sang bản ứng viên ngay với giới hạn độ dài trong mỗi prompt, và quay lại bản cũ nếu điểm hằng ngày của judge giảm trước ngày ngừng hoạt động.",
+        "why": "Sai. Chuyển hết ngay đưa câu trả lời về sự cố kém hơn tới mọi khách hàng, còn việc quay lại phụ thuộc vào điểm judge, tín hiệu vốn đã cho kết quả sai."
+      },
+      {
+        "key": "D",
+        "en": "Re-tune the outage prompt, split live traffic between versions, and make the full switch once the candidate's seven-day repeat-contact rate matches the current version's rate.",
+        "vi": "Chỉnh lại prompt về sự cố mất dịch vụ, chia lưu lượng thật giữa hai phiên bản, và chuyển hẳn khi tỷ lệ liên hệ lại trong bảy ngày của bản ứng viên ngang với tỷ lệ của phiên bản hiện tại.",
+        "why": "Đúng. Chỉnh đúng prompt bị giảm chất lượng, rồi dùng lưu lượng thật để đo tỷ lệ liên hệ lại, chính là định nghĩa thành công của doanh nghiệp; bảy ngày đủ ngắn để đo và chỉnh lại trong mười tuần."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "the customer does not contact support again within seven days",
+        "option": "seven-day repeat-contact rate matches the current version's rate"
+      }
+    ],
+    "tip": "Đề có judge lệch với người chấm khi chuyển model sắp bị retired thì chọn chỉnh prompt bị kém, chia lưu lượng thật và quyết định theo chỉ số kinh doanh, không theo điểm judge.",
+    "asks": "Đề hỏi cách chuyển sang phiên bản model mới kịp hạn ngừng hoạt động mà vẫn kiểm soát được chất lượng bằng thước đo đáng tin.",
+    "lessonRef": "",
+    "trapTags": [
+      "unverified-judge",
+      "wrong-eval-metric",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Model deprecations",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      {
+        "title": "Model IDs and versions",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+      },
+      {
+        "title": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1567",
+    "source": "team",
+    "original": {
+      "n": 1567,
+      "explanationEn": "The review notes describe two symptoms with one cause: the record connection is much broader than the scheduling task. The agent can reach every patient in the network, and each call returns every field of a record when the agent uses four. Patient messages are untrusted, so any limit that depends on the model's choice can be defeated by text in a message. A **least-privilege** fix places the limit in the credential and in the server, where the model cannot change it.\n\nThe narrow lookup does this in two ways. First, the credential used for the call can read one patient: the one whose verified ID belongs to the signed-in session. If injected text asks for a relative's record, the record system refuses the request, whatever the model decides. Second, the tool returns the name, date of birth, phone on file and active referrals, and nothing else. That is the **minimal-footprint** part: the response drops from about 9,000 tokens to a few lines, and clinical notes and medications never enter the agent's context, so they cannot be repeated in a reply or misused. The cost is that the agent can no longer search for any patient by name. That cost is acceptable because the patient is identified at sign-in, so search is not needed for scheduling.\n\nThe other proposals each fix part of the problem. A lookup that trusts a patient ID passed by the agent has the right response size, but the ID is model output, and the service account behind the tool can still read anyone. Limiting the service account to one clinic reduces exposure from 60 clinics to one, which is enough for many systems, but the rule for this agent is *one patient*, and other patients of the same clinic remain readable. Moving lookups into a subagent is a real technique for keeping large tool results out of the main conversation, but the subagent calls the same tool with the same credential. Restricting what an agent or subagent can reach is a separate step from isolating its context.\n\nAnthropic's deployment guidance follows the same order: give the agent the smallest set of tools and the narrowest scope on each MCP connection, then treat context techniques as an efficiency measure in addition to that. See [Managed Agents secure deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment) for the least-privilege recommendations and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for how subagents isolate context and how their tool access is restricted separately.",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "integration",
+    "skill": "least-privilege-tools",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Pellwood Clinics, a network of 60 outpatient clinics, runs an agent that books, moves and cancels appointments for patients by chat. It connects to the scheduling system, the patient record system and an SMS gateway through three MCP servers. The agent must only see the record of the patient it is talking to. Cancelling a specialist appointment releases a slot that may take weeks to rebook. Patient messages are untrusted input. The security team requires every credential to be scoped to the smallest set of actions needed.\n\nQUESTION: Pellwood's security team reviews the scheduling agent's access to the record-system MCP server. Patients sign in to the clinic portal before a chat starts, so each session carries a verified patient ID. In a test, a patient message asked for a relative's phone number, and the agent retrieved the relative's record. The review notes say: (1) the tool \"records_search\" accepts any name or patient ID; (2) the service account can read every patient; (3) each result is the full record, about 9,000 tokens; (4) across 500 sessions the agent used four fields: name, date of birth, phone on file and active referrals. Which change most directly resolves the root cause without leaving part of it in place?",
+      "vi": "TÌNH HUỐNG: Pellwood Clinics, một mạng lưới 60 phòng khám ngoại trú, vận hành một agent đặt, dời và huỷ lịch hẹn cho bệnh nhân qua chat. Agent kết nối với hệ thống đặt lịch, hệ thống hồ sơ bệnh nhân và một cổng SMS qua ba MCP server. Agent chỉ được thấy hồ sơ của bệnh nhân mà nó đang nói chuyện. Huỷ một lịch hẹn chuyên khoa sẽ nhả một chỗ có thể mất nhiều tuần mới đặt lại được. Tin nhắn của bệnh nhân là input không tin cậy. Nhóm bảo mật yêu cầu mọi credential phải được giới hạn ở tập hành động nhỏ nhất cần thiết.\n\nCÂU HỎI: Nhóm bảo mật của Pellwood rà soát quyền truy cập của agent đặt lịch vào MCP server của hệ thống hồ sơ. Bệnh nhân đăng nhập vào cổng thông tin của phòng khám trước khi bắt đầu chat, nên mỗi phiên mang một mã bệnh nhân đã được xác minh. Trong một lần kiểm thử, một tin nhắn của bệnh nhân hỏi số điện thoại của người thân, và agent đã lấy hồ sơ của người thân đó. Ghi chú rà soát nêu: (1) tool \"records_search\" nhận bất kỳ tên hoặc mã bệnh nhân nào; (2) service account đọc được mọi bệnh nhân; (3) mỗi kết quả là toàn bộ hồ sơ, khoảng 9.000 token; (4) qua 500 phiên, agent dùng bốn trường: tên, ngày sinh, số điện thoại trong hồ sơ và các giấy chuyển khám còn hiệu lực. Thay đổi nào xử lý trực tiếp nhất nguyên nhân gốc mà không để sót phần nào?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Move record lookups into a subagent that calls the search tool and returns a short scheduling summary, so full records stay outside the main context.",
+        "vi": "Chuyển việc tra cứu hồ sơ vào một subagent gọi tool tìm kiếm và trả về bản tóm tắt ngắn phục vụ đặt lịch, để hồ sơ đầy đủ nằm ngoài context chính.",
+        "why": "Sai. Subagent giữ kết quả lớn ngoài context chính, nhưng vẫn gọi cùng tool với cùng credential nên vẫn đọc được hồ sơ của mọi bệnh nhân."
+      },
+      {
+        "key": "B",
+        "en": "Replace the search tool with a lookup that returns the four scheduling fields, using the patient ID that the agent passes as a tool argument.",
+        "vi": "Thay tool tìm kiếm bằng một tool tra cứu trả về bốn trường phục vụ đặt lịch, dùng mã bệnh nhân mà agent truyền vào làm tham số của tool.",
+        "why": "Sai. Kích thước phản hồi đã đúng, nhưng mã bệnh nhân là output của model, có thể bị tin nhắn không tin cậy điều khiển, và service account phía sau vẫn đọc được bất kỳ ai."
+      },
+      {
+        "key": "C",
+        "en": "Replace the search tool with a lookup that returns the four scheduling fields, using a credential limited to the signed-in session's patient.",
+        "vi": "Thay tool tìm kiếm bằng một tool tra cứu trả về bốn trường phục vụ đặt lịch, dùng credential giới hạn ở bệnh nhân của phiên đã đăng nhập.",
+        "why": "Đúng. Giới hạn nằm ở credential và server, nơi model không đổi được, nên yêu cầu xem hồ sơ người thân bị từ chối; phản hồi chỉ còn bốn trường thay vì khoảng 9.000 token."
+      },
+      {
+        "key": "D",
+        "en": "Keep the search tool, trim its response to the four scheduling fields, and limit the service account to patients at the signed-in patient's clinic.",
+        "vi": "Giữ tool tìm kiếm, cắt phản hồi của nó còn bốn trường phục vụ đặt lịch, và giới hạn service account ở các bệnh nhân thuộc phòng khám của bệnh nhân đã đăng nhập.",
+        "why": "Sai. Giới hạn theo phòng khám thu hẹp mức lộ từ 60 phòng khám còn một, nhưng quy tắc là chỉ một bệnh nhân, và các bệnh nhân khác cùng phòng khám vẫn bị đọc được."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "each session carries a verified patient ID",
+        "option": "a credential limited to the signed-in session's patient"
+      }
+    ],
+    "tip": "Đề có agent đọc được dữ liệu của người khác và input không tin cậy thì chọn tool hẹp cộng credential gắn với danh tính đã xác minh của phiên, không tin ID do model truyền vào.",
+    "asks": "Đề hỏi thay đổi nào chặn tận gốc việc agent đọc hồ sơ ngoài bệnh nhân đang chat và trả về nhiều dữ liệu hơn mức cần.",
+    "lessonRef": "",
+    "trapTags": [
+      "identity-from-model",
+      "partial-fix",
+      "scope-leak"
+    ],
+    "sources": [
+      {
+        "title": "Managed Agents secure deployment",
+        "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment"
+      },
+      {
+        "title": "Create custom subagents",
+        "url": "https://code.claude.com/docs/en/sub-agents"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1568",
+    "source": "team",
+    "original": {
+      "n": 1568,
+      "explanationEn": "An end-to-end design fails at the component with the smallest fixed capacity relative to the load placed on it. In Halden Mutual's design, the agent pool can grow and the model API showed no rate-limit errors, but the core system accepts only 50 requests per second, and that quota is **shared across all teams**. The load test confirms this: the platform sent up to 70 requests per second, 30 percent of lookups were throttled, and the billing team's job was throttled as well. The policy lookups are the first point of failure, and the failure also harms systems outside the triage platform.\n\nThe cause is that nothing in the design limits the platform's *total* call rate. A pool that grows with queue depth adds more callers when the backlog grows, and immediate retries add more calls when throttling starts. The fix is a single control that all agents must pass through before calling the core system: a shared limiter (for example, a token bucket in a small proxy or client library). When the limiter is full, lookups wait, and claims stay in the intake queue. This is called backpressure: the slow component decides the speed of the components before it. The team accepts longer triage times during a surge in exchange for a core system that stays available.\n\nThe upper limit set on the limiter matters as much as the limiter itself. Because the quota is shared, the platform's upper limit must be a share agreed with the core system's owners and the other teams. A limiter set to the full 50 requests per second stops the platform's own throttling errors only if no other team is calling, and it still takes capacity from billing and every other consumer during a storm.\n\nExponential backoff with random delay is good practice for any client and should be kept, but it is a per-caller behavior. It spreads retries over time; it does not set a total budget across 160 workers. Moving model requests to the [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) is useful for large asynchronous workloads that do not need an immediate response, but it changes only the model side of the pipeline. The same thinking applies to Claude's own limits: the [Claude API rate limits](https://platform.claude.com/docs/en/api/rate-limits) are measured in requests per minute and in input and output tokens per minute, and a short burst can exceed a limit even when the average rate looks safe. In every case, an architect should find the limit that is reached first, confirm it with load-test evidence, and place one enforceable control in front of it.",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "solution-design",
+    "skill": "end-to-end-architecture",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Halden Mutual, a property insurer, is designing a Claude-based platform to triage 40,000 claims a month. Agents read claim forms, photos and adjuster notes, pull policy records from a core system over an internal API, and route each claim to fast-track payment, an adjuster or fraud review. Fast-track payments are capped at $2,500 and cannot be reversed once released. Customer data must stay in the EU. The core system allows 50 requests per second, shared across all teams. Regulators require a record of why each claim was routed where it was.\n\nQUESTION: The platform team's design shows claims entering an intake queue and a pool of triage agents that grows with queue depth. Each agent calls the core system's policy API directly and retries immediately on any error. A load test simulated a storm surge at eight times normal intake. Results:\n- Agent pool: grew from 20 to 160 workers, no errors.\n- Model API: no rate-limit errors.\n- Policy API: the platform sent up to 70 requests per second, and 30 percent of lookups were throttled.\n- Billing team's reconciliation job: throttled during the test.\nWhich option correctly identifies the component that fails first under the surge and the change that corrects it without creating a new problem?",
+      "vi": "TÌNH HUỐNG: Halden Mutual, một công ty bảo hiểm tài sản, đang thiết kế một nền tảng dựa trên Claude để phân loại 40.000 hồ sơ bồi thường mỗi tháng. Các agent đọc đơn yêu cầu, ảnh và ghi chú của giám định viên, lấy hồ sơ hợp đồng từ hệ thống lõi qua API nội bộ, và chuyển mỗi hồ sơ tới thanh toán nhanh, giám định viên hoặc bộ phận xét gian lận. Khoản thanh toán nhanh có trần 2.500 USD và không thể đảo ngược khi đã chi. Dữ liệu khách hàng phải ở trong EU. Hệ thống lõi cho phép 50 request mỗi giây, dùng chung cho mọi nhóm. Cơ quan quản lý yêu cầu có bản ghi lý do vì sao mỗi hồ sơ được chuyển tới nơi đó.\n\nCÂU HỎI: Thiết kế của nhóm nền tảng cho hồ sơ đi vào một hàng đợi tiếp nhận và một nhóm agent phân loại tăng theo độ dài hàng đợi. Mỗi agent gọi thẳng API hợp đồng của hệ thống lõi và thử lại ngay khi có bất kỳ lỗi nào. Một bài load test mô phỏng đợt tăng do bão ở mức gấp tám lần lượng tiếp nhận bình thường. Kết quả:\n- Nhóm agent: tăng từ 20 lên 160 worker, không có lỗi.\n- API của model: không có lỗi rate limit.\n- API hợp đồng: nền tảng gửi tới 70 request mỗi giây, và 30 phần trăm lượt tra cứu bị throttle.\n- Job đối soát của nhóm thanh toán: bị throttle trong lúc kiểm thử.\nPhương án nào chỉ ra đúng thành phần hỏng trước tiên khi tải tăng vọt và thay đổi khắc phục được nó mà không tạo ra vấn đề mới?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "The model calls fail first; move surge claims to the Message Batches API, so triage keeps its throughput without depending on real-time model rate limits.",
+        "vi": "Các lời gọi model hỏng trước; chuyển hồ sơ trong đợt tăng sang Message Batches API, để việc phân loại giữ được thông lượng mà không phụ thuộc vào rate limit thời gian thực của model.",
+        "why": "Sai. Load test không có lỗi rate limit nào ở API của model; Batches chỉ đổi phía model và để nguyên hệ thống lõi đang bị quá tải."
+      },
+      {
+        "key": "B",
+        "en": "The core-system lookups fail first; send them through one shared limiter set to the core system's full limit of 50 requests per second, and let claims queue.",
+        "vi": "Các lượt tra cứu hệ thống lõi hỏng trước; cho chúng đi qua một bộ giới hạn dùng chung đặt ở mức trần đầy đủ 50 request mỗi giây của hệ thống lõi, và để hồ sơ xếp hàng chờ.",
+        "why": "Sai. Chỉ đúng thành phần hỏng, nhưng hạn mức 50 request mỗi giây là dùng chung; lấy trọn mức đó vẫn giành công suất của nhóm thanh toán và các nhóm khác trong lúc có bão."
+      },
+      {
+        "key": "C",
+        "en": "The core-system lookups fail first; add exponential backoff with random delay to each agent's retries, so throttled lookups spread out and succeed on a later attempt.",
+        "vi": "Các lượt tra cứu hệ thống lõi hỏng trước; thêm exponential backoff với độ trễ ngẫu nhiên vào các lần thử lại của mỗi agent, để lượt tra cứu bị throttle giãn ra và thành công ở lần thử sau.",
+        "why": "Sai. Backoff là thói quen tốt nhưng chỉ có tác dụng theo từng agent; nó giãn các lần thử lại chứ không đặt trần tổng cho 160 worker đang cùng gọi hệ thống lõi."
+      },
+      {
+        "key": "D",
+        "en": "The core-system lookups fail first; send them through one shared limiter set to the platform's agreed share of the 50 requests per second, and let claims queue.",
+        "vi": "Các lượt tra cứu hệ thống lõi hỏng trước; cho chúng đi qua một bộ giới hạn dùng chung đặt ở phần mà nền tảng được thoả thuận trong 50 request mỗi giây, và để hồ sơ xếp hàng chờ.",
+        "why": "Đúng. Hệ thống lõi có công suất cố định nhỏ nhất; một bộ giới hạn chung ở phần được thoả thuận khống chế tổng tốc độ gọi, chừa chỗ cho nhóm khác, còn hồ sơ chờ trong hàng đợi."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "keywords": [
+      {
+        "stem": "50 requests per second, shared across all teams",
+        "option": "the platform's agreed share of the 50 requests per second"
+      }
+    ],
+    "tip": "Đề có hạn mức dùng chung bị nhiều worker làm quá tải thì chọn một bộ giới hạn chung đặt ở phần được thoả thuận cộng hàng đợi, không lấy trọn hạn mức hay chỉ thêm backoff.",
+    "asks": "Đề hỏi thành phần nào hỏng trước khi tải tăng gấp tám và cách sửa nào không gây hại cho các nhóm khác.",
+    "lessonRef": "",
+    "trapTags": [
+      "limit-scope-misread",
+      "partial-fix",
+      "wrong-layer"
+    ],
+    "sources": [
+      {
+        "title": "Message Batches API",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+      },
+      {
+        "title": "Claude API rate limits",
+        "url": "https://platform.claude.com/docs/en/api/rate-limits"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1569",
+    "source": "team",
+    "original": {
+      "n": 1569,
+      "explanationEn": "Prompt caching works on a **prefix**. The API builds the prompt in a fixed order: tool definitions, then the system prompt, then messages. A cache entry represents everything from the start of the prompt up to the marked boundary. A later request can read that entry only if its prompt is identical from the first token to the same point. One changed token early in the prompt gives a different prefix, and every block after it is treated as new content.\n\nThe pilot layout puts a 60-token header that is different for every document at the start of the prompt. Because of that, no two calls share a prefix. Each call writes about 18,000 tokens to the cache, pays the higher price of a cache write, and creates an entry that no other call can use. The usage report shows this pattern: a cache write on every call and no cache reads. In API terms, `cache_creation_input_tokens` is large on every response and `cache_read_input_tokens` is zero.\n\nThe fix is to order the blocks by how often they change. The metadata standard and the worked examples are the same on every call, so they go first, and the cache boundary goes at the end of the examples. The header and the document text change on every call, so they go after the boundary. The first call then writes 16,000 tokens. Later calls read those tokens at the much lower cache-read price, and they pay the normal input price only for about 2,060 tokens of content that is specific to each document. The cache lifetime is refreshed each time the entry is read, so a continuous run keeps the entry available. After a long pause, one call pays for a new write. Nothing is removed from the prompt, so the model still receives the full standard, every example, and the header.\n\nMoving only the boundary does not help. Cache reads look backward from the boundary for entries that earlier requests wrote. But each of those entries also began with a different header, so none matches. A longer cache lifetime fails for the same reason. An entry that no request can match is never read, however long it is kept, and writes with the longer lifetime cost more. Shortening the standard and the examples does reduce tokens. But it removes information that some document types need, and the remaining prompt would still be written to the cache on every call.\n\nTwo more points matter for a project of 2 million calls. Caching changes the price of repeated tokens, not the number of tokens in the context window, so the team must still decide what the prompt needs to contain. When cache reads are unexpectedly zero, [cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics) can compare consecutive requests and report where the prompt prefix started to differ. For the full rules on boundaries, lifetimes and usage fields, see [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). For what counts toward the window, see [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows).",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "models-prompting-context",
+    "skill": "cache-packaging",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: The Rennick National Library plans to use Claude to catalog 2 million digitized historical documents: letters, maps and newspapers in five languages. Catalog records must follow the library's metadata standard. Librarians will review a sample of records rather than every record. The grant that funds the project requires completion within 18 months on a fixed budget. The project proposal promised 'archivist-level accuracy for every record'. Some documents are under privacy restrictions for another 20 years. The library's IT team will run the system after the vendor leaves.\n\nQUESTION: The vendor's pilot cataloged 20,000 letters in one continuous run, and the cost per record was far above the figure in the grant budget. The usage report shows that every call wrote about 18,000 tokens to the prompt cache and no call read from it. Each call sends four blocks in this order: (1) a document header with the ID, language and collection, 60 tokens, different for every document; (2) the metadata standard, 11,000 tokens, identical on every call; (3) worked example records, 5,000 tokens, identical on every call; (4) the document text, about 2,000 tokens, different for every document. The cache boundary is after the last block. Which change most directly fixes the cause of the cost overrun without removing information that cataloging needs?",
+      "vi": "TÌNH HUỐNG: Thư viện Quốc gia Rennick dự định dùng Claude để lập danh mục 2 triệu tài liệu lịch sử đã số hoá: thư từ, bản đồ và báo bằng năm ngôn ngữ. Bản ghi danh mục phải theo chuẩn metadata của thư viện. Thủ thư sẽ review một mẫu bản ghi thay vì mọi bản ghi. Khoản tài trợ cho dự án yêu cầu hoàn thành trong 18 tháng với ngân sách cố định. Bản đề xuất dự án đã hứa 'độ chính xác ngang chuyên viên lưu trữ cho mọi bản ghi'. Một số tài liệu còn bị hạn chế vì quyền riêng tư thêm 20 năm nữa. Nhóm IT của thư viện sẽ vận hành hệ thống sau khi nhà cung cấp rời đi.\n\nCÂU HỎI: Đợt thí điểm của nhà cung cấp đã lập danh mục 20.000 bức thư trong một lần chạy liên tục, và chi phí mỗi bản ghi cao hơn nhiều so với con số trong ngân sách tài trợ. Báo cáo sử dụng cho thấy mỗi lời gọi đều ghi khoảng 18.000 token vào prompt cache và không lời gọi nào đọc từ đó. Mỗi lời gọi gửi bốn khối theo thứ tự này: (1) header của tài liệu gồm mã, ngôn ngữ và bộ sưu tập, 60 token, khác nhau ở từng tài liệu; (2) chuẩn metadata, 11.000 token, giống hệt nhau ở mọi lời gọi; (3) các bản ghi ví dụ mẫu, 5.000 token, giống hệt nhau ở mọi lời gọi; (4) văn bản của tài liệu, khoảng 2.000 token, khác nhau ở từng tài liệu. Ranh giới cache nằm sau khối cuối cùng. Thay đổi nào sửa trực tiếp nhất nguyên nhân làm vượt chi phí mà không bỏ thông tin mà việc lập danh mục cần?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Move the document header so it comes just before the document text, and set the cache boundary at the end of the worked example records.",
+        "vi": "Chuyển header của tài liệu xuống ngay trước văn bản tài liệu, và đặt ranh giới cache ở cuối các bản ghi ví dụ mẫu.",
+        "why": "Đúng. Cache khớp theo prefix; đưa chuẩn metadata và ví dụ lên đầu tạo 16.000 token giống nhau để các lời gọi sau đọc lại với giá rẻ, chỉ khoảng 2.060 token riêng trả giá thường."
+      },
+      {
+        "key": "B",
+        "en": "Keep the block order, shorten the metadata standard to the fields that most records use, and keep one worked example record for each document type.",
+        "vi": "Giữ thứ tự các khối, rút gọn chuẩn metadata còn các trường mà phần lớn bản ghi dùng, và giữ một bản ghi ví dụ mẫu cho mỗi loại tài liệu.",
+        "why": "Sai. Cách này giảm token nhưng bỏ thông tin mà một số loại tài liệu cần, và header khác nhau ở đầu vẫn khiến phần còn lại bị ghi lại vào cache ở mỗi lời gọi."
+      },
+      {
+        "key": "C",
+        "en": "Keep the document header as the first block of the prompt, and set the cache boundary at the end of the worked example records.",
+        "vi": "Giữ header của tài liệu làm khối đầu tiên của prompt, và đặt ranh giới cache ở cuối các bản ghi ví dụ mẫu.",
+        "why": "Sai. Chỉ dời ranh giới thì không đủ: mọi mục cache vẫn bắt đầu bằng một header khác nhau, nên không lời gọi nào có prefix khớp để đọc."
+      },
+      {
+        "key": "D",
+        "en": "Keep the block order and the cache boundary as they are, and use the longer cache lifetime so entries stay available through each processing run.",
+        "vi": "Giữ nguyên thứ tự các khối và ranh giới cache như hiện tại, và dùng thời gian sống của cache dài hơn để các mục còn dùng được suốt mỗi lần chạy xử lý.",
+        "why": "Sai. Mục cache mà không request nào khớp thì giữ bao lâu cũng không được đọc, và ghi cache với thời gian sống dài hơn còn tốn hơn."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "every call wrote about 18,000 tokens to the prompt cache and no call read from it",
+        "option": "Move the document header so it comes just before the document text"
+      }
+    ],
+    "tip": "Đề có lời gọi nào cũng ghi cache mà không đọc được, với khối thay đổi nằm ở đầu, thì chọn đưa nội dung ổn định lên trước và đặt ranh giới cache ở cuối phần ổn định.",
+    "asks": "Đề hỏi cách sửa bố cục prompt để cache được đọc lại, giảm chi phí mỗi bản ghi mà không cắt thông tin.",
+    "lessonRef": "",
+    "trapTags": [
+      "cache-prefix-break",
+      "api-misconception",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "cache diagnostics",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+      },
+      {
+        "title": "Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      },
+      {
+        "title": "Context windows",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+      }
+    ]
+  },
+  {
+    "id": "ccar-p-1570",
+    "source": "team",
+    "original": {
+      "n": 1570,
+      "explanationEn": "A human approval step works only if the condition that triggers it measures the same thing as the business rule. Penmarch's rule is about the refund on a dispute: above $1,000, an analyst must approve. The existing check measures the amount in a single tool call. The trace shows the difference between the two. One $1,350 charge was refunded as $700 and then $650. Each call was under the limit, so no pause happened. The agent did not need to act dishonestly for this to occur. Any path that produces more than one refund call on a dispute passes a check that looks at one call at a time.\n\nThe fix is to compute the trigger in code from the system of record (the system that holds the official refund records). Before a refund runs, the tool (or a pre-execution check in front of it) reads the refunds already issued on that dispute and adds the requested amount. It pauses for an analyst when the sum is above $1,000. The pause then happens on the call that would cross the limit, and the analyst's identity and reason can be stored with the decision for audit. Refunds whose dispute total stays at or under $1,000 never wait. This matters because every unnecessary pause delays a dispute while the card network deadlines continue to run.\n\nIn an Agent SDK deployment, this kind of check is usually a `PreToolUse` hook or the `canUseTool` callback. A hook receives the tool name and its input before the tool runs. It can look up outside state, such as the dispute's refund history, and it can return a decision to allow, deny, ask, or defer. Execution pauses until the approval is answered. See [Intercept and control agent behavior with hooks](https://code.claude.com/docs/en/agent-sdk/hooks) and [Handle approvals and user input](https://code.claude.com/docs/en/agent-sdk/user-input). The order in which hooks, rules, permission modes, and the callback are evaluated is described in [Configure permissions](https://code.claude.com/docs/en/agent-sdk/permissions).\n\nNone of the other approaches removes the cause. Lowering the limit for one call keeps the wrong measurement. Smaller splits still pass, and the change adds pauses for refunds that the rule allows. A system prompt instruction to use one call per dispute is guidance to the model, not an enforced control, and the agent reads untrusted merchant text. A daily report detects refunds above the limit after they are paid, but the rule requires the analyst's decision before payment.",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCAR-P",
+    "domain": "governance-risk",
+    "skill": "hitl-checkpoints",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Penmarch Card Services handles 60,000 card disputes a month. It wants Claude to gather evidence from transaction records and merchant responses, draft a decision and notify the customer. Card network rules set strict deadlines for each dispute stage, and if a deadline is missed, the bank must pay the loss itself. Refunds above $1,000 must be approved by an analyst. Merchant responses are untrusted. Regulators may audit any decision, and the bank must show who decided and why. Customer data must stay in the bank's own cloud account.\n\nQUESTION: Penmarch's refund tool pauses for analyst approval when a call requests more than $1,000, and smaller refund calls run without approval. An audit sample then found disputes refunded above $1,000 with no analyst decision on record. A trace from one of them shows:\n\ndispute 88213: one charge, $1,350 claimed\n14:02 refund call, $700, ran without pause\n14:03 refund call, $650, ran without pause\n\nWhich change most directly closes this gap without slowing refunds that are under the limit?",
+      "vi": "TÌNH HUỐNG: Penmarch Card Services xử lý 60.000 tranh chấp thẻ mỗi tháng. Công ty muốn Claude thu thập bằng chứng từ hồ sơ giao dịch và phản hồi của người bán, soạn quyết định và thông báo cho khách hàng. Quy định của mạng thẻ đặt hạn chót nghiêm ngặt cho từng giai đoạn tranh chấp, và nếu lỡ hạn, ngân hàng phải tự chịu khoản lỗ. Khoản hoàn trên 1.000 USD phải được một chuyên viên phân tích duyệt. Phản hồi của người bán là nội dung không tin cậy. Cơ quan quản lý có thể kiểm toán bất kỳ quyết định nào, và ngân hàng phải chứng minh ai đã quyết định và vì sao. Dữ liệu khách hàng phải ở trong tài khoản cloud riêng của ngân hàng.\n\nCÂU HỎI: Tool hoàn tiền của Penmarch tạm dừng chờ chuyên viên duyệt khi một lời gọi yêu cầu hơn 1.000 USD, còn các lời gọi hoàn tiền nhỏ hơn chạy không cần duyệt. Một mẫu kiểm toán sau đó phát hiện có tranh chấp được hoàn trên 1.000 USD mà không có quyết định nào của chuyên viên được ghi lại. Trace của một trong số đó cho thấy:\n\ntranh chấp 88213: một giao dịch, yêu cầu hoàn 1.350 USD\n14:02 lời gọi hoàn tiền, 700 USD, chạy không tạm dừng\n14:03 lời gọi hoàn tiền, 650 USD, chạy không tạm dừng\n\nThay đổi nào bịt trực tiếp nhất lỗ hổng này mà không làm chậm các khoản hoàn dưới ngưỡng?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Instruct the agent in its system prompt to issue each dispute's refund as one call for the full amount, so that the existing check sees the total.",
+        "vi": "Chỉ dẫn agent trong system prompt rằng phải hoàn tiền cho mỗi tranh chấp bằng một lời gọi duy nhất với toàn bộ số tiền, để bước kiểm tra hiện có thấy được tổng.",
+        "why": "Sai. Chỉ dẫn trong system prompt chỉ là định hướng cho model, không phải biện pháp được áp chắc chắn, và agent còn đọc nội dung không tin cậy từ người bán."
+      },
+      {
+        "key": "B",
+        "en": "Have the refund tool add the requested amount to refunds already issued on that dispute, and pause for analyst approval when the total exceeds $1,000.",
+        "vi": "Cho tool hoàn tiền cộng số tiền được yêu cầu với các khoản đã hoàn cho tranh chấp đó, và tạm dừng chờ chuyên viên duyệt khi tổng vượt 1.000 USD.",
+        "why": "Đúng. Điều kiện kích hoạt nay đo đúng điều quy định nói tới, là tổng hoàn của một tranh chấp; code tạm dừng ở lời gọi làm vượt ngưỡng, còn khoản có tổng từ 1.000 USD trở xuống không phải chờ."
+      },
+      {
+        "key": "C",
+        "en": "Run a daily report that totals the refunds issued on each dispute, and send any dispute whose total exceeded $1,000 to an analyst for review and approval.",
+        "vi": "Chạy báo cáo hằng ngày tính tổng các khoản đã hoàn của từng tranh chấp, và gửi mọi tranh chấp có tổng vượt 1.000 USD cho chuyên viên review và duyệt.",
+        "why": "Sai. Báo cáo chỉ phát hiện khoản vượt ngưỡng sau khi tiền đã chi, trong khi quy định đòi quyết định của chuyên viên trước khi thanh toán."
+      },
+      {
+        "key": "D",
+        "en": "Have the refund tool lower its limit for one call from $1,000 to $500, and pause for analyst approval when a call requests more than that amount.",
+        "vi": "Cho tool hoàn tiền hạ ngưỡng của một lời gọi từ 1.000 USD xuống 500 USD, và tạm dừng chờ chuyên viên duyệt khi một lời gọi yêu cầu hơn số đó.",
+        "why": "Sai. Hạ ngưỡng vẫn đo từng lời gọi nên chia nhỏ hơn nữa vẫn lọt, lại thêm các lần tạm dừng cho khoản hoàn mà quy định cho phép."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "keywords": [
+      {
+        "stem": "when a call requests more than $1,000",
+        "option": "add the requested amount to refunds already issued on that dispute"
+      }
+    ],
+    "tip": "Đề có ngưỡng duyệt bị lách bằng nhiều lời gọi nhỏ thì chọn kiểm tra trong code theo tổng cộng dồn của cả vụ việc trước khi chạy, không hạ ngưỡng từng lời gọi hay dặn trong prompt.",
+    "asks": "Đề hỏi cách sửa cổng duyệt để khoản hoàn bị chia nhỏ không lọt qua mà khoản dưới ngưỡng vẫn chạy nhanh.",
+    "lessonRef": "",
+    "trapTags": [
+      "prompt-not-enforcement",
+      "after-the-fact",
+      "partial-fix"
+    ],
+    "sources": [
+      {
+        "title": "Intercept and control agent behavior with hooks",
+        "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+      },
+      {
+        "title": "Handle approvals and user input",
+        "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+      },
+      {
+        "title": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+      }
+    ]
+  }
+]

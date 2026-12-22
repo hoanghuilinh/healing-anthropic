@@ -11,13 +11,12 @@ export type CertCode = "CCAO-F" | "CCDV-F" | "CCDV-P" | "CCAR-F" | "CCAR-P";
 /** Mã bộ đề, khai báo trong src/data/questionSets.ts. */
 export type QuestionSetId = "core";
 
+type ExamSetKey = `maarek-${number}` | `kane-${number}`;
 /**
- * Bộ đề con của Bộ đề chính theo đề gốc (CCAO-F: các đề Udemy, src/data/examSets.json,
- * tạo bằng `npm run udemy:exam-sets-ccao-f`). Mỗi câu thuộc đúng một bộ đề con.
+ * Bộ đề con theo đề gốc Udemy (src/data/examSets.json, tạo bằng `npm run udemy:exam-sets`).
+ * CCAO-F giữ mã ngắn "maarek-1"; chứng chỉ khác có tiền tố, ví dụ "ccdv-f-maarek-1". Mỗi câu thuộc nhiều nhất một bộ đề con.
  */
-export type ExamSetId =
-  | "maarek-1" | "maarek-2" | "maarek-3" | "maarek-4" | "maarek-5" | "maarek-6"
-  | "kane-1" | "kane-2" | "kane-3";
+export type ExamSetId = ExamSetKey | `${string}-${ExamSetKey}`;
 
 /** Giá trị bộ lọc bộ đề: một bộ đề, một bộ đề con hoặc tất cả. */
 export type QuestionSetFilter = QuestionSetId | ExamSetId | "all";

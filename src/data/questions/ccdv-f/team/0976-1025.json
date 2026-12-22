@@ -649,8 +649,10 @@
     "source": "team",
     "original": {
       "n": 985,
-      "explanationEn": "Correct option:\n\n**Record each entry in usage.iterations at its own model's rates, as top-level usage covers only the returned attempt, and log the response's model field**\n\nWith server-side fallback, each attempt is billed at the rates of the model that ran it, and the usage.iterations array is the per-attempt record of what you are billed.\n\nThe top-level usage counts describe only the attempt that produced the returned message, and tokens from different models are never summed into one field. Reading only those fields undercounts days with many refusals.\n\nThe response's top-level model field reports which model produced the message, and a fallback content block marks each handoff. Logging both lets the report attribute cost correctly.\n\nIncorrect options:\n\n**Keep reading top-level usage, as the API sums the tokens of all attempts into those fields whatever model produced each part of the response** - The documentation states the opposite: top-level usage covers only the attempt that produced the returned message, and tokens from different models are never summed.\n\nContinuing to read those fields keeps the mismatch with the invoice. Per-attempt usage is reported in usage.iterations for exactly this purpose. Finance needs the per-attempt figures.\n\n**Bill each request at the requested model's rate, as refused attempts are free and the fallback attempt is charged to Anthropic** - Attempts that produce output are billed, including one that declines partway through, and fallback attempts are billed at the fallback model's rates.\n\nPricing everything at the requested model's rate would misstate cost whenever a different model answered. Each attempt also counts against its own model's rate limits. Rates follow the model that ran each attempt.\n\n**Turn off server-side fallback and retry refused requests by hand, as fallback responses carry no information about which model answered them** - Fallback responses do identify the answering model, through the top-level model field and fallback content blocks.\n\nDisabling fallback adds round trips for users without fixing the report. The data the service needs is already in each response. Manual retries also lose the single round trip that server-side fallback provides, and they still need the same per-model cost tracking.\n\nReferences:\n\n[Claude Platform documentation: Refusals and fallback – What the response contains](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#what-the-response-contains)\n\n[Claude Platform documentation: Refusals and fallback – Billing and rate limits](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#billing-and-rate-limits)\n\n[Claude Platform documentation: Refusals and fallback – Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Record each entry in usage.iterations at its own model's rates, as top-level usage covers only the returned attempt, and log the response's model field**\n\nWith server-side fallback, each attempt is billed at the rates of the model that ran it, and the usage.iterations array is the per-attempt record of what you are billed.\n\nThe top-level usage counts describe only the attempt that produced the returned message, and tokens from different models are never summed into one field. Reading only those fields undercounts days with many refusals.\n\nThe response's top-level model field reports which model produced the message, and a fallback content block marks each handoff. Logging both lets the report attribute cost correctly.\n\nvia - [Claude Platform documentation: Refusals and fallback – What the response contains](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#what-the-response-contains)\n\nIncorrect options:\n\n**Keep reading top-level usage, as the API sums the tokens of all attempts into those fields whatever model produced each part of the response** - The documentation states the opposite: top-level usage covers only the attempt that produced the returned message, and tokens from different models are never summed.\n\nContinuing to read those fields keeps the mismatch with the invoice. Per-attempt usage is reported in usage.iterations for exactly this purpose. Finance needs the per-attempt figures.\n\n**Bill each request at the requested model's rate, as refused attempts are free and the fallback attempt is charged to Anthropic** - Attempts that produce output are billed, including one that declines partway through, and fallback attempts are billed at the fallback model's rates.\n\nPricing everything at the requested model's rate would misstate cost whenever a different model answered. Each attempt also counts against its own model's rate limits. Rates follow the model that ran each attempt.\n\n**Turn off server-side fallback and retry refused requests by hand, as fallback responses carry no model field, per-attempt usage, or handoff marker** - Fallback responses do carry this information: the top-level model field names the model that produced the message, a fallback content block marks each handoff, and usage.iterations records each attempt.\n\nManual retries add round trips for users without fixing the report. The service should read the data already in each response and price every attempt at its own model's rates.\n\nReferences:\n\n[Claude Platform documentation: Refusals and fallback – What the response contains](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#what-the-response-contains)\n\n[Claude Platform documentation: Refusals and fallback – Billing and rate limits](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#billing-and-rate-limits)\n\n[Claude Platform documentation: Refusals and fallback – Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -669,21 +671,21 @@
       },
       {
         "key": "B",
-        "en": "Turn off server-side fallback and retry refused requests by hand, as fallback responses carry no information about which model answered them",
-        "vi": "Tắt server-side fallback và tự gửi lại các request bị từ chối, vì response fallback không có thông tin nào về model đã trả lời",
-        "why": "Sai. Response fallback có cho biết model trả lời qua trường model cấp cao nhất và các khối nội dung fallback; tắt fallback chỉ thêm vòng gọi mà không sửa báo cáo."
-      },
-      {
-        "key": "C",
         "en": "Keep reading top-level usage, as the API sums the tokens of all attempts into those fields whatever model produced each part of the response",
         "vi": "Tiếp tục đọc usage cấp cao nhất, vì API cộng dồn token của mọi lần thử vào các trường đó bất kể là model nào đã tạo ra từng phần của response",
         "why": "Sai. Tài liệu nói ngược lại: usage cấp cao nhất chỉ tính lần thử tạo ra message được trả về, token của các model khác nhau không bao giờ được cộng chung."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Bill each request at the requested model's rate, as refused attempts are free and the fallback attempt is charged to Anthropic",
         "vi": "Tính tiền mỗi request theo đơn giá của model được yêu cầu, vì lần thử bị từ chối là miễn phí và chi phí lần thử fallback do Anthropic chịu",
         "why": "Sai. Lần thử có tạo output đều bị tính tiền, kể cả lần từ chối giữa chừng, và lần thử fallback tính theo đơn giá của model fallback."
+      },
+      {
+        "key": "D",
+        "en": "Turn off server-side fallback and retry refused requests by hand, as fallback responses carry no model field, per-attempt usage, or handoff marker",
+        "vi": "Tắt server-side fallback và tự gửi lại các request bị từ chối, vì response fallback không có trường model, usage theo từng lần thử hay dấu mốc chuyển model",
+        "why": "Sai. Response fallback có đủ các thông tin đó: trường model cấp cao nhất, khối nội dung fallback đánh dấu mỗi lần chuyển và usage.iterations; gửi lại bằng tay chỉ thêm vòng gọi."
       }
     ],
     "answer": [
@@ -961,65 +963,56 @@
     "source": "team",
     "original": {
       "n": 989,
-      "explanationEn": "Claude Code builds its configuration from several settings files, and each environment can load a different set of them. From highest to lowest precedence, the tiers are: managed settings, JSON passed with `--settings` for one session, `.claude/settings.local.json`, `.claude/settings.json`, and `~/.claude/settings.json`. A committed project file gives every checkout the same hook. However, a higher tier can still change the result on one machine or in one job. To understand how a configuration behaves in an environment, check two things: which files that environment loads, and which tier takes precedence when two files set the same key.\n\nIn the developer's sessions, the problem is precedence. The line `\"disableAllHooks\": true` is in `.claude/settings.local.json`, which ranks above the project file, so the committed `PreToolUse` hook is turned off. The fix is to remove that entry from the local file. Adding `\"disableAllHooks\": false` to the project file does not help, because the local value still takes precedence for the same key. Managed settings are the highest tier, so a check that no developer may turn off belongs there.\n\nIn CI, the cause is the same key in a different tier. The job starts Claude Code with `--settings ci/claude-ci.json`, and JSON passed with `--settings` ranks above both project files for that session. Its `\"disableAllHooks\": true` entry therefore turns off the committed hook in the job. Removing that entry fixes the job. Keys that the `--settings` file does not set keep the values from the settings files, and the committed project file defines the hook. Copying the hook definition into `ci/claude-ci.json` does not help. The same file still turns off every hook, including a hook defined next to that entry.\n\nWriting the rule into `CLAUDE.md` can look like a good choice, because one committed file would apply to both places. However, `CLAUDE.md` is guidance, not enforcement. Claude Code loads it into the conversation as context, and Claude tries to follow it with no guarantee. Dunmore's rule is that the Messages API key must never reach customers' phones. A rule of that kind needs a mechanism that blocks the tool call, whatever the model decides, and a `PreToolUse` hook is that mechanism. With the rule only in `CLAUDE.md`, the hook would still be turned off in both places.\n\nThe committed hook enforces Dunmore's rule only in an environment where the hook is loaded and active. Every higher settings tier in each environment must therefore leave hooks on. See [Claude Code settings](https://code.claude.com/docs/en/settings.md) for the settings files, their scopes, and the precedence order, and [How Claude remembers your project](https://code.claude.com/docs/en/memory.md) for the difference between `CLAUDE.md` guidance and enforcement.",
-      "notes": []
+      "explanationEn": "Claude Code builds its configuration from several settings files, and each environment can load a different set of them. From highest to lowest precedence, the tiers are: managed settings, JSON passed with `--settings` for one session, `.claude/settings.local.json`, `.claude/settings.json`, and `~/.claude/settings.json`. A committed project file gives every checkout the same hook. However, a higher tier can still change the result on one machine or in one job. To understand how a configuration behaves in an environment, check two things: which files that environment loads, and which tier takes precedence when two files set the same key.\n\nIn CI, the problem is precedence. The job starts Claude Code with `--settings ci/claude-ci.json`, and JSON passed with `--settings` ranks above both project files for that session. Its `\"disableAllHooks\": true` entry therefore turns off the committed hook in the job. Removing that entry fixes the job. Keys that the `--settings` file does not set keep the values from the settings files, and the committed project file defines the hook. Adding `\"disableAllHooks\": false` to the project file does not help, because the `--settings` value still takes precedence for the same key. Copying the hook definition into `ci/claude-ci.json` does not help either. The same file still turns off every hook, including a hook defined next to that entry.\n\nWriting the rule into `CLAUDE.md` can look like a good choice, because one committed file would apply everywhere. However, `CLAUDE.md` is guidance, not enforcement. Claude Code loads it into the conversation as context, and Claude tries to follow it with no guarantee. Dunmore's rule is that the Messages API key must never reach customers' phones. A rule of that kind needs a mechanism that blocks the tool call, whatever the model decides, and a `PreToolUse` hook is that mechanism. With the rule only in `CLAUDE.md`, the hook would still be turned off in the CI job.\n\nThe committed hook enforces Dunmore's rule only in an environment where the hook is loaded and active. Every higher settings tier in each environment must therefore leave hooks on. See [Claude Code settings](https://code.claude.com/docs/en/settings.md) for the settings files, their scopes, and the precedence order, and [How Claude remembers your project](https://code.claude.com/docs/en/memory.md) for the difference between `CLAUDE.md` guidance and enforcement.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "config-sdlc",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Dunmore Bank adds an assistant to its mobile banking app that answers questions about transactions and can move money between the customer's own accounts. The app calls the bank's backend, which calls the Messages API. Transfers must be confirmed by the customer in the app. The API key must never reach customers' phones. The backend exposes account lookup and transfer functions as tools. Transfers over $5,000 need a second confirmation by text message. Responses must arrive quickly enough for a chat interface.\n\nQUESTION: Dunmore's developers use Claude Code, and the committed \".claude/settings.json\" has a \"PreToolUse\" hook that blocks any file write that would break Dunmore's API key rule. The hook did not run in two places. One developer's \".claude/settings.local.json\" sets \"disableAllHooks\" to true. The CI job starts Claude Code with \"--settings ci/claude-ci.json\", and that file also sets \"disableAllHooks\" to true. Which two changes most directly restore enforcement of that rule in both places?",
-      "vi": "TÌNH HUỐNG: Dunmore Bank thêm một trợ lý vào ứng dụng ngân hàng di động, trả lời câu hỏi về giao dịch và có thể chuyển tiền giữa các tài khoản của chính khách hàng. Ứng dụng gọi backend của ngân hàng, backend gọi Messages API. Lệnh chuyển tiền phải được khách hàng xác nhận trong ứng dụng. API key không bao giờ được tới điện thoại của khách hàng. Backend cung cấp các hàm tra cứu tài khoản và chuyển tiền dưới dạng tool. Lệnh chuyển trên 5.000 USD cần xác nhận lần hai qua tin nhắn. Response phải tới đủ nhanh cho giao diện chat.\n\nCÂU HỎI: Lập trình viên của Dunmore dùng Claude Code, và file \".claude/settings.json\" đã commit có một hook \"PreToolUse\" chặn mọi thao tác ghi file vi phạm quy tắc API key của Dunmore. Hook không chạy ở hai chỗ. File \".claude/settings.local.json\" của một lập trình viên đặt \"disableAllHooks\" là true. Job CI khởi động Claude Code với \"--settings ci/claude-ci.json\", và file đó cũng đặt \"disableAllHooks\" là true. Hai thay đổi nào khôi phục trực tiếp nhất việc ép buộc quy tắc đó ở cả hai chỗ?"
+      "en": "SCENARIO: Dunmore Bank adds an assistant to its mobile banking app that answers questions about transactions and can move money between the customer's own accounts. The app calls the bank's backend, which calls the Messages API. Transfers must be confirmed by the customer in the app. The API key must never reach customers' phones. The backend exposes account lookup and transfer functions as tools. Transfers over $5,000 need a second confirmation by text message. Responses must arrive quickly enough for a chat interface.\n\nQUESTION: Dunmore's developers use Claude Code, and the committed \".claude/settings.json\" has a \"PreToolUse\" hook that blocks any file write that would break Dunmore's API key rule. The hook did not run in the CI job. The job starts Claude Code with \"--settings ci/claude-ci.json\", and that file sets \"disableAllHooks\" to true. Which change most directly restores enforcement of that rule in the CI job?",
+      "vi": "TÌNH HUỐNG: Dunmore Bank thêm một trợ lý vào ứng dụng ngân hàng di động, trả lời câu hỏi về giao dịch và có thể chuyển tiền giữa các tài khoản của chính khách hàng. Ứng dụng gọi backend của ngân hàng, backend gọi Messages API. Lệnh chuyển tiền phải được khách hàng xác nhận trong ứng dụng. API key không bao giờ được tới điện thoại của khách hàng. Backend cung cấp các hàm tra cứu tài khoản và chuyển tiền dưới dạng tool. Lệnh chuyển trên 5.000 USD cần xác nhận lần hai qua tin nhắn. Response phải tới đủ nhanh cho giao diện chat.\n\nCÂU HỎI: Lập trình viên của Dunmore dùng Claude Code, và file \".claude/settings.json\" đã commit có một hook \"PreToolUse\" chặn mọi thao tác ghi file vi phạm quy tắc API key của Dunmore. Hook đã không chạy trong job CI. Job này khởi động Claude Code với \"--settings ci/claude-ci.json\", và file đó đặt \"disableAllHooks\" là true. Thay đổi nào khôi phục trực tiếp nhất việc ép buộc quy tắc đó trong job CI?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add \"disableAllHooks\" set to false to the committed \".claude/settings.json\", so that the shared project file turns hooks back on in that developer's sessions.",
-        "vi": "Thêm \"disableAllHooks\" đặt là false vào \".claude/settings.json\" đã commit, để file dự án dùng chung bật lại hook trong các session của lập trình viên đó.",
-        "why": "Sai. settings.local.json có độ ưu tiên cao hơn file dự án, nên với cùng một khoá, giá trị true ở file local vẫn thắng và hook vẫn bị tắt."
+        "en": "Add the API key rule to the repository's root \"CLAUDE.md\" file, so that Claude Code follows the rule in every session, including the sessions that the CI job starts.",
+        "vi": "Thêm quy tắc API key vào file \"CLAUDE.md\" ở gốc repository, để Claude Code làm theo quy tắc trong mọi session, kể cả các session mà job CI khởi động.",
+        "why": "Sai. CLAUDE.md là hướng dẫn nạp vào context, không phải cơ chế ép buộc; quy tắc về key cần hook chặn tool call bất kể model quyết định gì, mà hook vẫn đang bị tắt."
       },
       {
         "key": "B",
-        "en": "Delete the \"disableAllHooks\" entry from \"ci/claude-ci.json\", so that the committed hook is active in the sessions that the CI job starts with that file.",
-        "vi": "Xoá mục \"disableAllHooks\" khỏi \"ci/claude-ci.json\", để hook đã commit hoạt động trong các session mà job CI khởi động bằng file đó.",
-        "why": "Đúng. JSON truyền qua --settings xếp trên cả hai file dự án trong session đó; bỏ khoá này thì hook định nghĩa ở file dự án được bật lại cho job CI."
-      },
-      {
-        "key": "C",
         "en": "Copy the \"PreToolUse\" hook definition into \"ci/claude-ci.json\", so that the file passed with \"--settings\" defines the key check for the CI job itself.",
         "vi": "Chép định nghĩa hook \"PreToolUse\" vào \"ci/claude-ci.json\", để file truyền qua \"--settings\" tự định nghĩa bước kiểm tra key cho job CI.",
         "why": "Sai. Chính file đó vẫn đặt disableAllHooks là true nên tắt mọi hook, kể cả hook vừa định nghĩa ngay cạnh; chép thêm chỉ tạo bản trùng lặp."
       },
       {
-        "key": "D",
-        "en": "Delete the \"disableAllHooks\" entry from that developer's \".claude/settings.local.json\", so that the committed hook runs in that developer's sessions again.",
-        "vi": "Xoá mục \"disableAllHooks\" khỏi \".claude/settings.local.json\" của lập trình viên đó, để hook đã commit chạy lại trong các session của người đó.",
-        "why": "Đúng. Nguyên nhân ở máy lập trình viên là thứ tự ưu tiên: file local xếp trên file dự án; bỏ khoá trong file local thì hook đã commit chạy lại."
+        "key": "C",
+        "en": "Add \"disableAllHooks\" set to false to the committed \".claude/settings.json\", so that the shared project file turns hooks back on in the sessions that the CI job starts.",
+        "vi": "Thêm \"disableAllHooks\" đặt là false vào \".claude/settings.json\" đã commit, để file dự án dùng chung bật lại hook trong các session mà job CI khởi động.",
+        "why": "Sai. JSON truyền qua --settings có độ ưu tiên cao hơn file dự án, nên với cùng một khoá, giá trị true trong ci/claude-ci.json vẫn thắng và hook vẫn bị tắt."
       },
       {
-        "key": "E",
-        "en": "Add the API key rule to the repository's root \"CLAUDE.md\" file, so that Claude Code follows the rule in that developer's sessions and in the CI job.",
-        "vi": "Thêm quy tắc API key vào file \"CLAUDE.md\" ở gốc repository, để Claude Code làm theo quy tắc trong session của lập trình viên đó và trong job CI.",
-        "why": "Sai. CLAUDE.md là hướng dẫn nạp vào context, không phải cơ chế ép buộc; quy tắc về key cần hook chặn tool call bất kể model quyết định gì, mà hook vẫn đang bị tắt."
+        "key": "D",
+        "en": "Delete the \"disableAllHooks\" entry from \"ci/claude-ci.json\", so that the committed hook is active in the sessions that the CI job starts with that file.",
+        "vi": "Xoá mục \"disableAllHooks\" khỏi \"ci/claude-ci.json\", để hook đã commit hoạt động trong các session mà job CI khởi động bằng file đó.",
+        "why": "Đúng. JSON truyền qua --settings xếp trên cả hai file dự án trong session đó; bỏ khoá này thì hook định nghĩa ở file dự án được bật lại cho job CI."
       }
     ],
     "answer": [
-      "B",
       "D"
     ],
     "keywords": [
       {
-        "stem": "The CI job starts Claude Code with \"--settings ci/claude-ci.json\"",
+        "stem": "that file sets \"disableAllHooks\" to true",
         "option": "Delete the \"disableAllHooks\" entry from \"ci/claude-ci.json\""
-      },
-      {
-        "stem": "One developer's \".claude/settings.local.json\" sets \"disableAllHooks\" to true",
-        "option": "Delete the \"disableAllHooks\" entry from that developer's \".claude/settings.local.json\""
       }
     ],
-    "tip": "Đề có \"hook đã commit không chạy vì disableAllHooks ở tầng ưu tiên cao hơn\" thì chọn \"xoá khoá đó ở chính tầng cao hơn (settings.local.json, file --settings)\".",
-    "asks": "Sửa ở đâu để hook PreToolUse đã commit chạy lại ở máy lập trình viên và trong CI.",
+    "tip": "Đề có \"hook đã commit không chạy vì file truyền qua --settings đặt disableAllHooks\" thì chọn \"xoá khoá đó ngay trong file --settings\".",
+    "asks": "Sửa ở đâu để hook PreToolUse đã commit chạy lại trong job CI.",
     "lessonRef": "",
     "trapTags": [
       "wrong-scope",
@@ -1706,8 +1699,10 @@
     "source": "team",
     "original": {
       "n": 999,
-      "explanationEn": "Correct option:\n\n**Attach a per-customer memory store to each session, save only the validated preference there, start each session with a fresh conversation, and audit through the store's versions**\n\nA memory store persists documents across sessions, so the preference survives without keeping the conversation itself. Saving only the validated preference meets the compliance rule against retaining raw transcripts.\n\nAnthropic recommends focused stores, such as one per user. A per-customer store means a session can only reach that customer's data, which enforces isolation structurally rather than by instruction.\n\nEvery change to a memory creates an immutable version, so auditors can see who changed what and when, and sensitive content can be redacted from history if needed. The session itself stays disposable, which satisfies the rule against retaining raw transcripts.\n\nIncorrect options:\n\n**Rely on Claude to recall each customer's preferences from earlier sessions, which the platform carries forward when the same customer ID appears at the start of a new session** - Claude does not carry anything between sessions on its own. Without an attached memory store or resupplied state, a new session starts with no knowledge of earlier ones.\n\nThis design would simply lose the preference, and it gives auditors nothing to inspect. Customers would keep repeating their preferences in every new session.\n\n**Replay the customer's full transcripts from earlier sessions at the start of each new session, trimmed to the ten most recent, so the agent can find the preference in its own conversation history** - Replaying transcripts requires keeping them beyond the session, which compliance forbids. It also loads unrelated conversation details into context just to find one preference.\n\nTrimming to recent sessions does not fix the retention problem, and it may drop the session where the preference was set. Auditors would also have to search transcripts to find what the agent relied on.\n\n**Keep one shared memory store for all customers with a file per customer, and instruct the agent to read only the validated file matching the current customer's ID** - A shared store puts every customer's preferences within reach of every session. An instruction to read only one file is a soft control that a confused or manipulated agent could ignore.\n\nThe isolation requirement calls for a structural boundary, which separate per-customer stores provide. One mistaken read would expose another customer's preferences.\n\nReferences:\n\n[Claude Platform documentation: Using agent memory – Best practices for memory management](https://platform.claude.com/docs/en/managed-agents/memory#best-practices-for-memory-management)\n\n[Claude Platform documentation: Using agent memory – Audit memory changes](https://platform.claude.com/docs/en/managed-agents/memory#audit-memory-changes)\n\n[Claude Platform documentation: Using agent memory – Attach a memory store to a session](https://platform.claude.com/docs/en/managed-agents/memory#attach-a-memory-store-to-a-session)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Attach a per-customer memory store to each session, save only the validated preference there, start each session with a fresh conversation, and audit through the store's versions**\n\nA memory store persists documents across sessions, so the preference survives without keeping the conversation itself. Saving only the validated preference meets the compliance rule against retaining raw transcripts.\n\nAnthropic recommends focused stores, such as one per user. A per-customer store means a session can only reach that customer's data, which enforces isolation structurally rather than by instruction.\n\nEvery change to a memory creates an immutable version, so auditors can see who changed what and when, and sensitive content can be redacted from history if needed. The session itself stays disposable, which satisfies the rule against retaining raw transcripts.\n\nIncorrect options:\n\n**Rely on Claude to recall each customer's preferences from earlier sessions, which the platform carries forward when the same customer ID appears at the start of a new session** - Claude does not carry anything between sessions on its own. Without an attached memory store or resupplied state, a new session starts with no knowledge of earlier ones.\n\nThis design would simply lose the preference, and it gives auditors nothing to inspect. Customers would keep repeating their preferences in every new session.\n\n**Keep each customer's full transcripts from earlier sessions, trim them to the ten most recent, replay them at the start of each new session, and let the agent find the preference in that earlier history** - Replaying transcripts means keeping them beyond the session, which compliance forbids, and trimming them to the ten most recent does not change that. It also fills context with unrelated conversation just to find one preference.\n\nA per-customer memory store attached to each session holds only the validated preference, and its immutable memory versions show auditors what the agent stored and when.\n\n**Keep one shared memory store for all customers with a file per customer, and instruct the agent to read only the validated file matching the current customer's ID** - A shared store puts every customer's preferences within reach of every session. An instruction to read only one file is a soft control that a confused or manipulated agent could ignore.\n\nThe isolation requirement calls for a structural boundary, which separate per-customer stores provide. One mistaken read would expose another customer's preferences.\n\nReferences:\n\n[Claude Platform documentation: Using agent memory – Best practices for memory management](https://platform.claude.com/docs/en/managed-agents/memory#best-practices-for-memory-management)\n\n[Claude Platform documentation: Using agent memory – Audit memory changes](https://platform.claude.com/docs/en/managed-agents/memory#audit-memory-changes)\n\n[Claude Platform documentation: Using agent memory – Attach a memory store to a session](https://platform.claude.com/docs/en/managed-agents/memory#attach-a-memory-store-to-a-session)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -1720,15 +1715,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Attach a per-customer memory store to each session, save only the validated preference there, start each session with a fresh conversation, and audit through the store's versions",
-        "vi": "Gắn memory store riêng của mỗi khách hàng vào từng session, chỉ lưu sở thích đã kiểm tra, mở mỗi session bằng hội thoại mới, và kiểm toán qua các phiên bản của store",
-        "why": "Đúng. Memory store giữ tài liệu qua các session mà không cần giữ hội thoại; store riêng mỗi khách là ranh giới cấu trúc, và mỗi thay đổi tạo phiên bản bất biến cho kiểm toán."
-      },
-      {
-        "key": "B",
         "en": "Rely on Claude to recall each customer's preferences from earlier sessions, which the platform carries forward when the same customer ID appears at the start of a new session",
         "vi": "Dựa vào việc Claude tự nhớ sở thích của từng khách hàng từ các session trước, vốn được nền tảng mang sang khi cùng mã khách hàng xuất hiện ở đầu session mới",
         "why": "Sai. Claude không tự mang gì giữa các session; không có memory store gắn vào hay trạng thái được cấp lại thì session mới không biết gì về session cũ."
+      },
+      {
+        "key": "B",
+        "en": "Keep each customer's full transcripts from earlier sessions, trim them to the ten most recent, replay them at the start of each new session, and let the agent find the preference in that earlier history",
+        "vi": "Giữ toàn bộ transcript từ các session trước của mỗi khách hàng, cắt còn mười bản gần nhất, phát lại chúng ở đầu mỗi session mới, và để agent tìm sở thích trong phần lịch sử trước đó",
+        "why": "Sai. Phát lại transcript đòi giữ chúng sau session, điều tuân thủ cấm; nó còn nạp chi tiết không liên quan, và cắt bớt có thể bỏ mất session ghi sở thích."
       },
       {
         "key": "C",
@@ -1738,13 +1733,13 @@
       },
       {
         "key": "D",
-        "en": "Replay the customer's full transcripts from earlier sessions at the start of each new session, trimmed to the ten most recent, so the agent can find the preference in its own conversation history",
-        "vi": "Phát lại toàn bộ transcript của khách hàng từ các session trước ở đầu mỗi session mới, cắt chỉ còn mười bản gần nhất, để agent tự tìm ra sở thích trong lịch sử hội thoại của chính nó",
-        "why": "Sai. Phát lại transcript đòi giữ chúng sau session, điều tuân thủ cấm; nó còn nạp chi tiết không liên quan, và cắt bớt có thể bỏ mất session ghi sở thích."
+        "en": "Attach a per-customer memory store to each session, save only the validated preference there, start each session with a fresh conversation, and audit through the store's versions",
+        "vi": "Gắn memory store riêng của mỗi khách hàng vào từng session, chỉ lưu sở thích đã kiểm tra, mở mỗi session bằng hội thoại mới, và kiểm toán qua các phiên bản của store",
+        "why": "Đúng. Memory store giữ tài liệu qua các session mà không cần giữ hội thoại; store riêng mỗi khách là ranh giới cấu trúc, và mỗi thay đổi tạo phiên bản bất biến cho kiểm toán."
       }
     ],
     "answer": [
-      "A"
+      "D"
     ],
     "keywords": [
       {
@@ -2785,8 +2780,10 @@
     "source": "team",
     "original": {
       "n": 1014,
-      "explanationEn": "Correct option:\n\n**Check the marketplace source, review the components the plugin installs and its source code, approve a pinned version, and enforce the allowed marketplace sources through managed settings for all developers**\n\nA plugin can run code on each developer's machine with that developer's privileges, through hooks, MCP servers, and other components, and it adds instructions to Claude's context. Anthropic's guidance is to review a plugin before installing it.\n\nThat review covers where the marketplace comes from, which components the plugin installs, and the plugin's source code. Approving a specific version gives security a known artifact to sign off on, rather than whatever the publisher ships next.\n\nManaged settings then let administrators allowlist marketplace sources and enforce other plugin controls, so the approval holds across all 300 machines. The team then has evidence for security and a repeatable process for the next plugin.\n\nIncorrect options:\n\n**Install the plugin on a few developer laptops for two weeks, and roll it out to everyone if nobody reports problems, treating real usage as proof that the plugin behaves as its marketplace listing advertises** - A two-week pilot only shows that nothing obviously broke on a few laptops. Hooks and background commands can do things developers never see, so the absence of complaints is not evidence of safe behavior.\n\nThe plugin also reaches those pilot machines before anyone has reviewed what it runs, which is exactly the exposure security wanted to avoid.\n\n**Add a section to the project CLAUDE.md telling Claude not to let the plugin access files outside the repository, and install it for all developers once that instruction is in place** - CLAUDE.md shapes how Claude behaves, but plugin hooks and MCP servers run as code, not as requests to Claude. An instruction in CLAUDE.md cannot stop a hook script from reading files outside the repository.\n\nThe control has to be a review and an enforced policy, not guidance that the plugin's own code never reads.\n\n**Treat listing in a public marketplace as a sufficient review, and turn on auto-update so that developers receive the publisher's newest validated fixes as soon as they ship** - Marketplace listing alone does not establish that a third-party plugin is safe; Anthropic advises reviewing plugins and checking which marketplace they come from.\n\nAuto-update also replaces the reviewed version with new code that nobody has examined. For broad filesystem access, an approved, pinned version is safer than continuous updates. Security asked for evidence, and a listing provides none about this plugin's code.\n\nReferences:\n\n[Claude Code documentation: Plugin security and trust – Understand what a plugin can do](https://code.claude.com/docs/en/plugins/security#understand-what-a-plugin-can-do)\n\n[Claude Code documentation: Plugin security and trust – Review a plugin before you install](https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install)\n\n[Claude Code documentation: Plugin security and trust – Enforce plugin controls for your organization](https://code.claude.com/docs/en/plugins/security#enforce-plugin-controls-for-your-organization)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Check the marketplace source, review the components the plugin installs and its source code, approve a pinned version, and enforce the allowed marketplace sources through managed settings for all developers**\n\nA plugin can run code on each developer's machine with that developer's privileges, through hooks, MCP servers, and other components, and it adds instructions to Claude's context. Anthropic's guidance is to review a plugin before installing it.\n\nThat review covers where the marketplace comes from, which components the plugin installs, and the plugin's source code. Approving a specific version gives security a known artifact to sign off on, rather than whatever the publisher ships next.\n\nManaged settings then let administrators allowlist marketplace sources and enforce other plugin controls, so the approval holds across all 300 machines. The team then has evidence for security and a repeatable process for the next plugin.\n\nvia - [Claude Code documentation: Plugin security and trust – Review a plugin before you install](https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install)\n\nIncorrect options:\n\n**Install the plugin on a few developer laptops for two weeks, and roll it out to everyone if nobody reports problems, treating real usage as proof that the plugin behaves as its marketplace listing advertises** - A two-week pilot only shows that nothing obviously broke on a few laptops. Hooks and background commands can do things developers never see, so the absence of complaints is not evidence of safe behavior.\n\nThe plugin also reaches those pilot machines before anyone has reviewed what it runs, which is exactly the exposure security wanted to avoid.\n\n**Add a section to the project `CLAUDE.md` telling Claude not to let the plugin access files outside the repository, and install it for all developers once that instruction is in place** - `CLAUDE.md` shapes how Claude behaves, but plugin hooks and MCP servers run as code, not as requests to Claude. An instruction in `CLAUDE.md` cannot stop a hook script from reading files outside the repository.\n\nThe control has to be a review and an enforced policy, not guidance that the plugin's own code never reads.\n\n**Treat listing in a public marketplace as an approved security review, install the plugin for all developers, turn on auto-update, and let them receive the publisher's newest validated fixes once they ship** - A marketplace listing is not a security review. Anthropic advises reviewing a plugin's components and source before installing it, whichever marketplace it comes from, and this plan gives security no evidence before rollout.\n\nAuto-update also changes the reviewed files on disk in the background. An approved, pinned version, with marketplace sources restricted through managed settings, keeps what developers run under review.\n\nReferences:\n\n[Claude Code documentation: Plugin security and trust – Understand what a plugin can do](https://code.claude.com/docs/en/plugins/security#understand-what-a-plugin-can-do)\n\n[Claude Code documentation: Plugin security and trust – Review a plugin before you install](https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install)\n\n[Claude Code documentation: Plugin security and trust – Enforce plugin controls for your organization](https://code.claude.com/docs/en/plugins/security#enforce-plugin-controls-for-your-organization)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "claude-code",
@@ -2799,31 +2796,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Check the marketplace source, review the components the plugin installs and its source code, approve a pinned version, and enforce the allowed marketplace sources through managed settings for all developers",
-        "vi": "Kiểm tra nguồn marketplace, xem xét các thành phần plugin cài đặt và mã nguồn của nó, duyệt một phiên bản được ghim, và ép buộc danh sách nguồn marketplace được phép qua managed settings cho mọi lập trình viên",
-        "why": "Đúng. Plugin chạy code trên máy với quyền của lập trình viên; review nguồn, thành phần và mã nguồn, duyệt bản ghim, rồi managed settings ép allowlist marketplace trên cả 300 máy."
-      },
-      {
-        "key": "B",
-        "en": "Treat listing in a public marketplace as a sufficient review, and turn on auto-update so that developers receive the publisher's newest validated fixes as soon as they ship",
-        "vi": "Coi việc có mặt trong marketplace công khai là đủ review, và bật auto-update để lập trình viên nhận các bản sửa đã kiểm chứng mới nhất của nhà phát hành ngay khi ra",
-        "why": "Sai. Có mặt trong marketplace không chứng minh plugin bên thứ ba an toàn; auto-update còn thay bản đã review bằng code mới chưa ai xem."
-      },
-      {
-        "key": "C",
         "en": "Install the plugin on a few developer laptops for two weeks, and roll it out to everyone if nobody reports problems, treating real usage as proof that the plugin behaves as its marketplace listing advertises",
         "vi": "Cài plugin trên vài laptop của lập trình viên trong hai tuần, và triển khai cho mọi người nếu không ai báo vấn đề, coi việc dùng thực tế là bằng chứng rằng plugin hoạt động đúng như những gì mô tả trên marketplace",
         "why": "Sai. Thí điểm chỉ cho thấy không có gì hỏng rõ ràng; hook và lệnh chạy nền có thể làm điều người dùng không thấy, và plugin đã tới máy trước khi được review."
       },
       {
-        "key": "D",
-        "en": "Add a section to the project CLAUDE.md telling Claude not to let the plugin access files outside the repository, and install it for all developers once that instruction is in place",
+        "key": "B",
+        "en": "Check the marketplace source, review the components the plugin installs and its source code, approve a pinned version, and enforce the allowed marketplace sources through managed settings for all developers",
+        "vi": "Kiểm tra nguồn marketplace, xem xét các thành phần plugin cài đặt và mã nguồn của nó, duyệt một phiên bản được ghim, và ép buộc danh sách nguồn marketplace được phép qua managed settings cho mọi lập trình viên",
+        "why": "Đúng. Plugin chạy code trên máy với quyền của lập trình viên; review nguồn, thành phần và mã nguồn, duyệt bản ghim, rồi managed settings ép allowlist marketplace trên cả 300 máy."
+      },
+      {
+        "key": "C",
+        "en": "Add a section to the project `CLAUDE.md` telling Claude not to let the plugin access files outside the repository, and install it for all developers once that instruction is in place",
         "vi": "Thêm một mục vào CLAUDE.md của dự án bảo Claude không cho plugin truy cập file ngoài repository, và cài cho mọi lập trình viên khi chỉ dẫn đó đã có",
         "why": "Sai. CLAUDE.md định hướng hành vi của Claude, còn hook và MCP server của plugin chạy như code; chỉ dẫn không chặn được script hook đọc file ngoài repository."
+      },
+      {
+        "key": "D",
+        "en": "Treat listing in a public marketplace as an approved security review, install the plugin for all developers, turn on auto-update, and let them receive the publisher's newest validated fixes once they ship",
+        "vi": "Coi việc có mặt trong marketplace công khai là một lần review bảo mật đã duyệt, cài plugin cho mọi lập trình viên, bật auto-update, và để họ nhận các bản sửa đã kiểm chứng mới nhất của nhà phát hành ngay khi ra",
+        "why": "Sai. Có mặt trong marketplace không phải là review bảo mật, và kế hoạch này không cho nhóm bảo mật bằng chứng nào trước khi triển khai; auto-update còn thay bản đã xem bằng code mới."
       }
     ],
     "answer": [
-      "A"
+      "B"
     ],
     "keywords": [
       {

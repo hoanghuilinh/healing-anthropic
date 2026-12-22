@@ -366,59 +366,56 @@
     "source": "team",
     "original": {
       "n": 556,
-      "explanationEn": "This question tests the core design difference that Anthropic describes in [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents). A **workflow** coordinates the model and its tools through predefined code paths. An **agent** lets the model dynamically direct its own process and tool use. Neither one is always better. They are at opposite ends of a range: more predictable or more flexible. A hard-coded pipeline is reproducible and easy to debug. That makes it the right choice when every task really follows the same stages. A model-driven coordinator is the better choice when the right next step depends on what was just found. This is typical of open-ended research. For example, a search that returns few results might justify spawning more search subagents. A large set of documents might justify going directly to analysis.\n\nIn the [Agent SDK loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), the application defines what is available (the subagents and tools). Claude chooses among them on each turn, based on context and earlier results. That is why the coordinator does not need a separate routing classifier. Subagent selection is based on the task and on each subagent's description. The recommendation to build a classifier misunderstands how delegation works, and building one would add infrastructure that is not needed.\n\nThe other side of this flexibility is that model-driven choices are *probabilistic*, not guaranteed. Suppose a step is mandatory, for example a citation-verification pass before the report is finalized. If you rely on the coordinator's judgment, there is still a failure rate above zero. The deterministic options are to orchestrate that step in code, to invoke the required subagent explicitly, or to add programmatic validation that blocks completion until the step has run. Hooks such as `PreToolUse` can validate or block a tool call that the model has already requested. But they cannot force the model to make a call that it skipped. So for steps that must run, hooks add to deterministic orchestration but do not replace it.",
-      "notes": []
+      "explanationEn": "This question tests the core design difference that Anthropic describes in [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents). A **workflow** coordinates the model and its tools through predefined code paths. An **agent** lets the model dynamically direct its own process and tool use. Neither one is always better. They are at opposite ends of a range: more predictable or more flexible. A hard-coded pipeline is reproducible and easy to debug. That makes it the right choice when every task really follows the same stages. A model-driven coordinator is the better choice when the right next step depends on what was just found. This is typical of open-ended research. For example, a search that returns few results might justify spawning more search subagents. A large set of documents might justify going directly to analysis.\n\nIn the [Agent SDK loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), the application defines what is available (the subagents and tools). Claude chooses among them on each turn, based on context and earlier results. That is why the coordinator does not need a separate routing classifier. Subagent selection is based on the task and on each subagent's description. For the same reason, each subagent needs a clear and distinct description. If every subagent has the same general description, the coordinator loses the information it uses to choose. The recommendation to build a classifier misunderstands how delegation works, and building one would add infrastructure that is not needed.\n\nThe other side of this flexibility is that model-driven choices are *probabilistic*, not guaranteed. Suppose a step is mandatory, for example a citation-verification pass before the report is finalized. If you rely on the coordinator's judgment, there is still a failure rate above zero. The deterministic options are to orchestrate that step in code, to invoke the required subagent explicitly, or to add programmatic validation that blocks completion until the step has run. Hooks such as `PreToolUse` can validate or block a tool call that the model has already requested. But they cannot force the model to make a call that it skipped. So for steps that must run, hooks add to deterministic orchestration but do not replace it.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "task-decomposition",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: You are deciding whether the coordinator should dynamically choose which subagents to spawn or follow a hard-coded invocation sequence (search, analyze, synthesize, report). Which two design recommendations are correct? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Bạn đang quyết định coordinator nên tự chọn subagent nào để tạo, hay theo một trình tự gọi viết cứng (tìm kiếm, phân tích, tổng hợp, báo cáo). Hai khuyến nghị thiết kế nào là đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: You are deciding whether the coordinator should dynamically choose which subagents to spawn or follow a hard-coded invocation sequence (search, analyze, synthesize, report). Which design recommendation is correct?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Bạn đang quyết định coordinator nên tự chọn subagent nào để tạo, hay theo một trình tự gọi viết cứng (tìm kiếm, phân tích, tổng hợp, báo cáo). Khuyến nghị thiết kế nào là đúng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Rely on model-driven delegation alone for mandatory steps, since the coordinator always invokes every required subagent.",
-        "vi": "Chỉ dựa vào việc model tự giao việc cho các bước bắt buộc, vì coordinator luôn gọi mọi subagent cần thiết.",
-        "why": "Sai. Model tự giao việc không đảm bảo bước bắt buộc luôn được gọi; bước nào phải chạy thì cần cơ chế trong code, không dựa vào lựa chọn của model."
-      },
-      {
-        "key": "B",
         "en": "Build a separate routing classifier, since the coordinator cannot select subagents on its own.",
         "vi": "Xây một bộ phân loại định tuyến riêng, vì coordinator không thể tự chọn subagent.",
         "why": "Sai. Coordinator chọn được subagent dựa trên mô tả của chúng; thêm bộ phân loại riêng là phức tạp hoá không cần thiết."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Let the coordinator choose which subagents to spawn dynamically when intermediate findings determine the next step.",
         "vi": "Để coordinator tự chọn subagent nào cần tạo khi kết quả trung gian quyết định bước tiếp theo.",
         "why": "Đúng. Với việc mở như nghiên cứu, bước đúng tiếp theo phụ thuộc vào điều vừa tìm thấy; để coordinator tự quyết là cách linh hoạt của agent."
       },
       {
+        "key": "C",
+        "en": "Give all subagents the same general description so the coordinator can choose any one freely.",
+        "vi": "Cho mọi subagent cùng một mô tả chung để coordinator có thể tự do chọn bất kỳ subagent nào.",
+        "why": "Sai. Coordinator chọn subagent dựa vào mô tả của từng cái; mô tả giống hệt nhau làm mất đúng thông tin nó cần để chọn."
+      },
+      {
         "key": "D",
-        "en": "Use a fixed invocation sequence when every research task follows the same stages and reproducibility matters.",
-        "vi": "Dùng trình tự gọi cố định khi mọi việc nghiên cứu đều theo cùng các giai đoạn và cần tái lập được kết quả.",
-        "why": "Đúng. Khi mọi việc theo cùng các giai đoạn, workflow theo đường code định sẵn dễ dự đoán, tái lập và gỡ lỗi hơn một coordinator tự quyết."
+        "en": "Rely on model-driven delegation alone for mandatory steps, since the coordinator always invokes every required subagent.",
+        "vi": "Chỉ dựa vào việc model tự giao việc cho các bước bắt buộc, vì coordinator luôn gọi mọi subagent cần thiết.",
+        "why": "Sai. Model tự giao việc không đảm bảo bước bắt buộc luôn được gọi; bước nào phải chạy thì cần cơ chế trong code, không dựa vào lựa chọn của model."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "follow a hard-coded invocation sequence",
-        "option": "Use a fixed invocation sequence when every research task follows the same stages"
-      },
       {
         "stem": "dynamically choose which subagents to spawn",
         "option": "when intermediate findings determine the next step"
       }
     ],
-    "tip": "Đề hỏi agent tự quyết hay trình tự cố định thì chọn cố định khi mọi việc cùng giai đoạn và cần tái lập, để model tự quyết khi kết quả giữa chừng định ra bước sau.",
-    "asks": "Khi nào coordinator nên tự chọn subagent và khi nào nên theo trình tự gọi cố định.",
+    "tip": "Đề có kết quả trung gian quyết định bước tiếp theo thì chọn để coordinator tự chọn subagent, không viết cứng trình tự.",
+    "asks": "Khi nào coordinator nên tự chọn subagent thay vì theo trình tự gọi cố định.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -869,59 +866,56 @@
     "source": "team",
     "original": {
       "n": 563,
-      "explanationEn": "Splitting a generic tool helps only if the model can clearly tell the new tools apart at the two points where it works with them: **selection time** and **result-consumption time**. At selection time, the model reads the tool descriptions, which are its main basis for choosing among tools. Anthropic recommends detailed descriptions that say what a tool does, when to use it, and when *not* to use it. For related tools, this means explicit boundary language that points to the right alternative. At consumption time, each tool's output contract decides whether later agents can parse the results reliably. The documented guidance is to return high-signal responses that contain only the fields the task produces, so that a verification verdict never arrives mixed into a summary.\n\nA tool is an interface specification, not a collection of every capability. The original `analyze_document` failed because one contract tried to carry three different result shapes, and the consumers had to guess which shape they had received. Note the opposite case, though. The same documentation recommends *consolidating* closely related operations when they share a natural contract (for example, grouping PR actions behind one tool with an \"action\" parameter). The rule for deciding is whether the contract is coherent: split when the operations return fundamentally different result shapes, and consolidate when they share one.\n\nCopying the old description onto all three tools brings back the misrouting caused by overlapping descriptions, which the split was meant to solve. A prompt rule to retry on a wrong result is a probabilistic (not guaranteed) patch over an interface defect. It uses tool calls to make up for ambiguity that a clear contract removes. See [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and the [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) for the full guidance on descriptions, contracts, and tool granularity.",
-      "notes": []
+      "explanationEn": "Splitting a generic tool helps only if later agents can clearly tell the results apart. Each tool's **output contract** decides whether downstream agents can parse its results reliably. The documented guidance is to return high-signal responses that contain only the fields the task produces. Extraction returns structured data points, summarization returns free-form text, and verification returns a verdict with evidence, so a verification verdict never arrives mixed into a summary.\n\nA tool is an interface specification, not a collection of every capability. The original `analyze_document` failed because one contract tried to carry three different result shapes, and the consumers had to guess which shape they had received. Note the opposite case, though. The same documentation recommends *consolidating* closely related operations when they share a natural contract (for example, grouping PR actions behind one tool with an \"action\" parameter). The rule for deciding is whether the contract is coherent: split when the operations return fundamentally different result shapes, and consolidate when they share one.\n\nOne shared output format with every field brings back the mixing: each response again carries all three result shapes, and the consumer must check which fields are filled. Copying the old description onto all three tools causes a different problem. Tool descriptions are the model's main basis for choosing among tools, and overlapping descriptions cause misrouting, which the split was meant to solve. A prompt rule to retry on a wrong result is a probabilistic (not guaranteed) patch over an interface defect. It uses tool calls to make up for ambiguity that a clear contract removes. See [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and the [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) for the full guidance on descriptions, contracts, and tool granularity.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent's generic \"analyze_document\" tool returns summaries, extracted figures, and verification results mixed together, and downstream agents read the output wrongly. The team is splitting it into \"extract_data_points\", \"summarize_content\", and \"verify_claim_against_source\". Which TWO design practices make the split effective? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Tool chung \"analyze_document\" của subagent phân tích tài liệu trả về bản tóm tắt, số liệu trích xuất và kết quả kiểm chứng trộn lẫn với nhau, và các agent phía sau đọc sai output. Nhóm đang tách nó thành \"extract_data_points\", \"summarize_content\" và \"verify_claim_against_source\". HAI cách thiết kế nào làm việc tách này hiệu quả? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent's generic \"analyze_document\" tool returns summaries, extracted figures, and verification results mixed together, and downstream agents read the output wrongly. The team is splitting it into \"extract_data_points\", \"summarize_content\", and \"verify_claim_against_source\". Which design practice makes the split effective?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Tool chung \"analyze_document\" của subagent phân tích tài liệu trả về bản tóm tắt, số liệu trích xuất và kết quả kiểm chứng trộn lẫn với nhau, và các agent phía sau đọc sai output. Nhóm đang tách nó thành \"extract_data_points\", \"summarize_content\" và \"verify_claim_against_source\". Cách thiết kế nào làm việc tách này hiệu quả?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Reuse the original \"analyze_document\" description across all three tools so the model sees them as related.",
-        "vi": "Dùng lại mô tả \"analyze_document\" cũ cho cả ba tool để model thấy chúng có liên quan.",
-        "why": "Sai. Ba tool cùng một mô tả thì model không phân biệt được khi nào dùng tool nào; việc tách mất tác dụng ngay ở lúc chọn tool."
-      },
-      {
-        "key": "B",
-        "en": "Give each tool a description with boundary language stating when a sibling tool applies instead.",
-        "vi": "Cho mỗi tool một mô tả có câu chữ về ranh giới, nêu khi nào nên dùng tool anh em thay thế.",
-        "why": "Đúng. Mô tả là cơ sở chính để model chọn tool; nêu rõ khi nào dùng và khi nào chuyển sang tool anh em giúp chọn đúng giữa các tool gần nhau."
-      },
-      {
-        "key": "C",
         "en": "Define a separate output format for each tool, returning only the fields that task produces.",
         "vi": "Định nghĩa định dạng output riêng cho mỗi tool, chỉ trả về các trường mà việc đó tạo ra.",
         "why": "Đúng. Mỗi tool có output riêng, chỉ gồm trường của việc đó, nên agent phía sau không còn nhận kết quả kiểm chứng lẫn trong bản tóm tắt."
       },
       {
-        "key": "D",
+        "key": "B",
         "en": "Add a system prompt rule telling the subagent to retry whenever the returned result type looks wrong.",
         "vi": "Thêm quy tắc system prompt bảo subagent gọi lại mỗi khi loại kết quả trả về có vẻ sai.",
         "why": "Sai. Gọi lại khi kết quả có vẻ sai chỉ xử lý sau khi lỗi đã xảy ra, và dựa vào model tự nhận ra lỗi thay vì sửa thiết kế tool."
+      },
+      {
+        "key": "C",
+        "en": "Reuse the original \"analyze_document\" description across all three tools so the model sees them as related.",
+        "vi": "Dùng lại mô tả \"analyze_document\" cũ cho cả ba tool để model thấy chúng có liên quan.",
+        "why": "Sai. Ba tool cùng một mô tả thì model không phân biệt được khi nào dùng tool nào; việc tách mất tác dụng ngay ở lúc chọn tool."
+      },
+      {
+        "key": "D",
+        "en": "Give all three tools one shared output format that includes every field, leaving unused fields empty.",
+        "vi": "Cho cả ba tool một định dạng output chung chứa mọi trường, các trường không dùng thì để trống.",
+        "why": "Sai. Một định dạng chung đưa sự trộn lẫn trở lại: response nào cũng mang cả ba dạng kết quả, bên nhận phải tự kiểm tra trường nào có dữ liệu."
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "splitting it into",
-        "option": "boundary language stating when a sibling tool applies instead"
-      },
       {
         "stem": "downstream agents read the output wrongly",
         "option": "Define a separate output format for each tool"
       }
     ],
-    "tip": "Đề tách một tool chung thành nhiều tool thì chọn mô tả có ranh giới rõ giữa các tool và output riêng cho từng tool.",
-    "asks": "Hai thực hành giúp việc tách một tool chung thành ba tool chuyên biệt thật sự hiệu quả.",
+    "tip": "Đề có tool chung trả kết quả trộn lẫn khiến agent phía sau đọc sai thì chọn định dạng output riêng cho từng tool.",
+    "asks": "Cách thiết kế giúp việc tách một tool chung thành ba tool chuyên biệt thật sự hiệu quả.",
     "lessonRef": "",
     "trapTags": [
       "plausible-but-unrelated",
@@ -944,59 +938,56 @@
     "source": "team",
     "original": {
       "n": 564,
-      "explanationEn": "The core idea behind **scoped cross-role tools** is that a subagent's toolset should match how often it does something and how risky that action is. A documentation subagent writes files. But to document code accurately, it must check function signatures dozens of times per task. When only the main agent can do that lookup, every check becomes a full delegation round trip. This is slow, and it uses up the coordinator's context. Giving the subagent `Read` and `Grep` meets that frequent need with tools that cannot change anything. The subagent stays a reader of code and a writer of docs.\n\nThe other side of the pattern is just as important: rare capabilities with a bigger impact stay with the coordinator. Running the test suite requires `Bash`, which is a general-purpose execution tool, and the subagent needs it only occasionally. Adding it would give the documentation agent a tool outside its specialization. Agents that have tools they do not need tend to use them anyway. Sending those requests back through the main agent keeps execution in a place where it can be observed and controlled.\n\nIn Claude Code, this scoping is set directly in the subagent definition. The `tools` field in the frontmatter (the settings block at the top of the file) of a file under `.claude/agents/` lists which tools that subagent sees. A tool that is not on the list does not exist in the subagent session at all; it is not blocked by a permission prompt. If the field is omitted, the subagent inherits every available tool. This is why *removing* the field is the over-correction to avoid. It replaces a toolset that is too narrow with one that is too wide, and the reliability of tool selection drops as the number of tools grows.\n\nPasting signatures into each delegation prompt might seem reasonable, because it follows the practice of passing context explicitly. But that practice fits one-time findings, not lookups that repeat. The coordinator would have to predict every symbol the documentation agent will need, and any miss brings back the original stall. A small read-only toolset solves the need at the interface level instead. See [Subagents in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how tool restrictions and inheritance work, and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for guidance on when work should stay with the orchestrating agent.",
-      "notes": []
+      "explanationEn": "The core idea behind **scoped cross-role tools** is that a subagent's toolset should match how often it does something and how risky that action is. A documentation subagent writes files. But to document code accurately, it must check function signatures dozens of times per task. When only the main agent can do that lookup, every check becomes a full delegation round trip. This is slow, and it uses up the coordinator's context. Giving the subagent `Read` and `Grep` meets that frequent need with tools that cannot change anything. The subagent stays a reader of code and a writer of docs.\n\nThe other side of the pattern is just as important: rare capabilities with a bigger impact stay with the coordinator. Running the test suite requires `Bash`, which is a general-purpose execution tool, and the subagent needs it only occasionally. Adding it would give the documentation agent a tool outside its specialization. Agents that have tools they do not need tend to use them anyway. Sending those requests back through the main agent keeps execution in a place where it can be observed and controlled.\n\nIn Claude Code, this scoping is set directly in the subagent definition. The `tools` field in the frontmatter (the settings block at the top of the file) of a file under `.claude/agents/` lists which tools that subagent sees. A tool that is not on the list does not exist in the subagent session at all; it is not blocked by a permission prompt. If the field is omitted, the subagent inherits every available tool. Adding `Edit` is the wrong kind of tool for this need. It changes files instead of reading or searching them, so it adds write access to source code without helping with lookups. *Removing* the field is the over-correction to avoid. It replaces a toolset that is too narrow with one that is too wide, and the reliability of tool selection drops as the number of tools grows.\n\nPasting signatures into each delegation prompt might seem reasonable, because it follows the practice of passing context explicitly. But that practice fits one-time findings, not lookups that repeat. The coordinator would have to predict every symbol the documentation agent will need, and any miss brings back the original stall. A small read-only toolset solves the need at the interface level instead. See [Subagents in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how tool restrictions and inheritance work, and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for guidance on when work should stay with the orchestrating agent.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-distribution",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: This team's documentation subagent in \".claude/agents/\" has \"tools: Write\" only. It often stops to ask the main agent for function signatures. Once in a while, it also asks the main agent to run the test suite. Which TWO choices give the subagent the access it needs without giving it more than it needs? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Subagent viết tài liệu của nhóm trong \".claude/agents/\" chỉ có \"tools: Write\". Nó hay dừng lại hỏi agent chính về chữ ký hàm. Thỉnh thoảng nó cũng nhờ agent chính chạy bộ test. HAI lựa chọn nào cho subagent quyền nó cần mà không cho nhiều hơn mức cần? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: This team's documentation subagent in \".claude/agents/\" has \"tools: Write\" only. It often stops to ask the main agent for function signatures. Once in a while, it also asks the main agent to run the test suite, and the team wants those runs to stay with the main agent. Which choice gives the subagent the access it needs without giving it more than it needs?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Subagent viết tài liệu của nhóm trong \".claude/agents/\" chỉ có \"tools: Write\". Nó hay dừng lại hỏi agent chính về chữ ký hàm. Thỉnh thoảng nó cũng nhờ agent chính chạy bộ test, và nhóm muốn các lần chạy đó vẫn do agent chính đảm nhận. Lựa chọn nào cho subagent quyền nó cần mà không cho nhiều hơn mức cần?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Add Edit to the subagent's \"tools\" list so it can open source files and check signatures.",
+        "vi": "Thêm Edit vào danh sách \"tools\" của subagent để nó mở file nguồn và kiểm tra chữ ký hàm.",
+        "why": "Sai. Edit sửa file chứ không đọc hay tìm kiếm, nên nó thêm quyền ghi vào mã nguồn mà không giúp gì cho việc tra chữ ký hàm."
+      },
+      {
+        "key": "B",
         "en": "Remove the \"tools\" field so the subagent inherits every tool the main agent has.",
         "vi": "Bỏ trường \"tools\" để subagent thừa hưởng mọi tool mà agent chính có.",
         "why": "Sai. Bỏ trường tools cho subagent mọi tool của agent chính, kể cả Bash và tool ghi khác; vượt xa mức một subagent viết tài liệu cần."
       },
       {
-        "key": "B",
-        "en": "Keep the rare test-suite runs with the main agent instead of adding Bash to the subagent.",
-        "vi": "Để agent chính đảm nhận những lần chạy bộ test hiếm hoi thay vì thêm Bash cho subagent.",
-        "why": "Đúng. Chạy test hiếm khi cần và đòi Bash, một tool thực thi đa năng rủi ro cao; giữ việc đó ở agent chính đổi lấy một lần giao việc thỉnh thoảng là hợp lý."
-      },
-      {
         "key": "C",
-        "en": "Add Bash to the subagent's \"tools\" list so it can search code and run the test suite itself.",
-        "vi": "Thêm Bash vào danh sách \"tools\" của subagent để nó tự tìm code và tự chạy bộ test.",
-        "why": "Sai. Bash là tool thực thi đa năng; thêm nó cho một nhu cầu hiếm mở ra quyền chạy lệnh bất kỳ, trong khi tra cứu code chỉ cần Read và Grep."
-      },
-      {
-        "key": "D",
         "en": "Add Read and Grep to the subagent's \"tools\" list so it can look up signatures itself.",
         "vi": "Thêm Read và Grep vào danh sách \"tools\" của subagent để nó tự tra chữ ký hàm.",
         "why": "Đúng. Tra chữ ký hàm diễn ra liên tục; Read và Grep chỉ đọc, không thay đổi được gì, nên bỏ được vòng hỏi qua lại mà không tăng rủi ro."
+      },
+      {
+        "key": "D",
+        "en": "Add Bash to the subagent's \"tools\" list so it can search code and run the test suite itself.",
+        "vi": "Thêm Bash vào danh sách \"tools\" của subagent để nó tự tìm code và tự chạy bộ test.",
+        "why": "Sai. Bash là tool thực thi đa năng; thêm nó cho một nhu cầu hiếm mở ra quyền chạy lệnh bất kỳ, trong khi tra cứu code chỉ cần Read và Grep."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "asks the main agent to run the test suite",
-        "option": "Keep the rare test-suite runs with the main agent"
-      },
       {
         "stem": "ask the main agent for function signatures",
         "option": "Add Read and Grep to the subagent's \"tools\" list"
       }
     ],
-    "tip": "Đề có subagent hay phải hỏi tra cứu và thỉnh thoảng cần chạy lệnh thì chọn thêm tool chỉ đọc cho việc thường xuyên, giữ việc hiếm và rủi ro ở agent chính.",
-    "asks": "Hai cách cấp tool cho subagent viết tài liệu vừa đủ dùng mà không thừa quyền.",
+    "tip": "Đề có subagent hay phải hỏi để tra cứu code thì chọn thêm tool chỉ đọc (Read, Grep), giữ việc chạy lệnh hiếm gặp ở agent chính.",
+    "asks": "Cách cấp tool cho subagent viết tài liệu vừa đủ dùng mà không thừa quyền.",
     "lessonRef": "",
     "trapTags": [
       "misread-constraint",
@@ -1164,16 +1155,18 @@
     "source": "team",
     "original": {
       "n": 567,
-      "explanationEn": "In the standard agentic loop, Claude does not run tools itself. It returns structured `tool_use` blocks, and the harness runs the operations and sends the outputs back. A single assistant turn can contain several `tool_use` blocks, because parallel tool use is the default. So the protocol needs a clear way to pair every request with its result. That pairing is the `id` on each `tool_use` block. The harness copies it back as `tool_use_id` on the matching `tool_result` block. The message structure is just as strict. All of the `tool_result` blocks go in one user message. This message must come immediately after the assistant message that contains the calls, and the results must come before any text in that message.\n\nWithin those rules, the harness has real freedom. The API deliberately does not set an execution order for parallel calls. So independent searches can run at the same time to reduce latency. The only requirement is one result per call, all returned together. Failures are handled inside the same rules, not outside them. A tool that fails still gets a `tool_result`, with `is_error` set to true and the error message as content. Claude can then reason about the failure and change its next action. Leaving out the result, or describing the error in free text, breaks the pairing between calls and results. This makes it harder for the model to recover from the failure.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for result formatting and error handling, and [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) for how multiple calls in one turn must be returned.",
-      "notes": []
+      "explanationEn": "In the standard agentic loop, Claude does not run tools itself. It returns structured `tool_use` blocks, and the harness runs the operations and sends the outputs back. A single assistant turn can contain several `tool_use` blocks, because parallel tool use is the default. So the protocol needs a clear way to pair every request with its result. That pairing is the `id` on each `tool_use` block. The harness copies it back as `tool_use_id` on the matching `tool_result` block. The message structure is just as strict. All of the `tool_result` blocks go in one user message. This message must come immediately after the assistant message that contains the calls, and the results must come before any text in that message.\n\nWithin those rules, the harness has real freedom. The API deliberately does not set an execution order for parallel calls. So independent searches can run at the same time to reduce latency. The only requirement is one result per call, all returned together. Failures are handled inside the same rules, not outside them. A tool that fails still gets a `tool_result`, with `is_error` set to true and the error message as content. Claude can then reason about the failure and change its next action. Leaving out the result, or describing the error in free text, breaks the pairing between calls and results. This makes it harder for the model to recover from the failure.\n\nEach follow-up request must also be complete on its own. The API does not keep state between requests. So the request that returns the results carries the full message history and the original tool definitions, even when Claude does not call another tool. Leaving the definitions out because Claude has already chosen its tools misunderstands this.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for result formatting and error handling, and [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) for how multiple calls in one turn must be returned.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "agentic-loops",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: While implementing the agent loop for the web search subagent, a single response arrives containing two \"tool_use\" blocks for independent queries. Which two requirements apply when sending the tool outputs back to Claude? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Khi cài đặt vòng lặp agent cho subagent tìm kiếm web, một response trả về có hai block \"tool_use\" cho hai truy vấn độc lập. Hai yêu cầu nào áp dụng khi gửi output của tool lại cho Claude? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: While implementing the agent loop for the web search subagent, a single response arrives containing two \"tool_use\" blocks for independent queries. Which requirement applies when sending the tool outputs back to Claude?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Khi cài đặt vòng lặp agent cho subagent tìm kiếm web, một response trả về có hai block \"tool_use\" cho hai truy vấn độc lập. Yêu cầu nào áp dụng khi gửi output của tool lại cho Claude?"
     },
     "options": [
       {
@@ -1184,9 +1177,9 @@
       },
       {
         "key": "B",
-        "en": "Return each output in a \"tool_result\" block whose \"tool_use_id\" matches the \"id\" of its originating \"tool_use\" block.",
-        "vi": "Trả mỗi output trong một block \"tool_result\" có \"tool_use_id\" khớp với \"id\" của block \"tool_use\" gốc.",
-        "why": "Đúng. Ghép kết quả với lời gọi bằng ID: tool_use_id của mỗi tool_result phải khớp id của tool_use tương ứng."
+        "en": "If one query fails, omit its \"tool_result\" block and describe the failure in plain text at the start of the next message.",
+        "vi": "Nếu một truy vấn lỗi, bỏ block \"tool_result\" của nó và mô tả lỗi bằng văn bản ở đầu message tiếp theo.",
+        "why": "Sai. Mỗi tool_use phải có một tool_result tương ứng; lỗi được trả trong tool_result với is_error, không bỏ block và viết văn bản thay thế."
       },
       {
         "key": "C",
@@ -1196,27 +1189,22 @@
       },
       {
         "key": "D",
-        "en": "If one query fails, omit its \"tool_result\" block and describe the failure in plain text at the start of the next message.",
-        "vi": "Nếu một truy vấn lỗi, bỏ block \"tool_result\" của nó và mô tả lỗi bằng văn bản ở đầu message tiếp theo.",
-        "why": "Sai. Mỗi tool_use phải có một tool_result tương ứng; lỗi được trả trong tool_result với is_error, không bỏ block và viết văn bản thay thế."
+        "en": "Leave the tool definitions out of the follow-up request, since Claude has already chosen its tools.",
+        "vi": "Bỏ các định nghĩa tool khỏi request tiếp theo, vì Claude đã chọn xong tool của mình.",
+        "why": "Sai. API không giữ trạng thái giữa các request, nên request trả kết quả vẫn phải mang đủ lịch sử message và các định nghĩa tool ban đầu."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
       {
         "stem": "sending the tool outputs back to Claude",
         "option": "Send all the \"tool_result\" blocks together in one user message"
-      },
-      {
-        "stem": "containing two \"tool_use\" blocks",
-        "option": "whose \"tool_use_id\" matches the \"id\""
       }
     ],
-    "tip": "Đề có nhiều tool_use trong một response thì chọn gửi mọi tool_result trong một user message và ghép bằng tool_use_id, không cần chạy tuần tự.",
-    "asks": "Hai yêu cầu bắt buộc khi trả kết quả cho nhiều tool_use trong cùng một response.",
+    "tip": "Đề có nhiều tool_use trong một response thì chọn gửi mọi tool_result trong một user message ngay sau đó, không cần chạy tuần tự.",
+    "asks": "Yêu cầu bắt buộc khi trả kết quả cho nhiều tool_use trong cùng một response.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -2094,16 +2082,18 @@
     "source": "team",
     "original": {
       "n": 580,
-      "explanationEn": "Claude selects a tool by matching the request, as the system prompt frames it, to each tool's **described capability**. This matching is based on meaning, not on a strict keyword match. But the words in the prompt, the tool names and the tool descriptions all affect it. When a system prompt uses a broad verb such as *search*, and one of the available tools is literally named `search_tickets`, the instruction and the tool name strengthen each other. The model can then use the ticket tool for code exploration, where Grep was intended. This is the mechanism that the scenario tests. Wording in the system prompt creates associations with tools whose names use the same words, even when nobody intended that link.\n\nThe two changes that fix this directly work on the two sides of the association. Rewording the instruction to describe the behavior concretely (use Grep to find relevant code) removes the ambiguous trigger word. Adding boundary language to the `search_tickets` description (issue tracker tickets, not source code) gives the model a documented reason to exclude that tool for code questions. Anthropic's troubleshooting guidance for calls to the wrong tool says to distinguish tools by *when* to use them, not only by what they do. This applies in the same way to MCP tools that are available next to built-in tools. When their wording overlaps, the agent may otherwise treat them as interchangeable.\n\nThe remaining approaches miss the mechanism. A capitalized MUST NEVER rule is the kind of forceful wording that Anthropic now advises replacing with plain phrasing such as \"Use this tool when...\". On current models, aggressive language tends to make tool triggering overcorrect, so tools are triggered too often. In this case, it would also block real ticket lookups that are phrased without a ticket number, and the ambiguous instruction would stay. Setting `tool_choice` to `any` controls *whether* a tool is called, not *which* one. So it cannot help when the agent already calls tools and only chooses the wrong one. Teams that combine built-in tools with MCP servers should check the wording of their prompts against tool names and descriptions. They should fix selection problems in the descriptions and instructions before they try stronger enforcement.\n\nSee [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use), [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).",
-      "notes": []
+      "explanationEn": "Claude selects a tool by matching the request, as the system prompt frames it, to each tool's **described capability**. This matching is based on meaning, not on a strict keyword match. But the words in the prompt, the tool names and the tool descriptions all affect it. When a system prompt uses a broad verb such as *search*, and one of the available tools is literally named `search_tickets`, the instruction and the tool name strengthen each other. The model can then use the ticket tool for code exploration, where Grep was intended. This is the mechanism that the scenario tests. Wording in the system prompt creates associations with tools whose names use the same words, even when nobody intended that link.\n\nThe direct fix works on the cause of the association. Rewording the instruction to describe the behavior concretely (use Grep to find relevant code) removes the ambiguous trigger word. Tool descriptions carry the other half of the signal. Anthropic's troubleshooting guidance for calls to the wrong tool says to distinguish tools by *when* to use them, not only by what they do. This applies in the same way to MCP tools that are available next to built-in tools. When their wording overlaps, the agent may otherwise treat them as interchangeable.\n\nThe remaining approaches miss the mechanism. A capitalized MUST NEVER rule is the kind of forceful wording that Anthropic now advises replacing with plain phrasing such as \"Use this tool when...\". On current models, aggressive language tends to make tool triggering overcorrect, so tools are triggered too often. In this case, it would also block real ticket lookups that are phrased without a ticket number, and the ambiguous instruction would stay. Setting `tool_choice` to `any` controls *whether* a tool is called, not *which* one. So it cannot help when the agent already calls tools and only chooses the wrong one. Retrying the request changes no input. The same instruction, tool names and tool descriptions go to the model again, so the association that caused the wrong choice is still there. Retries are for temporary failures such as timeouts. Teams that combine built-in tools with MCP servers should check the wording of their prompts against tool names and descriptions. They should fix selection problems in the descriptions and instructions before they try stronger enforcement.\n\nSee [Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use), [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The team's system prompt tells the agent to \"search for relevant context before answering.\" A connected MCP server exposes a \"search_tickets\" tool, and logs show the agent calling it for code questions instead of Grep. Which TWO changes most directly fix this misrouting? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: System prompt của nhóm bảo agent \"search for relevant context before answering\" (tìm context liên quan trước khi trả lời). Một MCP server được kết nối cung cấp tool \"search_tickets\", và log cho thấy agent gọi nó cho câu hỏi về code thay vì Grep. HAI thay đổi nào sửa trực tiếp nhất việc định tuyến sai này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The team's system prompt tells the agent to \"search for relevant context before answering.\" A connected MCP server exposes a \"search_tickets\" tool, and logs show the agent calling it for code questions instead of Grep. Which change most directly fixes this misrouting?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: System prompt của nhóm bảo agent \"search for relevant context before answering\" (tìm context liên quan trước khi trả lời). Một MCP server được kết nối cung cấp tool \"search_tickets\", và log cho thấy agent gọi nó cho câu hỏi về code thay vì Grep. Thay đổi nào sửa trực tiếp nhất việc định tuyến sai này?"
     },
     "options": [
       {
@@ -2114,39 +2104,34 @@
       },
       {
         "key": "B",
-        "en": "Add boundary language to the \"search_tickets\" description stating that it covers issue tracker tickets only, not source code.",
-        "vi": "Thêm câu chữ về ranh giới vào mô tả của \"search_tickets\", nói rõ nó chỉ dùng cho ticket của hệ thống issue, không cho mã nguồn.",
-        "why": "Đúng. Mô tả là cơ sở chính để chọn tool; ghi rõ search_tickets chỉ dành cho ticket, không cho mã nguồn, giúp model không dùng nó để khám phá code."
+        "en": "Add retry logic that resends the request whenever the agent calls \"search_tickets\" for a code question.",
+        "vi": "Thêm logic retry để gửi lại request mỗi khi agent gọi \"search_tickets\" cho một câu hỏi về code.",
+        "why": "Sai. Gửi lại không đổi đầu vào nào: chỉ dẫn, tên và mô tả tool vẫn y nguyên nên nguyên nhân chọn sai còn đó. Retry chỉ dành cho lỗi tạm thời."
       },
       {
         "key": "C",
-        "en": "Add a capitalized rule stating the agent MUST NEVER call \"search_tickets\" unless the user explicitly references a ticket number.",
-        "vi": "Thêm một quy tắc viết hoa nói rằng agent KHÔNG BAO GIỜ được gọi \"search_tickets\" trừ khi người dùng nhắc rõ một số ticket.",
-        "why": "Sai. Quy tắc tuyệt đối viết hoa dễ làm model quá thận trọng và chặn cả trường hợp hợp lệ như hỏi về ticket mà không có số; nó không sửa gốc của liên tưởng."
-      },
-      {
-        "key": "D",
         "en": "Set \"tool_choice\" to \"any\" so the agent is guaranteed to invoke some tool before answering any code question.",
         "vi": "Đặt \"tool_choice\" là \"any\" để agent chắc chắn gọi một tool nào đó trước khi trả lời mọi câu hỏi về code.",
         "why": "Sai. \"any\" chỉ bắt gọi một tool nào đó, không chọn tool đúng; agent vẫn có thể gọi search_tickets."
+      },
+      {
+        "key": "D",
+        "en": "Add a capitalized rule stating the agent MUST NEVER call \"search_tickets\" unless the user explicitly references a ticket number.",
+        "vi": "Thêm một quy tắc viết hoa nói rằng agent KHÔNG BAO GIỜ được gọi \"search_tickets\" trừ khi người dùng nhắc rõ một số ticket.",
+        "why": "Sai. Quy tắc tuyệt đối viết hoa dễ làm model quá thận trọng và chặn cả trường hợp hợp lệ như hỏi về ticket mà không có số; nó không sửa gốc của liên tưởng."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
       {
         "stem": "search for relevant context before answering",
         "option": "Reword the instruction to name the intended behavior"
-      },
-      {
-        "stem": "calling it for code questions instead of Grep",
-        "option": "Add boundary language to the \"search_tickets\" description"
       }
     ],
-    "tip": "Đề có agent chọn nhầm tool vì chỉ dẫn chung chung trùng tên tool thì chọn viết lại chỉ dẫn cụ thể và thêm ranh giới vào mô tả tool.",
-    "asks": "Hai thay đổi sửa việc agent dùng nhầm search_tickets cho câu hỏi về code.",
+    "tip": "Đề có agent chọn nhầm tool vì chỉ dẫn chung chung trùng tên tool thì chọn viết lại chỉ dẫn nêu rõ hành vi cụ thể.",
+    "asks": "Cách sửa việc agent dùng nhầm search_tickets cho câu hỏi về code.",
     "lessonRef": "",
     "trapTags": [
       "absolute-wording",
@@ -2172,16 +2157,18 @@
     "source": "team",
     "original": {
       "n": 581,
-      "explanationEn": "The main architectural difference is between **deterministic enforcement** (the rule is applied every time) and **probabilistic compliance** (the model usually follows the rule, but this is not guaranteed). Hooks are code that runs at fixed points in the agent lifecycle. Anthropic's documentation describes them as making certain actions *always happen rather than relying on the LLM to choose*. Prompt instructions, by contrast, are loaded as context. The docs state clearly that Claude treats CLAUDE.md and system instructions as guidance, not enforced configuration. For each rule, ask what a single violation would cost. A refund over the policy limit has direct financial consequences, so it belongs behind a `PreToolUse` hook. This hook runs after the model has built the tool parameters but before the call is processed. It can return a deny decision that no model reasoning can override. A preference like attempting resolution before escalating is the opposite case. You want the agent to use judgment (for example, a customer who explicitly demands a human should be escalated immediately). So the flexibility of a prompt instruction is an advantage, not a weakness.\n\nThe two incorrect choices fail on opposite sides of this line. Stronger prompt wording improves the chance of compliance but never reaches 100%. Emphasis raises a rule's priority only compared with other instructions, and any failure rate above zero is unacceptable for a financial rule. A `PostToolUse` hook fails because of timing: it fires after the tool has already run. It is useful for normalizing or validating results and for sending feedback to the model, but it cannot stop the refund from executing. Enforcement of tool calls must happen before execution.\n\nSee the [hooks guide](https://code.claude.com/docs/en/hooks-guide) for the description of hooks as deterministic control, the [hooks reference](https://code.claude.com/docs/en/hooks) for event timing and decision control, and the [memory documentation](https://code.claude.com/docs/en/memory) for why instructions are context and not enforcement.",
-      "notes": []
+      "explanationEn": "The main architectural difference is between **deterministic enforcement** (the rule is applied every time) and **probabilistic compliance** (the model usually follows the rule, but this is not guaranteed). Hooks are code that runs at fixed points in the agent lifecycle. Anthropic's documentation describes them as making certain actions *always happen rather than relying on the LLM to choose*. Prompt instructions, by contrast, are loaded as context. The docs state clearly that Claude treats CLAUDE.md and system instructions as guidance, not enforced configuration. For each rule, ask what a single violation would cost. A refund over the policy limit has direct financial consequences, so it belongs behind a `PreToolUse` hook. This hook runs after the model has built the tool parameters but before the call is processed. It can return a deny decision that no model reasoning can override. A preference like attempting resolution before escalating is the opposite case. You want the agent to use judgment (for example, a customer who explicitly demands a human should be escalated immediately). A hook that blocks escalation removes that judgment, so a rule like this belongs in a prompt instruction, where flexibility is an advantage, not a weakness.\n\nEach incorrect choice puts a rule on the wrong side of this line. Stronger prompt wording improves the chance of compliance but never reaches 100%. Emphasis raises a rule's priority only compared with other instructions, and any failure rate above zero is unacceptable for a financial rule. A `PostToolUse` hook fails because of timing: it fires after the tool has already run. It is useful for normalizing or validating results and for sending feedback to the model, but it cannot stop the refund from executing. Enforcement of tool calls must happen before execution. A `PreToolUse` hook that denies every `escalate_to_human` call fails in the other direction. It turns a soft preference into a fixed block, so the agent can no longer escalate the cases that need a human.\n\nSee the [hooks guide](https://code.claude.com/docs/en/hooks-guide) for the description of hooks as deterministic control, the [hooks reference](https://code.claude.com/docs/en/hooks) for event timing and decision control, and the [memory documentation](https://code.claude.com/docs/en/memory) for why instructions are context and not enforcement.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "workflow-enforcement",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Company policy caps autonomous refunds at $200, and the team also wants the agent to generally attempt a resolution before escalating. Which two design choices correctly match each rule to the appropriate mechanism? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Chính sách công ty giới hạn hoàn tiền tự động ở mức $200, và nhóm cũng muốn agent nói chung cố gắng giải quyết trước khi chuyển cấp. HAI lựa chọn thiết kế nào gắn đúng mỗi quy tắc với cơ chế phù hợp? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Company policy caps autonomous refunds at $200, and the team also wants the agent to generally attempt a resolution before escalating. Which design choice uses the right mechanism for its rule?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Chính sách công ty giới hạn hoàn tiền tự động ở mức $200, và nhóm cũng muốn agent nói chung cố gắng giải quyết trước khi chuyển cấp. Lựa chọn thiết kế nào dùng đúng cơ chế cho quy tắc của nó?"
     },
     "options": [
       {
@@ -2192,39 +2179,34 @@
       },
       {
         "key": "B",
-        "en": "Enforce the refund cap with a \"PreToolUse\" hook that denies any process_refund call over $200 before it runs.",
-        "vi": "Thực thi mức trần hoàn tiền bằng hook \"PreToolUse\" từ chối mọi lời gọi process_refund trên $200 trước khi nó chạy.",
-        "why": "Đúng. Vi phạm mức trần gây thiệt hại tài chính nên cần cơ chế tất định; hook PreToolUse chạy trước khi tool thực thi và từ chối lời gọi vượt mức."
-      },
-      {
-        "key": "C",
         "en": "Use a \"PostToolUse\" hook to reject process_refund calls above $200 so a refund over the limit never runs.",
         "vi": "Dùng hook \"PostToolUse\" để từ chối lời gọi process_refund trên $200 để khoản hoàn vượt mức không bao giờ được chạy.",
         "why": "Sai. PostToolUse chạy sau khi tool đã thực thi, nên khoản hoàn đã được chi; nó không thể ngăn lời gọi vượt mức."
       },
       {
+        "key": "C",
+        "en": "Enforce the refund cap with a \"PreToolUse\" hook that denies any process_refund call over $200 before it runs.",
+        "vi": "Thực thi mức trần hoàn tiền bằng hook \"PreToolUse\" từ chối mọi lời gọi process_refund trên $200 trước khi nó chạy.",
+        "why": "Đúng. Vi phạm mức trần gây thiệt hại tài chính nên cần cơ chế tất định; hook PreToolUse chạy trước khi tool thực thi và từ chối lời gọi vượt mức."
+      },
+      {
         "key": "D",
-        "en": "Put the preference to attempt resolution before escalating in the system prompt, knowing it is not always followed.",
-        "vi": "Đặt ưu tiên cố gắng giải quyết trước khi chuyển cấp vào system prompt, biết rằng nó không phải lúc nào cũng được tuân theo.",
-        "why": "Đúng. Ưu tiên giải quyết trước là chỉ dẫn mềm, thỉnh thoảng bị bỏ qua cũng chấp nhận được, nên để trong system prompt là hợp lý."
+        "en": "Use a \"PreToolUse\" hook that denies every escalate_to_human call so the agent always attempts a resolution first.",
+        "vi": "Dùng hook \"PreToolUse\" từ chối mọi lời gọi escalate_to_human để agent luôn cố gắng giải quyết trước.",
+        "why": "Sai. Hook này biến một ưu tiên mềm thành lệnh chặn cứng, nên agent không chuyển cấp được cả những ca thật sự cần con người."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "C"
     ],
     "keywords": [
       {
         "stem": "caps autonomous refunds at $200",
         "option": "Enforce the refund cap with a \"PreToolUse\" hook"
-      },
-      {
-        "stem": "generally attempt a resolution before escalating",
-        "option": "Put the preference to attempt resolution before escalating in the system prompt"
       }
     ],
-    "tip": "Đề có quy tắc cứng có hậu quả lớn và một ưu tiên mềm thì chọn hook PreToolUse cho quy tắc cứng, system prompt cho ưu tiên mềm.",
-    "asks": "Gắn mỗi quy tắc (mức trần hoàn tiền, ưu tiên giải quyết trước) với cơ chế phù hợp.",
+    "tip": "Đề có mức trần tiền không được vượt thì chọn hook PreToolUse từ chối lời gọi; ưu tiên mềm thì để trong prompt.",
+    "asks": "Lựa chọn nào gắn quy tắc (mức trần hoàn tiền, ưu tiên giải quyết trước) với đúng cơ chế.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -3542,23 +3524,25 @@
     "source": "team",
     "original": {
       "n": 600,
-      "explanationEn": "Claude Code configuration varies in two independent ways. One is **scope**: user or project. The other is **type**: instructions or settings. Files under `~/.claude/` are personal, whether they are `CLAUDE.md` instructions or `settings.json` settings. They apply to that one user in every project on their machine. Because they are outside any repository, version control never shares them. Anything that should reach the whole team must be inside the repository. There, cloning and pulling share it automatically.\n\nFor shared permission rules, the right place is `.claude/settings.json`, checked into version control. The team lead made a scope error, not a content error. The rules were valid, but they were written at a level that only one machine ever reads. This design is intentional. It lets individuals keep personal preferences without forcing them on teammates, while committed project files carry the configuration that the team really shares.\n\nThe difference in type matters just as much. `CLAUDE.md` files are loaded as *context* that Claude follows, not as enforced configuration. So writing approval rules there would not change what the permission system prompts for. Enforcement mechanisms (permission rules in settings files, or hooks) are code and configuration that the system applies deterministically. This is why they, and not instruction files, control tool approval behavior.\n\nSee [Claude Code settings](https://code.claude.com/docs/en/settings) for the scope of each settings file and [Manage Claude's memory](https://code.claude.com/docs/en/memory) for how instruction files differ from enforced configuration.",
-      "notes": []
+      "explanationEn": "Claude Code configuration varies in two independent ways. One is **scope**: user or project. The other is **type**: instructions or settings. Files under `~/.claude/` are personal, whether they are `CLAUDE.md` instructions or `settings.json` settings. They apply to that one user in every project on their machine. Because they are outside any repository, version control never shares them. Anything that should reach the whole team must be inside the repository and committed. There, cloning and pulling share it automatically.\n\nFor shared permission rules, the right place is `.claude/settings.json`, checked into version control. The team lead made a scope error, not a content error. The rules were valid, but they were written at a level that only one machine ever reads. The project's `.claude/settings.local.json` would not fix this either. It is in the project folder, but it holds local, personal settings, and Claude Code git-ignores it when it saves a setting there, so it never reaches teammates. This design is intentional. It lets individuals keep personal preferences without forcing them on teammates, while committed project files carry the configuration that the team really shares.\n\nThe difference in type matters just as much. `CLAUDE.md` files are loaded as *context* that Claude follows, not as enforced configuration. So writing approval rules there would not change what the permission system prompts for. Enforcement mechanisms (permission rules in settings files, or hooks) are code and configuration that the system applies deterministically. This is why they, and not instruction files, control tool approval behavior.\n\nSee [Claude Code settings](https://code.claude.com/docs/en/settings) for the scope of each settings file and [Manage Claude's memory](https://code.claude.com/docs/en/memory) for how instruction files differ from enforced configuration.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "claude-md-hierarchy",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A team lead added permission rules that auto-approve the project's test runner to their own \"~/.claude/settings.json\", but every teammate is still prompted before tests run. Which two actions correctly resolve this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một trưởng nhóm thêm các quy tắc quyền tự động duyệt test runner của dự án vào \"~/.claude/settings.json\" của chính mình, nhưng mọi đồng đội vẫn bị hỏi trước khi chạy test. HAI hành động nào giải quyết đúng việc này? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: A team lead added permission rules that auto-approve the project's test runner to their own \"~/.claude/settings.json\", but every teammate is still prompted before tests run. Which action correctly resolves this?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Một trưởng nhóm thêm các quy tắc quyền tự động duyệt test runner của dự án vào \"~/.claude/settings.json\" của chính mình, nhưng mọi đồng đội vẫn bị hỏi trước khi chạy test. Hành động nào giải quyết đúng việc này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Reserve \"~/.claude/settings.json\" for personal preferences, since it applies only to that user across projects.",
-        "vi": "Dành \"~/.claude/settings.json\" cho thiết lập cá nhân, vì nó chỉ áp dụng cho người dùng đó trên mọi dự án.",
-        "why": "Đúng. File trong ~/.claude/ là cá nhân, áp cho một người trên mọi dự án và không đi qua version control; dùng nó cho thiết lập riêng là đúng phạm vi."
+        "en": "Move the permission rules into the project's \".claude/settings.local.json\" file.",
+        "vi": "Chuyển các quy tắc quyền vào file \".claude/settings.local.json\" của dự án.",
+        "why": "Sai. settings.local.json tuy nằm trong thư mục dự án nhưng chứa thiết lập cá nhân, và Claude Code cho git bỏ qua file này nên nó không tới được đồng đội."
       },
       {
         "key": "B",
@@ -3568,33 +3552,28 @@
       },
       {
         "key": "C",
-        "en": "Add the approval rules to the project root CLAUDE.md so every teammate's sessions enforce them.",
-        "vi": "Thêm quy tắc duyệt vào CLAUDE.md ở gốc dự án để session của mọi đồng đội thực thi chúng.",
-        "why": "Sai. CLAUDE.md là chỉ dẫn, không phải settings; quy tắc quyền viết ở đó không tự động duyệt lệnh nào."
-      },
-      {
-        "key": "D",
         "en": "Move the shared permission rules into \".claude/settings.json\" and commit the file to the repository.",
         "vi": "Chuyển các quy tắc quyền dùng chung vào \".claude/settings.json\" và commit file vào repository.",
         "why": "Đúng. Quy tắc quyền dùng chung thuộc .claude/settings.json của dự án; commit vào repo thì mọi đồng đội nhận được khi clone hay pull."
+      },
+      {
+        "key": "D",
+        "en": "Add the approval rules to the project root CLAUDE.md so every teammate's sessions enforce them.",
+        "vi": "Thêm quy tắc duyệt vào CLAUDE.md ở gốc dự án để session của mọi đồng đội thực thi chúng.",
+        "why": "Sai. CLAUDE.md là chỉ dẫn, không phải settings; quy tắc quyền viết ở đó không tự động duyệt lệnh nào."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "their own \"~/.claude/settings.json\"",
-        "option": "Reserve \"~/.claude/settings.json\" for personal preferences"
-      },
       {
         "stem": "every teammate is still prompted",
         "option": "Move the shared permission rules into \".claude/settings.json\""
       }
     ],
-    "tip": "Đề có quy tắc quyền đặt trong ~/.claude mà đồng đội không nhận được thì chọn chuyển vào .claude/settings.json của dự án và commit; file cá nhân giữ cho thiết lập riêng.",
-    "asks": "Hai hành động đưa quy tắc quyền tự duyệt test runner tới cả nhóm.",
+    "tip": "Đề có quy tắc quyền đặt trong ~/.claude mà đồng đội không nhận được thì chọn chuyển vào .claude/settings.json của dự án và commit.",
+    "asks": "Cách đưa quy tắc quyền tự duyệt test runner tới cả nhóm.",
     "lessonRef": "",
     "trapTags": [
       "wrong-scope",

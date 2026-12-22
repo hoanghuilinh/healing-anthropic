@@ -728,16 +728,18 @@
     "source": "team",
     "original": {
       "n": 411,
-      "explanationEn": "In the Messages API, parallelism is not a separate execution mode that you turn on. It is a **structural property of a single assistant turn**. When Claude decides that two pieces of work are independent, it can produce several tool call blocks in one response, with `stop_reason` set to `tool_use`. Your orchestration code then decides how to run that batch. Independent, read-only investigations, like a billing lookup and a return check, are safe to run at the same time. Operations that depend on order, or that have side effects, may still need to run one after another. The model proposes the batch and the harness schedules it.\n\nThe protocol has a matching rule for the results. Every tool call in the batch must receive exactly one *tool result* block. All of those results must come back together in the single next message, before any text content. If one subagent fails or is skipped, you still return a matching result with `is_error` set to true. You do not leave it out. Anthropic's documentation specifically names sending each result in its own separate message as an incorrect pattern. It breaks the format. It also teaches the model, through the conversation history, that calls happen one at a time, and this reduces batching in future turns.\n\nDisabling parallel tool use through `tool_choice` is the opposite of the goal in this scenario. With `disable_parallel_tool_use` set to true under an automatic tool choice, the model makes at most one call per response. This brings back the sequential latency that the design is trying to remove. For agents that must resolve customer requests with several concerns quickly, the documented approach is to keep the default parallel behavior. You can even prompt the coordinator to call all relevant independent subagents at the same time. See [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for the exact request and result formats.",
-      "notes": []
+      "explanationEn": "In the Messages API, parallelism is not a separate execution mode that you turn on. It is a **structural property of a single assistant turn**. When Claude decides that two pieces of work are independent, it can produce several tool call blocks in one response, with `stop_reason` set to `tool_use`. Your orchestration code then decides how to run that batch. Independent, read-only investigations, like a billing lookup and a return check, are safe to run at the same time. Operations that depend on order, or that have side effects, may still need to run one after another. The model proposes the batch and the harness schedules it. For subagents, this means the coordinator emits one Task call for each subagent in the same response.\n\nThe protocol has a matching rule for the results. Every tool call in the batch must receive exactly one *tool result* block. All of those results must come back together in the single next message, before any text content. If one subagent fails or is skipped, you still return a matching result with `is_error` set to true. You do not leave it out. Anthropic's documentation specifically names sending each result in its own separate message as an incorrect pattern. It breaks the format. It also teaches the model, through the conversation history, that calls happen one at a time, and this reduces batching in future turns.\n\nDisabling parallel tool use through `tool_choice` is the opposite of the goal in this scenario. With `disable_parallel_tool_use` set to true under an automatic tool choice, the model makes at most one call per response. This brings back the sequential latency that the design is trying to remove. Assigning both investigations to one subagent through a single Task call also removes the parallelism. One Task call starts one subagent, and that subagent must work through both investigations in one context. For agents that must resolve customer requests with several concerns quickly, the documented approach is to keep the default parallel behavior. You can even prompt the coordinator to call all relevant independent subagents at the same time. See [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) and [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for the exact request and result formats.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "subagent-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent decomposes a request involving a billing dispute and a separate return into two independent investigations delegated to subagents. Which two implementation choices correctly run both subagents in parallel and return their results? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent chia một yêu cầu gồm một tranh chấp thanh toán và một vụ trả hàng riêng thành hai cuộc điều tra độc lập giao cho subagent. HAI lựa chọn cài đặt nào chạy đúng hai subagent song song và trả kết quả của chúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent decomposes a request involving a billing dispute and a separate return into two independent investigations delegated to subagents. Which implementation choice correctly runs both subagents in parallel?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent chia một yêu cầu gồm một tranh chấp thanh toán và một vụ trả hàng riêng thành hai cuộc điều tra độc lập giao cho subagent. Lựa chọn cài đặt nào chạy đúng hai subagent song song?"
     },
     "options": [
       {
@@ -748,39 +750,34 @@
       },
       {
         "key": "B",
+        "en": "Have the coordinator emit one Task call that assigns both investigations to a single subagent.",
+        "vi": "Để coordinator phát một lệnh gọi Task giao cả hai cuộc điều tra cho cùng một subagent.",
+        "why": "Sai. Một lệnh gọi Task chỉ khởi động một subagent, và subagent đó phải làm lần lượt cả hai cuộc điều tra trong một context, nên không còn song song."
+      },
+      {
+        "key": "C",
         "en": "Have the coordinator emit both Task tool calls within a single assistant response.",
         "vi": "Để coordinator phát cả hai lệnh gọi Task tool trong cùng một response của assistant.",
         "why": "Đúng. Song song là nhiều khối tool call trong cùng một lượt assistant; coordinator phát hai lệnh gọi Task cùng lúc thì harness chạy cùng lúc được."
       },
       {
-        "key": "C",
+        "key": "D",
         "en": "Feed each subagent's result back to the coordinator in its own separate message as it completes.",
         "vi": "Đưa kết quả từng subagent về coordinator trong một message riêng ngay khi subagent đó xong.",
         "why": "Sai. Mọi tool call của một lượt phải nhận kết quả trong cùng một message tiếp theo; tách từng message riêng là sai giao thức."
-      },
-      {
-        "key": "D",
-        "en": "Return all subagent results as tool result blocks in one message on the next request.",
-        "vi": "Trả mọi kết quả subagent dưới dạng các khối tool result trong một message ở request tiếp theo.",
-        "why": "Đúng. Mỗi tool call cần đúng một khối tool result, và tất cả phải gửi chung trong message kế tiếp, kể cả kết quả lỗi."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "C"
     ],
     "keywords": [
       {
-        "stem": "run both subagents in parallel",
-        "option": "emit both Task tool calls within a single assistant response"
-      },
-      {
-        "stem": "return their results",
-        "option": "as tool result blocks in one message"
+        "stem": "runs both subagents in parallel",
+        "option": "both Task tool calls within a single assistant response"
       }
     ],
-    "tip": "Đề hỏi chạy subagent song song thì chọn nhiều lệnh gọi Task trong một response và trả mọi tool result trong một message.",
-    "asks": "Cách gọi hai subagent song song và trả kết quả đúng giao thức.",
+    "tip": "Đề hỏi chạy subagent song song thì chọn phát nhiều lệnh gọi Task trong cùng một response, mỗi subagent một lệnh.",
+    "asks": "Cách gọi hai subagent để chúng chạy song song.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -1510,29 +1507,31 @@
     "source": "team",
     "original": {
       "n": 422,
-      "explanationEn": "Before you remove human oversight from any segment of an automated workflow, the core question is whether the metric that justifies the change actually measures what matters. An overall accuracy number is a weighted average. Suppose billing disputes are 10% of traffic and the agent fails on 40% of them. The system can still report 96% overall while it consistently mishandles a whole category. That is why accuracy must be checked **by segment** (request type, field, document type) before review is reduced for any of them.\n\nThe second safeguard is **stratified random sampling** of the high-confidence cases themselves. Confidence scores are an output of your application. The platform does not calibrate or guarantee them. They tend to fail on the cases where the model is wrong but sure of itself. The only way to detect *new* error patterns is to keep auditing a random part of the \"trusted\" outputs against ground truth. These are failure modes that did not exist in the original validation set, and no threshold tuning could predict them. Anthropic's evaluation guidance reflects the same idea. Success criteria should have multiple dimensions, and eval sets should match the real task distribution, including edge cases, instead of reducing quality to one number ([Develop test cases](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)).\n\nThe incorrect approaches have a shared flaw: they add mechanisms without adding measurement. Raising the confidence threshold only makes the automated set smaller, while it still trusts an overall figure that nobody validated. Having the model re-rate its own confidence replaces independent verification with a measure that is known to be unreliable. Production classification guidance instead combines confidence-based routing with continuous monitoring and regular evaluation, using metrics like precision and recall. This way automation decisions stay based on measured performance for each segment ([Content moderation guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation)).",
-      "notes": []
+      "explanationEn": "Before you remove human oversight from any segment of an automated workflow, the core question is whether the metric that justifies the change actually measures what matters. An overall accuracy number is a weighted average. Suppose billing disputes are 10% of traffic and the agent fails on 40% of them. The system can still report 96% overall while it consistently mishandles a whole category. So the 96% figure alone does not show that the high-confidence cases are safe to automate.\n\nThe safeguard to have in place is **stratified random sampling** of the high-confidence cases themselves. Confidence scores are an output of your application. The platform does not calibrate or guarantee them. They tend to fail on the cases where the model is wrong but sure of itself. The only way to detect *new* error patterns is to keep auditing a random part of the \"trusted\" outputs against ground truth. These are failure modes that did not exist in the original validation set, and no threshold tuning could predict them. Stratifying the sample, for example by request type, makes sure that smaller categories such as billing disputes are also checked. Anthropic's evaluation guidance reflects the same idea. Success criteria should have multiple dimensions, and eval sets should match the real task distribution, including edge cases, instead of reducing quality to one number ([Develop test cases](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)).\n\nThe incorrect approaches have a shared flaw: they add mechanisms without adding measurement. Raising the confidence threshold only makes the automated set smaller, while it still trusts an overall figure that nobody validated. Having the model re-rate its own confidence replaces independent verification with a measure that is known to be unreliable. Checking satisfaction ratings adds another weak signal: a satisfied customer does not prove that a resolution was correct, for example when the customer received a refund they were not owed. Production classification guidance instead combines confidence-based routing with continuous monitoring and regular evaluation, using metrics like precision and recall. This way automation decisions stay based on measured performance for each segment ([Content moderation guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation)).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "human-review-calibration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent outputs a confidence score with each automated resolution, and overall accuracy measures 96%. Leadership wants to stop human review of high-confidence cases. Which TWO practices should be in place before making this change? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent xuất điểm độ tin cậy kèm mỗi lần tự động giải quyết, và độ chính xác tổng đo được là 96%. Ban lãnh đạo muốn bỏ người review với các ca có độ tin cậy cao. HAI cách làm nào cần có trước khi thay đổi này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent outputs a confidence score with each automated resolution, and overall accuracy measures 96%. Leadership wants to stop human review of high-confidence cases. Which practice should be in place before making this change?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Agent xuất điểm độ tin cậy kèm mỗi lần tự động giải quyết, và độ chính xác tổng đo được là 96%. Ban lãnh đạo muốn bỏ người review với các ca có độ tin cậy cao. Cách làm nào cần có trước khi thực hiện thay đổi này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the agent re-rate its own confidence after drafting each resolution and route on that rating.",
-        "vi": "Cho agent tự chấm lại độ tin cậy của mình sau khi soạn từng lời giải quyết và định tuyến theo điểm đó.",
-        "why": "Sai. Điểm tự chấm lại vẫn chưa hiệu chỉnh và thường sai đúng ở ca model sai mà tự tin; không phải bằng chứng."
+        "en": "Check that high-confidence cases also get high customer satisfaction ratings before removing their review.",
+        "vi": "Kiểm tra rằng các ca có độ tin cậy cao cũng được khách chấm mức hài lòng cao trước khi bỏ review chúng.",
+        "why": "Sai. Khách hài lòng không chứng minh cách giải quyết là đúng, ví dụ khi họ nhận được khoản hoàn tiền không đáng được nhận; đây chỉ là thêm một tín hiệu yếu."
       },
       {
         "key": "B",
-        "en": "Raise the confidence threshold for automation and accept the aggregate accuracy as sufficient evidence.",
-        "vi": "Tăng ngưỡng độ tin cậy cho tự động hoá và chấp nhận độ chính xác tổng là bằng chứng đủ.",
-        "why": "Sai. Con số 96% tổng có thể che một loại yêu cầu lỗi nặng; ngưỡng cao hơn không cho biết lỗi nằm ở nhóm nào."
+        "en": "Have the agent re-rate its own confidence after drafting each resolution and route on that rating.",
+        "vi": "Cho agent tự chấm lại độ tin cậy của mình sau khi soạn từng lời giải quyết và định tuyến theo điểm đó.",
+        "why": "Sai. Điểm tự chấm lại vẫn chưa hiệu chỉnh và thường sai đúng ở ca model sai mà tự tin; không phải bằng chứng."
       },
       {
         "key": "C",
@@ -1542,26 +1541,21 @@
       },
       {
         "key": "D",
-        "en": "Break accuracy down by request type and extracted field instead of trusting the aggregate figure.",
-        "vi": "Chia độ chính xác theo loại yêu cầu và trường trích xuất thay vì tin con số tổng.",
-        "why": "Đúng. Độ chính xác tổng là trung bình có trọng số; phải đo theo từng nhóm để thấy loại nào đang lỗi trước khi bỏ review."
+        "en": "Raise the confidence threshold for automation and accept the aggregate accuracy as sufficient evidence.",
+        "vi": "Tăng ngưỡng độ tin cậy cho tự động hoá và chấp nhận độ chính xác tổng là bằng chứng đủ.",
+        "why": "Sai. Con số 96% tổng có thể che một loại yêu cầu lỗi nặng; ngưỡng cao hơn không cho biết lỗi nằm ở nhóm nào."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "overall accuracy measures 96%",
-        "option": "Break accuracy down by request type and extracted field"
-      },
       {
         "stem": "stop human review of high-confidence cases",
         "option": "Audit a stratified random sample of high-confidence resolutions"
       }
     ],
-    "tip": "Đề muốn bỏ review ca tin cậy cao dựa trên độ chính xác tổng thì chọn đo theo từng nhóm và lấy mẫu ngẫu nhiên phân tầng.",
+    "tip": "Đề muốn bỏ review ca tin cậy cao dựa trên độ chính xác tổng thì chọn audit đều đặn mẫu ngẫu nhiên phân tầng của chính các ca đó.",
     "asks": "Điều kiện cần có trước khi bỏ người review ca có độ tin cậy cao.",
     "lessonRef": "",
     "trapTags": [
@@ -2474,16 +2468,18 @@
     "source": "team",
     "original": {
       "n": 435,
-      "explanationEn": "A handoff to a human who cannot see the conversation transcript must be a **complete, structured document on its own**. Two separate concerns control its design: completeness and data safety. Completeness is best handled with **structured outputs**. You supply a JSON schema that marks customer ID, root cause, refund amount and recommended action as required fields. The model's output is then forced into that shape, so a handoff without a refund amount cannot reach the queue unnoticed. Without this, you can only hope the model follows the prompt that asked for those fields, which is probabilistic. With it, you have a validated contract that downstream routing code and human agents can depend on.\n\nData safety is the less obvious concern. Prompts and responses for structured outputs are processed with zero data retention. But Anthropic's documentation warns that the *JSON schema itself* may be cached for up to 24 hours. That is why sensitive values, such as customer identifiers and dollar amounts, must appear only in message content and generated output. They must never be built into schema property names, `enum` values, `const` values, or regex patterns. The schema describes the shape of a handoff. The output contains the facts of the specific case.\n\nThe other approaches fail for predictable reasons. Sending the full transcript and raw tool results replaces a selected summary with large amounts of unneeded data. Context-window guidance notes that recall drops as volume grows. A human who is triaging a queue needs the state of the case, not a replay of the investigation. Self-rated confidence scores are an unreliable quality signal. If escalations must pass a confidence check, the cases that most need a human may be held back. See [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and [Context Windows](https://platform.claude.com/docs/en/build-with-claude/context-windows).",
-      "notes": []
+      "explanationEn": "A handoff to a human who cannot see the conversation transcript must be a **complete, structured document on its own**. Completeness is best handled with **structured outputs**. You supply a JSON schema that marks customer ID, root cause, refund amount and recommended action as required fields. The model's output is then forced into that shape, so a handoff without a refund amount cannot reach the queue unnoticed. Without this, you can only hope the model follows the prompt that asked for those fields, which is probabilistic. With it, you have a validated contract that downstream routing code and human agents can depend on. Note that the schema guarantees the shape and the required fields, not that every value is correct. Checks on the values themselves still need separate validation logic.\n\nThe other approaches fail for predictable reasons. Listing the required fields in the system prompt is the weaker version of the correct answer: it asks for the fields but cannot guarantee them, so incomplete handoffs can still reach the queue. Sending the full transcript and raw tool results replaces a selected summary with large amounts of unneeded data. Context-window guidance notes that recall drops as volume grows. A human who is triaging a queue needs the state of the case, not a replay of the investigation. Self-rated confidence scores are an unreliable quality signal. If escalations must pass a confidence check, the cases that most need a human may be held back. See [Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and [Context Windows](https://platform.claude.com/docs/en/build-with-claude/context-windows).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "structured-output",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team is formalizing the JSON handoff that the \"escalate_to_human\" tool delivers to the human ticket queue. Which two practices should the team apply when designing this structured handoff? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm đang chuẩn hoá bản bàn giao JSON mà tool \"escalate_to_human\" gửi tới hàng ticket của người. HAI cách làm nào nhóm nên áp dụng khi thiết kế bản bàn giao có cấu trúc này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team is formalizing the JSON handoff that the \"escalate_to_human\" tool delivers to the human ticket queue. Which practice should the team apply when designing this structured handoff?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm đang chuẩn hoá bản bàn giao JSON mà tool \"escalate_to_human\" gửi tới hàng ticket của người. Nhóm nên áp dụng cách làm nào khi thiết kế bản bàn giao có cấu trúc này?"
     },
     "options": [
       {
@@ -2494,39 +2490,34 @@
       },
       {
         "key": "B",
-        "en": "Put customer IDs and refund amounts in field values, not in schema field names or enum values.",
-        "vi": "Đặt mã khách hàng và số tiền hoàn trong giá trị của trường, không đặt trong tên trường hay giá trị enum của schema.",
-        "why": "Đúng. Prompt và response được xử lý theo zero data retention nhưng bản thân JSON schema có thể không; dữ liệu khách phải nằm ở giá trị trường."
-      },
-      {
-        "key": "C",
-        "en": "Attach the full raw conversation transcript and every tool result so the receiving human can reconstruct the case independently.",
-        "vi": "Đính kèm toàn bộ transcript thô và mọi tool result để người nhận tự dựng lại vụ việc một cách độc lập.",
-        "why": "Sai. Bản bàn giao phải tự đủ và gọn; bắt người nhận dựng lại từ dữ liệu thô làm mất mục đích của tóm tắt có cấu trúc."
-      },
-      {
-        "key": "D",
         "en": "Have the agent self-rate its confidence in each summary and suppress any handoff that scores below a defined threshold.",
         "vi": "Cho agent tự chấm độ tin cậy của từng bản tóm tắt và chặn không gửi mọi bản bàn giao có điểm thấp hơn một ngưỡng đặt trước.",
         "why": "Sai. Điểm tự chấm chưa hiệu chỉnh, và chặn bản bàn giao làm ca cần người xử lý bị bỏ rơi thay vì được chuyển đi."
+      },
+      {
+        "key": "C",
+        "en": "List the required handoff fields in the system prompt instead of enforcing them with a schema.",
+        "vi": "Liệt kê các trường bàn giao bắt buộc trong system prompt thay vì ép buộc chúng bằng schema.",
+        "why": "Sai. System prompt chỉ yêu cầu các trường chứ không bảo đảm được chúng, nên bản bàn giao thiếu thông tin vẫn có thể lọt vào hàng chờ."
+      },
+      {
+        "key": "D",
+        "en": "Attach the full raw conversation transcript and every tool result so the receiving human can reconstruct the case independently.",
+        "vi": "Đính kèm toàn bộ transcript thô và mọi tool result để người nhận tự dựng lại vụ việc một cách độc lập.",
+        "why": "Sai. Bản bàn giao phải tự đủ và gọn; bắt người nhận dựng lại từ dữ liệu thô làm mất mục đích của tóm tắt có cấu trúc."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
       {
         "stem": "formalizing the JSON handoff",
         "option": "Validate each handoff against a JSON schema"
-      },
-      {
-        "stem": "structured handoff",
-        "option": "Put customer IDs and refund amounts in field values"
       }
     ],
-    "tip": "Đề thiết kế bản bàn giao JSON thì chọn schema có trường required và để dữ liệu khách ở giá trị trường, không ở tên trường.",
-    "asks": "Cách thiết kế bản bàn giao JSON đầy đủ và an toàn dữ liệu.",
+    "tip": "Đề thiết kế bản bàn giao JSON thì chọn kiểm tra theo JSON schema có các trường required, không chỉ liệt kê trong prompt.",
+    "asks": "Cách thiết kế bản bàn giao JSON để luôn đủ trường cần thiết.",
     "lessonRef": "",
     "trapTags": [
       "oversized-tool-result",
@@ -2977,55 +2968,52 @@
     "source": "team",
     "original": {
       "n": 442,
-      "explanationEn": "The Model Context Protocol deliberately separates **tools** from **resources**. Tools are actions that the model invokes (like processing a refund). Resources are application-driven data *meant for reading*, such as documents, schemas, and knowledge-base entries. Sometimes an agent uses its early turns on exploratory calls just to learn what data exists. In that case, the missing piece is almost always a content catalog, and resources are the primitive the protocol provides for that purpose. A server advertises the `resources` capability. It exposes its catalog through `resources/list`, where each entry has a URI, a name, and descriptive metadata. It serves the actual content through `resources/read`. The agent therefore starts each session with a self-describing overview of the available policies and schemas. It does not have to discover them through trial-and-error tool calls.\n\nIn this scenario, both the collection of returns policy documents and the backend reference data (order-status codes, customer record schema) fit that model. They are stable, readable context that informs decisions, not actions the agent performs. Building a `get_reference_data` tool fails the stated goal directly. The agent must still invoke a tool every session to obtain the data. The tool also puts passive data on the action side of the boundary between tools and resources. Exposing `process_refund` as a resource breaks that boundary in the other direction. A refund changes state, so it belongs behind a tool that the model invokes. Reading a URI does not perform the action safely, and it does not show any of the reference data the agent is missing.\n\nSee the [MCP Resources specification](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) for the catalog and read operations, and [MCP server concepts](https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts) for the tools-versus-resources distinction.",
-      "notes": []
+      "explanationEn": "The Model Context Protocol deliberately separates **tools** from **resources**. Tools are actions that the model invokes (like processing a refund). Resources are application-driven data *meant for reading*, such as documents, schemas, and knowledge-base entries. Sometimes an agent uses its early turns on exploratory calls just to learn what data exists. In that case, the missing piece is almost always a content catalog, and resources are the primitive the protocol provides for that purpose. A server advertises the `resources` capability. It exposes its catalog through `resources/list`, where each entry has a URI, a name, and descriptive metadata. It serves the actual content through `resources/read`. The agent therefore starts each session with a self-describing overview of the available policies and status codes. It does not have to discover them through trial-and-error tool calls.\n\nIn this scenario, the refund policies, return windows, and order-status codes fit that model. They are stable, readable context that informs decisions, not actions the agent performs. Returning the order-status codes inside every `lookup_order` result does not meet the goal. The agent learns the codes only after it invokes the tool, and the same list takes up context on every call. Building a `get_reference_data` tool fails the stated goal directly. The agent must still invoke a tool every session to obtain the data. The tool also puts passive data on the action side of the boundary between tools and resources. Exposing `process_refund` as a resource breaks that boundary in the other direction. A refund changes state, so it belongs behind a tool that the model invokes. Reading a URI does not perform the action safely, and it does not show any of the reference data the agent is missing.\n\nSee the [MCP Resources specification](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) for the catalog and read operations, and [MCP server concepts](https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts) for the tools-versus-resources distinction.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent spends several tool calls each session discovering which refund policies, return windows, and order-status codes exist. Which TWO changes supply this reference data without requiring the agent to invoke any tool to obtain it? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Mỗi session agent tốn vài lần gọi tool để biết có những chính sách hoàn tiền, thời hạn trả hàng và mã trạng thái đơn hàng nào. HAI thay đổi nào cung cấp dữ liệu tham chiếu này mà agent không phải gọi tool nào để lấy? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The agent spends several tool calls each session discovering which refund policies, return windows, and order-status codes exist. Which change supplies this reference data without requiring the agent to invoke any tool to obtain it?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Mỗi session agent tốn vài lần gọi tool để biết có những chính sách hoàn tiền, thời hạn trả hàng và mã trạng thái đơn hàng nào. Thay đổi nào cung cấp dữ liệu tham chiếu này mà agent không phải gọi tool nào để lấy?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Create a \"get_reference_data\" tool the agent must call first in every session to retrieve policy details.",
-        "vi": "Tạo tool \"get_reference_data\" mà agent phải gọi đầu tiên trong mọi session để lấy chi tiết chính sách.",
-        "why": "Sai. Đây vẫn là một lần gọi tool mỗi session, đúng điều đề yêu cầu tránh; dữ liệu đọc thì hợp với resource."
+        "en": "Expose the refund policies, return windows, and order-status codes as MCP resources the agent can read directly.",
+        "vi": "Đưa chính sách hoàn tiền, thời hạn trả hàng và mã trạng thái đơn hàng vào MCP resource để agent đọc trực tiếp.",
+        "why": "Đúng. Resource là dữ liệu do ứng dụng cung cấp để đọc; chính sách, thời hạn và mã trạng thái là dữ liệu tham chiếu ổn định nên agent có ngay mà không phải dò bằng tool."
       },
       {
         "key": "B",
-        "en": "Expose the returns policy documents and refund eligibility rules as MCP resources the agent can read directly.",
-        "vi": "Cung cấp tài liệu chính sách trả hàng và quy tắc đủ điều kiện hoàn tiền dưới dạng MCP resource mà agent đọc trực tiếp.",
-        "why": "Đúng. Resource là dữ liệu do ứng dụng cung cấp để đọc, như tài liệu chính sách; agent có ngay danh mục mà không phải dò bằng tool."
-      },
-      {
-        "key": "C",
         "en": "Expose the \"process_refund\" action as an MCP resource so the agent issues refunds by reading a resource URI.",
         "vi": "Cung cấp thao tác \"process_refund\" dưới dạng MCP resource để agent hoàn tiền bằng cách đọc một resource URI.",
         "why": "Sai. Hoàn tiền là hành động có tác dụng phụ nên phải là tool; resource chỉ dành cho dữ liệu để đọc."
       },
       {
+        "key": "C",
+        "en": "Create a \"get_reference_data\" tool the agent must call first in every session to retrieve policy details.",
+        "vi": "Tạo tool \"get_reference_data\" mà agent phải gọi đầu tiên trong mọi session để lấy chi tiết chính sách.",
+        "why": "Sai. Đây vẫn là một lần gọi tool mỗi session, đúng điều đề yêu cầu tránh; dữ liệu đọc thì hợp với resource."
+      },
+      {
         "key": "D",
-        "en": "Publish the backend order-status codes and customer record schema as a read-only MCP resource catalog.",
-        "vi": "Công bố mã trạng thái đơn hàng ở backend và schema hồ sơ khách hàng thành một danh mục MCP resource chỉ đọc.",
-        "why": "Đúng. Mã trạng thái và schema là dữ liệu tham chiếu chỉ đọc; danh mục resource cho agent tổng quan tự mô tả ngay từ đầu."
+        "en": "Return the full list of order-status codes inside every \"lookup_order\" result so the agent learns them as it works.",
+        "vi": "Trả về toàn bộ danh sách mã trạng thái đơn hàng bên trong mọi kết quả \"lookup_order\" để agent học dần trong lúc làm việc.",
+        "why": "Sai. Agent chỉ biết các mã sau khi đã gọi tool, trái với yêu cầu của đề, và cùng một danh sách lại chiếm context ở mỗi lần gọi."
       }
     ],
     "answer": [
-      "B",
-      "D"
+      "A"
     ],
     "keywords": [
       {
-        "stem": "discovering which refund policies, return windows",
-        "option": "Expose the returns policy documents and refund eligibility rules as MCP resources"
-      },
-      {
         "stem": "without requiring the agent to invoke any tool",
-        "option": "read-only MCP resource catalog"
+        "option": "as MCP resources the agent can read directly"
       }
     ],
     "tip": "Đề cần đưa dữ liệu tham chiếu cho agent mà không gọi tool thì chọn MCP resource; hành động như hoàn tiền vẫn là tool.",
@@ -3051,29 +3039,31 @@
     "source": "team",
     "original": {
       "n": 443,
-      "explanationEn": "Replacing a generic tool with a **constrained alternative** works because it moves the restriction from the model's judgment into the tool's interface. Two mechanisms do this work together. First, the `input_schema` defines which requests can be expressed at all. If the parameter is a reference into the indexed document catalog instead of a free-form URL string, the tool's contract no longer accepts search results pages or forum threads. Second, the tool's implementation validates each request against the approved document repositories, and it returns a validation error when the target is outside them. The schema limits the shape of valid inputs, and the backend checks the business rule that the schema cannot express. This is the principle behind the documented pattern of replacing `fetch_url` with a document-specific tool: unwanted behavior becomes impossible, not just discouraged.\n\nThe tempting wrong choice is `strict: true`. Strict tool use applies grammar-constrained sampling, so that `tool_use.input` is guaranteed to match the tool's JSON schema. This removes inputs that are malformed or have the wrong types. But it enforces the shape and types of the schema, not authorization. A syntactically valid string that happens to be a search engine URL still passes. Strict mode adds to a well-constrained schema; it does not replace that schema or backend validation. A system prompt rule is even weaker, because it depends on probabilistic (not guaranteed) compliance. The logs in this situation already show that the agent misuses capabilities that remain available to it.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for schema and description design, and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for what grammar-constrained sampling does and does not guarantee.",
-      "notes": []
+      "explanationEn": "Replacing a generic tool with a **constrained alternative** works when it moves the restriction from the model's judgment into the tool itself. The tool's implementation validates each request against the approved document repositories, and it returns a validation error when the target is outside them. That check runs in code on every call, so search results pages and forum threads are rejected whatever the model passes. The validation error also tells the agent what went wrong, so it can correct its request instead of failing in a way that nobody notices. This is the principle behind the documented pattern of replacing `fetch_url` with a `load_document` tool that validates document URLs: unwanted behavior becomes impossible, not just discouraged.\n\nThe tempting wrong choice is `strict: true`. Strict tool use applies grammar-constrained sampling, so that `tool_use.input` is guaranteed to match the tool's JSON schema. This removes inputs that are malformed or have the wrong types. But it enforces the shape and types of the schema, not authorization. A syntactically valid string that happens to be a search engine URL still passes. Strict mode adds to backend validation; it does not replace it. Renaming the parameter to `document_url` changes only what the model reads. The parameter still accepts any string, so the restriction is still only a suggestion. A system prompt rule is weak in the same way, because it depends on probabilistic (not guaranteed) compliance. The logs in this situation already show that the agent misuses capabilities that remain available to it.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for schema and description design, and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for what grammar-constrained sampling does and does not guarantee.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-distribution",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team is replacing the document analysis subagent's generic \"fetch_url\" tool with a constrained \"load_document\" tool after logs showed the subagent loading search results pages and forum threads. Which TWO design choices make the document-only restriction enforced by the system, not just suggested to the model? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm đang thay tool chung \"fetch_url\" của subagent phân tích tài liệu bằng một tool có giới hạn \"load_document\", sau khi log cho thấy subagent tải cả trang kết quả tìm kiếm và chủ đề diễn đàn. HAI lựa chọn thiết kế nào làm hạn chế chỉ tải tài liệu được hệ thống ép buộc, chứ không chỉ gợi ý cho model? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team is replacing the document analysis subagent's generic \"fetch_url\" tool with a constrained \"load_document\" tool after logs showed the subagent loading search results pages and forum threads. Which design choice makes the document-only restriction enforced by the system, not just suggested to the model?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm đang thay tool chung \"fetch_url\" của subagent phân tích tài liệu bằng một tool có giới hạn \"load_document\", sau khi log cho thấy subagent tải cả trang kết quả tìm kiếm và chủ đề diễn đàn. Lựa chọn thiết kế nào làm hạn chế chỉ tải tài liệu được hệ thống ép buộc, chứ không chỉ gợi ý cho model?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Constrain the tool's \"input_schema\" so the parameter accepts a reference from the indexed document catalog rather than any URL string.",
-        "vi": "Giới hạn \"input_schema\" của tool để tham số nhận một tham chiếu từ danh mục tài liệu đã lập chỉ mục thay vì chuỗi URL bất kỳ.",
-        "why": "Đúng. Khi tham số là tham chiếu vào danh mục chứ không phải URL tự do, hợp đồng của tool không còn diễn đạt được trang tìm kiếm hay diễn đàn."
+        "en": "Have the tool implementation reject requests for sources outside the approved document repositories with a validation error.",
+        "vi": "Cho phần cài đặt của tool từ chối request tới nguồn ngoài các kho tài liệu được duyệt bằng một lỗi kiểm tra.",
+        "why": "Đúng. Backend kiểm tra quy tắc nghiệp vụ mà schema không diễn đạt được, từ chối nguồn ngoài kho đã duyệt bằng lỗi rõ ràng."
       },
       {
         "key": "B",
-        "en": "Set \"strict\" to true on the tool definition so grammar-constrained sampling guarantees only approved document sources are passed.",
-        "vi": "Đặt \"strict\" là true trong định nghĩa tool để sampling ràng buộc theo grammar bảo đảm chỉ nguồn tài liệu được duyệt được truyền vào.",
-        "why": "Sai. strict chỉ bảo đảm input khớp cấu trúc schema; nó không biết nguồn nào được duyệt nếu schema vẫn nhận URL bất kỳ."
+        "en": "Rename the tool's \"url\" parameter to \"document_url\" so the model understands it accepts only document links.",
+        "vi": "Đổi tên tham số \"url\" của tool thành \"document_url\" để model hiểu rằng nó chỉ nhận liên kết tới tài liệu.",
+        "why": "Sai. Đổi tên chỉ thay đổi điều model đọc được; tham số vẫn nhận bất kỳ chuỗi nào, nên hạn chế vẫn chỉ là gợi ý."
       },
       {
         "key": "C",
@@ -3083,26 +3073,21 @@
       },
       {
         "key": "D",
-        "en": "Have the tool implementation reject requests for sources outside the approved document repositories with a validation error.",
-        "vi": "Cho phần cài đặt của tool từ chối request tới nguồn ngoài các kho tài liệu được duyệt bằng một lỗi kiểm tra.",
-        "why": "Đúng. Backend kiểm tra quy tắc nghiệp vụ mà schema không diễn đạt được, từ chối nguồn ngoài kho đã duyệt bằng lỗi rõ ràng."
+        "en": "Set \"strict\" to true on the tool definition so grammar-constrained sampling guarantees only approved document sources are passed.",
+        "vi": "Đặt \"strict\" là true trong định nghĩa tool để sampling ràng buộc theo grammar bảo đảm chỉ nguồn tài liệu được duyệt được truyền vào.",
+        "why": "Sai. strict chỉ bảo đảm input khớp cấu trúc schema; nó không biết nguồn nào được duyệt nếu schema vẫn nhận URL bất kỳ."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "enforced by the system, not just suggested to the model",
-        "option": "Constrain the tool's \"input_schema\""
-      },
       {
         "stem": "document-only restriction",
         "option": "reject requests for sources outside the approved document repositories"
       }
     ],
-    "tip": "Đề cần hạn chế tool được hệ thống ép buộc thì chọn schema chặt và kiểm tra trong phần cài đặt tool, không chọn prompt.",
+    "tip": "Đề cần hạn chế tool được hệ thống ép buộc thì chọn kiểm tra và từ chối ngay trong phần cài đặt tool, không chọn prompt hay tên tham số.",
     "asks": "Cách ép tool chỉ tải tài liệu được duyệt.",
     "lessonRef": "",
     "trapTags": [
@@ -3205,23 +3190,25 @@
     "source": "team",
     "original": {
       "n": 445,
-      "explanationEn": "The **validation-retry loop** is a core reliability pattern for structured extraction. The application validates Claude's output against a schema (and business rules). When validation fails, it sends a new prompt with the original document, the incorrect extraction, and the *specific* validation error. The specific error is important. An error like \"field total is 150 but line items sum to 145\" gives the model something concrete to check again. That is why format mistakes, fields in the wrong place, and arithmetic inconsistencies are usually fixed within one or two retries.\n\nThe important limit is what the retry can work with. A retry lets the model look at the *same* source again with better guidance. It cannot create information that the source never contained. If a PR description does not include the ticket number, no number of retries fixes that. Requiring the field anyway encourages the model to invent a value. Anthropic's hallucination guidance addresses this directly. Give Claude explicit permission to say that the information is not present. Design schemas with nullable or optional fields, so missing data becomes a `null` instead of an invented value (see [Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)).\n\nThe incorrect options make the same mistake. They treat more retries or self-assessment as a replacement for missing evidence. More attempts only try again on the same source, which still does not contain the value. Self-rated confidence is a signal for routing, not a way to correct anything. Schema enforcement has a similar limit. It guarantees the syntactic shape of the output, but not that the source is complete or that the facts are correct (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). The design lesson is to classify failures first. Retry the ones that can be fixed, with error feedback. Report the ones that cannot be fixed as clear gaps, so they can go to upstream retrieval or human review.",
-      "notes": []
+      "explanationEn": "The **validation-retry loop** is a core reliability pattern for structured extraction. The application validates Claude's output against a schema (and business rules). When validation fails, it sends a new prompt with the original document, the incorrect extraction, and the *specific* validation error. The specific error is important. An error like \"field total is 150 but line items sum to 145\" gives the model something concrete to check again. That is why format mistakes, fields in the wrong place, and arithmetic inconsistencies are usually fixed within one or two retries.\n\nThe important limit is what the retry can work with. A retry lets the model look at the *same* source again with better guidance. It cannot create information that the source never contained. If a PR description does not include the ticket number, no number of retries fixes that. Requiring the field anyway encourages the model to invent a value. Anthropic's hallucination guidance addresses this directly. Give Claude explicit permission to say that the information is not present. Design schemas with nullable or optional fields, so missing data becomes a `null` instead of an invented value (see [Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)).\n\nThe incorrect options each expect a mechanism to do something it cannot do. More attempts only try again on the same source, which still does not contain a missing value. Self-rated confidence is a signal for routing, not a way to correct anything. Strict schema enforcement also has a limit. It guarantees the syntactic shape of the output, but not that the source is complete or that the facts are correct (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). The design lesson is to classify failures first. Retry the ones that can be fixed, with error feedback. Report the ones that cannot be fixed as clear gaps, so they can go to upstream retrieval or human review.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "validation-retry",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: The pipeline extracts structured ticket metadata from each pull request description, validates the result against a JSON schema, and retries failures with the validation error attached. Which TWO statements about this retry loop are accurate? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Pipeline trích xuất metadata ticket có cấu trúc từ mô tả của mỗi pull request, kiểm tra kết quả theo JSON schema, và retry các lần lỗi kèm lỗi kiểm tra. HAI nhận định nào về vòng retry này là đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: The pipeline extracts structured ticket metadata from each pull request description, validates the result against a JSON schema, and retries failures with the validation error attached. Which statement about this retry loop is accurate?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Pipeline trích xuất metadata ticket có cấu trúc từ mô tả của mỗi pull request, kiểm tra kết quả theo JSON schema, và retry các lần lỗi kèm lỗi kiểm tra. Nhận định nào về vòng retry này là đúng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Having the model rate its own confidence on each retry resolves persistent validation failures.",
-        "vi": "Cho model tự chấm độ tin cậy ở mỗi lần retry sẽ giải quyết được các lỗi kiểm tra cứ lặp lại.",
-        "why": "Sai. Điểm tự chấm không thêm thông tin nào cho model, và không sửa được lỗi vốn do thiếu dữ liệu trong nguồn."
+        "en": "Sending back the specific validation error typically fixes format and structural mistakes within a retry or two.",
+        "vi": "Gửi lại lỗi kiểm tra cụ thể thường sửa được lỗi định dạng và lỗi cấu trúc trong một hai lần retry.",
+        "why": "Đúng. Lỗi cụ thể cho model điều rõ ràng để kiểm tra lại, nên lỗi định dạng, sai vị trí trường thường sửa được trong một hai lần."
       },
       {
         "key": "B",
@@ -3231,33 +3218,28 @@
       },
       {
         "key": "C",
-        "en": "No number of retries can produce a value that is simply absent from the submitted PR description.",
-        "vi": "Retry bao nhiêu lần cũng không tạo ra được giá trị đơn giản là không có trong mô tả PR đã gửi.",
-        "why": "Đúng. Retry không tạo ra thông tin mà nguồn không chứa; nếu mô tả PR không có số ticket thì retry không giúp được."
+        "en": "Having the model rate its own confidence on each retry resolves persistent validation failures.",
+        "vi": "Cho model tự chấm độ tin cậy ở mỗi lần retry sẽ giải quyết được các lỗi kiểm tra cứ lặp lại.",
+        "why": "Sai. Điểm tự chấm không thêm thông tin nào cho model, và không sửa được lỗi vốn do thiếu dữ liệu trong nguồn."
       },
       {
         "key": "D",
-        "en": "Sending back the specific validation error typically fixes format and structural mistakes within a retry or two.",
-        "vi": "Gửi lại lỗi kiểm tra cụ thể thường sửa được lỗi định dạng và lỗi cấu trúc trong một hai lần retry.",
-        "why": "Đúng. Lỗi cụ thể cho model điều rõ ràng để kiểm tra lại, nên lỗi định dạng, sai vị trí trường thường sửa được trong một hai lần."
+        "en": "Adding strict schema enforcement guarantees that every extracted value is factually correct.",
+        "vi": "Thêm việc ép buộc schema ở chế độ strict sẽ bảo đảm mọi giá trị trích xuất đều đúng với thực tế.",
+        "why": "Sai. Ép schema strict chỉ bảo đảm đúng dạng cú pháp của output, không bảo đảm nguồn đầy đủ hay giá trị trích ra đúng sự thật."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "A"
     ],
     "keywords": [
       {
         "stem": "retries failures with the validation error attached",
         "option": "Sending back the specific validation error typically fixes format and structural mistakes"
-      },
-      {
-        "stem": "Which TWO statements about this retry loop are accurate",
-        "option": "No number of retries can produce a value that is simply absent"
       }
     ],
     "tip": "Đề hỏi giới hạn của vòng retry thì nhớ: retry kèm lỗi sửa được định dạng, không tạo được dữ liệu không có trong nguồn.",
-    "asks": "Nhận định đúng về giới hạn của vòng validation retry.",
+    "asks": "Vòng validation retry sửa được gì và không sửa được gì.",
     "lessonRef": "",
     "trapTags": [
       "unverified-judge",

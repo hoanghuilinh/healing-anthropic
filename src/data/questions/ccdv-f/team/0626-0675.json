@@ -680,8 +680,10 @@
     "source": "team",
     "original": {
       "n": 635,
-      "explanationEn": "Correct option:\n\n**Run a separate review call with the policy, the draft, and a checklist of exceptions, asking for any unsupported conclusions**\n\nAsking the same conversation to confirm its own answer tends to reproduce its reasoning, including the missed exception. A separate review call, given the policy, the draft, and an explicit checklist, evaluates the decision without that bias.\n\nAnthropic's evaluator-optimizer pattern uses a distinct evaluation step with clear criteria, and its guidance on reducing hallucinations includes iterative refinement, where outputs are checked in follow-up prompts.\n\nA checklist of known exceptions makes the review concrete and testable against the cases already found. Separating drafting from review also lets each prompt be tuned on its own.\n\nIncorrect options:\n\n**Ask the same conversation to confirm its answer three times in a row, and accept the decision only if all three confirmations agree with the draft** - Repeating the confirmation in the same conversation repeats the same context and reasoning. Agreement three times does not show that the exception was considered.\n\nRepetition measures consistency, not correctness, so the review would still pass drafts that share the same blind spot. Three identical confirmations add cost without adding scrutiny.\n\n**Add the phrase be critical of your answer to the confirmation question in the same conversation, and keep the rest of the workflow exactly as it is** - A general instruction to be critical gives the reviewer nothing specific to check. Within the same conversation, the original reasoning still shapes the answer.\n\nAn explicit checklist in a separate review call directs attention to the exceptions that were missed in the test cases. Vague instructions produce vague reviews. The same context still steers it.\n\n**Drop the review step, as Claude's first draft is already its best possible answer and further checking only adds cost and latency** - The test cases already show that first drafts miss known exceptions. Removing the review would let those errors reach claimants.\n\nThe answer is a better review design, not no review, because the stakes of coverage decisions justify the extra call. Known misses are a strong reason to keep checking. Errors would simply go unnoticed.\n\nReferences:\n\n[Anthropic Engineering: Building effective agents – Workflow: Evaluator-optimizer](https://www.anthropic.com/engineering/building-effective-agents#workflow-evaluator-optimizer)\n\n[Claude Platform documentation: Reduce hallucinations – Advanced techniques](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques)\n\n[Claude Platform documentation: Prompting best practices – Chain complex prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Run a separate review call with the policy, the draft, and a checklist of exceptions, asking for any unsupported conclusions**\n\nAsking the same conversation to confirm its own answer tends to reproduce its reasoning, including the missed exception. A separate review call, given the policy, the draft, and an explicit checklist, evaluates the decision without that bias.\n\nAnthropic's evaluator-optimizer pattern uses a distinct evaluation step with clear criteria, and its guidance on reducing hallucinations includes iterative refinement, where outputs are checked in follow-up prompts.\n\nA checklist of known exceptions makes the review concrete and testable against the cases already found. Separating drafting from review also lets each prompt be tuned on its own.\n\nIncorrect options:\n\n**Ask the same conversation to confirm its answer three times in a row, and accept the decision only if all three confirmations agree with the draft** - Repeating the confirmation in the same conversation repeats the same context and reasoning. Agreement three times does not show that the exception was considered.\n\nRepetition measures consistency, not correctness, so the review would still pass drafts that share the same blind spot. Three identical confirmations add cost without adding scrutiny.\n\n**Add the phrase be critical of your answer to the confirmation question in the same conversation, and keep the rest of the workflow exactly as it is** - A general instruction to be critical gives the reviewer nothing specific to check. Within the same conversation, the original reasoning still shapes the answer.\n\nAn explicit checklist in a separate review call directs attention to the exceptions that were missed in the test cases. Vague instructions produce vague reviews. The same context still steers it.\n\n**Drop the review step, keep the first draft, and send it to claimants, as Claude's first answer is its best and checking adds cost and latency** - The test cases already show that first drafts miss known policy exceptions, so sending drafts straight to claimants would let those errors through. The first answer is not reliably the best one.\n\nCoverage decisions justify the extra call. A separate review with the policy, the draft and a checklist of exceptions catches what the drafting pass missed.\n\nReferences:\n\n[Anthropic Engineering: Building effective agents – Workflow: Evaluator-optimizer](https://www.anthropic.com/engineering/building-effective-agents#workflow-evaluator-optimizer)\n\n[Claude Platform documentation: Reduce hallucinations – Advanced techniques](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques)\n\n[Claude Platform documentation: Prompting best practices – Chain complex prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -694,9 +696,9 @@
     "options": [
       {
         "key": "A",
-        "en": "Run a separate review call with the policy, the draft, and a checklist of exceptions, asking for any unsupported conclusions",
-        "vi": "Chạy một lần gọi rà soát riêng gồm chính sách, bản nháp và checklist các ngoại lệ, yêu cầu chỉ ra mọi kết luận thiếu căn cứ",
-        "why": "Đúng. Một lần gọi riêng không mang theo lập luận cũ, và danh sách ngoại lệ cụ thể giúp việc rà soát có tiêu chí rõ, giống mẫu evaluator-optimizer."
+        "en": "Ask the same conversation to confirm its answer three times in a row, and accept the decision only if all three confirmations agree with the draft",
+        "vi": "Yêu cầu cùng hội thoại xác nhận câu trả lời ba lần liên tiếp, và chỉ chấp nhận quyết định khi cả ba lần đều đồng ý với bản nháp",
+        "why": "Sai. Lặp lại trong cùng context chỉ lặp lại cùng lập luận; ba lần đồng ý đo tính nhất quán chứ không chứng tỏ ngoại lệ đã được xét."
       },
       {
         "key": "B",
@@ -706,19 +708,19 @@
       },
       {
         "key": "C",
-        "en": "Ask the same conversation to confirm its answer three times in a row, and accept the decision only if all three confirmations agree with the draft",
-        "vi": "Yêu cầu cùng hội thoại xác nhận câu trả lời ba lần liên tiếp, và chỉ chấp nhận quyết định khi cả ba lần đều đồng ý với bản nháp",
-        "why": "Sai. Lặp lại trong cùng context chỉ lặp lại cùng lập luận; ba lần đồng ý đo tính nhất quán chứ không chứng tỏ ngoại lệ đã được xét."
+        "en": "Drop the review step, keep the first draft, and send it to claimants, as Claude's first answer is its best and checking adds cost and latency",
+        "vi": "Bỏ bước rà soát, giữ bản nháp đầu tiên và gửi thẳng cho người yêu cầu bồi thường, vì câu trả lời đầu của Claude là tốt nhất và kiểm tra thêm chỉ tăng chi phí và độ trễ",
+        "why": "Sai. Test case đã cho thấy bản nháp bỏ sót ngoại lệ chính sách; bỏ rà soát rồi gửi thẳng thì lỗi đó tới tay người yêu cầu bồi thường."
       },
       {
         "key": "D",
-        "en": "Drop the review step, as Claude's first draft is already its best possible answer and further checking only adds cost and latency",
-        "vi": "Bỏ bước rà soát, vì bản nháp đầu tiên của Claude đã là câu trả lời tốt nhất có thể và kiểm tra thêm chỉ tăng chi phí và độ trễ",
-        "why": "Sai. Test case đã cho thấy bản nháp bỏ sót ngoại lệ chính sách; bỏ rà soát với quyết định bồi thường chỉ để lọt thêm lỗi."
+        "en": "Run a separate review call with the policy, the draft, and a checklist of exceptions, asking for any unsupported conclusions",
+        "vi": "Chạy một lần gọi rà soát riêng gồm chính sách, bản nháp và checklist các ngoại lệ, yêu cầu chỉ ra mọi kết luận thiếu căn cứ",
+        "why": "Đúng. Một lần gọi riêng không mang theo lập luận cũ, và danh sách ngoại lệ cụ thể giúp việc rà soát có tiêu chí rõ, giống mẫu evaluator-optimizer."
       }
     ],
     "answer": [
-      "A"
+      "D"
     ],
     "keywords": [
       {
@@ -2421,8 +2423,10 @@
     "source": "team",
     "original": {
       "n": 659,
-      "explanationEn": "Correct option:\n\n**Define each review subagent with a tools list limited to read and search tools such as Read, Grep, and Glob, so that edit and shell tools are not in its session at all**\n\nA subagent's tools field controls which tools exist in its session. Listing only read and search tools means edit and shell tools are simply not available, so the subagent works without them, with no prompt or error.\n\nThis turns read-only from a request into a property of the subagent's configuration, which is the enforcement the team needs.\n\nEach review still runs in its own context, so the coordinator keeps receiving concise findings rather than three full transcripts. The coordinator can still use edit tools itself if a fix is needed after review.\n\nIncorrect options:\n\n**Add a sentence to each review subagent's prompt telling it to report problems instead of fixing them, and remind it again in the main agent's system prompt** - Prompt instructions guide behavior but do not remove capability. The subagent that edited a file was already trying to be helpful, and a stronger instruction may not stop the next attempt.\n\nRead-only access needs to be enforced by what the subagent can do, not by what it is asked to do. An instruction can be outweighed by Claude's wish to fix what it finds. Configuration removes that tension.\n\n**Run the three reviews in the main agent's own context instead of subagents, so that the main agent's permission settings apply directly to each review** - Running reviews in the main context loses the isolation that keeps three reviews' material out of the coordinator's conversation. The main agent likely needs edit tools for other work, so its permissions would not be read-only either.\n\nThe fix belongs in each review subagent's own tool set. Isolation and enforced read-only access are both lost. The design moves in the wrong direction on both requirements.\n\n**Give each subagent all tools but run a nightly script that reverts any file edits made during review sessions, so stray changes are undone afterward** - Reverting edits afterward lets them happen first, and a review could have already acted on its own changed files. Releases built between the edit and the revert would include the change.\n\nRemoving the tools prevents the edit at the source instead of repairing it later. Detection after the fact also leaves a window in which the edited file is live. Prevention is simpler and safer.\n\nReferences:\n\n[Claude Code documentation: Subagents in the SDK – Tool restrictions](https://code.claude.com/docs/en/agent-sdk/subagents#tool-restrictions)\n\n[Claude Code documentation: Subagents in the SDK – Benefits of using subagents](https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents)\n\n[Claude Code documentation: Configure permissions – Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Define each review subagent with a tools list limited to read and search tools such as Read, Grep, and Glob, so that edit and shell tools are not in its session at all**\n\nA subagent's tools field controls which tools exist in its session. Listing only read and search tools means edit and shell tools are simply not available, so the subagent works without them, with no prompt or error.\n\nThis turns read-only from a request into a property of the subagent's configuration, which is the enforcement the team needs.\n\nEach review still runs in its own context, so the coordinator keeps receiving concise findings rather than three full transcripts. The coordinator can still use edit tools itself if a fix is needed after review.\n\nvia - [Claude Code documentation: Subagents in the SDK – Tool restrictions](https://code.claude.com/docs/en/agent-sdk/subagents#tool-restrictions)\n\nIncorrect options:\n\n**Add a sentence to each review subagent's prompt telling it to report problems instead of fixing them, and remind it again in the main agent's system prompt** - Prompt instructions guide behavior but do not remove capability. The subagent that edited a file was already trying to be helpful, and a stronger instruction may not stop the next attempt.\n\nRead-only access needs to be enforced by what the subagent can do, not by what it is asked to do. An instruction can be outweighed by Claude's wish to fix what it finds. Configuration removes that tension.\n\n**Run the three reviews in the main agent's own context instead of subagents, so that the main agent's permission settings apply directly to each review** - Running reviews in the main context loses the isolation that keeps three reviews' material out of the coordinator's conversation. The main agent likely needs edit tools for other work, so its permissions would not be read-only either.\n\nThe fix belongs in each review subagent's own tool set. Isolation and enforced read-only access are both lost. The design moves in the wrong direction on both requirements.\n\n**Give each subagent all tools, revert any edits made during review sessions with a nightly script, and alert the release owner, so stray changes are undone** - Reverting edits nightly lets them happen first, and alerting the release owner only reports the damage. A release built between the edit and the revert would still ship the changed string file.\n\nRemoving edit and shell tools from each review subagent's tools list prevents the edit at the source. Monitoring and reverts are useful backups, not the enforcement the reviews need.\n\nReferences:\n\n[Claude Code documentation: Subagents in the SDK – Tool restrictions](https://code.claude.com/docs/en/agent-sdk/subagents#tool-restrictions)\n\n[Claude Code documentation: Subagents in the SDK – Benefits of using subagents](https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents)\n\n[Claude Code documentation: Configure permissions – Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
@@ -2441,21 +2445,21 @@
       },
       {
         "key": "B",
+        "en": "Add a sentence to each review subagent's prompt telling it to report problems instead of fixing them, and remind it again in the main agent's system prompt",
+        "vi": "Thêm một câu vào prompt của mỗi subagent rà soát bảo nó báo vấn đề thay vì tự sửa, và nhắc lại điều đó trong system prompt của agent chính",
+        "why": "Sai. Chỉ dẫn trong prompt định hướng hành vi nhưng không lấy đi năng lực; mong muốn sửa lỗi của Claude vẫn có thể lấn át lời dặn."
+      },
+      {
+        "key": "C",
         "en": "Run the three reviews in the main agent's own context instead of subagents, so that the main agent's permission settings apply directly to each review",
         "vi": "Chạy ba lần rà soát trong chính context của agent chính thay vì dùng subagent, để thiết lập quyền của agent chính áp dụng trực tiếp cho từng lần rà soát",
         "why": "Sai. Bỏ subagent làm mất sự cô lập context, và agent chính có lẽ cần tool sửa cho việc khác nên quyền của nó cũng không chỉ đọc."
       },
       {
-        "key": "C",
-        "en": "Give each subagent all tools but run a nightly script that reverts any file edits made during review sessions, so stray changes are undone afterward",
-        "vi": "Cho mỗi subagent mọi tool nhưng chạy một script hằng đêm hoàn tác mọi thay đổi file trong các phiên rà soát, để các sửa đổi lạc được gỡ bỏ sau đó",
-        "why": "Sai. Hoàn tác về sau chỉ dọn dẹp sau khi file đã bị sửa; trong lúc đó thay đổi có thể đã được dùng, và nó không ngăn được việc sửa."
-      },
-      {
         "key": "D",
-        "en": "Add a sentence to each review subagent's prompt telling it to report problems instead of fixing them, and remind it again in the main agent's system prompt",
-        "vi": "Thêm một câu vào prompt của mỗi subagent rà soát bảo nó báo vấn đề thay vì tự sửa, và nhắc lại điều đó trong system prompt của agent chính",
-        "why": "Sai. Chỉ dẫn trong prompt định hướng hành vi nhưng không lấy đi năng lực; mong muốn sửa lỗi của Claude vẫn có thể lấn át lời dặn."
+        "en": "Give each subagent all tools, revert any edits made during review sessions with a nightly script, and alert the release owner, so stray changes are undone",
+        "vi": "Cho mỗi subagent mọi tool, hoàn tác mọi thay đổi file trong các phiên rà soát bằng một script chạy hằng đêm, và báo cho người phụ trách bản phát hành, để các sửa đổi lạc được gỡ bỏ",
+        "why": "Sai. Hoàn tác và cảnh báo chỉ xử lý sau khi file đã bị sửa; từ lúc sửa tới đêm, thay đổi có thể đã được dùng, và subagent vẫn còn tool để sửa."
       }
     ],
     "answer": [

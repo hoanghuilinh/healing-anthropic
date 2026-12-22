@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group.tsx";
+import { examPositionOf } from "@/data/questionSets.ts";
 import { RichText, type Mark } from "./RichText.tsx";
 
 const REPO = "https://github.com/hoanghuilinh/anthropic-cert-prep";
@@ -36,12 +37,10 @@ function reportUrl(q: Question) {
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
-const COURSE_NAME = { maarek: "Maarek", kane: "Kane" } as const;
-
-/** Chú thích của nhãn số câu: vị trí trong đề gốc (CCAO-F bộ Udemy) hoặc số gốc trong bộ. */
+/** Chú thích của nhãn số câu: vị trí trong đề gốc (mọi chứng chỉ có đề gốc) hoặc số gốc trong bộ. */
 function idTitle(q: Question): string {
-  const u = q.original?.udemy;
-  return u ? `${COURSE_NAME[u.course]} ${u.test}, câu ${u.pos} trong đề gốc` : "Số câu gốc trong bộ đề";
+  const at = examPositionOf(q);
+  return at ? `${at.name}, câu ${at.pos} trong đề gốc` : "Số câu gốc trong bộ đề";
 }
 
 const POSITION_LABELS = ["A", "B", "C", "D", "E", "F"] as const;

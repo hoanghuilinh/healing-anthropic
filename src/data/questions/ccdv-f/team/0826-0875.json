@@ -311,8 +311,10 @@
     "source": "team",
     "original": {
       "n": 830,
-      "explanationEn": "Correct option:\n\n**On the 400 held-out contracts, at least 95% of summaries list each obligation in the reference, stay under 250 words, and return within 8 seconds at the 95th percentile**\n\nAnthropic's guidance says good success criteria are specific, measurable, achievable, and relevant. Its example replaces \"classify sentiments well\" with a numeric target on a defined held-out test set.\n\nThis criterion does the same for each vague word: obligation coverage against lawyer references for accuracy, a word limit for concision, and a percentile latency target for speed.\n\nUsing the 400 reference summaries gives engineering a repeatable test it can run before the release review and after every prompt change. Each threshold is explicit, so the release review becomes a pass or fail decision rather than a debate about adjectives.\n\nIncorrect options:\n\n**Summaries should be highly accurate and as concise as possible, with response times that lawyers consider acceptable during routine daily use of the feature** - This restates the original requirement with softer wording. \"Highly accurate\" and \"acceptable\" still give engineering nothing to measure.\n\nThe documentation contrasts exactly this kind of criterion with measurable targets on a defined test set. A release review cannot pass or fail a feature against wording that has no threshold. Engineers and lawyers could each read it differently.\n\n**Claude rates each summary's accuracy from 1 to 10, and the feature passes once the average self-rating across all of the contracts reaches at least 8** - A model rating its own output is not evidence of accuracy, and an average can hide serious misses on individual contracts.\n\nThe team already has lawyer-written references, which provide a far stronger standard. Grading against those references measures what the legal team actually cares about in each summary. Self-ratings also drift with prompt changes.\n\n**The feature passes when the lawyers on the team approve a demonstration of five contracts chosen by engineering in the week before the release review** - Five contracts chosen by engineering are neither representative nor held out, so a successful demonstration says little about real performance.\n\nApproval of a demonstration is also subjective. The criterion should define the test set, the measures, and the thresholds before anyone runs the evaluation. Five cases also cannot estimate a 95% pass rate or a latency percentile with any confidence.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Define your success criteria](https://platform.claude.com/docs/en/test-and-evaluate/define-success#define-your-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Common success criteria](https://platform.claude.com/docs/en/test-and-evaluate/define-success#common-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/define-success#build-evaluations)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**On the 400 held-out contracts, at least 95% of summaries list each obligation in the reference, stay under 250 words, and return within 8 seconds at the 95th percentile**\n\nAnthropic's guidance says good success criteria are specific, measurable, achievable, and relevant. Its example replaces \"classify sentiments well\" with a numeric target on a defined held-out test set.\n\nThis criterion does the same for each vague word: obligation coverage against lawyer references for accuracy, a word limit for concision, and a percentile latency target for speed.\n\nUsing the 400 reference summaries gives engineering a repeatable test it can run before the release review and after every prompt change. Each threshold is explicit, so the release review becomes a pass or fail decision rather than a debate about adjectives.\n\nIncorrect options:\n\n**Summaries should be highly accurate, as concise as possible, and fast enough, with response times that lawyers consider acceptable during their routine daily use** - This restates the original requirement with softer wording. \"Highly accurate,\" \"as concise as possible,\" and \"fast enough\" still give engineering nothing to measure or test.\n\nAnthropic's guidance contrasts vague criteria like this with measurable targets on a defined held-out test set. Without thresholds, engineers and lawyers could read the same results differently at the release review.\n\n**Claude rates each summary's accuracy from 1 to 10, and the feature passes once the average self-rating across all of the contracts reaches at least 8** - A model rating its own output is not evidence of accuracy, and an average can hide serious misses on individual contracts.\n\nThe team already has lawyer-written references, which provide a far stronger standard. Grading against those references measures what the legal team actually cares about in each summary. Self-ratings also drift with prompt changes.\n\n**The feature passes when the lawyers on the team approve a demonstration of five contracts chosen by engineering in the week before the release review** - Five contracts chosen by engineering are neither representative nor held out, so a successful demonstration says little about real performance.\n\nApproval of a demonstration is also subjective. The criterion should define the test set, the measures, and the thresholds before anyone runs the evaluation. Five cases also cannot estimate a 95% pass rate or a latency percentile with any confidence.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Define your success criteria](https://platform.claude.com/docs/en/test-and-evaluate/define-success#define-your-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Common success criteria](https://platform.claude.com/docs/en/test-and-evaluate/define-success#common-success-criteria)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/define-success#build-evaluations)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -331,9 +333,9 @@
       },
       {
         "key": "B",
-        "en": "The feature passes when the lawyers on the team approve a demonstration of five contracts chosen by engineering in the week before the release review",
-        "vi": "Tính năng đạt khi các luật sư trong nhóm chấp thuận một buổi demo năm hợp đồng do kỹ sư chọn trong tuần trước buổi duyệt phát hành",
-        "why": "Sai. Năm hợp đồng do chính kỹ sư chọn là mẫu quá nhỏ và thiên lệch, không có ngưỡng đo được và không lặp lại được sau mỗi thay đổi."
+        "en": "Summaries should be highly accurate, as concise as possible, and fast enough, with response times that lawyers consider acceptable during their routine daily use",
+        "vi": "Bản tóm tắt nên có độ chính xác cao, ngắn gọn nhất có thể và đủ nhanh, với thời gian phản hồi mà luật sư thấy chấp nhận được khi dùng thường ngày",
+        "why": "Sai. Đây chỉ là yêu cầu cũ nói mềm hơn; \"chính xác cao\" và \"chấp nhận được\" vẫn không có ngưỡng để kỹ sư đo hay để buổi duyệt kết luận đạt hay không."
       },
       {
         "key": "C",
@@ -343,9 +345,9 @@
       },
       {
         "key": "D",
-        "en": "Summaries should be highly accurate and as concise as possible, with response times that lawyers consider acceptable during routine daily use of the feature",
-        "vi": "Bản tóm tắt nên có độ chính xác cao, ngắn gọn nhất có thể, với thời gian phản hồi mà luật sư thấy chấp nhận được khi dùng tính năng hằng ngày",
-        "why": "Sai. Đây chỉ là yêu cầu cũ nói mềm hơn; \"chính xác cao\" và \"chấp nhận được\" vẫn không có ngưỡng để kỹ sư đo hay để buổi duyệt kết luận đạt hay không."
+        "en": "The feature passes when the lawyers on the team approve a demonstration of five contracts chosen by engineering in the week before the release review",
+        "vi": "Tính năng đạt khi các luật sư trong nhóm chấp thuận một buổi demo năm hợp đồng do kỹ sư chọn trong tuần trước buổi duyệt phát hành",
+        "why": "Sai. Năm hợp đồng do chính kỹ sư chọn là mẫu quá nhỏ và thiên lệch, không có ngưỡng đo được và không lặp lại được sau mỗi thay đổi."
       }
     ],
     "answer": [
@@ -1822,8 +1824,10 @@
     "source": "team",
     "original": {
       "n": 851,
-      "explanationEn": "Correct option:\n\n**Split the manual into its chapters, upload each chapter once through the Files API, and send only the chapters relevant to each case, staying within the per-request page limit**\n\nPDF requests have limits on total request size and on pages per request, which is 600 pages or fewer depending on the context window. An 850-page manual cannot be sent whole.\n\nEach PDF page is processed as both extracted text and an image, so cost scales with the number of pages sent. Sending only the two or three relevant chapters cuts pages, tokens, and cost together.\n\nUploading each chapter once through the Files API keeps request payloads small and lets every case reference the chapters it needs by file_id. Cases then send a few hundred pages at most, well within the limits.\n\nIncorrect options:\n\n**Keep sending the entire manual and retry failed requests with exponential backoff, treating the page-limit errors as temporary capacity problems** - The failures come from fixed request limits, not temporary capacity, so retries fail the same way every time. Backoff only adds delay.\n\nThe token cost problem would also remain, because the whole manual would still be sent with each case. Retrying cannot make 850 pages fit under a 600-page limit. The fix is to send less, not to send again.\n\n**Convert the manual to plain text and drop the page images, so that each chapter fits in one request and costs only the text tokens for each of its many pages** - Plain text loses the page images, which carry tables, charts, and layout that policy analysis may depend on. Text alone can also miss content inside figures.\n\nIt does not address the core issue that most cases need only a few chapters. Visual evidence in the policy would no longer reach Claude. Sending only the relevant chapters keeps it while cutting cost.\n\n**Paste a public download link to the full manual into the prompt and ask Claude to read only the chapters it needs for each case** - The model does not fetch arbitrary links from a prompt, so Claude would never see the manual. Private documents are rarely reachable that way anyway.\n\nThe document has to be included in the request, ideally only the parts the case needs. A link in the text is just a string to the model. The relevant chapters have to be sent as documents.\n\nReferences:\n\n[Claude Platform documentation: PDF support – Check PDF requirements](https://platform.claude.com/docs/en/build-with-claude/pdf-support#check-pdf-requirements)\n\n[Claude Platform documentation: PDF support – Estimate your costs](https://platform.claude.com/docs/en/build-with-claude/pdf-support#estimate-your-costs)\n\n[Claude Platform documentation: Files API – How the Files API works](https://platform.claude.com/docs/en/build-with-claude/files#how-the-files-api-works)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Split the manual into its chapters, upload each chapter once through the Files API, and send only the chapters relevant to each case, staying within the per-request page limit**\n\nPDF requests have limits on total request size and on pages per request, which is 600 pages or fewer depending on the context window. An 850-page manual cannot be sent whole.\n\nEach PDF page is processed as both extracted text and an image, so cost scales with the number of pages sent. Sending only the two or three relevant chapters cuts pages, tokens, and cost together.\n\nUploading each chapter once through the Files API keeps request payloads small and lets every case reference the chapters it needs by `file_id`. The two or three chapters must still fit the per-request page limit, which drops to 100 pages when the request's context window is under 1M tokens, so a long chapter may need splitting further.\n\nIncorrect options:\n\n**Keep sending the entire manual, retry failed requests with exponential backoff, raise the client timeout, and treat the page-limit errors as temporary capacity problems** - The page-limit failures come from a fixed request limit of at most 600 pages, not from temporary capacity, so each retry fails the same way. A longer client timeout changes nothing for a request the API rejects.\n\nThe whole manual would also still be billed with each case. Retries and timeouts suit transient errors such as rate limits; here the fix is to send fewer pages.\n\n**Convert the manual to plain text and drop the page images, so that each chapter fits in one request and costs only the text tokens for each of its many pages** - Plain text loses the page images, which carry tables, charts, and layout that policy analysis may depend on. Text alone can also miss content inside figures.\n\nIt does not address the core issue that most cases need only a few chapters. Visual evidence in the policy would no longer reach Claude. Sending only the relevant chapters keeps it while cutting cost.\n\n**Paste a public download link to the full 850-page manual into the prompt and ask Claude to read only the chapters it needs for each case** - A link typed into the prompt is only text, so Claude never receives the manual itself. The API takes a PDF as a document block, sourced from a URL, base64 data or an uploaded file.\n\nEven as a URL document, the full 850-page manual exceeds the 600-page request limit. Sending only the two or three relevant chapters as documents meets the limit and cuts cost.\n\nReferences:\n\n[Claude Platform documentation: PDF support – Check PDF requirements](https://platform.claude.com/docs/en/build-with-claude/pdf-support#check-pdf-requirements)\n\n[Claude Platform documentation: PDF support – Estimate your costs](https://platform.claude.com/docs/en/build-with-claude/pdf-support#estimate-your-costs)\n\n[Claude Platform documentation: Files API – How the Files API works](https://platform.claude.com/docs/en/build-with-claude/files#how-the-files-api-works)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -1842,20 +1846,20 @@
       },
       {
         "key": "B",
+        "en": "Keep sending the entire manual, retry failed requests with exponential backoff, raise the client timeout, and treat the page-limit errors as temporary capacity problems",
+        "vi": "Tiếp tục gửi toàn bộ cẩm nang, retry các request lỗi với exponential backoff, tăng timeout phía client, và coi lỗi giới hạn số trang là vấn đề tạm thời về năng lực xử lý",
+        "why": "Sai. Lỗi đến từ giới hạn cố định của request chứ không phải quá tải tạm thời, nên retry hay tăng timeout đều hỏng như cũ và chi phí vẫn cao."
+      },
+      {
+        "key": "C",
         "en": "Convert the manual to plain text and drop the page images, so that each chapter fits in one request and costs only the text tokens for each of its many pages",
         "vi": "Chuyển cẩm nang sang văn bản thuần và bỏ ảnh trang, để mỗi chương vừa một request và chỉ tốn token văn bản cho từng trang trong rất nhiều trang của nó",
         "why": "Sai. Văn bản thuần làm mất bảng, biểu đồ và bố cục mà phân tích chính sách có thể cần, và vẫn không giải quyết việc mỗi hồ sơ chỉ cần vài chương."
       },
       {
-        "key": "C",
-        "en": "Keep sending the entire manual and retry failed requests with exponential backoff, treating the page-limit errors as temporary capacity problems",
-        "vi": "Tiếp tục gửi toàn bộ cẩm nang và retry các request lỗi với exponential backoff, coi lỗi giới hạn số trang là vấn đề tạm thời về năng lực xử lý",
-        "why": "Sai. Lỗi đến từ giới hạn cố định của request chứ không phải quá tải tạm thời, nên retry lần nào cũng hỏng như nhau và chi phí vẫn cao."
-      },
-      {
         "key": "D",
-        "en": "Paste a public download link to the full manual into the prompt and ask Claude to read only the chapters it needs for each case",
-        "vi": "Dán link tải công khai của toàn bộ cẩm nang vào prompt và yêu cầu Claude chỉ đọc những chương cần cho từng hồ sơ",
+        "en": "Paste a public download link to the full 850-page manual into the prompt and ask Claude to read only the chapters it needs for each case",
+        "vi": "Dán link tải công khai của toàn bộ cẩm nang 850 trang vào prompt và yêu cầu Claude chỉ đọc những chương cần cho từng hồ sơ",
         "why": "Sai. Model không tự tải link bất kỳ trong prompt, nên Claude không bao giờ thấy cẩm nang; tài liệu phải được đưa vào request."
       }
     ],
@@ -2844,8 +2848,10 @@
     "source": "team",
     "original": {
       "n": 865,
-      "explanationEn": "Correct options:\n\n**Use Claude Code's built-in file-editing tools for repository changes, with permission rules controlling which edits can run without prompting the developer**\n\nClaude Code already includes file reading and editing tools designed for working in a repository.\n\nReusing them avoids building and maintaining an equivalent.\n\nPermission rules decide which edits run without asking, so the team keeps control over changes while getting the built-in capability. It also keeps the change history inside the repository, where reviews already happen.\n\n**Implement release approval as a narrowly scoped custom tool or MCP server that calls the internal API with the inputs the operation needs**\n\nRelease approval depends on a company API that no built-in tool knows about, so it is the one capability the team has to add.\n\nA narrowly scoped custom tool or MCP server exposes exactly that operation with a defined input schema, which limits what Claude can do to the action the team intends.\n\nIts narrow scope also makes the operation easy to permission and audit.\n\nIncorrect options:\n\n**Expose file editing through an MCP prompt template that describes the desired change, and let the model return edited files as text for a developer to paste into the repository by hand** - MCP prompts are reusable instruction templates; they do not edit files. Returning text for manual pasting replaces a working built-in capability with a slower, error-prone process.\n\nIt also bypasses the permission controls that apply to Claude Code's own editing tools. The team would lose a working capability to gain nothing.\n\n**Describe the release-approval process in detail in the system prompt, so that Claude can carry out approvals by reasoning through the documented steps for each release** - A system prompt can explain the process, but Claude cannot call the internal deployment API from instructions alone. Approvals need an actual tool that performs the operation.\n\nWithout one, Claude could only describe an approval rather than carry it out. An operation needs a tool; instructions alone cannot call an API.\n\n**Give Claude one unrestricted shell tool that can edit files and call the deployment API directly, so one capability covers both needs** - An unrestricted shell can do almost anything, which is the problem. It widens the agent's reach far beyond file edits and one API call.\n\nScoped tools are easier to review, permission, and audit than a general-purpose command line with access to the deployment API. Broad tools make every mistake or injection more dangerous.\n\nReferences:\n\n[Claude Code documentation: Extend Claude Code – Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)\n\n[Claude Code documentation: Give Claude custom tools – Create a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#create-a-custom-tool)\n\n[Claude Code documentation: Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Use Claude Code's built-in file-editing tools for repository changes, with permission rules controlling which edits can run without prompting the developer**\n\nClaude Code already includes file reading and editing tools designed for working in a repository.\n\nReusing them avoids building and maintaining an equivalent.\n\nPermission rules decide which edits run without asking, so the team keeps control over changes while getting the built-in capability. It also keeps the change history inside the repository, where reviews already happen.\n\n**Implement release approval as a narrowly scoped custom tool or MCP server that calls the internal deployment API with the inputs the operation needs**\n\nRelease approval depends on a company API that no built-in tool knows about, so it is the one capability the team has to add.\n\nA narrowly scoped custom tool or MCP server exposes exactly that operation with a defined input schema, which limits what Claude can do to the action the team intends.\n\nIts narrow scope also makes the operation easy to permission and audit.\n\nIncorrect options:\n\n**Expose file editing through an MCP prompt template that describes the desired change, and let the model return edited files as text for a developer to paste into the repository by hand** - MCP prompts are reusable instruction templates; they do not edit files. Returning text for manual pasting replaces a working built-in capability with a slower, error-prone process.\n\nIt also bypasses the permission controls that apply to Claude Code's own editing tools. The team would lose a working capability to gain nothing.\n\n**Describe the release-approval process in detail in the system prompt, so that Claude can carry out approvals by reasoning through the documented steps for each release** - A system prompt can explain the process, but Claude cannot call the internal deployment API from instructions alone. Approvals need an actual tool that performs the operation.\n\nWithout one, Claude could only describe an approval rather than carry it out. An operation needs a tool; instructions alone cannot call an API.\n\n**Give Claude one unrestricted shell tool that can edit files and call the internal deployment API directly, so that one capability covers both of the team's needs** - An unrestricted shell can do almost anything, which is the problem. It widens the agent's reach far beyond file edits and one call to the internal deployment API.\n\nAnthropic's deployment guidance restricts an agent to the capabilities its task requires. Built-in editing tools and one scoped release tool are easier to permission and audit than a general command line.\n\nReferences:\n\n[Claude Code documentation: Extend Claude Code – Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)\n\n[Claude Code documentation: Give Claude custom tools – Create a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#create-a-custom-tool)\n\n[Claude Code documentation: Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
@@ -2858,47 +2864,47 @@
     "options": [
       {
         "key": "A",
-        "en": "Implement release approval as a narrowly scoped custom tool or MCP server that calls the internal API with the inputs the operation needs",
-        "vi": "Làm phần phê duyệt phát hành thành một custom tool hoặc MCP server phạm vi hẹp, gọi API nội bộ với đúng các input mà thao tác cần",
-        "why": "Đúng. Phê duyệt phát hành dựa vào API riêng mà không tool sẵn có nào biết, nên đây là phần cần bổ sung; tool phạm vi hẹp có schema rõ, dễ phân quyền và kiểm toán."
-      },
-      {
-        "key": "B",
-        "en": "Give Claude one unrestricted shell tool that can edit files and call the deployment API directly, so one capability covers both needs",
-        "vi": "Cho Claude một shell tool không giới hạn có thể sửa file và gọi trực tiếp API deploy, để một năng lực đáp ứng cả hai nhu cầu",
-        "why": "Sai. Shell không giới hạn làm được gần như mọi thứ, mở rộng tầm với của agent quá xa nhu cầu, khiến mỗi sai sót hay injection nguy hiểm hơn."
-      },
-      {
-        "key": "C",
-        "en": "Describe the release-approval process in detail in the system prompt, so that Claude can carry out approvals by reasoning through the documented steps for each release",
-        "vi": "Mô tả chi tiết quy trình phê duyệt phát hành trong system prompt, để Claude thực hiện phê duyệt bằng cách suy luận qua các bước đã ghi cho mỗi bản phát hành",
-        "why": "Sai. System prompt giải thích được quy trình nhưng Claude không thể gọi API deploy nếu không có tool; nó chỉ mô tả được việc phê duyệt."
-      },
-      {
-        "key": "D",
         "en": "Expose file editing through an MCP prompt template that describes the desired change, and let the model return edited files as text for a developer to paste into the repository by hand",
         "vi": "Cung cấp việc sửa file qua một MCP prompt template mô tả thay đổi mong muốn, và để model trả file đã sửa dạng văn bản cho lập trình viên tự dán vào repository",
         "why": "Sai. MCP prompt là mẫu chỉ dẫn, không sửa file; cách này bỏ công cụ sửa file đang chạy tốt và bỏ qua quyền kiểm soát của Claude Code."
       },
       {
-        "key": "E",
+        "key": "B",
+        "en": "Describe the release-approval process in detail in the system prompt, so that Claude can carry out approvals by reasoning through the documented steps for each release",
+        "vi": "Mô tả chi tiết quy trình phê duyệt phát hành trong system prompt, để Claude thực hiện phê duyệt bằng cách suy luận qua các bước đã ghi cho mỗi bản phát hành",
+        "why": "Sai. System prompt giải thích được quy trình nhưng Claude không thể gọi API deploy nếu không có tool; nó chỉ mô tả được việc phê duyệt."
+      },
+      {
+        "key": "C",
         "en": "Use Claude Code's built-in file-editing tools for repository changes, with permission rules controlling which edits can run without prompting the developer",
         "vi": "Dùng các tool sửa file có sẵn của Claude Code cho thay đổi trong repository, với permission rule quyết định lần sửa nào được chạy mà không hỏi lập trình viên",
         "why": "Đúng. Claude Code đã có tool đọc, sửa file cho repository; dùng lại tránh phải tự xây, còn permission rule giữ quyền kiểm soát thay đổi."
+      },
+      {
+        "key": "D",
+        "en": "Give Claude one unrestricted shell tool that can edit files and call the internal deployment API directly, so that one capability covers both of the team's needs",
+        "vi": "Cho Claude một shell tool không giới hạn có thể sửa file và gọi trực tiếp API deploy nội bộ, để một năng lực đáp ứng cả hai nhu cầu của nhóm",
+        "why": "Sai. Shell không giới hạn làm được gần như mọi thứ, mở rộng tầm với của agent quá xa nhu cầu, khiến mỗi sai sót hay injection nguy hiểm hơn."
+      },
+      {
+        "key": "E",
+        "en": "Implement release approval as a narrowly scoped custom tool or MCP server that calls the internal deployment API with the inputs the operation needs",
+        "vi": "Làm phần phê duyệt phát hành thành một custom tool hoặc MCP server phạm vi hẹp, gọi API deploy nội bộ với các input mà thao tác cần",
+        "why": "Đúng. Phê duyệt phát hành dựa vào API riêng mà không tool sẵn có nào biết, nên đây là phần cần bổ sung; tool phạm vi hẹp có schema rõ, dễ phân quyền và kiểm toán."
       }
     ],
     "answer": [
-      "A",
+      "C",
       "E"
     ],
     "keywords": [
       {
-        "stem": "proprietary release-approval operation that calls the company's internal deployment API",
-        "option": "narrowly scoped custom tool or MCP server that calls the internal API"
-      },
-      {
         "stem": "reuse Anthropic-provided capabilities where they fit",
         "option": "Use Claude Code's built-in file-editing tools"
+      },
+      {
+        "stem": "calls the company's internal deployment API",
+        "option": "narrowly scoped custom tool or MCP server"
       }
     ],
     "tip": "Đề có \"dùng lại cái có sẵn, chỉ thêm phần thiếu\" thì chọn \"tool sửa file built-in kèm permission rule\" và \"custom tool hoặc MCP server hẹp cho API riêng\".",
@@ -2929,8 +2935,10 @@
     "source": "team",
     "original": {
       "n": 866,
-      "explanationEn": "Correct option:\n\n**Define each function with the @tool decorator, wrap them in create_sdk_mcp_server, pass that server through mcp_servers, and list the tool names in allowed tools**\n\nThe Agent SDK supports custom tools that run in-process. Each tool is defined with the @tool decorator in Python, or the tool() helper in TypeScript, with a name, a description, an input schema, and an async handler.\n\nThe tools are wrapped in an SDK MCP server with create_sdk_mcp_server and passed through the mcp_servers option. Each tool's full name follows the pattern mcp__ followed by the server key and tool name.\n\nListing those names in allowed tools lets approved calls run without a permission prompt. The handler receives validated arguments, so the agency's functions get correctly typed input.\n\nIncorrect options:\n\n**Describe both functions in the system prompt with their argument formats, and ask Claude to write each function call as text that the application then parses and runs** - Text-formatted calls that the application parses are fragile and bypass the SDK's tool handling. The application would also have to rebuild validation and error reporting itself.\n\nCustom tools give Claude typed schemas and structured results, and the SDK runs the agent loop around them. Parsing free text also breaks whenever Claude varies its wording.\n\n**Let Claude call the functions by running Python scripts through the Bash tool, with Bash pre-approved in allowed tools so that no permission prompts appear for those calls** - Pre-approving Bash to run scripts gives Claude a general shell, which is far broader than the two lookups it needs. Arguments would also pass through command strings without schema validation.\n\nA dedicated custom tool limits Claude to the specific operations the agency intends to allow. Scripts run through a shell also make auditing each lookup harder.\n\n**Deploy each function as a separate remote HTTP MCP server first, as the SDK can only use custom tools hosted outside the agent's own process** - SDK MCP servers run in the same process as the application, so remote hosting is not required. Deploying separate HTTP servers would add infrastructure the requirement explicitly avoids.\n\nRemote MCP servers suit shared services used by many clients, not functions that already live inside the agent's own codebase. In-process tools are the simplest option for this agency.\n\nReferences:\n\n[Claude Code documentation: Give Claude custom tools – Create a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#create-a-custom-tool)\n\n[Claude Code documentation: Give Claude custom tools – Call a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#call-a-custom-tool)\n\n[Claude Code documentation: Give Claude custom tools – Quick reference](https://code.claude.com/docs/en/agent-sdk/custom-tools#quick-reference)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Define each function with the @tool decorator, wrap them in `create_sdk_mcp_server`, pass that server through `mcp_servers`, and list the tool names in allowed tools**\n\nThe Agent SDK supports custom tools that run in-process. Each tool is defined with the @tool decorator in Python, or the tool() helper in TypeScript, with a name, a description, an input schema, and an async handler.\n\nThe tools are wrapped in an SDK MCP server with `create_sdk_mcp_server` and passed through the `mcp_servers` option. Each tool's full name follows the pattern `mcp__` followed by the server key and tool name.\n\nListing those names in allowed tools lets approved calls run without a permission prompt. The handler receives validated arguments, so the agency's functions get correctly typed input.\n\nvia - [Claude Code documentation: Give Claude custom tools – Quick reference](https://code.claude.com/docs/en/agent-sdk/custom-tools#quick-reference)\n\nIncorrect options:\n\n**Describe both functions in the system prompt with their argument formats, and ask Claude to write each function call as text that the application then parses and runs** - Text-formatted calls that the application parses are fragile and bypass the SDK's tool handling. The application would also have to rebuild validation and error reporting itself.\n\nCustom tools give Claude typed schemas and structured results, and the SDK runs the agent loop around them. Parsing free text also breaks whenever Claude varies its wording.\n\n**Wrap each function in a Python script, let Claude run it through the Bash tool, pass arguments as flags, and pre-approve Bash in allowed tools so no permission prompts appear** - Each script would run as a separate process through a general shell, which breaks the same-process requirement. Pre-approving Bash also lets Claude run any command, far beyond the two lookups the agency needs.\n\nArguments passed as flags get no schema validation either. In-process SDK MCP tools give typed inputs and can be pre-approved one tool name at a time.\n\n**Deploy each function as a separate remote HTTP MCP server first, as the SDK can only use custom tools hosted outside the agent's own process** - SDK MCP servers run in the same process as the application, so remote hosting is not required. Deploying separate HTTP servers would add infrastructure the requirement explicitly avoids.\n\nRemote MCP servers suit shared services used by many clients, not functions that already live inside the agent's own codebase. In-process tools are the simplest option for this agency.\n\nReferences:\n\n[Claude Code documentation: Give Claude custom tools – Create a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#create-a-custom-tool)\n\n[Claude Code documentation: Give Claude custom tools – Call a custom tool](https://code.claude.com/docs/en/agent-sdk/custom-tools#call-a-custom-tool)\n\n[Claude Code documentation: Give Claude custom tools – Quick reference](https://code.claude.com/docs/en/agent-sdk/custom-tools#quick-reference)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
@@ -2943,36 +2951,36 @@
     "options": [
       {
         "key": "A",
+        "en": "Describe both functions in the system prompt with their argument formats, and ask Claude to write each function call as text that the application then parses and runs",
+        "vi": "Mô tả cả hai hàm trong system prompt kèm định dạng đối số, và yêu cầu Claude viết mỗi lời gọi hàm thành văn bản để ứng dụng parse rồi chạy",
+        "why": "Sai. Lời gọi dạng văn bản để parse rất dễ vỡ khi Claude đổi cách viết, và bỏ qua cơ chế tool có schema, kết quả có cấu trúc của SDK."
+      },
+      {
+        "key": "B",
+        "en": "Wrap each function in a Python script, let Claude run it through the Bash tool, pass arguments as flags, and pre-approve Bash in allowed tools so no permission prompts appear",
+        "vi": "Bọc mỗi hàm trong một script Python, để Claude chạy nó qua tool Bash, truyền tham số dưới dạng flag, và duyệt sẵn Bash trong allowed tools để không hiện permission prompt nào",
+        "why": "Sai. Duyệt sẵn Bash cho Claude cả một shell đa năng, rộng hơn nhiều so với hai thao tác tra cứu; script chạy qua shell cũng không nằm trong process của agent."
+      },
+      {
+        "key": "C",
         "en": "Deploy each function as a separate remote HTTP MCP server first, as the SDK can only use custom tools hosted outside the agent's own process",
         "vi": "Trước hết triển khai mỗi hàm thành một MCP server HTTP từ xa riêng, vì SDK chỉ dùng được custom tool đặt bên ngoài process của chính agent",
         "why": "Sai. SDK MCP server chạy ngay trong process của ứng dụng nên không cần host từ xa; MCP server từ xa hợp với service dùng chung cho nhiều client."
       },
       {
-        "key": "B",
-        "en": "Let Claude call the functions by running Python scripts through the Bash tool, with Bash pre-approved in allowed tools so that no permission prompts appear for those calls",
-        "vi": "Để Claude gọi các hàm bằng cách chạy script Python qua tool Bash, với Bash được duyệt sẵn trong allowed tools để không hiện permission prompt cho các lời gọi đó",
-        "why": "Sai. Duyệt sẵn Bash cho Claude cả một shell đa năng, rộng hơn nhiều so với hai thao tác tra cứu cần cho phép, và khó kiểm toán từng lần tra."
-      },
-      {
-        "key": "C",
-        "en": "Define each function with the @tool decorator, wrap them in create_sdk_mcp_server, pass that server through mcp_servers, and list the tool names in allowed tools",
+        "key": "D",
+        "en": "Define each function with the @tool decorator, wrap them in `create_sdk_mcp_server`, pass that server through `mcp_servers`, and list the tool names in allowed tools",
         "vi": "Định nghĩa mỗi hàm bằng decorator @tool, gói chúng bằng create_sdk_mcp_server, truyền server đó qua mcp_servers, và liệt kê tên tool trong allowed tools",
         "why": "Đúng. Agent SDK hỗ trợ custom tool chạy trong process: @tool, gói bằng create_sdk_mcp_server, truyền qua mcp_servers; liệt kê tên tool trong allowed tools để chạy không cần hỏi."
-      },
-      {
-        "key": "D",
-        "en": "Describe both functions in the system prompt with their argument formats, and ask Claude to write each function call as text that the application then parses and runs",
-        "vi": "Mô tả cả hai hàm trong system prompt kèm định dạng đối số, và yêu cầu Claude viết mỗi lời gọi hàm thành văn bản để ứng dụng parse rồi chạy",
-        "why": "Sai. Lời gọi dạng văn bản để parse rất dễ vỡ khi Claude đổi cách viết, và bỏ qua cơ chế tool có schema, kết quả có cấu trúc của SDK."
       }
     ],
     "answer": [
-      "C"
+      "D"
     ],
     "keywords": [
       {
-        "stem": "The functions should run in the same process as the agent",
-        "option": "wrap them in create_sdk_mcp_server"
+        "stem": "run in the same process as the agent",
+        "option": "create_sdk_mcp_server"
       }
     ],
     "tip": "Đề có \"Agent SDK, hàm Python sẵn có, chạy cùng process\" thì chọn \"@tool + create_sdk_mcp_server + allowed tools\".",
@@ -3297,8 +3305,10 @@
     "source": "team",
     "original": {
       "n": 871,
-      "explanationEn": "Correct option:\n\n**List each feature the assistant uses, check it against Bedrock's supported features, and design fallbacks for the unsupported ones, such as inline documents and its own search, then test failover**\n\nClaude in Amazon Bedrock does not support every Claude API feature. Its documentation lists the Files API, server-side tools such as web search, and the Message Batches API among the features not supported.\n\nThe assistant uses all three, so a straight endpoint switch would fail. The team should inventory its features, check each against Bedrock's support, and design a fallback path, for example sending documents inline, running its own search, and using real-time requests, then test failover before relying on it.\n\nDocumenting which capabilities degrade during failover also sets clear expectations for users and support teams.\n\nIncorrect options:\n\n**Point the client at Bedrock's endpoint during an outage and keep the code otherwise unchanged, as Bedrock offers the same Claude models with the same API features and request formats** - Bedrock does not have identical features: Files API references, web search, and batches would all fail. The outage plan would break at the moment it is needed.\n\nFeature parity has to be checked, not assumed, before failover can be trusted. Failover that has never been tested is likely to fail when it is first needed.\n\n**Copy the Claude API model IDs into the Bedrock configuration unchanged, so that failover selects the same models without any further changes to the requests** - Bedrock uses its own model IDs, which differ from the Claude API's. Copying them unchanged would make failover requests fail.\n\nEven with correct IDs, the unsupported features would still need fallbacks. Each platform uses its own model identifiers, so the configuration must map them explicitly before any failover. IDs differ by platform.\n\n**Drop the availability requirement, as a second platform cannot fully match the first and failover without complete feature parity would be pointless** - The requirement does not demand full parity; it demands that the assistant keep working. A degraded but functional fallback can meet it.\n\nDropping the requirement leaves users with no service during an outage, which is the risk the business wants to remove. Partial service during an outage is usually far better than none.\n\nReferences:\n\n[Claude Platform documentation: Claude on Amazon Bedrock – Features not supported](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock#features-not-supported)\n\n[Claude Platform documentation: Claude on Amazon Bedrock – API model IDs](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock#api-model-ids)\n\n[Claude Platform documentation: Claude on Amazon Bedrock – Supported feature highlights](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock#supported-feature-highlights)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**List each feature the assistant uses, check it against Bedrock's supported features, and design fallbacks for the unsupported ones, such as inline documents and its own search, then test failover**\n\nClaude in Amazon Bedrock does not support every Claude API feature. Its documentation lists the Files API, server-side tools such as web search, and the Message Batches API among the features not supported.\n\nThe assistant uses all three, so a straight endpoint switch would fail. The team should inventory its features, check each against Bedrock's support, and design a fallback path, for example sending documents inline, running its own search, and using real-time requests, then test failover before relying on it.\n\nDocumenting which capabilities degrade during failover also sets clear expectations for users and support teams.\n\nvia - [Claude Platform documentation: Claude in Amazon Bedrock – Feature support](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#feature-support)\n\nIncorrect options:\n\n**Point the client at Bedrock's endpoint during an outage, and keep the Files API, web search, and batch calls unchanged, as Bedrock offers the same Claude API features and request formats** - Claude in Amazon Bedrock does not support the Files API, server-side web search, or the Message Batches API, so keeping those calls unchanged would make failover break at the moment it is needed.\n\nFeature parity has to be checked, not taken on trust. Each unsupported feature needs a fallback, such as inline documents or the team's own search, tested before an outage.\n\n**Copy the Claude API model IDs into the Bedrock configuration unchanged, so that failover selects the same models without any further changes to the requests** - Model IDs in Claude in Amazon Bedrock carry an `anthropic.` provider prefix, so copying the Claude API's IDs unchanged would make every failover request fail.\n\nEven with correctly mapped IDs, the Files API, web search, and batch calls would still fail on Bedrock and need fallbacks. Mapping model IDs is one step in the feature inventory, not the whole plan.\n\n**Drop the availability requirement, as a second platform cannot fully match the first and failover without complete feature parity would be pointless** - The requirement does not demand full parity; it demands that the assistant keep working. A degraded but functional fallback can meet it.\n\nDropping the requirement leaves users with no service during an outage, which is the risk the business wants to remove. Partial service during an outage is usually far better than none.\n\nReferences:\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Features not supported](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#features-not-supported)\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Supported models](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#supported-models)\n\n[Claude Platform documentation: Claude in Amazon Bedrock – Supported feature highlights](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#supported-feature-highlights)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -3311,9 +3321,9 @@
     "options": [
       {
         "key": "A",
-        "en": "Drop the availability requirement, as a second platform cannot fully match the first and failover without complete feature parity would be pointless",
-        "vi": "Bỏ yêu cầu về tính sẵn sàng, vì nền tảng thứ hai không thể khớp hoàn toàn nền tảng thứ nhất và dự phòng thiếu tính năng tương đương thì vô nghĩa",
-        "why": "Sai. Yêu cầu không đòi tương đương hoàn toàn mà đòi trợ lý vẫn chạy; dịch vụ suy giảm nhưng dùng được vẫn tốt hơn không có gì khi sự cố."
+        "en": "Point the client at Bedrock's endpoint during an outage, and keep the Files API, web search, and batch calls unchanged, as Bedrock offers the same Claude API features and request formats",
+        "vi": "Trỏ client sang endpoint của Bedrock khi có sự cố, và giữ nguyên các lời gọi Files API, web search và batch, vì Bedrock có cùng các tính năng và định dạng request như Claude API",
+        "why": "Sai. Bedrock không có đủ tính năng giống hệt: tham chiếu Files API, web search và batch sẽ lỗi; tính tương đương phải được kiểm tra chứ không được giả định."
       },
       {
         "key": "B",
@@ -3329,9 +3339,9 @@
       },
       {
         "key": "D",
-        "en": "Point the client at Bedrock's endpoint during an outage and keep the code otherwise unchanged, as Bedrock offers the same Claude models with the same API features and request formats",
-        "vi": "Trỏ client sang endpoint của Bedrock khi có sự cố và giữ nguyên toàn bộ phần code còn lại, vì Bedrock có cùng các model Claude với đúng các tính năng API và định dạng request như vậy",
-        "why": "Sai. Bedrock không có đủ tính năng giống hệt: tham chiếu Files API, web search và batch sẽ lỗi; tính tương đương phải được kiểm tra chứ không được giả định."
+        "en": "Drop the availability requirement, as a second platform cannot fully match the first and failover without complete feature parity would be pointless",
+        "vi": "Bỏ yêu cầu về tính sẵn sàng, vì nền tảng thứ hai không thể khớp hoàn toàn nền tảng thứ nhất và dự phòng thiếu tính năng tương đương thì vô nghĩa",
+        "why": "Sai. Yêu cầu không đòi tương đương hoàn toàn mà đòi trợ lý vẫn chạy; dịch vụ suy giảm nhưng dùng được vẫn tốt hơn không có gì khi sự cố."
       }
     ],
     "answer": [

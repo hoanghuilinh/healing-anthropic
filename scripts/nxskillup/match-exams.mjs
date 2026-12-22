@@ -3,7 +3,7 @@
  * So khớp câu các đề NxSkillUp (data/source/nxskillup-exams.json) với 810 câu Bộ đề chính
  * (data/source/ccao-f-810.json) theo đề bài, rồi ghi:
  *   - data/source/nxskillup-exam-sets.json: mã đề → danh sách số câu gốc theo thứ tự trong đề
- *     (lưu tra cứu; trước 2026-12-21 là src/data/examSets.json, nay app dùng đề Udemy, xem scripts/udemy/build-ccao-f-exam-sets.mjs)
+ *     (lưu tra cứu; trước 2026-12-21 là src/data/examSets.json, nay app dùng đề Udemy, xem scripts/udemy/build-exam-sets.mjs)
  *   - docs/nxskillup-match.md: báo cáo đề nào khớp câu số nào, câu nào không khớp
  *
  * Cách khớp: chuẩn hoá chữ (chữ thường, bỏ dấu câu, gộp khoảng trắng) rồi so đề bài;

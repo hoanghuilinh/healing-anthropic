@@ -1849,8 +1849,10 @@
     "source": "team",
     "original": {
       "n": 401,
-      "explanationEn": "Correct option:\n\n**The request-id response header, which the SDKs expose as _request_id, together with the error event's type, and include those IDs in the support case**\n\nEvery API response includes a unique request-id header, and the Python and TypeScript SDKs expose it as a _request_id property. Anthropic asks for this ID when contacting support about a specific request.\n\nBecause a streaming request returns HTTP 200 before an error event can arrive, the request ID must be captured from the response itself. Recording it with the error event's type, such as an overload error, lets support locate each failed request precisely.\n\nThis also helps the team correlate failures with its own logs. The ID is the fastest way to connect a client-side failure to Anthropic's records.\n\nIncorrect options:\n\n**The full prompt text and the partial output of each failed stream, so that support can recreate the request themselves and look for the failure in their own systems** - Prompt text and partial output do not identify a request in Anthropic's systems, and sharing full prompts may expose sensitive data unnecessarily.\n\nSupport asked which requests were affected, which the request ID answers directly without sending any of the content to anyone. Content also does not tell support when or where the request was served.\n\n**The time each failed stream started and the model used, so support can search the overall service logs for errors around those times** - Timestamps and model names narrow the search but cannot identify individual requests among many. Support would still be guessing which requests failed.\n\nThe request ID removes that ambiguity, and it is available on every response the service receives from the API. Busy services handle many requests in the same second.\n\n**Nothing beyond a count of failures, and retry each failed stream until it succeeds, so that the support case can describe the overall failure rate for each day** - A failure count says how often streams fail but not which requests failed. Retrying until success also discards the evidence support needs to investigate.\n\nThe team should keep its retries but log each failed request's ID first, so the support case can name the affected requests. Aggregate numbers cannot be traced to any single request.\n\nReferences:\n\n[Claude Platform documentation: Errors – Request ID](https://platform.claude.com/docs/en/api/errors#request-id)\n\n[Claude Platform documentation: Streaming messages – Error events](https://platform.claude.com/docs/en/build-with-claude/streaming#error-events)\n\n[Claude Platform documentation: Python SDK – Request IDs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#request-ids)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**The request-id response header, which the SDKs expose as _request_id, together with the error event's type, and include those IDs in the support case**\n\nEvery API response includes a unique request-id header, and the Python and TypeScript SDKs expose it as a _request_id property. Anthropic asks for this ID when contacting support about a specific request.\n\nBecause a streaming request returns HTTP 200 before an error event can arrive, the request ID must be captured from the response itself. Recording it with the error event's type, such as an overload error, lets support locate each failed request precisely.\n\nThis also helps the team correlate failures with its own logs. The ID is the fastest way to connect a client-side failure to Anthropic's records.\n\nIncorrect options:\n\n**The full prompt text and the partial output of each failed stream, so that support can recreate the request themselves and look for the failure in their own systems** - Prompt text and partial output do not identify a request in Anthropic's systems, and sharing full prompts may expose sensitive data unnecessarily.\n\nSupport asked which requests were affected, which the request ID answers directly without sending any of the content to anyone. Content also does not tell support when or where the request was served.\n\n**The time each failed stream started and the model used, so support can search the overall service logs for errors around those times** - Timestamps and model names narrow the search but cannot identify individual requests among many. Support would still be guessing which requests failed.\n\nThe request ID removes that ambiguity, and it is available on every response the service receives from the API. Busy services handle many requests in the same second.\n\n**Nothing beyond a daily count of failures, retry each failed stream until it succeeds, and report the totals, so that the support case can describe the overall failure rate** - Daily counts and totals say how often streams fail but not which requests failed. Retrying until success also discards the evidence support needs to investigate each failure.\n\nThe team can keep its retries but should log each failed request's request-id first. Anthropic asks for that ID when contacting support, so the case can name the affected requests.\n\nReferences:\n\n[Claude Platform documentation: Errors – Request ID](https://platform.claude.com/docs/en/api/errors#request-id)\n\n[Claude Platform documentation: Streaming messages – Error events](https://platform.claude.com/docs/en/build-with-claude/streaming#error-events)\n\n[Claude Platform documentation: Python SDK – Request IDs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#request-ids)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -1863,9 +1865,9 @@
     "options": [
       {
         "key": "A",
-        "en": "The request-id response header, which the SDKs expose as _request_id, together with the error event's type, and include those IDs in the support case",
-        "vi": "Header response request-id (SDK cung cấp dưới dạng _request_id) cùng loại sự kiện lỗi, và đưa các ID đó vào yêu cầu hỗ trợ",
-        "why": "Đúng. Mọi response đều có request-id duy nhất, SDK cung cấp qua _request_id; Anthropic cần ID này để tra đúng request, kèm loại sự kiện lỗi như overload."
+        "en": "The full prompt text and the partial output of each failed stream, so that support can recreate the request themselves and look for the failure in their own systems",
+        "vi": "Toàn bộ chữ prompt và output dở của mỗi stream lỗi, để bộ phận hỗ trợ tự tạo lại request và tìm lỗi trong hệ thống của họ",
+        "why": "Sai. Nội dung không định danh được request trong hệ thống của Anthropic, lại có thể lộ dữ liệu nhạy cảm không cần thiết."
       },
       {
         "key": "B",
@@ -1875,19 +1877,19 @@
       },
       {
         "key": "C",
-        "en": "The full prompt text and the partial output of each failed stream, so that support can recreate the request themselves and look for the failure in their own systems",
-        "vi": "Toàn bộ chữ prompt và output dở của mỗi stream lỗi, để bộ phận hỗ trợ tự tạo lại request và tìm lỗi trong hệ thống của họ",
-        "why": "Sai. Nội dung không định danh được request trong hệ thống của Anthropic, lại có thể lộ dữ liệu nhạy cảm không cần thiết."
+        "en": "Nothing beyond a daily count of failures, retry each failed stream until it succeeds, and report the totals, so that the support case can describe the overall failure rate",
+        "vi": "Không ghi gì ngoài số lần lỗi mỗi ngày, thử lại mỗi stream lỗi tới khi thành công, và báo cáo các con số tổng, để yêu cầu hỗ trợ mô tả được tỷ lệ lỗi chung",
+        "why": "Sai. Số đếm không cho biết request nào lỗi, và thử lại tới khi thành công bỏ mất bằng chứng bộ phận hỗ trợ cần để điều tra."
       },
       {
         "key": "D",
-        "en": "Nothing beyond a count of failures, and retry each failed stream until it succeeds, so that the support case can describe the overall failure rate for each day",
-        "vi": "Không ghi gì ngoài số lần lỗi, và thử lại mỗi stream lỗi tới khi thành công, để yêu cầu hỗ trợ mô tả được tỷ lệ lỗi tổng mỗi ngày",
-        "why": "Sai. Số đếm không cho biết request nào lỗi, và thử lại tới khi thành công bỏ mất bằng chứng bộ phận hỗ trợ cần để điều tra."
+        "en": "The request-id response header, which the SDKs expose as _request_id, together with the error event's type, and include those IDs in the support case",
+        "vi": "Header response request-id (SDK cung cấp dưới dạng _request_id) cùng loại sự kiện lỗi, và đưa các ID đó vào yêu cầu hỗ trợ",
+        "why": "Đúng. Mọi response đều có request-id duy nhất, SDK cung cấp qua _request_id; Anthropic cần ID này để tra đúng request, kèm loại sự kiện lỗi như overload."
       }
     ],
     "answer": [
-      "A"
+      "D"
     ],
     "keywords": [
       {
@@ -2623,8 +2625,10 @@
     "source": "team",
     "original": {
       "n": 411,
-      "explanationEn": "Correct option:\n\n**Enable the SDK's debug logging to capture the exact request it sends, compare it field by field with the REST request, and test with requests that are truly identical**\n\nThe SDKs wrap the same API, so behavior depends on the request that is sent, not on the client library. Differences usually come from requests that are not actually the same.\n\nThe TypeScript SDK supports debug logging through the logLevel option or the ANTHROPIC_LOG environment variable, which shows the request it sends. Comparing that with the REST request reveals differences such as a missing system field or other parameters.\n\nTesting with truly identical requests, over several runs since outputs vary, settles whether any real difference remains. If identical requests behave the same, the team can keep the SDK and focus on its own serialization logic.\n\nIncorrect options:\n\n**Drop the SDK and use raw REST calls everywhere, as the SDK adds its own hidden instructions to prompts that change how Claude responds to the same request** - The SDK does not inject hidden instructions; it serializes the parameters you pass. Dropping it would also give up typed responses and built-in retries.\n\nThe claim should be tested before the team changes its architecture. Dropping the SDK would also remove features the team relies on. The claim should be tested first.\n\n**Treat it as likely that the SDK routes requests to another model family than REST does, and switch REST to whichever model gave the preferred answers** - The SDK sends the model you specify, like any other client. Choosing a model based on which answer looked better also skips the actual comparison.\n\nAssumptions about routing need evidence from the request itself. The request specifies the model, whatever the client. Checking the logged request would show this immediately.\n\n**Compare one SDK answer with one REST answer for the same prompt, and keep whichever client produced the better answer as the team's standard client for all future services and debugging** - A single pair of answers cannot distinguish a real difference from normal variation between runs. The prompts may also differ in ways nobody has checked.\n\nThe decision would rest on chance. One comparison cannot separate real differences from normal variation. Identical requests over several runs are needed. Chance would decide the team's tooling.\n\nReferences:\n\n[Claude Platform documentation: TypeScript SDK – Logging](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#logging)\n\n[Claude Platform documentation: API overview – Authentication](https://platform.claude.com/docs/en/api/overview#authentication)\n\n[Claude Platform documentation: Glossary – Temperature](https://platform.claude.com/docs/en/about-claude/glossary#temperature)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Enable the SDK's debug logging to capture the exact request it sends, compare it field by field with the REST request, and test with requests that are truly identical**\n\nThe SDKs wrap the same API, so behavior depends on the request that is sent, not on the client library. Differences usually come from requests that are not actually the same.\n\nThe TypeScript SDK supports debug logging through the `logLevel` option or the `ANTHROPIC_LOG` environment variable, which shows the request it sends. Comparing that with the REST request reveals differences such as a missing system field or other parameters.\n\nTesting with truly identical requests, over several runs since outputs vary, settles whether any real difference remains. If identical requests behave the same, the team can keep the SDK and focus on its own serialization logic.\n\nIncorrect options:\n\n**Drop the SDK and use raw REST calls everywhere, as the SDK adds its own hidden instructions to prompts that change how Claude responds to the same request** - The SDK does not inject hidden instructions; it serializes the parameters you pass. Dropping it would also give up typed responses and built-in retries.\n\nThe claim should be tested before the team changes its architecture. Dropping the SDK would also remove features the team relies on. The claim should be tested first.\n\n**Treat it as likely that the SDK routes requests to a different model family, unlike REST, and switch REST to whichever model gave the preferred answers** - The SDK sends whatever model the request names, like any other client, so there is no hidden routing to a different family. Picking a model by which answer looked better also skips the comparison the team needs.\n\nAt the debug log level, the SDK logs each HTTP request with its body, so the team can read the model field directly instead of guessing.\n\n**Compare one SDK answer with one REST answer for the same prompt, and keep whichever client produced the better answer as the team's standard client for all future services and debugging** - A single pair of answers cannot distinguish a real difference from normal variation between runs. The prompts may also differ in ways nobody has checked.\n\nThe decision would rest on chance. One comparison cannot separate real differences from normal variation. Identical requests over several runs are needed. Chance would decide the team's tooling.\n\nReferences:\n\n[Claude Platform documentation: TypeScript SDK – Logging](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#logging)\n\n[Claude Platform documentation: API overview – Authentication](https://platform.claude.com/docs/en/api/overview#authentication)\n\n[Claude Platform documentation: Glossary – Temperature](https://platform.claude.com/docs/en/about-claude/glossary#temperature)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -2637,31 +2641,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Treat it as likely that the SDK routes requests to another model family than REST does, and switch REST to whichever model gave the preferred answers",
-        "vi": "Coi như nhiều khả năng SDK chuyển request tới một họ model khác với REST, và chuyển REST sang model nào cho câu trả lời ưa thích hơn",
-        "why": "Sai. SDK gửi đúng model bạn chỉ định như mọi client; giả định về định tuyến cần bằng chứng từ chính request, và chọn model theo câu trả lời trông hay hơn là bỏ qua việc so sánh."
+        "en": "Drop the SDK and use raw REST calls everywhere, as the SDK adds its own hidden instructions to prompts that change how Claude responds to the same request",
+        "vi": "Bỏ SDK và dùng lời gọi REST thô ở mọi nơi, vì SDK tự thêm chỉ dẫn ẩn vào prompt làm đổi cách Claude trả lời cùng một request",
+        "why": "Sai. SDK không chèn chỉ dẫn ẩn mà chỉ serialize tham số bạn truyền; bỏ SDK còn mất response có kiểu và retry sẵn có."
       },
       {
         "key": "B",
+        "en": "Treat it as likely that the SDK routes requests to a different model family, unlike REST, and switch REST to whichever model gave the preferred answers",
+        "vi": "Coi như nhiều khả năng SDK chuyển request tới một họ model khác, không giống REST, và chuyển REST sang model nào cho câu trả lời ưa thích hơn",
+        "why": "Sai. SDK gửi đúng model bạn chỉ định như mọi client; giả định về định tuyến cần bằng chứng từ chính request, và chọn model theo câu trả lời trông hay hơn là bỏ qua việc so sánh."
+      },
+      {
+        "key": "C",
         "en": "Compare one SDK answer with one REST answer for the same prompt, and keep whichever client produced the better answer as the team's standard client for all future services and debugging",
         "vi": "So một câu trả lời từ SDK với một câu trả lời từ REST cho cùng prompt, và giữ client nào cho câu trả lời tốt hơn làm client chuẩn của nhóm cho mọi service và việc gỡ lỗi sau này",
         "why": "Sai. Một cặp câu trả lời không phân biệt được khác biệt thật với dao động bình thường giữa các lần chạy; quyết định sẽ dựa vào may rủi."
       },
       {
-        "key": "C",
+        "key": "D",
         "en": "Enable the SDK's debug logging to capture the exact request it sends, compare it field by field with the REST request, and test with requests that are truly identical",
         "vi": "Bật debug logging của SDK để lấy đúng request nó gửi, so từng trường với request REST, rồi thử với các request thực sự giống hệt nhau",
         "why": "Đúng. SDK bọc cùng một API nên hành vi phụ thuộc request được gửi; log debug cho thấy khác biệt thật, rồi thử request giống hệt qua nhiều lần chạy để kết luận."
-      },
-      {
-        "key": "D",
-        "en": "Drop the SDK and use raw REST calls everywhere, as the SDK adds its own hidden instructions to prompts that change how Claude responds to the same request",
-        "vi": "Bỏ SDK và dùng lời gọi REST thô ở mọi nơi, vì SDK tự thêm chỉ dẫn ẩn vào prompt làm đổi cách Claude trả lời cùng một request",
-        "why": "Sai. SDK không chèn chỉ dẫn ẩn mà chỉ serialize tham số bạn truyền; bỏ SDK còn mất response có kiểu và retry sẵn có."
       }
     ],
     "answer": [
-      "C"
+      "D"
     ],
     "keywords": [
       {

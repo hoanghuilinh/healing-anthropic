@@ -1,0 +1,161 @@
+[
+  {
+    "id": "ccdv-f-1129",
+    "source": "team",
+    "original": {
+      "n": 1129,
+      "explanationEn": "Correct options:\n\n**Record the exact model ID returned in each response alongside the evaluation result or production record it produced, so that auditors can trace each output to its model**\n\nEach response reports the model that served it.\n\nStoring that exact ID with every evaluation result and production record gives auditors a direct trace from output to model.\n\nThat record also shows which results were produced before and after any approved model change. It also lets the team prove which results came from the validated model.\n\n**Pin the production configuration to a specific model ID, and switch to a new ID only after it passes the team's evaluation set and a release approval**\n\nA specific model ID refers to one fixed snapshot: Anthropic does not update the weights or configuration of an existing model ID, and new versions ship under new IDs.\n\nPinning the configuration to that ID keeps behavior stable.\n\nChanging the ID only after evaluation and approval makes every model change a validated, deliberate release, which is what the regulator requires. Anthropic's deprecation guidance also recommends testing replacements well before a model retires.\n\nIncorrect options:\n\n**Keep configuring the model through an alias after the upgrade, letting it follow the newest snapshot so that no configuration edits are needed when model updates ship from Anthropic** - An alias for older models resolves to the most recent dated snapshot, so the model behind it can change without a configuration edit. That is exactly what a validation requirement forbids.\n\nThe convenience of not editing configuration is the problem here: changes would arrive without the evaluation the service must perform.\n\n**Route requests across several model families at request time based on available capacity, recording the family used, so that throughput stays high during peaks** - Routing across families at request time means the model behind each result depends on load, not on validation. Recording the family is not enough to reproduce or justify a result.\n\nEvery family in rotation would need to be validated, and results would vary with traffic patterns rather than approved choices.\n\n**Treat dateless 4.6-generation IDs as evergreen pointers that pick up improved weights over time, and re-run evaluations only when accuracy drops in production** - This is the misconception Anthropic's documentation corrects: dateless 4.6-generation IDs are canonical IDs for a fixed snapshot, not evergreen pointers.\n\nWaiting for accuracy to drop also reverses the order the requirement sets, which is to validate before change rather than react after a production failure. The upgrade should be treated as a new model that needs validation.\n\nReferences:\n\n[Claude Platform documentation: Model IDs and versioning – Dateless IDs are pinned snapshots](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#dateless-ids-are-pinned-snapshots)\n\n[Claude Platform documentation: Model IDs and versioning – Model ID format](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#model-id-format)\n\n[Claude Platform documentation: Model deprecations – Best practices](https://platform.claude.com/docs/en/about-claude/model-deprecations#best-practices)",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCDV-F",
+    "domain": "apps-integration",
+    "skill": "config-sdlc",
+    "type": "multi",
+    "stem": {
+      "en": "A regulated extraction service must show auditors which model produced each result and may change models only after validation. Its configuration uses an alias that resolves to the latest snapshot of an older model family, and a planned upgrade moves it to a 4.6-generation model ID.\n\nWhich two practices best support these requirements? (Select two)",
+      "vi": "Một dịch vụ trích xuất dữ liệu thuộc diện quản lý phải cho kiểm toán viên thấy model nào tạo ra từng kết quả, và chỉ được đổi model sau khi đã kiểm chứng. Cấu hình của dịch vụ dùng một alias trỏ tới snapshot mới nhất của một dòng model cũ hơn, và một đợt nâng cấp đã lên kế hoạch sẽ chuyển nó sang một model ID thế hệ 4.6.\n\nHai cách làm nào đáp ứng tốt nhất các yêu cầu này? (Chọn HAI.)"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Keep configuring the model through an alias after the upgrade, letting it follow the newest snapshot so that no configuration edits are needed when model updates ship from Anthropic",
+        "vi": "Tiếp tục cấu hình model qua alias sau khi nâng cấp, để nó đi theo snapshot mới nhất và không cần sửa cấu hình mỗi khi Anthropic ra bản cập nhật model",
+        "why": "Sai. Alias của các model cũ trỏ tới snapshot có ngày mới nhất, nên model phía sau có thể đổi mà cấu hình không đổi, đúng điều yêu cầu kiểm chứng trước không cho phép."
+      },
+      {
+        "key": "B",
+        "en": "Record the exact model ID returned in each response alongside the evaluation result or production record it produced, so that auditors can trace each output to its model",
+        "vi": "Ghi lại đúng model ID trả về trong mỗi response cạnh kết quả đánh giá hoặc bản ghi production mà nó tạo ra, để kiểm toán viên lần được từng output về model của nó",
+        "why": "Đúng. Mỗi response cho biết model đã phục vụ nó; lưu đúng ID đó cùng từng kết quả tạo dấu vết trực tiếp từ output về model, cả trước lẫn sau mỗi lần đổi được duyệt."
+      },
+      {
+        "key": "C",
+        "en": "Pin the production configuration to a specific model ID, and switch to a new ID only after it passes the team's evaluation set and a release approval",
+        "vi": "Ghim cấu hình production vào một model ID cụ thể, và chỉ chuyển sang ID mới sau khi nó qua bộ đánh giá của nhóm và được duyệt phát hành",
+        "why": "Đúng. Một model ID cụ thể là một snapshot cố định, Anthropic không cập nhật trọng số của ID đã có; chỉ đổi ID sau khi đánh giá và duyệt thì mọi thay đổi đều đã kiểm chứng."
+      },
+      {
+        "key": "D",
+        "en": "Route requests across several model families at request time based on available capacity, recording the family used, so that throughput stays high during peaks",
+        "vi": "Định tuyến request qua nhiều dòng model ngay lúc gửi tuỳ theo năng lực còn trống, có ghi lại dòng model đã dùng, để thông lượng vẫn cao vào giờ cao điểm",
+        "why": "Sai. Model đứng sau mỗi kết quả khi đó phụ thuộc vào tải chứ không vào việc kiểm chứng; chỉ ghi lại dòng model không đủ để tái lập hay giải trình kết quả."
+      },
+      {
+        "key": "E",
+        "en": "Treat dateless 4.6-generation IDs as evergreen pointers that pick up improved weights over time, and re-run evaluations only when accuracy drops in production",
+        "vi": "Coi các ID không có ngày của thế hệ 4.6 là con trỏ luôn cập nhật, tự nhận trọng số cải tiến theo thời gian, và chỉ chạy lại đánh giá khi độ chính xác giảm ở production",
+        "why": "Sai. ID không có ngày của thế hệ 4.6 là snapshot cố định, không phải con trỏ tự cập nhật; đợi độ chính xác giảm mới đánh giá cũng ngược với yêu cầu kiểm chứng trước."
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "keywords": [
+      {
+        "stem": "show auditors which model produced each result",
+        "option": "Record the exact model ID returned in each response"
+      },
+      {
+        "stem": "may change models only after validation",
+        "option": "Pin the production configuration to a specific model ID"
+      }
+    ],
+    "tip": "Đề có \"kiểm toán cần biết model nào tạo kết quả, chỉ đổi model sau khi kiểm chứng\" thì chọn \"ghi model ID của từng response\" và \"ghim model ID, đổi sau khi qua đánh giá và duyệt\".",
+    "asks": "Hai cách làm nào giúp truy vết model của từng kết quả và kiểm soát việc đổi model.",
+    "lessonRef": "",
+    "trapTags": [
+      "floating-version",
+      "after-the-fact",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Claude Platform documentation: Model IDs and versioning – Dateless IDs are pinned snapshots",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#dateless-ids-are-pinned-snapshots"
+      },
+      {
+        "title": "Claude Platform documentation: Model IDs and versioning – Model ID format",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#model-id-format"
+      },
+      {
+        "title": "Claude Platform documentation: Model deprecations – Best practices",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations#best-practices"
+      }
+    ]
+  },
+  {
+    "id": "ccdv-f-1130",
+    "source": "team",
+    "original": {
+      "n": 1130,
+      "explanationEn": "The review found a problem with **tool logic**, not with reasoning. There are three copies of the reserve code, and one copy sets no release time. Looking up stock, reserving stock and checking a delivery date are fixed operations. They need the same code to run every time, and they do not need a model to decide anything. So the part to share between the three applications is the tools.\n\nThe Model Context Protocol (MCP) is designed for this kind of sharing. One MCP server holds the tool definitions and the code behind them, and several Claude applications can connect to it. A shared server runs as a remote server that clients reach over streamable HTTP with authentication. Each application can connect with its own credentials, and the server code can check what that application is allowed to do. The inventory team maintains one implementation, and the 24-hour release rule is written once in that implementation. Each application keeps its own agent: its own system prompt, its own users and its own way of writing replies. The warehouse assistant can still answer in a few words on a handheld scanner, because the tool returns data and the application's own agent writes the reply.\n\nA shared *inventory agent* also puts the tools in one place, so it looks like the same design. The difference is what stands between the applications and the tools. With an MCP server, each application's agent calls the tool directly with structured arguments. With a shared agent, each request becomes a plain-text message, and a second model must read it before it chooses a tool. That adds a model call to every lookup. It also adds a second place where a product code or a quantity can be read wrongly. Unless extra code is added, the caller's permissions also have to be described in the text. Handing work to another agent is useful when the work needs its own reasoning over many steps. The patterns for that are described in [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration). A fixed inventory call is not that kind of work.\n\nMerging the three applications into one assistant removes the duplicate code, but it breaks two standing requirements: each application has its own users and permissions, and the scanner replies must be short. Copying one tool description and schema makes the calls look the same. But the three implementations remain, and the defect was in an implementation.\n\nThe design rule is to share the parts that must be identical, and to keep separate the parts that must differ. An agent is configured from a model, a system prompt, tools, MCP servers and skills, as the [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) describes. The MCP server is the part that different agents can have in common, while the system prompt and the permissions stay with each application.",
+      "notes": [
+        "2026-12-22: thêm từ đề gốc Udemy (chưa có trong bản NxSkillUp)."
+      ]
+    },
+    "cert": "CCDV-F",
+    "domain": "agents-workflows",
+    "skill": "architecture-runtime",
+    "type": "single",
+    "stem": {
+      "en": "SCENARIO: Dalby Wholesale has three Claude applications: a sales assistant, a warehouse assistant and a buyer assistant. All three need to look up stock, reserve stock and check delivery dates in the same inventory system. The inventory team owns that system and wants one shared implementation of the inventory tools that it maintains. Reservations must be released if an order is not confirmed within 24 hours. Each application has its own users and permissions. The warehouse assistant runs on handheld scanners, so its replies must be short.\n\nQUESTION: Each Dalby team built its own inventory tools. A review finds three versions of the reserve logic, and the sales version sets no release time, so unconfirmed reservations stay for days. The inventory team will replace all three. Which design best gives the inventory team one implementation to maintain while each application keeps its own permissions and reply style?",
+      "vi": "TÌNH HUỐNG: Dalby Wholesale có ba ứng dụng Claude: một trợ lý bán hàng, một trợ lý kho và một trợ lý mua hàng. Cả ba đều cần tra tồn kho, giữ hàng và kiểm tra ngày giao trong cùng một hệ thống tồn kho. Nhóm tồn kho sở hữu hệ thống đó và muốn có một bản triển khai dùng chung của các tool tồn kho do nhóm bảo trì. Hàng đã giữ phải được nhả ra nếu đơn không được xác nhận trong vòng 24 giờ. Mỗi ứng dụng có người dùng và quyền riêng. Trợ lý kho chạy trên máy quét cầm tay nên câu trả lời của nó phải ngắn.\n\nCÂU HỎI: Mỗi nhóm của Dalby tự dựng tool tồn kho riêng. Một đợt rà soát phát hiện ba phiên bản của logic giữ hàng, và phiên bản của bên bán hàng không đặt thời hạn nhả, nên hàng giữ mà chưa xác nhận nằm đó nhiều ngày. Nhóm tồn kho sẽ thay cả ba. Thiết kế nào phù hợp nhất để nhóm tồn kho chỉ phải bảo trì một bản triển khai, trong khi mỗi ứng dụng vẫn giữ quyền và cách trả lời riêng?"
+    },
+    "options": [
+      {
+        "key": "A",
+        "en": "Have the inventory team run one remote MCP server with the three inventory tools, and connect each application's own agent to it, so that the reserve logic exists once.",
+        "vi": "Để nhóm tồn kho chạy một MCP server từ xa chứa ba tool tồn kho, và kết nối agent riêng của từng ứng dụng tới đó, để logic giữ hàng chỉ tồn tại một nơi.",
+        "why": "Đúng. MCP server giữ định nghĩa tool và code ở một nơi, quy tắc 24 giờ viết một lần; mỗi ứng dụng vẫn có agent, credential, quyền và cách trả lời riêng."
+      },
+      {
+        "key": "B",
+        "en": "Merge the three applications into one assistant with a single system prompt and one set of inventory tools, so that the inventory team maintains only one code base.",
+        "vi": "Gộp ba ứng dụng thành một trợ lý có một system prompt duy nhất và một bộ tool tồn kho, để nhóm tồn kho chỉ phải bảo trì một code base.",
+        "why": "Sai. Gộp lại hết trùng code nhưng phá hai yêu cầu: mỗi ứng dụng có người dùng và quyền riêng, và câu trả lời trên máy quét phải ngắn."
+      },
+      {
+        "key": "C",
+        "en": "Give all three teams one shared tool description and input schema to copy into their own tools, so that Claude calls the inventory system the same way everywhere.",
+        "vi": "Đưa cho cả ba nhóm một mô tả tool và input schema dùng chung để chép vào tool của mình, để Claude gọi hệ thống tồn kho theo cùng một cách ở mọi nơi.",
+        "why": "Sai. Chép mô tả và schema chỉ làm các lời gọi trông giống nhau; ba bản triển khai vẫn còn đó, mà lỗi thiếu thời hạn nhả lại nằm trong bản triển khai."
+      },
+      {
+        "key": "D",
+        "en": "Have the inventory team run one inventory agent that holds the three inventory tools, and send it each application's requests as plain-text messages, so that the reserve logic exists once.",
+        "vi": "Để nhóm tồn kho chạy một agent tồn kho giữ ba tool tồn kho, và gửi cho nó yêu cầu của từng ứng dụng dưới dạng message văn bản thuần, để logic giữ hàng chỉ tồn tại một nơi.",
+        "why": "Sai. Mỗi lần tra cứu thêm một lượt gọi model và một chỗ có thể đọc sai mã hàng hay số lượng; thao tác tồn kho cố định không cần một agent suy luận."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "keywords": [
+      {
+        "stem": "one shared implementation of the inventory tools",
+        "option": "one remote MCP server with the three inventory tools"
+      }
+    ],
+    "tip": "Đề có \"nhiều ứng dụng cần chung một bộ tool, nhưng quyền và cách trả lời riêng\" thì chọn \"một MCP server từ xa, mỗi ứng dụng giữ agent riêng\".",
+    "asks": "Thiết kế nào gom logic tool tồn kho về một nơi mà mỗi ứng dụng vẫn giữ quyền và cách trả lời riêng.",
+    "lessonRef": "",
+    "trapTags": [
+      "duplicate-source",
+      "overengineering",
+      "misread-constraint"
+    ],
+    "sources": [
+      {
+        "title": "Multiagent orchestration",
+        "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+      },
+      {
+        "title": "Claude Managed Agents overview",
+        "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+      }
+    ]
+  }
+]

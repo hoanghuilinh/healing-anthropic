@@ -76,59 +76,56 @@
     "source": "team",
     "original": {
       "n": 852,
-      "explanationEn": "The `context: fork` option in the frontmatter (the settings block at the top of the file) exists to keep high-volume work out of the main session. When a skill with this setting is invoked, Claude Code starts a **subagent** and passes the skill's content to it as the prompt. The subagent then does its exploration in its own context window. Thousands of lines of search results, file contents, and intermediate reasoning build up inside the fork. Only the final result goes back into the main conversation. For a CI skill that finds missing tests, this keeps room in the main context for the review feedback that actually matters.\n\nA forked skill is *not* a fork of the conversation. The subagent starts fresh and never sees the user's earlier messages. That is why the documentation says the skill must include everything the task needs. It is also why `context: fork` only makes sense for skills with explicit, self-contained instructions, not for skills that only provide reference guidance. If a task really depends on what was discussed earlier in the session, a conversation fork (which inherits the whole conversation) is the right mechanism instead.\n\nA skill designed to depend on inherited conversation history mixes up these two mechanisms. The result is a skill that runs without the context it expects, and nothing reports the problem. Leaving out `allowed-tools` because you assume the fork enforces read-only access mixes up isolated execution with permission control. Tool access is controlled by `allowed-tools` in the frontmatter, or by the subagent type selected with the `agent` field (for example, combining `context: fork` with the read-only `Explore` agent for codebase analysis). See [Claude Code Skills](https://code.claude.com/docs/en/skills) and [Subagents](https://code.claude.com/docs/en/sub-agents) for the full behavior.",
-      "notes": []
+      "explanationEn": "The `context: fork` option in the frontmatter (the settings block at the top of the file) exists to keep high-volume work out of the main session. When a skill with this setting is invoked, Claude Code starts a **subagent** and passes the skill's content to it as the prompt. The subagent then does its exploration in its own context window. Thousands of lines of search results, file contents, and intermediate reasoning build up inside the fork. Only the final result goes back into the main conversation. For a CI skill that finds missing tests, this keeps room in the main context for the review feedback that actually matters.\n\nA forked skill is *not* a fork of the conversation. The subagent starts fresh and never sees the user's earlier messages. That is why the documentation says the skill must include everything the task needs. It is also why `context: fork` only makes sense for skills with explicit, self-contained instructions, not for skills that only provide reference guidance. If a task really depends on what was discussed earlier in the session, a conversation fork (which inherits the whole conversation) is the right mechanism instead.\n\nA skill designed to depend on inherited conversation history mixes up these two mechanisms. The result is a skill that runs without the context it expects, and nothing reports the problem. The `argument-hint` field does not help with output volume either. It only gives a hint about the expected argument when the skill is invoked without one. It has no effect on where the skill runs or on what reaches the main conversation. Leaving out `allowed-tools` because you assume the fork enforces read-only access mixes up isolated execution with permission control. Tool access is controlled by `allowed-tools` in the frontmatter, or by the subagent type selected with the `agent` field (for example, combining `context: fork` with the read-only `Explore` agent for codebase analysis). See [Claude Code Skills](https://code.claude.com/docs/en/skills) and [Subagents](https://code.claude.com/docs/en/sub-agents) for the full behavior.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "slash-commands-skills",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: You are writing a SKILL.md for a skill that finds missing tests in CI and produces thousands of lines of exploratory output. Which two implementation choices should you make? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Bạn đang viết SKILL.md cho một skill tìm test còn thiếu trong CI và tạo ra hàng nghìn dòng output khám phá. Bạn nên chọn HAI cách triển khai nào? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: You are writing a SKILL.md for a skill that finds missing tests in CI and produces thousands of lines of exploratory output. Which implementation choice should you make?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Bạn đang viết SKILL.md cho một skill tìm test còn thiếu trong CI và tạo ra hàng nghìn dòng output khám phá. Bạn nên chọn cách triển khai nào?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Add an \"argument-hint\" field so only a short summary of the output reaches the session.",
+        "vi": "Thêm trường \"argument-hint\" để chỉ một bản tóm tắt ngắn của output tới được session.",
+        "why": "Sai. argument-hint chỉ gợi ý tham số cần nhập khi gọi skill; nó không ảnh hưởng tới nơi skill chạy hay phần nào về hội thoại chính."
+      },
+      {
+        "key": "B",
         "en": "Set \"context: fork\" in the frontmatter so the verbose exploration runs in an isolated subagent.",
         "vi": "Đặt \"context: fork\" trong frontmatter để phần khám phá dài dòng chạy trong một subagent tách biệt.",
         "why": "Đúng. context: fork chạy skill trong một subagent có context window riêng; hàng nghìn dòng khám phá nằm lại trong fork, chỉ kết quả cuối quay về session chính."
       },
       {
-        "key": "B",
-        "en": "Omit \"allowed-tools\" because \"context: fork\" already restricts the subagent to read-only operations.",
-        "vi": "Bỏ \"allowed-tools\" vì \"context: fork\" vốn đã giới hạn subagent ở các thao tác chỉ đọc.",
-        "why": "Sai. context: fork chỉ tách context, không tự giới hạn quyền; muốn kiểm soát tool thì vẫn phải khai báo trong frontmatter hoặc dựa vào cấu hình quyền."
-      },
-      {
         "key": "C",
-        "en": "Write all context the task needs into the skill itself, since a forked skill starts with no history.",
-        "vi": "Viết vào chính skill mọi context mà việc cần, vì skill chạy fork bắt đầu mà không có lịch sử nào.",
-        "why": "Đúng. Skill chạy fork không phải bản sao cuộc hội thoại; subagent bắt đầu từ đầu, không thấy tin nhắn trước, nên skill phải chứa đủ mọi thứ việc cần."
-      },
-      {
-        "key": "D",
         "en": "Keep the skill brief and rely on the fork inheriting the session's prior messages for task details.",
         "vi": "Giữ skill ngắn gọn và dựa vào việc fork kế thừa các tin nhắn trước đó của session để biết chi tiết việc.",
         "why": "Sai. Fork không kế thừa lịch sử hội thoại; subagent chỉ nhận nội dung skill làm prompt, nên skill quá ngắn sẽ thiếu thông tin để làm việc."
+      },
+      {
+        "key": "D",
+        "en": "Omit \"allowed-tools\" because \"context: fork\" already restricts the subagent to read-only operations.",
+        "vi": "Bỏ \"allowed-tools\" vì \"context: fork\" vốn đã giới hạn subagent ở các thao tác chỉ đọc.",
+        "why": "Sai. context: fork chỉ tách context, không tự giới hạn quyền; muốn kiểm soát tool thì vẫn phải khai báo trong frontmatter hoặc dựa vào cấu hình quyền."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "B"
     ],
     "keywords": [
       {
         "stem": "thousands of lines of exploratory output",
         "option": "Set \"context: fork\""
-      },
-      {
-        "stem": "Which two implementation choices",
-        "option": "a forked skill starts with no history"
       }
     ],
-    "tip": "Đề có skill sinh output khám phá rất dài thì chọn context: fork và viết đủ context vào skill, vì fork không thấy lịch sử hội thoại.",
-    "asks": "Cách viết SKILL.md cho skill có output khám phá lớn: context: fork và skill tự chứa đủ context.",
+    "tip": "Đề có skill sinh output khám phá rất dài thì chọn context: fork để phần đó chạy trong subagent tách biệt.",
+    "asks": "Cách viết SKILL.md cho skill có output khám phá lớn.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -499,23 +496,25 @@
     "source": "team",
     "original": {
       "n": 858,
-      "explanationEn": "The **Message Batches API** exists to accept more latency in return for lower cost. Requests are submitted together and processed asynchronously. They are billed at **50% of standard prices** for both input and output tokens. The cost of that discount is time. Anthropic documents that most batches finish within an hour, but a batch may take **up to 24 hours**. Processing can slow down when demand is high, and there is no latency guarantee. Requests that are still not processed after 24 hours expire and are not billed. Think of batching as a queue: you put work into it and come back for the results later. It is not a slower version of the synchronous endpoint.\n\nWith that view, the workload decision becomes straightforward. Nobody is waiting on the overnight archive backlog, so it is a natural candidate for batching. This holds as long as its downstream consumers can accept the full processing window of up to 24 hours. Schedules should be planned backward from that maximum, not from typical completion times. The interactive intake path is the opposite. An operator is blocked until the extraction returns. A result that *usually* arrives in an hour but *might* arrive the next day is not acceptable. The most common way teams misuse batching is to reason from the typical completion time instead of the documented upper limit. Planning downstream deadlines around the full 24-hour window keeps integrations with other systems reliable.\n\nMatching results to requests is the other way batching differs from synchronous calls. Results are delivered as a `.jsonl` file, and its lines are *not* guaranteed to follow the input order. So each request must carry a `custom_id`, and the consumer must join results on that field. For an extraction pipeline, this also makes failure handling simple. You find the few documents that errored or expired by their identifiers and resubmit only those, instead of reprocessing the whole batch. See [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) for the processing window and pricing, and [Retrieve Message Batch results](https://platform.claude.com/docs/en/api/messages/batches/results) for the unordered results format.",
-      "notes": []
+      "explanationEn": "The **Message Batches API** exists to accept more latency in return for lower cost. Requests are submitted together and processed asynchronously. They are billed at **50% of standard prices** for both input and output tokens. The cost of that discount is time. Anthropic documents that most batches finish within an hour, but a batch may take **up to 24 hours**. Processing can slow down when demand is high, and there is no latency guarantee. Requests that are still not processed after 24 hours expire and are not billed. Think of batching as a queue: you put work into it and come back for the results later. It is not a slower version of the synchronous endpoint.\n\nWith that view, the workload decision becomes straightforward. Nobody is waiting on the overnight archive backlog, so it is a natural candidate for batching. This holds as long as its downstream consumers can accept the full processing window of up to 24 hours. Schedules should be planned backward from that maximum, not from typical completion times. The interactive intake path is the opposite. An operator is blocked until the extraction returns. A result that *usually* arrives in an hour but *might* arrive the next day is not acceptable. The most common way teams misuse batching is to reason from the typical completion time instead of the documented upper limit. Planning downstream deadlines around the full 24-hour window keeps integrations with other systems reliable.\n\nEach batch request is also a single call with a single response. Multi-turn tool calling is not supported in a batch, so an extraction request cannot run a tool loop that fetches documents along the way. The document content has to be in the request when it is submitted. Matching results to requests is another way batching differs from synchronous calls. Results are delivered as a `.jsonl` file, and its lines are *not* guaranteed to follow the input order. So each request must carry a `custom_id`, and the consumer must join results on that field. For an extraction pipeline, this also makes failure handling simple. You find the few documents that errored or expired by their identifiers and resubmit only those, instead of reprocessing the whole batch. See [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) for the processing window and pricing, and [Retrieve Message Batch results](https://platform.claude.com/docs/en/api/messages/batches/results) for the unordered results format.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "batch-processing",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: This team has two extraction workloads: real-time intake, where operators wait for the results, and an overnight backlog of archived documents. The team wants to move work to the Message Batches API to cut cost. Which TWO actions are correct? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Nhóm này có hai loại việc trích xuất: tiếp nhận thời gian thực, nơi nhân viên chờ kết quả, và một đống hồ sơ lưu trữ tồn đọng xử lý qua đêm. Nhóm muốn chuyển việc sang Message Batches API để giảm chi phí. HAI hành động nào đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: This team has two extraction workloads: real-time intake, where operators wait for the results, and an overnight backlog of archived documents. The team wants to move work to the Message Batches API to cut cost. Which action is correct?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Nhóm này có hai loại việc trích xuất: tiếp nhận thời gian thực, nơi nhân viên chờ kết quả, và một đống hồ sơ lưu trữ tồn đọng xử lý qua đêm. Nhóm muốn chuyển việc sang Message Batches API để giảm chi phí. Hành động nào đúng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Batch the real-time intake too, since most batches finish within an hour and the discount applies there as well.",
-        "vi": "Đưa cả phần tiếp nhận thời gian thực vào batch, vì phần lớn batch xong trong một giờ và mức giảm giá cũng áp dụng ở đó.",
-        "why": "Sai. Phần lớn batch xong trong một giờ nhưng không có bảo đảm độ trễ; nhân viên đang chờ không thể đợi tới 24 giờ."
+        "en": "Have each batch request run a multi-turn tool loop that fetches archived documents as needed.",
+        "vi": "Cho mỗi request trong batch chạy một vòng lặp tool nhiều lượt để lấy tài liệu lưu trữ khi cần.",
+        "why": "Sai. Mỗi request trong batch là một lời gọi với một phản hồi, không hỗ trợ gọi tool nhiều lượt; nội dung tài liệu phải có sẵn trong request khi gửi."
       },
       {
         "key": "B",
@@ -525,9 +524,9 @@
       },
       {
         "key": "C",
-        "en": "Plan downstream deadlines around a window of up to 24 hours, because batch completion time is not guaranteed.",
-        "vi": "Lên kế hoạch hạn chót phía sau theo khung tối đa 24 giờ, vì thời gian hoàn tất batch không được bảo đảm.",
-        "why": "Đúng. Batch có thể mất tới 24 giờ khi tải cao, nên mọi hạn chót phía sau phải chịu được trọn khung đó."
+        "en": "Batch the real-time intake too, since most batches finish within an hour and the discount applies there as well.",
+        "vi": "Đưa cả phần tiếp nhận thời gian thực vào batch, vì phần lớn batch xong trong một giờ và mức giảm giá cũng áp dụng ở đó.",
+        "why": "Sai. Phần lớn batch xong trong một giờ nhưng không có bảo đảm độ trễ; nhân viên đang chờ không thể đợi tới 24 giờ."
       },
       {
         "key": "D",
@@ -537,21 +536,16 @@
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
       {
         "stem": "an overnight backlog of archived documents",
         "option": "Move the overnight archive backlog to batch processing"
-      },
-      {
-        "stem": "Which TWO actions are correct?",
-        "option": "a window of up to 24 hours"
       }
     ],
-    "tip": "Đề có việc có người chờ và việc chạy qua đêm thì chọn chỉ đưa việc không ai chờ sang Message Batches API và tính hạn chót theo 24 giờ.",
-    "asks": "Chọn việc nào đưa sang Message Batches API và cách lên kế hoạch thời gian.",
+    "tip": "Đề có việc có người chờ và việc chạy qua đêm thì chọn chỉ đưa việc không ai chờ sang Message Batches API.",
+    "asks": "Chọn việc nào phù hợp để đưa sang Message Batches API.",
     "lessonRef": "",
     "trapTags": [
       "batch-for-realtime",
@@ -1350,23 +1344,25 @@
     "source": "team",
     "original": {
       "n": 870,
-      "explanationEn": "An **AgentDefinition** in the Claude Agent SDK has two required fields and a small set of optional ones, and each field has a separate job. The parent agent reads the `description` to decide *whether* to delegate. Claude compares the current task against every subagent's description and picks the one that fits, so this field in effect defines the routing. The `prompt` is the subagent's own system prompt. It defines the subagent's role and behavior after it has been chosen. Mixing up the two is a common mistake. A detailed prompt does not help routing if the description does not say when the subagent applies.\n\nThe optional `tools` field is an **allowlist**. If you set it, the subagent gets only those tools and nothing else. If you leave it out, the subagent inherits every tool available to subagents. A tool missing from the allowlist is not present in the subagent's session at all. The model works without it, instead of getting a permission prompt or a tool error. That is why limiting a billing-investigation subagent to `get_customer` and `lookup_order` is a structural guarantee. `process_refund` cannot be called because it does not exist in that context. A sentence in the system prompt saying \"never issue refunds\" is a reasonable addition. But on its own it gives only probabilistic compliance, and the exam consistently treats prompt-only enforcement of financial actions as an anti-pattern. (Note that the allowlist controls *which* tools exist. A rule about refund *amounts* for a subagent that is allowed to refund would need a PreToolUse hook instead.) There is also a separate `disallowedTools` list for removing tools, including MCP server-level patterns. It is useful when removing a few tools from the inherited set is easier than listing all the allowed ones.\n\nA subagent is a fresh, isolated agent instance. A non-fork subagent does not receive the parent's conversation history, tool results, or parent system prompt. It receives its own `prompt`, the task text passed when it is spawned, the project `CLAUDE.md`, and its tool definitions. So designing the definition means answering three questions clearly. When should this agent be chosen (description)? How should it behave (prompt)? What is it technically able to do (tools)? The docs show a read-only analysis pattern built from `Read`, `Grep`, and `Glob`. That is the same idea applied to code. In this scenario, the read-only set is the two lookup tools.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the AgentDefinition fields, tool restriction behavior, and what subagents inherit, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for how Claude uses descriptions to decide when to delegate.",
-      "notes": []
+      "explanationEn": "An **AgentDefinition** in the Claude Agent SDK has two required fields and a small set of optional ones, and each field has a separate job. The parent agent reads the `description` to decide *whether* to delegate. Claude compares the current task against every subagent's description and picks the one that fits, so this field in effect defines the routing. The `prompt` is the subagent's own system prompt. It defines the subagent's role and behavior after it has been chosen. Mixing up the two is a common mistake. A detailed prompt does not help routing if the description does not say when the subagent applies.\n\nThe optional `tools` field is an **allowlist**. If you set it, the subagent gets only those tools and nothing else. If you leave it out, the subagent inherits every tool available to subagents. A tool missing from the allowlist is not present in the subagent's session at all. The model works without it, instead of getting a permission prompt or a tool error. That is why limiting a billing-investigation subagent to `get_customer` and `lookup_order` is a structural guarantee. `process_refund` cannot be called because it does not exist in that context. A sentence in the system prompt saying \"never issue refunds\" is a reasonable addition. But on its own it gives only probabilistic compliance, and the exam consistently treats prompt-only enforcement of financial actions as an anti-pattern. (Note that the allowlist controls *which* tools exist. A rule about refund *amounts* for a subagent that is allowed to refund would need a PreToolUse hook instead.) There is also a separate `disallowedTools` list for removing tools, including MCP server-level patterns. It is useful when removing a few tools from the inherited set is easier than listing all the allowed ones.\n\nThe incorrect choices each misread one field. Listing `process_refund` in `tools` does the opposite of what is intended, because the allowlist names the tools the subagent *gets*. Leaving `tools` unset and relying on the prompt gives the subagent every tool, with only probabilistic compliance as protection. Omitting the `description` removes the field Claude reads to decide whether to delegate, so routing becomes unreliable.\n\nA subagent is a fresh, isolated agent instance. A non-fork subagent does not receive the parent's conversation history, tool results, or parent system prompt. It receives its own `prompt`, the task text passed when it is spawned, the project `CLAUDE.md`, and its tool definitions. So designing the definition means answering three questions clearly. When should this agent be chosen (description)? How should it behave (prompt)? What is it technically able to do (tools)? The docs show a read-only analysis pattern built from `Read`, `Grep`, and `Glob`. That is the same idea applied to code. In this scenario, the read-only set is the two lookup tools.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the AgentDefinition fields, tool restriction behavior, and what subagents inherit, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for how Claude uses descriptions to decide when to delegate.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "subagent-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: This team is adding a billing-dispute investigation subagent through an AgentDefinition. The subagent must gather evidence but never issue refunds, and the coordinator must delegate to it reliably. Which two configuration choices accomplish this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm này đang thêm một subagent điều tra tranh chấp thanh toán qua AgentDefinition. Subagent phải thu thập bằng chứng nhưng không bao giờ được hoàn tiền, và coordinator phải giao việc cho nó một cách đáng tin cậy. HAI lựa chọn cấu hình nào đạt được điều này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: This team is adding a billing-dispute investigation subagent through an AgentDefinition. The subagent must gather evidence but never issue refunds, and the coordinator must delegate to it reliably. Which configuration choice should the team make?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm này đang thêm một subagent điều tra tranh chấp thanh toán qua AgentDefinition. Subagent phải thu thập bằng chứng nhưng không bao giờ được hoàn tiền, và coordinator phải giao việc cho nó một cách đáng tin cậy. Nhóm nên chọn cấu hình nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Write a \"description\" stating exactly when billing-dispute investigation should be delegated, since the coordinator decides delegation from it.",
-        "vi": "Viết \"description\" nói rõ khi nào nên giao việc điều tra tranh chấp thanh toán, vì coordinator quyết định giao việc dựa vào nó.",
-        "why": "Đúng. Parent so task hiện tại với description của từng subagent để chọn; description nói rõ khi nào áp dụng thì việc giao tranh chấp thanh toán mới ổn định."
+        "en": "Set the subagent's \"tools\" allowlist to \"get_customer\" and \"lookup_order\" so \"process_refund\" is absent from its session.",
+        "vi": "Đặt allowlist \"tools\" của subagent là \"get_customer\" và \"lookup_order\" để \"process_refund\" không có trong session của nó.",
+        "why": "Đúng. tools là allowlist; chỉ có get_customer và lookup_order thì process_refund không tồn tại trong session, nên không thể hoàn tiền."
       },
       {
         "key": "B",
@@ -1382,27 +1378,22 @@
       },
       {
         "key": "D",
-        "en": "Set the subagent's \"tools\" allowlist to \"get_customer\" and \"lookup_order\" so \"process_refund\" is absent from its session.",
-        "vi": "Đặt allowlist \"tools\" của subagent là \"get_customer\" và \"lookup_order\" để \"process_refund\" không có trong session của nó.",
-        "why": "Đúng. tools là allowlist; chỉ có get_customer và lookup_order thì process_refund không tồn tại trong session, nên không thể hoàn tiền."
+        "en": "List \"process_refund\" in the subagent's \"tools\" field, since that field names the tools the subagent is blocked from using.",
+        "vi": "Liệt kê \"process_refund\" trong trường \"tools\" của subagent, vì trường đó nêu các tool mà subagent bị chặn không được dùng.",
+        "why": "Sai. tools là allowlist, nêu các tool subagent được cấp; ghi process_refund vào đó là trao đúng quyền hoàn tiền cần tránh."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "the coordinator must delegate to it reliably",
-        "option": "Write a \"description\" stating exactly when"
-      },
       {
         "stem": "never issue refunds",
         "option": "Set the subagent's \"tools\" allowlist"
       }
     ],
-    "tip": "Đề có subagent cần được giao việc đúng và không được dùng một tool thì chọn description nói rõ khi nào giao và allowlist tools bỏ tool đó.",
-    "asks": "Cấu hình AgentDefinition để giao việc đáng tin và chặn hành động hoàn tiền.",
+    "tip": "Đề có subagent không bao giờ được dùng một tool thì chọn allowlist tools không chứa tool đó, đừng chỉ cấm trong prompt.",
+    "asks": "Cấu hình AgentDefinition để subagent điều tra không thể hoàn tiền mà vẫn được giao việc đúng.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -1570,58 +1561,55 @@
     "source": "team",
     "original": {
       "n": 873,
-      "explanationEn": "A second instance works better than self-review because of **context isolation**. When a model generates code, its context window fills with the reasoning that justified each decision. If it is then asked to review that same code, it tends to confirm those decisions instead of questioning them. A human author does something similar when rereading their own draft: they see what they meant instead of what they wrote. A reviewer that starts from an empty context has not committed to any of those decisions. So it is much more likely to notice an optimization that breaks an edge case, or a cleanup that changes behavior without anyone noticing.\n\nIn Claude Code and the Agent SDK, the usual way to get this isolation is a separate invocation or a normal (non-fork) subagent. Each one runs in its own context window, with its own system prompt, tool access and permissions. A **fork** inherits the parent conversation. A **resumed** session keeps its full history, including earlier tool calls, results and reasoning. So neither one gives you an independent reviewer. Isolation also has a cost: the reviewer sees nothing that the generator saw. The only content it receives is the prompt you give it. That is why the delegation prompt must include the changed file paths, the diff and the review criteria explicitly. Leaving them out does not make the reviewer more objective. It makes the reviewer uninformed. Anthropic's `code-reviewer` example in the documentation also limits the reviewer to read-only tools such as `Read`, `Grep` and `Glob`, which prevents it from changing the code it is reviewing.\n\nEnabling extended thinking on the generation step is a tempting alternative because it sounds more careful. But careful reasoning inside the same reasoning context is still self-review. It can make the first draft better. It cannot provide the fresh view that catches what the author found reasons to accept. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) for context isolation, forks, and resume behavior, and [Agent SDK subagents](https://code.claude.com/docs/en/agent-sdk/subagents) for what a delegation prompt must include.",
-      "notes": []
+      "explanationEn": "A second instance works better than self-review because of **context isolation**. When a model generates code, its context window fills with the reasoning that justified each decision. If it is then asked to review that same code, it tends to confirm those decisions instead of questioning them. A human author does something similar when rereading their own draft: they see what they meant instead of what they wrote. A reviewer that starts from an empty context has not committed to any of those decisions. So it is much more likely to notice an optimization that breaks an edge case, or a cleanup that changes behavior without anyone noticing.\n\nIn Claude Code and the Agent SDK, the usual way to get this isolation is a separate invocation or a normal (non-fork) subagent. Each one runs in its own context window, with its own system prompt, tool access and permissions. A **fork** inherits the parent conversation. A **resumed** session keeps its full history, including earlier tool calls, results and reasoning. So neither one gives you an independent reviewer. Isolation also has a cost: the reviewer sees nothing that the generator saw. The only content it receives is the prompt you give it. That is why the reviewer's prompt must include the diff and the review criteria explicitly, and the changed file paths when they are needed. Leaving them out does not make the reviewer more objective. It makes the reviewer uninformed. Anthropic's `code-reviewer` example in the documentation also limits the reviewer to read-only tools such as `Read`, `Grep` and `Glob`, which prevents it from changing the code it is reviewing.\n\nStarting the reviewer as a fork fails for the same reason as resuming: it inherits the generator's conversation, so its review is not independent. Enabling extended thinking on the generation step is a tempting alternative because it sounds more careful. But careful reasoning inside the same reasoning context is still self-review. It can make the first draft better. It cannot provide the fresh view that catches what the author found reasons to accept. See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) for context isolation, forks, and resume behavior, and [Agent SDK subagents](https://code.claude.com/docs/en/agent-sdk/subagents) for what a delegation prompt must include.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "multi-pass-review",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: After Claude Code generates a fix in the pipeline, the team wants a second instance to review that fix with no access to the generator's reasoning. Which TWO practices correctly set up this independent review? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Sau khi Claude Code tạo một bản sửa trong pipeline, nhóm muốn một instance thứ hai review bản sửa đó mà không được tiếp cận lập luận của bên tạo. HAI cách làm nào thiết lập đúng việc review độc lập này? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: After Claude Code generates a fix in the pipeline, the team wants a second instance to review that fix with no access to the generator's reasoning. Which practice correctly sets up this independent review?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Sau khi Claude Code tạo một bản sửa trong pipeline, nhóm muốn một instance thứ hai review bản sửa đó mà không được tiếp cận lập luận của bên tạo. Cách làm nào thiết lập đúng việc review độc lập này?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Start the reviewer as a forked subagent of the generation session so it shares the generator's knowledge of the code.",
+        "vi": "Khởi tạo bên review là một subagent fork từ session đã tạo bản sửa để nó có chung hiểu biết về code của bên tạo.",
+        "why": "Sai. Fork kế thừa hội thoại của bên tạo, gồm cả lập luận, nên bên review không còn độc lập; lỗi giống như khi resume session cũ."
+      },
+      {
+        "key": "B",
         "en": "Launch the review as a separate Claude Code run that is given only the diff and the review criteria.",
         "vi": "Chạy review như một lần chạy Claude Code riêng, chỉ được đưa diff và tiêu chí review.",
         "why": "Đúng. Lần chạy riêng có context window trống, không gắn với các quyết định của bên tạo, nên dễ phát hiện lỗi mà bên tạo tự review sẽ bỏ qua."
       },
       {
-        "key": "B",
-        "en": "Pass the changed file paths and diff explicitly to the reviewer, since it cannot see the generator's prior tool results.",
-        "vi": "Truyền rõ đường dẫn các file đã đổi và diff cho bên review, vì nó không thấy kết quả tool trước đó của bên tạo.",
-        "why": "Đúng. Tách context nghĩa là bên review không thấy gì bên tạo đã thấy; mọi thứ nó cần, gồm đường dẫn file và diff, phải nằm trong prompt."
-      },
-      {
         "key": "C",
-        "en": "Enable extended thinking during generation so Claude deliberates more carefully before finalizing the fix.",
-        "vi": "Bật extended thinking trong lúc tạo bản sửa để Claude cân nhắc kỹ lưỡng hơn trước khi chốt bản sửa cuối cùng.",
-        "why": "Sai. Extended thinking làm bên tạo suy nghĩ kỹ hơn nhưng vẫn là một instance; nó không tạo ra review độc lập."
-      },
-      {
-        "key": "D",
         "en": "Resume the generation session with a review prompt so the reviewer retains everything the generator already discovered.",
         "vi": "Resume lại session đã tạo bản sửa với một prompt review để bên review giữ được mọi thứ mà bên tạo đã khám phá.",
         "why": "Sai. Session được resume giữ toàn bộ lịch sử và lập luận của bên tạo, đúng thứ nhóm muốn bên review không có."
+      },
+      {
+        "key": "D",
+        "en": "Enable extended thinking during generation so Claude deliberates more carefully before finalizing the fix.",
+        "vi": "Bật extended thinking trong lúc tạo bản sửa để Claude cân nhắc kỹ lưỡng hơn trước khi chốt bản sửa cuối cùng.",
+        "why": "Sai. Extended thinking làm bên tạo suy nghĩ kỹ hơn nhưng vẫn là một instance; nó không tạo ra review độc lập."
       }
     ],
     "answer": [
-      "A",
       "B"
     ],
     "keywords": [
       {
         "stem": "a second instance to review that fix",
         "option": "separate Claude Code run"
-      },
-      {
-        "stem": "no access to the generator's reasoning",
-        "option": "it cannot see the generator's prior tool results"
       }
     ],
-    "tip": "Đề có review độc lập bởi instance thứ hai thì chọn lần chạy riêng chỉ nhận diff và tiêu chí, và truyền rõ file đã đổi vào prompt.",
+    "tip": "Đề có review độc lập bởi instance thứ hai thì chọn lần chạy Claude Code riêng chỉ nhận diff và tiêu chí review.",
     "asks": "Cách thiết lập review độc lập bằng một instance Claude thứ hai.",
     "lessonRef": "",
     "trapTags": [

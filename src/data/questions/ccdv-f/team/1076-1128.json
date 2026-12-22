@@ -296,65 +296,56 @@
     "source": "team",
     "original": {
       "n": 1080,
-      "explanationEn": "The usage data shows one main cause of the cost: the same document text is sent as full-price input six times for each contract. A contract of 20 to 200 pages is tens of thousands of tokens or more, so the 3,000-token instruction block is a small part of each request. A useful fix must reduce how often the document tokens are billed at the full input price.\n\n**Prompt caching** matches an exact prefix up to a breakpoint. Each of the six requests starts with the same instruction block and the same document. Only the section question at the end is different. A breakpoint (`cache_control`) on the document block makes the first request write the instructions and the document to the cache. The next five requests read that prefix at a much lower price than the base input price. On most models, a 5-minute cache write costs 1.25 times the base input price, and a read costs 0.1 times. The document is then billed at about 1.25 + 5 x 0.1 = 1.75 times its base price for each contract, compared with 6 times before. This works when each request starts within the cache lifetime of the previous one. The lifetime is 5 minutes by default, and every read refreshes it. Caching does not change how output is generated, so the summaries stay the same.\n\nAsking for all six sections in one request is a separate fix for the same cause. The document is sent once, so it is billed once. This is a prompt change, so before release the team should check summary quality. The team should also set an output limit that is large enough for all six sections.\n\nThe other changes have a real effect, but they do not reduce the main cost. A breakpoint at the end of the instruction block caches only 3,000 tokens, and the document after it is still billed in full six times. *Where* the breakpoint is placed decides how much of the prefix is reused. Using the file ID of an uploaded file through the Files API avoids sending the bytes again. However, the file content is still billed as input tokens in each request that uses it. A lower `max_tokens` reduces output tokens, which are not the main cost. It is also a hard limit that can cut a section off.\n\nTo confirm the fix, check the usage fields. `cache_creation_input_tokens` should be large on the first request for a contract, and `cache_read_input_tokens` should be large on the next five. See [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) for breakpoint placement and pricing, and [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) to measure how many tokens a contract uses.",
-      "notes": []
+      "explanationEn": "The usage data shows one main cause of the cost: the same document text is sent as full-price input six times for each contract. A contract of 20 to 200 pages is tens of thousands of tokens or more, so the 3,000-token instruction block is a small part of each request. A useful fix must reduce how often the document tokens are billed at the full input price.\n\nAsking for all six sections in one request removes the repeated input. The document is sent once, so it is billed once. This is a prompt change, so before release the team should check summary quality. The team should also set an output limit that is large enough for all six sections.\n\nPrompt caching is another way to reduce the same cost. **Prompt caching** matches an exact prefix up to a breakpoint. Each of the six requests starts with the same instruction block and the same document. Only the section question at the end is different. A breakpoint (`cache_control`) on the document block makes the first request write the instructions and the document to the cache. The next five requests read that prefix at a much lower price than the base input price. On most models, a 5-minute cache write costs 1.25 times the base input price, and a read costs 0.1 times. The document is then billed at about 1.25 + 5 x 0.1 = 1.75 times its base price for each contract, compared with 6 times before. This works when each request starts within the cache lifetime of the previous one. The lifetime is 5 minutes by default, and every read refreshes it. Caching does not change how output is generated, so the summaries stay the same.\n\nThe other changes have a real effect, but they do not reduce the main cost. A breakpoint at the end of the instruction block caches only 3,000 tokens, and the document after it is still billed in full six times. *Where* the breakpoint is placed decides how much of the prefix is reused. Using the file ID of an uploaded file through the Files API avoids sending the bytes again. However, the file content is still billed as input tokens in each request that uses it. A lower `max_tokens` reduces output tokens, which are not the main cost. It is also a hard limit that can cut a section off.\n\nSee [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) for breakpoint placement and pricing, and [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) to measure how many tokens a contract uses.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
     "skill": "cost-optimization",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: To fill the fixed section structure, Pellar's pipeline sends six requests for each contract, one after another. Each request holds the instruction block, the full document, and a question about one section. No request uses prompt caching. Usage data shows that input tokens are most of the bill, and document text is almost all of them. Which two changes most directly cut this cost?",
-      "vi": "TÌNH HUỐNG: Pellar Legal Tech cung cấp dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên file PDF dài 20 đến 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token, theo sau là tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo một cấu trúc mục cố định để các công ty nhập vào hệ thống của họ. Dịch vụ chạy với ngân sách API cố định hằng tháng đã thoả thuận với nhà đầu tư.\n\nCÂU HỎI: Để điền cấu trúc mục cố định, pipeline của Pellar gửi sáu request cho mỗi hợp đồng, lần lượt từng cái. Mỗi request chứa khối chỉ dẫn, toàn bộ tài liệu và một câu hỏi về một mục. Không request nào dùng prompt caching. Dữ liệu usage cho thấy input token chiếm phần lớn hoá đơn, và gần như toàn bộ là chữ trong tài liệu. HAI thay đổi nào cắt chi phí này trực tiếp nhất?"
+      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: To fill the fixed section structure, Pellar's pipeline sends six requests for each contract, one after another. Each request holds the instruction block, the full document, and a question about one section. No request uses prompt caching. Usage data shows that input tokens are most of the bill, and document text is almost all of them. Which change most directly cuts this cost?",
+      "vi": "TÌNH HUỐNG: Pellar Legal Tech cung cấp dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên file PDF dài 20 đến 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token, theo sau là tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo một cấu trúc mục cố định để các công ty nhập vào hệ thống của họ. Dịch vụ chạy với ngân sách API cố định hằng tháng đã thoả thuận với nhà đầu tư.\n\nCÂU HỎI: Để điền cấu trúc mục cố định, pipeline của Pellar gửi sáu request cho mỗi hợp đồng, lần lượt từng cái. Mỗi request chứa khối chỉ dẫn, toàn bộ tài liệu và một câu hỏi về một mục. Không request nào dùng prompt caching. Dữ liệu usage cho thấy input token chiếm phần lớn hoá đơn, và gần như toàn bộ là chữ trong tài liệu. Thay đổi nào cắt chi phí này trực tiếp nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Upload each PDF once through the Files API and reference its file ID in all six requests, so that the document's tokens are billed once per contract.",
-        "vi": "Tải mỗi PDF lên một lần qua Files API và tham chiếu file ID của nó trong cả sáu request, để token của tài liệu chỉ bị tính một lần cho mỗi hợp đồng.",
-        "why": "Sai. Files API chỉ tránh việc tải file lên nhiều lần; nội dung file vẫn được tính là input token ở mỗi request tham chiếu tới nó, nên vẫn trả sáu lần."
+        "en": "Place a cache breakpoint at the end of the instruction block in each request, so that the later section requests for a contract read the instructions from the cache.",
+        "vi": "Đặt cache breakpoint ở cuối khối chỉ dẫn trong mỗi request, để các request mục sau của một hợp đồng đọc chỉ dẫn từ cache.",
+        "why": "Sai. Khối chỉ dẫn 3.000 token chỉ là phần nhỏ; tài liệu nằm sau breakpoint nên vẫn bị tính giá đầy đủ ở cả sáu request."
       },
       {
         "key": "B",
-        "en": "Place a cache breakpoint on the document block in each request, so that the later section requests for a contract read the instructions and document from the cache.",
-        "vi": "Đặt cache breakpoint ở khối tài liệu trong mỗi request, để các request mục sau của một hợp đồng đọc chỉ dẫn và tài liệu từ cache.",
-        "why": "Đúng. Breakpoint ở khối tài liệu cho request đầu ghi cache, năm request sau đọc với giá khoảng 0,1 lần, nên tài liệu chỉ tốn khoảng 1,75 lần giá gốc thay vì 6 lần."
-      },
-      {
-        "key": "C",
         "en": "Ask for all six sections in one request for each contract, so that the document's tokens are sent and billed as input once per contract.",
         "vi": "Hỏi cả sáu mục trong một request cho mỗi hợp đồng, để token của tài liệu chỉ được gửi và tính phí input một lần cho mỗi hợp đồng.",
         "why": "Đúng. Gộp sáu câu hỏi vào một request thì tài liệu chỉ đi qua API đúng một lần, cắt thẳng phần input lặp lại; cấu trúc mục cố định vẫn yêu cầu được trong một response."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Set a lower \"max_tokens\" value on each section request, so that section responses stay short and fewer output tokens are billed for each contract.",
         "vi": "Đặt giá trị \"max_tokens\" thấp hơn cho mỗi request mục, để response của từng mục ngắn lại và mỗi hợp đồng bị tính ít output token hơn.",
         "why": "Sai. Dữ liệu usage cho thấy chi phí nằm ở input token của tài liệu; giảm output không chạm tới khoản tốn nhất, lại có nguy cơ cắt cụt bản tóm tắt."
       },
       {
-        "key": "E",
-        "en": "Place a cache breakpoint at the end of the instruction block in each request, so that the later section requests for a contract read the instructions from the cache.",
-        "vi": "Đặt cache breakpoint ở cuối khối chỉ dẫn trong mỗi request, để các request mục sau của một hợp đồng đọc chỉ dẫn từ cache.",
-        "why": "Sai. Khối chỉ dẫn 3.000 token chỉ là phần nhỏ; tài liệu nằm sau breakpoint nên vẫn bị tính giá đầy đủ ở cả sáu request."
+        "key": "D",
+        "en": "Upload each PDF once through the Files API and reference its file ID in all six requests, so that the document's tokens are billed once per contract.",
+        "vi": "Tải mỗi PDF lên một lần qua Files API và tham chiếu file ID của nó trong cả sáu request, để token của tài liệu chỉ bị tính một lần cho mỗi hợp đồng.",
+        "why": "Sai. Files API chỉ tránh việc tải file lên nhiều lần; nội dung file vẫn được tính là input token ở mỗi request tham chiếu tới nó, nên vẫn trả sáu lần."
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "document text is almost all of them",
-        "option": "cache breakpoint on the document block"
-      },
       {
         "stem": "sends six requests for each contract",
         "option": "Ask for all six sections in one request"
       }
     ],
-    "tip": "Đề có \"cùng một tài liệu dài gửi nhiều lần, input token là khoản tốn nhất\" thì chọn \"cache breakpoint ở khối tài liệu\" hoặc \"gộp các câu hỏi vào một request\".",
-    "asks": "Hai cách giảm chi phí input khi cùng một tài liệu bị gửi lặp lại trong nhiều request.",
+    "tip": "Đề có \"cùng một tài liệu dài gửi nhiều lần, input token là khoản tốn nhất\" thì chọn \"gộp các câu hỏi vào một request để tài liệu chỉ tính tiền một lần\".",
+    "asks": "Cách nào giảm chi phí input khi cùng một tài liệu bị gửi lặp lại trong sáu request.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -1400,8 +1391,10 @@
     "source": "team",
     "original": {
       "n": 1095,
-      "explanationEn": "Correct option:\n\n**Store a separate history for each user and conversation, load it only after checking that the authenticated user owns it, and send just that history with each request to the API**\n\nThe Messages API is stateless: each request contains the full conversation Claude sees, and the application decides what goes into it. Cross-user leakage happens because the application sends one shared history to everyone.\n\nKeeping a separate history per user and conversation, and loading it only after confirming that the authenticated user owns it, puts the boundary in application code where it can be enforced.\n\nEach request then carries only that user's turns, so Claude cannot see other users' details, and each user keeps their full conversation. Access checks belong next to the data, which keeps the boundary enforceable and auditable.\n\nIncorrect options:\n\n**Keep the shared history but add a system prompt instruction telling Claude to answer only from the current user's messages and to disregard any details belonging to other users** - The other users' details are still sent with every request, so the leak remains in the input. An instruction asks Claude not to use them, which is not a dependable security boundary.\n\nData that should never reach a user's context needs to be excluded by the application, not filtered by the model.\n\n**Trim the shared history to the last twenty turns before each request, so that older turns from other users fall out of context while the recent conversation continues normally** - Trimming reduces how much of other users' history appears, but recent turns from other users are still in the shared window. With many active users, the last twenty turns can belong to several people.\n\nIt also cuts each user's own earlier conversation, which the fix was supposed to preserve. The leak would shrink but not stop.\n\n**Send only each user's newest message along with their user ID, and let the API's conversation memory keep each user's history separate on Anthropic's side** - The Messages API does not keep conversation memory between requests. Sending only the newest message gives Claude no earlier context at all, so each user would lose their conversation.\n\nA user ID in the request does not create server-side history. The application has to store and resend each history itself.\n\nReferences:\n\n[Claude Platform documentation: Using the Messages API – Multiple conversational turns](https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns)\n\n[Claude Code documentation: Securely deploying AI agents – Security boundaries](https://code.claude.com/docs/en/agent-sdk/secure-deployment#security-boundaries)\n\n[Claude Platform documentation: API and data retention – How Anthropic approaches data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#how-anthropic-approaches-data-retention)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Store a separate history for each user and conversation, load it only after checking that the authenticated user owns it, and send just that history with each request to the API**\n\nThe Messages API is stateless: each request contains the full conversation Claude sees, and the application decides what goes into it. Cross-user leakage happens because the application sends one shared history to everyone.\n\nKeeping a separate history per user and conversation, and loading it only after confirming that the authenticated user owns it, puts the boundary in application code where it can be enforced.\n\nEach request then carries only that user's turns, so Claude cannot see other users' details, and each user keeps their full conversation. Access checks belong next to the data, which keeps the boundary enforceable and auditable.\n\nIncorrect options:\n\n**Keep the shared history but add a system prompt instruction telling Claude to answer only from the current user's messages and to disregard any details belonging to other users** - The other users' details are still sent with every request, so the leak remains in the input. An instruction asks Claude not to use them, which is not a dependable security boundary.\n\nData that should never reach a user's context needs to be excluded by the application, not filtered by the model.\n\n**Trim the shared history to the last twenty turns before each request, so that older turns from other users fall out of context while the recent conversation continues normally** - Trimming reduces how much of other users' history appears, but recent turns from other users are still in the shared window. With many active users, the last twenty turns can belong to several people.\n\nIt also cuts each user's own earlier conversation, which the fix was supposed to preserve. The leak would shrink but not stop.\n\n**Send only each user's newest message with their user ID, let the API's conversation memory hold that user's history on Anthropic's side, and rely on the ID to separate them** - By default the Messages API is stateless, and a user ID in the request does not create server-side history. Message threads, in beta, are best-effort and can expire 5 minutes after the last response, so the application still has to keep each conversation.\n\nUsers would lose their history between replies. A per-user history, loaded after an ownership check, keeps conversations whole and separate.\n\nReferences:\n\n[Claude Platform documentation: Using the Messages API – Multiple conversational turns](https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns)\n\n[Claude Code documentation: Securely deploying AI agents – Security boundaries](https://code.claude.com/docs/en/agent-sdk/secure-deployment#security-boundaries)\n\n[Claude Platform documentation: API and data retention – How Anthropic approaches data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#how-anthropic-approaches-data-retention)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -1414,31 +1407,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Store a separate history for each user and conversation, load it only after checking that the authenticated user owns it, and send just that history with each request to the API",
-        "vi": "Lưu một lịch sử riêng cho từng người dùng và từng cuộc hội thoại, chỉ nạp nó sau khi kiểm tra người dùng đã xác thực là chủ của nó, và chỉ gửi lịch sử đó trong mỗi request tới API",
-        "why": "Đúng. Messages API không giữ trạng thái, ứng dụng quyết định gửi gì; tách lịch sử theo người dùng và kiểm tra quyền sở hữu đặt ranh giới trong code, nơi ép buộc được."
-      },
-      {
-        "key": "B",
-        "en": "Send only each user's newest message along with their user ID, and let the API's conversation memory keep each user's history separate on Anthropic's side",
-        "vi": "Chỉ gửi message mới nhất của mỗi người dùng kèm user ID, và để bộ nhớ hội thoại của API giữ lịch sử của từng người tách riêng phía Anthropic",
-        "why": "Sai. Messages API không có bộ nhớ hội thoại; mỗi request phải chứa toàn bộ lịch sử, nên chỉ gửi message mới nhất là mất cuộc hội thoại của người dùng."
-      },
-      {
-        "key": "C",
         "en": "Keep the shared history but add a system prompt instruction telling Claude to answer only from the current user's messages and to disregard any details belonging to other users",
         "vi": "Giữ lịch sử dùng chung nhưng thêm chỉ dẫn vào system prompt bảo Claude chỉ trả lời từ message của người dùng hiện tại và bỏ qua mọi chi tiết của người dùng khác",
         "why": "Sai. Dữ liệu của người khác vẫn được gửi trong mọi request nên rò rỉ vẫn nằm trong input; chỉ dẫn cho model không phải ranh giới bảo mật đáng tin."
       },
       {
-        "key": "D",
+        "key": "B",
         "en": "Trim the shared history to the last twenty turns before each request, so that older turns from other users fall out of context while the recent conversation continues normally",
         "vi": "Cắt lịch sử dùng chung còn hai mươi lượt cuối trước mỗi request, để các lượt cũ của người dùng khác ra khỏi context trong khi cuộc hội thoại gần đây vẫn tiếp tục bình thường",
         "why": "Sai. Hai mươi lượt cuối vẫn có thể là của người khác, và người dùng mất phần cũ của cuộc hội thoại riêng; vẫn không có ranh giới giữa người dùng."
+      },
+      {
+        "key": "C",
+        "en": "Store a separate history for each user and conversation, load it only after checking that the authenticated user owns it, and send just that history with each request to the API",
+        "vi": "Lưu một lịch sử riêng cho từng người dùng và từng cuộc hội thoại, chỉ nạp nó sau khi kiểm tra người dùng đã xác thực là chủ của nó, và chỉ gửi lịch sử đó trong mỗi request tới API",
+        "why": "Đúng. Messages API không giữ trạng thái, ứng dụng quyết định gửi gì; tách lịch sử theo người dùng và kiểm tra quyền sở hữu đặt ranh giới trong code, nơi ép buộc được."
+      },
+      {
+        "key": "D",
+        "en": "Send only each user's newest message with their user ID, let the API's conversation memory hold that user's history on Anthropic's side, and rely on the ID to separate them",
+        "vi": "Chỉ gửi message mới nhất của mỗi người dùng kèm user ID, để bộ nhớ hội thoại của API giữ lịch sử của người đó phía Anthropic, và dựa vào ID để tách họ ra",
+        "why": "Sai. Messages API không có bộ nhớ hội thoại; mỗi request phải chứa toàn bộ lịch sử, nên chỉ gửi message mới nhất là mất cuộc hội thoại của người dùng."
       }
     ],
     "answer": [
-      "A"
+      "C"
     ],
     "keywords": [
       {

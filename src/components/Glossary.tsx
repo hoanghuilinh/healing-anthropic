@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ExternalLink, Layers, Search } from "lucide-react";
 import { EXTENDED_LABEL, GLOSSARY, type GlossaryTerm } from "@/data/glossary.ts";
 import { useStoredState } from "@/lib/storage.ts";
-import { SORTED_TERMS, WEAK_FILTER, fold } from "@/lib/terms.ts";
+import { SORTED_TERMS, fold } from "@/lib/terms.ts";
 import type { Cert } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { Badge } from "@/components/ui/badge.tsx";
@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSepa
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 import { PageHeader } from "./PageHeader.tsx";
-import { Confusables, WeakToggle, useWeakTerms } from "./WeakTerm.tsx";
+import { Confusables } from "./TermInfo.tsx";
 
 type View = "compact" | "full";
 const VIEW_KEY = "terms:view";
@@ -74,7 +74,6 @@ export function Glossary({ cert }: { cert: Cert }) {
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState("");
   const [view, setView] = useStoredState<View>(VIEW_KEY, "compact");
-  const { ids: weak, toggle: toggleWeak } = useWeakTerms();
   // Lượt "tới thuật ngữ" gần nhất (n tăng mỗi lần bấm để bấm lại cùng thẻ vẫn cuộn).
   const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
   const q = fold(query.trim());
@@ -83,10 +82,10 @@ export function Glossary({ cert }: { cert: Cert }) {
     () =>
       SORTED_TERMS.filter(
         (t) =>
-          (!domain || (domain === WEAK_FILTER ? weak.includes(t.id) : t.domain === domain)) &&
+          (!domain || t.domain === domain) &&
           (!q || fold([t.term, ...(t.aliases ?? []), t.vi, t.example.en, t.example.vi].join(" ")).includes(q)),
       ),
-    [q, domain, weak],
+    [q, domain],
   );
   const firstOf = new Map<string, string>();
   for (const t of terms) if (!firstOf.has(letterOf(t))) firstOf.set(letterOf(t), t.id);
@@ -153,7 +152,6 @@ export function Glossary({ cert }: { cert: Cert }) {
             <SelectContent>
               <SelectGroup>
                 <SelectItem value="all">Tất cả domain ({GLOSSARY.length})</SelectItem>
-                <SelectItem value={WEAK_FILTER}>Chưa nắm ({weak.length})</SelectItem>
               </SelectGroup>
               <SelectSeparator />
               <SelectGroup>
@@ -215,15 +213,7 @@ export function Glossary({ cert }: { cert: Cert }) {
         </nav>
       )}
 
-      {terms.length === 0 &&
-        (domain === WEAK_FILTER && !weak.length ? (
-          <p className="m-0 text-sm text-muted-foreground">
-            Chưa có thuật ngữ nào được đánh dấu. Bấm &quot;Chưa nắm&quot; trên thẻ thuật ngữ bạn hay quên, rồi ôn riêng các thẻ đó
-            bằng Flashcard.
-          </p>
-        ) : (
-          <p className="m-0 text-sm text-muted-foreground">Không tìm thấy thuật ngữ phù hợp.</p>
-        ))}
+      {terms.length === 0 && <p className="m-0 text-sm text-muted-foreground">Không tìm thấy thuật ngữ phù hợp.</p>}
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {terms.map((t) => (
           <TermCard
@@ -232,8 +222,6 @@ export function Glossary({ cert }: { cert: Cert }) {
             q={q}
             full={view === "full"}
             domainName={domainName(t.domain)}
-            weak={weak.includes(t.id)}
-            onToggleWeak={() => toggleWeak(t.id)}
             slug={slug}
             onGoTo={goToTerm}
             active={jump?.id === t.id}
@@ -250,8 +238,6 @@ function TermCard({
   q,
   full,
   domainName,
-  weak,
-  onToggleWeak,
   onGoTo,
   slug,
   link,
@@ -261,8 +247,6 @@ function TermCard({
   q: string;
   full: boolean;
   domainName: string;
-  weak: boolean;
-  onToggleWeak: () => void;
   onGoTo: (id: string) => void;
   slug: string;
   link: string;
@@ -301,15 +285,12 @@ function TermCard({
     <li id={t.id} className="group scroll-mt-28">
       <Card size="sm" className={cn("group-target:ring-2 group-target:ring-primary/40", active && "ring-2 ring-primary/40")}>
         <CardContent className="flex flex-col gap-3 text-sm">
-          <div className="flex items-start gap-2">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              <strong data-term-title tabIndex={-1} className="text-base font-semibold outline-none" lang="en">
-                <Highlight text={t.term} q={q} />
-              </strong>
-              <Badge variant="secondary">{domainName}</Badge>
-              {t.extended && <Badge variant="outline">{EXTENDED_LABEL}</Badge>}
-            </div>
-            <WeakToggle active={weak} onToggle={onToggleWeak} className="shrink-0" />
+          <div className="flex flex-wrap items-center gap-2">
+            <strong data-term-title tabIndex={-1} className="text-base font-semibold outline-none" lang="en">
+              <Highlight text={t.term} q={q} />
+            </strong>
+            <Badge variant="secondary">{domainName}</Badge>
+            {t.extended && <Badge variant="outline">{EXTENDED_LABEL}</Badge>}
           </div>
           <p className="m-0 text-sm sm:text-base">
             <Highlight text={t.vi} q={q} />

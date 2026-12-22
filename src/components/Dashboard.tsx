@@ -25,7 +25,6 @@ import { StatCard } from "./StatCard.tsx";
 import { PlanSetupCard } from "./PlanSetup.tsx";
 import { TodayCard, sideTasks } from "./TodayCard.tsx";
 import { usePlan } from "./usePlan.ts";
-import { useWeakTerms } from "./WeakTerm.tsx";
 import { setName, useQuestionSet } from "./SetPicker.tsx";
 
 const NO_ATTEMPTS: AttemptLike[] = [];
@@ -68,7 +67,6 @@ export function Dashboard({
   const running = useStoredValue<ExamSession | null>(`exam:session:${cert.code}`, null);
   const review = useSrsItems("review", slug + "-");
   const reviewDue = useDueCount(slug);
-  const { ids: weakTerms } = useWeakTerms();
   const now = useNow();
   const { state: planState, settings, plan, activity } = usePlan(cert, questions);
   // Vị trí Luyện tập của bộ đề đang chọn (không lọc domain): gợi ý "Luyện tiếp từ câu N".
@@ -103,7 +101,7 @@ export function Dashboard({
         plan={plan}
         settings={settings}
         activity={activity}
-        side={sideTasks(slug, { examRunning, reviewDue: reviewDue ?? 0, weakTerms: weakTerms.length })}
+        side={sideTasks(slug, { examRunning, reviewDue: reviewDue ?? 0 })}
       />
     ) : null;
 

@@ -241,7 +241,7 @@ export function Exam({ cert, questions }: { cert: Cert; questions: QuestionMeta[
           <li>Chỉ tiếng Anh, không có popup thuật ngữ, không hiện đáp án trong lúc làm. Có thể đánh dấu câu để xem lại trước khi nộp.</li>
           <li>
             Thứ tự câu và thứ tự đáp án được xáo.
-            {boards.length > 0 && " Các đề Maarek có một số câu sắp xếp thứ tự, dạng này đề thật không có."}
+            {cert.code === "CCAO-F" && " Các đề Maarek có một số câu sắp xếp thứ tự, dạng này đề thật không có."}
           </li>
           <li>
             Hết giờ bài tự nộp. Đề thật chấm theo thang 100–1000, đạt từ 720 điểm; app dùng mốc tham khảo{" "}
@@ -419,7 +419,7 @@ function Running({
           )
         }
       >
-        <OptionText option={o} lang="english" glossary={false} />
+        <OptionText option={o} lang="english" />
       </OptionCard>
     );
   });

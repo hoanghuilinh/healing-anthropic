@@ -1,0 +1,824 @@
+{
+ "terms": [
+  {
+   "id": "ccdv-f-subagent",
+   "term": "subagent",
+   "aliases": [
+    "subagents"
+   ],
+   "domain": "agents-workflows",
+   "vi": "Agent phụ được agent chính giao một phần việc. Nó làm trong context riêng và chỉ trả kết quả cuối về, nên hội thoại chính không bị đầy.",
+   "example": {
+    "en": "A subagent runs the test suite and returns only the failures.",
+    "vi": "Một subagent chạy bộ test và chỉ trả về các lỗi."
+   },
+   "sources": [
+    {
+     "title": "Subagents in the Agent SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-hook",
+   "term": "hook",
+   "aliases": [
+    "hooks"
+   ],
+   "domain": "agents-workflows",
+   "vi": "Đoạn xử lý tự chạy khi một sự kiện xảy ra trong Claude Code hoặc Agent SDK, ví dụ trước khi tool chạy. Model không quyết định hook có chạy hay không.",
+   "example": {
+    "en": "The hook logs every file edit.",
+    "vi": "Hook ghi lại mọi lần sửa file."
+   },
+   "sources": [
+    {
+     "title": "Intercept and control agent behavior with hooks",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-pretooluse",
+   "term": "PreToolUse",
+   "aliases": [],
+   "caseSensitive": true,
+   "domain": "agents-workflows",
+   "vi": "Sự kiện hook xảy ra ngay trước khi tool chạy. Tại đây bạn có thể chặn lời gọi hoặc sửa tham số của nó.",
+   "example": {
+    "en": "A PreToolUse hook blocks the payment until it is approved.",
+    "vi": "Hook PreToolUse chặn khoản thanh toán cho tới khi được duyệt."
+   },
+   "sources": [
+    {
+     "title": "Hooks reference",
+     "url": "https://code.claude.com/docs/en/hooks"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-agent-sdk",
+   "term": "Agent SDK",
+   "aliases": [
+    "Claude Agent SDK"
+   ],
+   "caseSensitive": true,
+   "domain": "agents-workflows",
+   "vi": "Thư viện để dựng agent bằng code, chạy vòng lặp agent ngay trong process của bạn. Bạn tự lo nơi chạy và vận hành.",
+   "example": {
+    "en": "The team hosts the Agent SDK in its own containers.",
+    "vi": "Nhóm tự chạy Agent SDK trong container của mình."
+   },
+   "sources": [
+    {
+     "title": "Agent SDK overview",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-managed-agents",
+   "term": "Managed Agents",
+   "aliases": [
+    "Claude Managed Agents"
+   ],
+   "caseSensitive": true,
+   "domain": "agents-workflows",
+   "vi": "Dịch vụ chạy agent có sẵn harness và sandbox. Bạn định nghĩa agent và environment, mở session cho từng việc rồi đọc lịch sử sự kiện qua API.",
+   "example": {
+    "en": "Managed Agents stores the session's event history.",
+    "vi": "Managed Agents lưu lịch sử sự kiện của session."
+   },
+   "sources": [
+    {
+     "title": "Claude Managed Agents overview",
+     "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-messages-api",
+   "term": "Messages API",
+   "aliases": [],
+   "caseSensitive": true,
+   "domain": "apps-integration",
+   "vi": "API chính để gửi hội thoại cho Claude và nhận câu trả lời. API không giữ trạng thái, nên mỗi request phải mang đủ lịch sử cần thiết.",
+   "example": {
+    "en": "Send the full history in each Messages API request.",
+    "vi": "Gửi đủ lịch sử trong mỗi request tới Messages API."
+   },
+   "sources": [
+    {
+     "title": "Working with the Messages API",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-stop-reason",
+   "term": "stop_reason",
+   "aliases": [
+    "stop reason",
+    "stop reasons"
+   ],
+   "domain": "apps-integration",
+   "vi": "Trường trong response cho biết vì sao Claude dừng, ví dụ end_turn, tool_use, max_tokens, pause_turn hay refusal. Code nên rẽ nhánh theo trường này.",
+   "example": {
+    "en": "Check stop_reason before parsing the JSON.",
+    "vi": "Kiểm tra stop_reason trước khi parse JSON."
+   },
+   "sources": [
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-tool-result",
+   "term": "tool_result",
+   "aliases": [
+    "tool result",
+    "tool results"
+   ],
+   "domain": "apps-integration",
+   "vi": "Block mà ứng dụng gửi lại cho Claude sau khi chạy tool, nằm trong user message ngay sau lượt có tool_use. Nó phải đứng đầu message đó.",
+   "example": {
+    "en": "Return the lookup output in a tool_result block.",
+    "vi": "Trả kết quả tra cứu trong một block tool_result."
+   },
+   "sources": [
+    {
+     "title": "Handle tool calls",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-streaming",
+   "term": "streaming",
+   "aliases": [],
+   "domain": "apps-integration",
+   "vi": "Cách nhận response thành từng phần ngay khi Claude sinh ra, thay vì chờ xong hết. Stream chỉ hoàn tất khi có sự kiện message_stop.",
+   "example": {
+    "en": "Streaming shows the first words within a second.",
+    "vi": "Streaming cho thấy những chữ đầu tiên trong vòng một giây."
+   },
+   "sources": [
+    {
+     "title": "Streaming Messages",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-max-tokens",
+   "term": "max_tokens",
+   "aliases": [],
+   "domain": "apps-integration",
+   "vi": "Tham số đặt trần số token output của một request, tính cả thinking. Chạm trần thì response bị cắt và stop_reason là max_tokens.",
+   "example": {
+    "en": "Retry with a higher max_tokens value.",
+    "vi": "Gửi lại với giá trị max_tokens cao hơn."
+   },
+   "sources": [
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-files-api",
+   "term": "Files API",
+   "aliases": [],
+   "caseSensitive": true,
+   "domain": "apps-integration",
+   "vi": "API để tải file lên một lần rồi tham chiếu bằng file_id trong các request sau. File được lưu lại nên không đủ điều kiện Zero Data Retention.",
+   "example": {
+    "en": "Upload the PDF once through the Files API.",
+    "vi": "Tải PDF lên một lần qua Files API."
+   },
+   "sources": [
+    {
+     "title": "Files API",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-exponential-backoff",
+   "term": "exponential backoff",
+   "aliases": [
+    "backoff"
+   ],
+   "domain": "apps-integration",
+   "vi": "Cách retry với thời gian chờ tăng dần sau mỗi lần lỗi. Chỉ hợp với lỗi tạm thời như 529, không giúp gì cho request sai hoặc quá lớn.",
+   "example": {
+    "en": "Retry overloaded errors with exponential backoff.",
+    "vi": "Retry lỗi quá tải với exponential backoff."
+   },
+   "sources": [
+    {
+     "title": "Errors",
+     "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-claude-md",
+   "term": "CLAUDE.md",
+   "aliases": [],
+   "caseSensitive": true,
+   "domain": "claude-code",
+   "vi": "File chỉ dẫn cho Claude Code về dự án, được nạp vào context. Đây là hướng dẫn cho model, không phải cơ chế ép buộc.",
+   "example": {
+    "en": "Commit CLAUDE.md so every clone loads it.",
+    "vi": "Commit CLAUDE.md để mọi bản clone đều nạp nó."
+   },
+   "sources": [
+    {
+     "title": "How Claude remembers your project",
+     "url": "https://code.claude.com/docs/en/memory"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-settings-json",
+   "term": "settings.json",
+   "aliases": [],
+   "domain": "claude-code",
+   "vi": "File cấu hình của Claude Code, chứa permissions, hook và model. Đây là JSON chặt, không nhận chú thích.",
+   "example": {
+    "en": "Add a deny rule to .claude/settings.json.",
+    "vi": "Thêm một quy tắc deny vào .claude/settings.json."
+   },
+   "sources": [
+    {
+     "title": "Claude Code settings",
+     "url": "https://code.claude.com/docs/en/settings"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-plugin",
+   "term": "plugin",
+   "aliases": [
+    "plugins"
+   ],
+   "domain": "claude-code",
+   "vi": "Gói mở rộng của Claude Code, gom skill, hook, subagent và các thành phần khác để phân phối cho nhiều dự án hoặc nhiều người.",
+   "example": {
+    "en": "The plugin ships two skills and one hook.",
+    "vi": "Plugin này gồm hai skill và một hook."
+   },
+   "sources": [
+    {
+     "title": "Extend Claude Code",
+     "url": "https://code.claude.com/docs/en/features-overview"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-regression-eval",
+   "term": "regression eval",
+   "aliases": [
+    "regression evals",
+    "regression evaluation",
+    "regression suite",
+    "regression test",
+    "regression tests",
+    "regression set"
+   ],
+   "domain": "eval-debugging",
+   "vi": "Bộ đánh giá chạy lại sau mỗi thay đổi để phát hiện việc trước đây làm tốt nay kém đi. Thường dùng khi sửa prompt hoặc đổi phiên bản model.",
+   "example": {
+    "en": "Run the regression eval before changing the model ID.",
+    "vi": "Chạy regression eval trước khi đổi model ID."
+   },
+   "sources": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-llm-judge",
+   "term": "LLM judge",
+   "aliases": [
+    "LLM-as-judge",
+    "LLM grader",
+    "LLM graders",
+    "judge",
+    "grader"
+   ],
+   "domain": "eval-debugging",
+   "vi": "Dùng một model chấm output theo rubric, hợp với tiêu chí cần hiểu nghĩa. Cần đối chiếu với nhãn của người trước khi tin điểm số.",
+   "example": {
+    "en": "The LLM judge checks whether the reason matches the lookup.",
+    "vi": "LLM judge kiểm tra lý do có khớp kết quả tra cứu không."
+   },
+   "sources": [
+    {
+     "title": "Define success criteria and build evaluations",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-effort",
+   "term": "effort",
+   "aliases": [],
+   "domain": "model-optimization",
+   "vi": "Mức công sức model bỏ ra cho toàn bộ output, gồm thinking, lời gọi tool và văn bản. Đặt qua output_config.effort.",
+   "example": {
+    "en": "Use low effort for simple labels.",
+    "vi": "Dùng effort thấp cho việc gán nhãn đơn giản."
+   },
+   "sources": [
+    {
+     "title": "Effort",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-adaptive-thinking",
+   "term": "adaptive thinking",
+   "aliases": [],
+   "domain": "model-optimization",
+   "vi": "Chế độ để Claude tự quyết có suy luận trước khi trả lời hay không và suy luận bao nhiêu, tuỳ từng request. Độ sâu được định hướng bằng effort.",
+   "example": {
+    "en": "Adaptive thinking may skip reasoning on easy inputs.",
+    "vi": "Adaptive thinking có thể bỏ qua suy luận với input dễ."
+   },
+   "sources": [
+    {
+     "title": "Thinking",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-context-window",
+   "term": "context window",
+   "aliases": [
+    "context windows"
+   ],
+   "domain": "model-optimization",
+   "vi": "Tổng số token model xử lý được trong một request, gồm cả input lẫn output. Token đã cache vẫn chiếm chỗ trong đó.",
+   "example": {
+    "en": "Input plus max_tokens must fit in the context window.",
+    "vi": "Input cộng max_tokens phải vừa trong context window."
+   },
+   "sources": [
+    {
+     "title": "Context windows",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-prompt-caching",
+   "term": "prompt caching",
+   "aliases": [
+    "prompt cache"
+   ],
+   "domain": "model-optimization",
+   "vi": "Lưu phần đầu không đổi của prompt để các request sau đọc lại với giá thấp hơn. Vị trí lưu được đánh dấu bằng cache_control, gọi là breakpoint.",
+   "example": {
+    "en": "Prompt caching cuts the cost of a repeated system prompt.",
+    "vi": "Prompt caching giảm chi phí cho system prompt lặp lại."
+   },
+   "sources": [
+    {
+     "title": "Prompt caching",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-message-batches-api",
+   "term": "Message Batches API",
+   "aliases": [
+    "Message Batches",
+    "Batches API",
+    "Batch API",
+    "batch processing"
+   ],
+   "domain": "model-optimization",
+   "vi": "API xử lý nhiều request bất đồng bộ với giá thấp hơn, có thể mất tới 24 giờ. Kết quả không theo thứ tự gửi nên phải ghép bằng custom_id.",
+   "example": {
+    "en": "Use the Message Batches API for the nightly job.",
+    "vi": "Dùng Message Batches API cho job chạy hằng đêm."
+   },
+   "sources": [
+    {
+     "title": "Batch processing",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-compaction",
+   "term": "compaction",
+   "aliases": [
+    "compacted"
+   ],
+   "domain": "prompt-context",
+   "vi": "Việc thay phần hội thoại cũ bằng một bản tóm tắt để giải phóng chỗ trong context window. Chi tiết không vào bản tóm tắt sẽ mất, còn file trên đĩa giữ nguyên.",
+   "example": {
+    "en": "The rule was lost after compaction.",
+    "vi": "Quy tắc đã bị mất sau khi compaction."
+   },
+   "sources": [
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-structured-outputs",
+   "term": "structured outputs",
+   "aliases": [
+    "structured output"
+   ],
+   "domain": "prompt-context",
+   "vi": "Tính năng ép câu trả lời của Claude khớp JSON schema khai báo trong output_config.format. Nó bảo đảm hình dạng, không bảo đảm giá trị đúng sự thật.",
+   "example": {
+    "en": "Structured outputs guarantee valid JSON, not correct values.",
+    "vi": "Structured outputs bảo đảm JSON hợp lệ, không bảo đảm giá trị đúng."
+   },
+   "sources": [
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-strict-tool-use",
+   "term": "strict tool use",
+   "aliases": [
+    "strict: true"
+   ],
+   "domain": "prompt-context",
+   "vi": "Chế độ bật bằng strict: true trên định nghĩa tool, ép tham số Claude gửi khớp với input_schema của tool đó.",
+   "example": {
+    "en": "Set strict: true so tool inputs match the schema.",
+    "vi": "Đặt strict: true để input của tool khớp schema."
+   },
+   "sources": [
+    {
+     "title": "Strict tool use",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-citations",
+   "term": "citations",
+   "aliases": [
+    "citation"
+   ],
+   "domain": "prompt-context",
+   "vi": "Tính năng gắn từng nhận định trong câu trả lời với đoạn gốc của tài liệu. Không dùng cùng lúc với output_config.format.",
+   "example": {
+    "en": "Enable citations so reviewers can check each claim.",
+    "vi": "Bật citations để người duyệt kiểm tra được từng nhận định."
+   },
+   "sources": [
+    {
+     "title": "Citations",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-retrieval",
+   "term": "retrieval",
+   "aliases": [
+    "RAG"
+   ],
+   "domain": "prompt-context",
+   "vi": "Cách tìm các đoạn liên quan trong kho tài liệu lớn rồi chỉ đưa những đoạn đó vào context cho Claude trả lời.",
+   "example": {
+    "en": "Retrieval returns only the passages that match the question.",
+    "vi": "Retrieval chỉ trả về những đoạn khớp với câu hỏi."
+   },
+   "sources": [
+    {
+     "title": "Contextual retrieval in AI systems",
+     "url": "https://www.anthropic.com/news/contextual-retrieval"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-prompt-injection",
+   "term": "prompt injection",
+   "aliases": [
+    "injection",
+    "prompt injections"
+   ],
+   "domain": "security-safety",
+   "vi": "Kiểu tấn công cài chỉ dẫn độc hại vào nội dung model đọc, như email hoặc trang web, để khiến agent làm việc ngoài ý muốn.",
+   "example": {
+    "en": "The web page contained a prompt injection.",
+    "vi": "Trang web có chứa một prompt injection."
+   },
+   "sources": [
+    {
+     "title": "Mitigate jailbreaks and prompt injections",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-sandbox",
+   "term": "sandbox",
+   "aliases": [
+    "sandboxed",
+    "sandboxing"
+   ],
+   "domain": "security-safety",
+   "vi": "Môi trường cô lập giới hạn file và mạng mà lệnh được chạm tới. Sandbox cho Bash của Claude Code được ép ở tầng hệ điều hành, gồm cả tiến trình con.",
+   "example": {
+    "en": "The sandbox limits network access to approved domains.",
+    "vi": "Sandbox giới hạn truy cập mạng trong các domain đã duyệt."
+   },
+   "sources": [
+    {
+     "title": "Configure the sandboxed Bash tool",
+     "url": "https://code.claude.com/docs/en/sandboxing"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-deny-rule",
+   "term": "deny rule",
+   "aliases": [
+    "deny rules"
+   ],
+   "domain": "security-safety",
+   "vi": "Quy tắc permission cấm hẳn một tool hoặc một kiểu lời gọi trong Claude Code. Nó có hiệu lực ở mọi permission mode.",
+   "example": {
+    "en": "Add a Read deny rule for the credentials file.",
+    "vi": "Thêm một Read deny rule cho file credential."
+   },
+   "sources": [
+    {
+     "title": "Configure permissions",
+     "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-managed-settings",
+   "term": "managed settings",
+   "aliases": [],
+   "domain": "security-safety",
+   "vi": "Cấu hình Claude Code do tổ chức triển khai xuống các máy. User settings, project settings và local settings không ghi đè được.",
+   "example": {
+    "en": "Put the restriction in managed settings.",
+    "vi": "Đặt hạn chế đó trong managed settings."
+   },
+   "sources": [
+    {
+     "title": "Claude Code permissions",
+     "url": "https://docs.anthropic.com/en/docs/claude-code/permissions"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-workspace",
+   "term": "workspace",
+   "aliases": [
+    "workspaces"
+   ],
+   "domain": "security-safety",
+   "vi": "Đơn vị chia tách trong tổ chức trên Claude Platform. Mỗi workspace có API key, tài nguyên và giới hạn chi tiêu riêng.",
+   "example": {
+    "en": "Create a separate workspace for each product.",
+    "vi": "Tạo một workspace riêng cho mỗi sản phẩm."
+   },
+   "sources": [
+    {
+     "title": "Workspaces",
+     "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-mcp-server",
+   "term": "MCP server",
+   "aliases": [
+    "MCP servers"
+   ],
+   "domain": "tools-mcp",
+   "vi": "Chương trình cung cấp tool, resource và prompt cho ứng dụng AI qua giao thức chung Model Context Protocol.",
+   "example": {
+    "en": "The team shares one MCP server for tickets.",
+    "vi": "Cả nhóm dùng chung một MCP server cho ticket."
+   },
+   "sources": [
+    {
+     "title": "MCP server concepts",
+     "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-mcp-connector",
+   "term": "MCP connector",
+   "aliases": [],
+   "domain": "tools-mcp",
+   "vi": "Tính năng của Messages API cho phép khai báo MCP server từ xa trong mcp_servers. API tự kết nối và gọi tool, bạn không phải viết MCP client.",
+   "example": {
+    "en": "The MCP connector only reaches servers over HTTP.",
+    "vi": "MCP connector chỉ kết nối tới server qua HTTP."
+   },
+   "sources": [
+    {
+     "title": "MCP connector",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-stdio",
+   "term": "stdio",
+   "aliases": [],
+   "domain": "tools-mcp",
+   "vi": "Transport của MCP cho server chạy cục bộ: client khởi chạy server như tiến trình con và trao đổi message qua stdin, stdout. Log phải ghi ra stderr hoặc file.",
+   "example": {
+    "en": "A stdio server runs on the developer's laptop.",
+    "vi": "Server stdio chạy trên laptop của lập trình viên."
+   },
+   "sources": [
+    {
+     "title": "MCP architecture overview",
+     "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-tool-search",
+   "term": "tool search",
+   "aliases": [
+    "defer_loading"
+   ],
+   "domain": "tools-mcp",
+   "vi": "Cách để Claude tìm và chỉ nạp định nghĩa tool khi cần. Các tool đặt defer_loading: true vẫn dùng được nhưng chưa chiếm context.",
+   "example": {
+    "en": "Use tool search when the agent has many tools.",
+    "vi": "Dùng tool search khi agent có nhiều tool."
+   },
+   "sources": [
+    {
+     "title": "Define tools",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-agent-skill",
+   "term": "Skill",
+   "aliases": [
+    "Skills",
+    "Agent Skills"
+   ],
+   "caseSensitive": true,
+   "domain": "tools-mcp",
+   "vi": "Gói gồm SKILL.md cùng mẫu và script, dạy Claude cách làm một loại việc. Lúc đầu chỉ tên và mô tả được nạp, phần còn lại vào context khi cần.",
+   "example": {
+    "en": "Package the review checklist as a Skill.",
+    "vi": "Đóng gói checklist review thành một Skill."
+   },
+   "sources": [
+    {
+     "title": "Agent Skills overview",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-client-tool",
+   "term": "client tool",
+   "aliases": [
+    "client tools",
+    "custom tool",
+    "custom tools"
+   ],
+   "domain": "tools-mcp",
+   "vi": "Tool do ứng dụng của bạn thực thi: Claude trả khối tool_use, code của bạn chạy rồi gửi lại tool_result. Custom tool do bạn tự định nghĩa thuộc nhóm này.",
+   "example": {
+    "en": "A client tool can query the internal database.",
+    "vi": "Một client tool có thể truy vấn cơ sở dữ liệu nội bộ."
+   },
+   "sources": [
+    {
+     "title": "How tool use works",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    }
+   ]
+  },
+  {
+   "id": "ccdv-f-server-tool",
+   "term": "server tool",
+   "aliases": [
+    "server tools"
+   ],
+   "domain": "tools-mcp",
+   "vi": "Tool do Anthropic định nghĩa và chạy trên hạ tầng của Anthropic, như web search và code execution. Bạn không cần viết handler.",
+   "example": {
+    "en": "Web search is a server tool.",
+    "vi": "Web search là một server tool."
+   },
+   "sources": [
+    {
+     "title": "How tool use works",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "ccdv-f-hook",
+   "b": "ccdv-f-claude-md",
+   "vi": "Hook do chương trình chạy nên luôn có hiệu lực. CLAUDE.md là chỉ dẫn trong context, model thường làm theo nhưng không chắc chắn."
+  },
+  {
+   "a": "ccdv-f-claude-md",
+   "b": "ccdv-f-settings-json",
+   "vi": "CLAUDE.md chứa hướng dẫn cho Claude đọc. settings.json chứa quyền, hook và cấu hình mà Claude Code thực thi."
+  },
+  {
+   "a": "ccdv-f-agent-sdk",
+   "b": "ccdv-f-managed-agents",
+   "vi": "Agent SDK chạy trong process của bạn, bạn tự vận hành. Managed Agents có sẵn harness và hạ tầng, bạn điều khiển qua API."
+  },
+  {
+   "a": "ccdv-f-max-tokens",
+   "b": "ccdv-f-context-window",
+   "vi": "max_tokens là trần output bạn đặt cho một request. Context window là tổng chỗ cho cả input lẫn output của model."
+  },
+  {
+   "a": "ccdv-f-effort",
+   "b": "ccdv-f-max-tokens",
+   "vi": "Effort định hướng model làm kỹ tới đâu. max_tokens chỉ cắt output khi chạm trần, không làm model suy luận ít đi."
+  },
+  {
+   "a": "ccdv-f-prompt-caching",
+   "b": "ccdv-f-message-batches-api",
+   "vi": "Prompt caching giảm giá phần input lặp lại và vẫn trả lời ngay. Message Batches API giảm giá nhờ xử lý bất đồng bộ, có thể chờ tới 24 giờ."
+  },
+  {
+   "a": "ccdv-f-streaming",
+   "b": "ccdv-f-message-batches-api",
+   "vi": "Streaming dành cho người đang chờ, chữ hiện dần. Batch dành cho việc chạy nền không cần kết quả ngay."
+  },
+  {
+   "a": "ccdv-f-structured-outputs",
+   "b": "ccdv-f-strict-tool-use",
+   "vi": "Structured outputs ràng buộc câu trả lời JSON cuối; strict tool use ràng buộc tham số của lời gọi tool."
+  },
+  {
+   "a": "ccdv-f-structured-outputs",
+   "b": "ccdv-f-citations",
+   "vi": "Structured outputs giữ đúng hình dạng JSON; citations gắn nhận định với đoạn gốc. Đặt output_config.format cùng citations sẽ bị lỗi 400."
+  },
+  {
+   "a": "ccdv-f-client-tool",
+   "b": "ccdv-f-server-tool",
+   "vi": "Client tool chạy trong ứng dụng của bạn; server tool chạy trên hạ tầng Anthropic."
+  },
+  {
+   "a": "ccdv-f-agent-skill",
+   "b": "ccdv-f-mcp-server",
+   "vi": "Skill dạy Claude quy trình; MCP server cho Claude kết nối tới dữ liệu và hành động của hệ thống khác."
+  },
+  {
+   "a": "ccdv-f-mcp-server",
+   "b": "ccdv-f-mcp-connector",
+   "vi": "MCP server cung cấp tool; MCP connector là phần của Messages API kết nối tới server đó qua HTTP."
+  },
+  {
+   "a": "ccdv-f-compaction",
+   "b": "ccdv-f-subagent",
+   "vi": "Compaction tóm tắt nội dung đã ở trong context; subagent giữ nội dung thô ở context riêng ngay từ đầu."
+  },
+  {
+   "a": "ccdv-f-hook",
+   "b": "ccdv-f-deny-rule",
+   "vi": "Hook là code tự viết, có thể xét điều kiện và sửa tham số; deny rule là quy tắc cấm khai báo sẵn trong settings."
+  },
+  {
+   "a": "ccdv-f-deny-rule",
+   "b": "ccdv-f-sandbox",
+   "vi": "Deny rule được Claude Code kiểm tra trên lời gọi tool; sandbox chặn ở tầng hệ điều hành, gồm cả script chạy trong Bash."
+  }
+ ]
+}

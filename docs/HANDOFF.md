@@ -16,8 +16,17 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
   - Tiến độ học lưu ở localStorage.
 - Bộ lọc bộ đề (`SetPicker`) có ở Luyện tập, Ôn câu sai và Thống kê (Thi thử chọn đề ngay trong danh sách đề). Lựa chọn dùng chung giữa các trang; lịch sử thi ghi lại bộ đề.
 - Ngân hàng câu CCAO-F (từ 2026-12-21) chỉ còn **630 câu bộ Udemy** (`ccao-f-0001…0630`, `src/data/questions/ccao-f/udemy/`), đã làm giàu đủ, một Bộ đề chính chia 9 bộ đề con theo đề gốc: Maarek 1–6 (khoá Stephane Maarek, Abhishek Singh) và Kane 1–3 (khoá Frank Kane), mỗi đề 70 câu. Kế hoạch và bảng lô: `docs/CCAO-F-UDEMY-PLAN.md`. Bộ cũ (810 câu team, 654 câu Claude biên soạn, 118 câu sưu tầm) đã xoá khỏi app; dữ liệu thô vẫn ở `data/source/` (`ccao-f-810.json`, `ccao-f-extra-118.json`), mã nguồn cũ ở lịch sử git.
-- Bốn chứng chỉ còn lại (CCAR-F, CCAR-P, CCDV-F, CCDV-P) đang để "Sắp có".
+- Bốn chứng chỉ còn lại (CCAR-F, CCAR-P, CCDV-F, CCDV-P) đã mở từ 2026-12-22, dùng chung mọi tính năng (mục 1a0000000).
 - **Giao diện (2026-12-06):** toàn bộ trang đã làm lại bằng shadcn/ui + Tailwind (preset `b1HXwyDE8`, icon Lucide, chế độ tối). Quy tắc bắt buộc ở `docs/ui-rules.md`; không còn `legacy.css`. Đã gộp vào `main`.
+
+## 1a0000000. Phiên 2026-12-22 (cloud): mở cả 5 chứng chỉ
+
+- **Yêu cầu của Linh:** làm nốt 4 chứng chỉ, tính năng đồng bộ giữa các chứng chỉ (góp ý CCAO-F thì các chứng chỉ khác cũng đổi theo).
+- **Mở:** `status: "active"` cho cả 5. Trang chủ từng chứng chỉ ở `/home/<mã>` (CCAO-F là `/`, xem `navHref`). Mỗi chứng chỉ nhớ bộ đề đang chọn riêng (`questionSet` của CCAO-F, `questionSet:<MÃ>` của chứng chỉ khác).
+- **Đề gốc:** CCDV-F 9 đề, CCAR-P 9 đề, CCAR-F 6 đề (60 câu mỗi đề), ghép câu Udemy với ngân hàng NxSkillUp bằng `npm run udemy:exam-sets`. CCDV-P chưa mua khoá Udemy nên chỉ có "Tất cả bộ đề" và Đề ngẫu nhiên.
+- **Cập nhật nội dung:** 153 câu tác giả đã sửa trên Udemy (nhất là câu Kane chọn 2 đổi thành chọn 1) thay theo bản mới, giữ id; 16 câu mới (ccdv-f-1129…1130, ccar-p-1557…1570). Câu ngoài đề gốc vẫn giữ trong "Tất cả bộ đề", chưa đối chiếu được với bản Udemy mới.
+- **Bài học, thuật ngữ, flashcard, việc thực hành của 4 chứng chỉ mới:** 118 bài (CCDV-F 24, CCDV-P 25, CCAR-F 30, CCAR-P 39, mỗi kỹ năng một bài), 161 thuật ngữ (39, 42, 39, 41). Căn cứ là mô tả kỹ năng và lời giải trong ngân hàng đề; đã đối chiếu khoảng 20 con số dễ đổi với tài liệu chính thức ngày 2026-12-22, phần còn lại chưa đối chiếu từng câu.
+- **Vercel:** lần gộp #221 bị từ chối vì "Deployment rate limited, retry in 24 hours"; PR #222 chờ gộp khoảng 10:50 sáng 23/12 (giờ Việt Nam) để kích hoạt lại. Từ nay gộp vào `main` mỗi ngày một lần (xem `CLAUDE.md`).
 
 ## 1a000000. Phiên 2026-12-21 (cloud): CCAO-F chuyển sang bộ Udemy
 
@@ -25,10 +34,10 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
 - **Lấy đề:** 7 khoá Udemy, 2.880 câu (`docs/UDEMY-HARVEST.md`, dữ liệu thô `data/source/udemy/`). CCAO-F: 630 câu, file nguồn `data/source/ccao-f-udemy.json` (`npm run udemy:build-ccao-f`).
 - **Nguyên tắc:** lấy 100% từ Udemy (đề, đáp án theo đúng thứ tự, đáp án đúng, giải thích, link, domain), chỉ thêm phần tiếng Việt; không đổi đáp án; câu có giải thích mâu thuẫn đáp án thì ghi "Cần Linh xem" trong `original.notes` (26 lô không có câu nào). Validator so từng câu 100% với file nguồn.
 - **PR:** nền móng #179, thư mục `udemy/` #180, 26 lô làm giàu #181–#206, chuyển web (PR "CCAO-F Udemy: chuyển web sang bộ Udemy").
-- **Chuyển web:** nạp `ccao-f/udemy/`, xoá `ccao-f/team/`, `ai/`, `extra/`; `QUESTION_SETS` chỉ còn "core", `source` chỉ còn `"team"`; `examSets.json` tạo bằng `npm run udemy:exam-sets-ccao-f` (bản NxSkillUp cũ chuyển sang `data/source/nxskillup-exam-sets.json`); nhãn "Câu #N" có chú thích "Maarek 1, câu 5 trong đề gốc". Validator mặc định chặn câu CCAO-F ngoài bộ Udemy và đòi đủ 630 câu.
+- **Chuyển web:** nạp `ccao-f/udemy/`, xoá `ccao-f/team/`, `ai/`, `extra/`; `QUESTION_SETS` chỉ còn "core", `source` chỉ còn `"team"`; `examSets.json` tạo bằng `npm run udemy:exam-sets` (bản NxSkillUp cũ chuyển sang `data/source/nxskillup-exam-sets.json`); nhãn "Câu #N" có chú thích "Maarek 1, câu 5 trong đề gốc". Validator mặc định chặn câu CCAO-F ngoài bộ Udemy và đòi đủ 630 câu.
 - **Reset tiến độ:** `SCHEMA_VERSION` 3 (`src/lib/kv.ts`) và `pruneRetired` (`src/lib/syncMerge.ts`, chạy cả khi gộp với Supabase để dữ liệu cũ ở máy khác không quay lại): bỏ lịch sử trả lời, Ôn câu sai, vị trí Luyện tập, bài thi dở theo id cũ, và lịch sử thi CCAO-F trước 2026-12-21 05:30 UTC.
 - **Ghi chú nội dung chưa kiểm** (không ảnh hưởng đáp án): 0343, 0529, 0598 nói Claude không đọc được tên, mô tả Project; 0621, 0625 nói Project có công tắc "Use account memory"; 0374 đề gốc nhắc "the associate" chưa giới thiệu (lỗi gốc, giữ nguyên); 0231 nội dung gần context-memory nhưng Udemy xếp task-prompting.
-- **Ưu tiên (Linh, 2026-12-21):** Linh đang ôn và sẽ thi CCAO-F trước, nên chỉ cải tiến và hoàn thiện CCAO-F (theo góp ý của Linh). Các chứng chỉ khác sau này dùng chung tính năng với CCAO-F, chỉ khác câu hỏi: làm tính năng dùng chung được cho mọi chứng chỉ, không viết riêng cho CCAO-F. **Không tự làm chứng chỉ khác** (CCAR-P, CCDV-F, CCAR-F từ dữ liệu Udemy) cho tới khi Linh bảo; không đổi trạng thái chứng chỉ nào.
+- **Ưu tiên (Linh, 2026-12-21; đã thay bằng mục 1a0000000):** Linh đang ôn và sẽ thi CCAO-F trước, nên chỉ cải tiến và hoàn thiện CCAO-F (theo góp ý của Linh). Các chứng chỉ khác sau này dùng chung tính năng với CCAO-F, chỉ khác câu hỏi: làm tính năng dùng chung được cho mọi chứng chỉ, không viết riêng cho CCAO-F. **Không tự làm chứng chỉ khác** (CCAR-P, CCDV-F, CCAR-F từ dữ liệu Udemy) cho tới khi Linh bảo; không đổi trạng thái chứng chỉ nào.
 
 ## 1a00000. Phiên 2026-12-16 (cloud): bắt đầu 4 chứng chỉ còn lại
 

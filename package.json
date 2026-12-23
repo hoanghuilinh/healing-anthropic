@@ -13,10 +13,11 @@
     "enrich:prepare": "node --experimental-strip-types --no-warnings scripts/enrich/prepare-batch.ts",
     "enrich:prepare-udemy": "node --experimental-strip-types --no-warnings scripts/enrich/prepare-udemy.ts",
     "enrich:progress": "node --experimental-strip-types --no-warnings scripts/enrich/progress.ts",
+    "lessons:meta": "node --experimental-strip-types --no-warnings scripts/build-lesson-meta.ts",
     "audit:vi": "node scripts/audit-vi-length.mjs",
     "udemy:match-ccao-f": "node scripts/udemy/match-ccao-f.mjs",
     "udemy:build-ccao-f": "node scripts/udemy/build-ccao-f-source.mjs",
-    "udemy:exam-sets-ccao-f": "node scripts/udemy/build-ccao-f-exam-sets.mjs"
+    "udemy:exam-sets": "node scripts/udemy/build-exam-sets.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

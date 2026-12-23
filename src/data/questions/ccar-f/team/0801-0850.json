@@ -439,29 +439,31 @@
     "source": "team",
     "original": {
       "n": 807,
-      "explanationEn": "When a single prompt asks the model to analyze many documents at once, the usual symptoms are the ones in this situation. Some documents get deep treatment while others get one sentence, and the same kind of claim is judged differently depending on where it appears. This is **attention dilution**. It comes from how the model divides its effort across a crowded input, not from a lack of context space. The fix is to change the structure of the task, not the amount of space.\n\nThe pattern that fixes it is **prompt chaining**: break the task into sequential stages, where each call does one focused job. For a review of many artifacts, that means a *local* stage that analyzes each document on its own, and a separate *global* stage that takes those per-document outputs and reasons across them. The local pass makes depth much more consistent, because every document gets a full prompt to itself, and no source has to compete with eleven others for attention. The integration pass is where overlaps are resolved and contradictions are flagged with their sources. So disagreement between documents becomes an explicit finding with sources, instead of an inconsistency that nobody notices. Chaining reduces this kind of inconsistency but does not remove every possible variation. Still, it addresses the actual cause. Anthropic's guidance notes that current models can do a lot in one call, but explicit chaining is still valuable when you want to inspect intermediate outputs or enforce a specific pipeline structure; see [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).\n\nEach stage is a separate call, so the per-document outputs become artifacts that the application can log, validate, and pass forward. Having the local pass produce structured findings that follow a schema (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)) makes the integration pass more reliable, because it receives clean claim and source records instead of free text. In a coordinator-subagent system, the local passes are also independent. So the coordinator can run them at the same time as separate subagent invocations, and only the final findings return to it; see [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents). The integration pass, in contrast, depends on all of those results and must run after them.\n\nThe other approaches miss how the problem works. Switching to a model with a larger context window treats a quality problem as a capacity problem. The documents already fit, and more space does not make attention across twelve inputs more even. Running the same crowded analysis three times and keeping only majority findings makes the problem worse. Inconsistent runs will disagree, so valid findings that appear only once are thrown away. The cost triples, and the single-pass structure that causes the problem does not change.",
-      "notes": []
+      "explanationEn": "When a single prompt asks the model to analyze many documents at once, a usual symptom is the one in this situation: some documents get deep treatment while others get one sentence. This is **attention dilution**. It comes from how the model divides its effort across a crowded input, not from a lack of context space. The fix is to change the structure of the task, not the amount of space.\n\nThe pattern that fixes it is **prompt chaining**: break the task into sequential stages, where each call does one focused job. For a review of many artifacts, that means a *local* stage that analyzes each document on its own, and a separate *global* stage that takes those per-document outputs and reasons across them. The local pass makes depth much more consistent, because every document gets a full prompt to itself, and no source has to compete with eleven others for attention. The integration pass is where overlaps are resolved and contradictions are flagged with their sources. So disagreement between documents becomes an explicit finding with sources, instead of an inconsistency that nobody notices. Chaining reduces this kind of inconsistency but does not remove every possible variation. Still, it addresses the actual cause. Anthropic's guidance notes that current models can do a lot in one call, but explicit chaining is still valuable when you want to inspect intermediate outputs or enforce a specific pipeline structure; see [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).\n\nEach stage is a separate call, so the per-document outputs become artifacts that the application can log, validate, and pass forward. Having the local pass produce structured findings that follow a schema (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)) makes the integration pass more reliable, because it receives clean claim and source records instead of free text. In a coordinator-subagent system, the local passes are also independent. So the coordinator can run them at the same time as separate subagent invocations, and only the final findings return to it; see [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents). The integration pass, in contrast, depends on all of those results and must run after them.\n\nThe other approaches miss how the problem works. Switching to a model with a larger context window treats a quality problem as a capacity problem. The documents already fit, and more space does not make attention across twelve inputs more even. An instruction to treat every document equally relies on prompt wording alone. The twelve documents still compete for attention in the same call, so the wording does not remove the cause. Running the same crowded analysis three times and keeping only majority findings makes the problem worse. Inconsistent runs will disagree, so valid findings that appear only once are thrown away. The cost triples, and the single-pass structure that causes the problem does not change.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "multi-pass-review",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent receives all twelve source documents in one prompt and analyzes some documents in depth and others only briefly, and it judges similar claims in contradictory ways. Which two changes to its pipeline most directly address this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent phân tích tài liệu nhận cả mười hai tài liệu nguồn trong một prompt, phân tích kỹ một số tài liệu, sơ sài các tài liệu khác, và đánh giá các nhận định tương tự theo cách mâu thuẫn nhau. Hai thay đổi nào cho pipeline của nó xử lý trực tiếp nhất vấn đề này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent receives all twelve source documents in one prompt and analyzes some documents in depth and others only briefly. Which change to its pipeline most directly addresses this?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent phân tích tài liệu nhận cả mười hai tài liệu nguồn trong một prompt, phân tích kỹ một số tài liệu và chỉ lướt qua các tài liệu khác. Thay đổi nào cho pipeline của nó xử lý trực tiếp nhất vấn đề này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a second integration pass that reconciles per-document findings and flags cross-document contradictions.",
-        "vi": "Thêm một lượt tích hợp thứ hai để đối chiếu phát hiện của từng tài liệu và đánh dấu mâu thuẫn giữa các tài liệu.",
-        "why": "Đúng. Sau các lượt cục bộ, lượt tích hợp đặt phát hiện của mọi tài liệu cạnh nhau để đối chiếu và nêu mâu thuẫn xuyên tài liệu."
-      },
-      {
-        "key": "B",
         "en": "Move the subagent to a model with a larger context window so that all twelve documents fit comfortably in one pass.",
         "vi": "Chuyển subagent sang model có context window lớn hơn để cả mười hai tài liệu vừa thoải mái trong một lượt.",
         "why": "Sai. Vấn đề là sự chú ý bị loãng khi một lượt ôm quá nhiều, không phải thiếu chỗ; context lớn hơn vẫn để độ sâu không đều."
+      },
+      {
+        "key": "B",
+        "en": "Run a separate analysis pass for each document that outputs structured per-document findings.",
+        "vi": "Chạy một lượt phân tích riêng cho từng tài liệu, xuất phát hiện có cấu trúc theo từng tài liệu.",
+        "why": "Đúng. Mỗi tài liệu có một lượt tập trung riêng nên độ sâu đồng đều, và phát hiện có cấu trúc làm đầu vào cho lượt đối chiếu."
       },
       {
         "key": "C",
@@ -471,27 +473,22 @@
       },
       {
         "key": "D",
-        "en": "Run a separate analysis pass for each document that outputs structured per-document findings.",
-        "vi": "Chạy một lượt phân tích riêng cho từng tài liệu, xuất phát hiện có cấu trúc theo từng tài liệu.",
-        "why": "Đúng. Mỗi tài liệu có một lượt tập trung riêng nên độ sâu đồng đều, và phát hiện có cấu trúc làm đầu vào cho lượt đối chiếu."
+        "en": "Add a prompt instruction telling the subagent to give all twelve documents equal depth.",
+        "vi": "Thêm chỉ dẫn trong prompt bảo subagent phân tích cả mười hai tài liệu với độ sâu như nhau.",
+        "why": "Sai. Chỉ dẫn chỉ dựa vào câu chữ; mười hai tài liệu vẫn tranh nhau sự chú ý trong cùng một lời gọi nên nguyên nhân còn nguyên."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "B"
     ],
     "keywords": [
       {
         "stem": "analyzes some documents in depth and others only briefly",
         "option": "Run a separate analysis pass for each document"
-      },
-      {
-        "stem": "it judges similar claims in contradictory ways",
-        "option": "Add a second integration pass"
       }
     ],
-    "tip": "Đề có một lượt ôm nhiều tài liệu nên độ sâu không đều và phán xét mâu thuẫn thì chọn lượt riêng cho từng tài liệu cộng một lượt tích hợp.",
-    "asks": "Hai thay đổi pipeline chữa phân tích không đều khi một prompt chứa nhiều tài liệu.",
+    "tip": "Đề có một lượt ôm nhiều tài liệu nên độ sâu không đều thì chọn chạy lượt phân tích riêng cho từng tài liệu.",
+    "asks": "Thay đổi pipeline chữa phân tích không đều khi một prompt chứa nhiều tài liệu.",
     "lessonRef": "",
     "trapTags": [
       "wrong-layer",
@@ -1817,59 +1814,56 @@
     "source": "team",
     "original": {
       "n": 826,
-      "explanationEn": "The decision rule tested in this question is simple: for **standard integrations** (Jira, GitHub, Slack), use an existing MCP server rather than writing your own; reserve **custom MCP servers** for workflows that are specific to your team. Anthropic's documentation points users first to reviewed connectors in the Anthropic Directory, and Claude Code can connect to hundreds of external tools this way. An existing Jira connector already handles the Jira API, authentication, and tool definitions, and other teams have already used it, so the team spends no development or maintenance time on a problem someone else has solved.\n\nThe refund workflow is the opposite case. It enforces company-specific policy rules, which means no existing server can implement it. A custom MCP server is the right design because the tool interface itself can enforce the rules: `process_refund` can check the returns policy and return a structured business error when a request breaks it. Building a custom Jira server only to control tool descriptions is unnecessary extra work; existing connectors already provide usable descriptions, and the team would take on permanent maintenance for a standard integration. Replacing the refund tools with a general-purpose server that runs raw database queries would remove the policy enforcement from the tool layer entirely, so the agent could issue refunds that the business rules should block.\n\nFor team use, the chosen servers should be configured at project scope in `.mcp.json` and checked into version control, so every developer gets the same tools. See [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) and [Build an MCP server for Claude](https://claude.com/docs/connectors/building) for the documented guidance on when to connect an existing server and when to build one.",
-      "notes": []
+      "explanationEn": "The decision rule tested in this question is simple: for **standard integrations** (Jira, GitHub, Slack), use an existing MCP server rather than writing your own; reserve **custom MCP servers** for workflows that are specific to your team. Anthropic's documentation points users first to reviewed connectors in the Anthropic Directory, and Claude Code can connect to hundreds of external tools this way. An existing Jira connector already handles the Jira API, authentication, and tool definitions, and other teams have already used it, so the team spends no development or maintenance time on a problem someone else has solved.\n\nThe refund workflow is the opposite case. It enforces company-specific policy rules, which no existing server implements. Those rules need to be enforced in the tool code: `process_refund` can check the returns policy and return a structured business error when a request breaks it. Moving the policy checks out of the code and into the tool descriptions removes that guarantee. A description is text the model reads, so it guides the model, but nothing in the system stops a refund that breaks the rules. Building a custom Jira server only to control tool descriptions is unnecessary extra work; existing connectors already provide usable descriptions, and the team would take on permanent maintenance for a standard integration. Replacing the refund tools with a general-purpose server that runs raw database queries would remove the policy enforcement from the tool layer entirely, so the agent could issue refunds that the business rules should block.\n\nFor team use, the chosen servers should be configured at project scope in `.mcp.json` and checked into version control, so every developer gets the same tools. See [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) and [Build an MCP server for Claude](https://claude.com/docs/connectors/building) for the documented guidance on when to connect an existing server and when to build one.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team wants the agent to create Jira tickets whenever it escalates a case to a human. The refund workflow enforces company-specific policy rules. Which TWO integration decisions follow the recommended approach? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm muốn agent tạo ticket Jira mỗi khi escalate một ca cho nhân viên. Quy trình hoàn tiền áp dụng các quy tắc chính sách riêng của công ty. HAI quyết định tích hợp nào theo đúng cách được khuyến nghị? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: The team wants the agent to create Jira tickets whenever it escalates a case to a human. The existing refund tools already check company-specific policy rules in their code. Which integration decision follows the recommended approach?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Nhóm muốn agent tạo ticket Jira mỗi khi escalate một ca cho nhân viên. Các tool hoàn tiền hiện có đã kiểm tra quy tắc chính sách riêng của công ty ngay trong code. Quyết định tích hợp nào theo đúng cách được khuyến nghị?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Keep the refund and escalation logic in a custom MCP server built for this workflow.",
-        "vi": "Giữ logic hoàn tiền và escalation trong một MCP server tuỳ chỉnh xây cho quy trình này.",
-        "why": "Đúng. Quy tắc chính sách riêng của công ty là logic đặc thù; MCP server tuỳ chỉnh là nơi hợp để thực thi và đóng gói nó."
-      },
-      {
-        "key": "B",
         "en": "Replace the custom refund tools with a general-purpose MCP server that runs database queries directly.",
         "vi": "Thay các tool hoàn tiền tuỳ chỉnh bằng một MCP server đa năng chạy truy vấn database trực tiếp.",
         "why": "Sai. Truy vấn database thô bỏ mất các quy tắc chính sách đã gói trong tool tuỳ chỉnh, agent dễ làm sai quy trình."
       },
       {
-        "key": "C",
-        "en": "Connect an existing Jira MCP server from the connector directory instead of building one.",
-        "vi": "Kết nối một MCP server Jira có sẵn từ danh mục connector thay vì tự xây.",
-        "why": "Đúng. Jira là tích hợp chuẩn; connector có sẵn đã xử lý API, xác thực và định nghĩa tool, nhóm không tốn công xây và bảo trì."
-      },
-      {
-        "key": "D",
+        "key": "B",
         "en": "Build a custom Jira MCP server so the team fully controls its tool descriptions.",
         "vi": "Tự xây một MCP server Jira để nhóm toàn quyền kiểm soát mô tả tool của nó.",
         "why": "Sai. Tự xây cho một tích hợp chuẩn tốn công phát triển, bảo trì cho vấn đề người khác đã giải quyết; mô tả tool không đáng chừng đó chi phí."
+      },
+      {
+        "key": "C",
+        "en": "Move the refund policy checks out of the tool code and into the tool descriptions for the model to follow.",
+        "vi": "Chuyển phần kiểm tra chính sách hoàn tiền ra khỏi code của tool và đưa vào mô tả tool để model làm theo.",
+        "why": "Sai. Mô tả tool chỉ là văn bản định hướng model; bỏ kiểm tra trong code thì không còn gì trong hệ thống chặn khoản hoàn tiền sai quy tắc."
+      },
+      {
+        "key": "D",
+        "en": "Connect an existing Jira MCP server from the connector directory instead of building one.",
+        "vi": "Kết nối một MCP server Jira có sẵn từ danh mục connector thay vì tự xây.",
+        "why": "Đúng. Jira là tích hợp chuẩn; connector có sẵn đã xử lý API, xác thực và định nghĩa tool, nhóm không tốn công xây và bảo trì."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "create Jira tickets whenever it escalates a case",
         "option": "Connect an existing Jira MCP server"
-      },
-      {
-        "stem": "The refund workflow enforces company-specific policy rules",
-        "option": "Keep the refund and escalation logic in a custom MCP server"
       }
     ],
-    "tip": "Đề có tích hợp chuẩn (Jira, GitHub, Slack) thì chọn MCP server có sẵn; logic riêng của công ty thì mới chọn MCP server tuỳ chỉnh.",
-    "asks": "Khi nào dùng MCP server có sẵn và khi nào xây server tuỳ chỉnh.",
+    "tip": "Đề có tích hợp chuẩn (Jira, GitHub, Slack) thì chọn kết nối MCP server có sẵn thay vì tự xây.",
+    "asks": "Nên dùng MCP server có sẵn hay tự xây cho một tích hợp chuẩn như Jira.",
     "lessonRef": "",
     "trapTags": [
       "overengineering",
@@ -2524,29 +2518,31 @@
     "source": "team",
     "original": {
       "n": 836,
-      "explanationEn": "In the Claude Agent SDK, a subagent is a **separate conversation**. It is not a helper thread that shares the parent's memory. When the main agent spawns a standard subagent, that subagent's context window starts fresh. It receives its own system prompt, the delegation prompt, and environment details such as CLAUDE.md. It does *not* receive the parent's system prompt, the parent's conversation history, or the files the parent already read. Everything the subagent needs to know about those twenty turns has to be passed in the delegation prompt. That is why including the earlier findings there is the first correct step.\n\nIsolation works in both directions. Every Grep match and Read result that the subagent produces while tracing dependencies is stored in the subagent's own context. Only its final message comes back to the main agent. This design tradeoff is what makes subagents valuable for exploring a codebase. Verbose discovery output stays out of the main conversation, but the parent never sees the raw evidence. So a subagent prompt should ask for the concrete artifacts that the coordinator will need, such as file paths, line references, and call chains, because the parent cannot go back and inspect what the subagent saw. Two wrong assumptions both depend on a shared memory that does not exist: that the subagent inherits the coordinator's system prompt, and that the subagent's tool results appear in the main conversation.\n\nThe exception in the documentation is a **fork**. A forked subagent copies the parent conversation so far instead of starting empty. This is the right choice when a subtask really depends on the full analysis that the main agent has already done. In current SDK versions, Claude starts a fork by invoking the `Agent` tool with `subagent_type` set to `fork`. Choosing between a fork and a fresh subagent is a decision about context. A fork keeps continuity, but it carries the same token load as the parent's context. A fresh subagent has a small context, but it knows only what it is told.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the inheritance table that describes what a subagent receives, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the isolated startup context and fork behavior in Claude Code.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, a subagent is a **separate conversation**. It is not a helper thread that shares the parent's memory. When the main agent spawns a standard subagent, that subagent's context window starts fresh. It receives its own system prompt, the delegation prompt, and environment details such as CLAUDE.md. It does *not* receive the parent's system prompt, the parent's conversation history, or the files the parent already read. Everything the subagent needs to know about those twenty turns has to be passed in the delegation prompt. That is why including the earlier findings there is the correct step.\n\nIsolation works in both directions. Every Grep match and Read result that the subagent produces while tracing dependencies is stored in the subagent's own context. Only its final message comes back to the main agent. This design tradeoff is what makes subagents valuable for exploring a codebase. Verbose discovery output stays out of the main conversation, but the parent never sees the raw evidence. So a subagent prompt should ask for the concrete artifacts that the coordinator will need, such as file paths, line references, and call chains, because the parent cannot go back and inspect what the subagent saw. Three wrong assumptions depend on a shared memory that does not exist: that the subagent inherits the coordinator's system prompt, that the subagent's tool results appear in the main conversation, and that giving the subagent the same tools gives it what the main agent already read. Tools control what a subagent can do, not what it already knows.\n\nThe exception in the documentation is a **fork**. A forked subagent copies the parent conversation so far instead of starting empty. This is the right choice when a subtask really depends on the full analysis that the main agent has already done. In current SDK versions, Claude starts a fork by invoking the `Agent` tool with `subagent_type` set to `fork`. Choosing between a fork and a fresh subagent is a decision about context. A fork keeps continuity, but it carries the same token load as the parent's context. A fresh subagent has a small context, but it knows only what it is told.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the inheritance table that describes what a subagent receives, and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for the isolated startup context and fork behavior in Claude Code.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "subagent-context",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The main agent in this system has spent twenty turns reading a legacy billing module and now delegates a dependency-tracing subtask to a standard (non-fork) subagent. Which TWO steps make the delegation work correctly? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Agent chính trong hệ thống này đã dành hai mươi lượt đọc một module billing cũ và giờ giao việc truy vết phụ thuộc cho một subagent chuẩn (không phải fork). HAI bước nào giúp việc giao việc hoạt động đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The main agent in this system has spent twenty turns reading a legacy billing module and now delegates a dependency-tracing subtask to a standard (non-fork) subagent. Which step makes the delegation work correctly?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Agent chính trong hệ thống này đã dành hai mươi lượt đọc một module billing cũ và giờ giao việc truy vết phụ thuộc cho một subagent chuẩn (không phải fork). Bước nào giúp việc giao việc hoạt động đúng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Require the subagent to list the file paths and call chains it found in its final report.",
-        "vi": "Yêu cầu subagent liệt kê các đường dẫn file và chuỗi lời gọi nó tìm được trong báo cáo cuối.",
-        "why": "Đúng. Agent chính chỉ nhận báo cáo cuối của subagent; yêu cầu nêu đường dẫn và chuỗi lời gọi bảo đảm kết quả hữu ích quay về."
-      },
-      {
-        "key": "B",
         "en": "Plan for the main agent to read the subagent's raw Grep and Read results from the subagent's conversation later.",
         "vi": "Dự tính để agent chính sau đó đọc kết quả Grep và Read thô trong hội thoại của subagent.",
         "why": "Sai. Agent chính không thấy hội thoại của subagent; chỉ báo cáo cuối được trả về, kết quả tool trung gian không truyền ngược."
+      },
+      {
+        "key": "B",
+        "en": "Give the subagent the same tools list as the main agent so it can see the files the main agent read.",
+        "vi": "Cho subagent cùng danh sách tool như agent chính để nó thấy được các file mà agent chính đã đọc.",
+        "why": "Sai. Tool quyết định subagent làm được gì, không phải nó đã biết gì; các file agent chính đã đọc không có trong context mới của subagent."
       },
       {
         "key": "C",
@@ -2562,21 +2558,16 @@
       }
     ],
     "answer": [
-      "A",
       "C"
     ],
     "keywords": [
       {
         "stem": "has spent twenty turns reading a legacy billing module",
         "option": "Include the relevant findings from the twenty prior turns"
-      },
-      {
-        "stem": "delegates a dependency-tracing subtask to a standard (non-fork) subagent",
-        "option": "list the file paths and call chains it found in its final report"
       }
     ],
-    "tip": "Đề có giao việc cho subagent chuẩn thì chọn đưa phát hiện cần thiết vào prompt giao việc và yêu cầu báo cáo cuối đủ chi tiết.",
-    "asks": "Hai bước để giao việc cho subagent chuẩn hoạt động đúng.",
+    "tip": "Đề có giao việc cho subagent chuẩn sau nhiều lượt khám phá thì chọn đưa phát hiện cần thiết vào prompt giao việc.",
+    "asks": "Bước cần làm để giao việc cho subagent chuẩn hoạt động đúng.",
     "lessonRef": "",
     "trapTags": [
       "assumed-shared-state",
@@ -2886,52 +2877,49 @@
     "source": "team",
     "original": {
       "n": 841,
-      "explanationEn": "Claude Code separates MCP server configuration by **scope**, and the scope decides who gets the server. **Project scope** writes the entry to a `.mcp.json` file at the repository root. This file is meant to be checked into version control, so every contributor who clones or pulls the project connects to the same servers with no manual setup. **User scope** writes the entry to `~/.claude.json` in the home directory. There it is private to one account but available in all of that person's projects. This design is deliberate. Team tools should be stored with the code, so the whole team works with identical integrations. Personal experiments should stay out of the shared configuration until they are ready to be shared.\n\nTwo more details matter in practice. First, `.mcp.json` supports environment variable expansion with the `${VAR}` syntax. So the shared file can refer to tokens such as a GitHub credential without committing the secret itself. Each engineer supplies the value locally. Second, a committed `.mcp.json` lets anyone who edits the repository propose new servers. So, as a security measure, Claude Code asks for approval before it uses project-scoped servers in interactive sessions.\n\nThe incorrect choices reverse the scoping model. Distributing a team server through each engineer's `~/.claude.json` brings back manual setup on every machine. It also loses the guarantee from version control that everyone runs the same configuration. Committing an unfinished experimental server to `.mcp.json` forces it on the whole team, which is the opposite of testing privately. See [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) and [Claude Code settings](https://code.claude.com/docs/en/settings) for the full scoping and file-location reference.",
-      "notes": []
+      "explanationEn": "Claude Code separates MCP server configuration by **scope**, and the scope decides who gets the server. **Project scope** writes the entry to a `.mcp.json` file at the repository root. This file is meant to be checked into version control, so every contributor who clones or pulls the project connects to the same servers with no manual setup. **User scope** writes the entry to `~/.claude.json` in the home directory. There it is private to one account but available in all of that person's projects. This design is deliberate. Team tools should be stored with the code, so the whole team works with identical integrations. Personal experiments should stay out of the shared configuration until they are ready to be shared.\n\nTwo more details matter in practice. First, `.mcp.json` supports environment variable expansion with the `${VAR}` syntax. So the shared file can refer to tokens such as a GitHub credential without committing the secret itself. Each engineer supplies the value locally. Second, a committed `.mcp.json` lets anyone who edits the repository propose new servers. So, as a security measure, Claude Code asks for approval before it uses project-scoped servers in interactive sessions.\n\nThe incorrect choices put the configuration in the wrong place. Distributing a team server through each engineer's `~/.claude.json` brings back manual setup on every machine. It also loses the guarantee from version control that everyone runs the same configuration. Committing an unfinished experimental server to `.mcp.json` forces it on the whole team, which is the opposite of testing privately. Describing the experimental server in `~/.claude/CLAUDE.md` configures nothing. CLAUDE.md is loaded as instructions in Claude's context, and Claude Code does not read MCP server definitions from it. The private place for the experiment is user scope in `~/.claude.json`. See [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) and [Claude Code settings](https://code.claude.com/docs/en/settings) for the full scoping and file-location reference.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The team wants a shared GitHub MCP server available to every engineer who clones the repository, while one engineer privately tests an experimental log-parsing server. Which TWO configuration choices are correct? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Nhóm muốn có một MCP server GitHub dùng chung cho mọi kỹ sư clone repository, trong khi một kỹ sư thử riêng một server phân tích log thử nghiệm. HAI lựa chọn cấu hình nào đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The team wants a shared GitHub MCP server available to every engineer who clones the repository, while one engineer privately tests an experimental log-parsing server. Which configuration choice is correct?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Nhóm muốn có một MCP server GitHub dùng chung cho mọi kỹ sư clone repository, trong khi một kỹ sư thử riêng một server phân tích log thử nghiệm. Lựa chọn cấu hình nào đúng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Register the experimental log-parsing server with user scope so it is stored in \"~/.claude.json\" and stays private.",
-        "vi": "Đăng ký server phân tích log thử nghiệm với user scope để nó lưu trong \"~/.claude.json\" và giữ riêng tư.",
-        "why": "Đúng. User scope lưu trong ~/.claude.json ở thư mục home, riêng cho một tài khoản, nên server thử nghiệm không lộ ra cho cả nhóm."
-      },
-      {
-        "key": "B",
-        "en": "Define the shared GitHub server in \".mcp.json\" at the project root and commit that file to version control.",
-        "vi": "Định nghĩa server GitHub dùng chung trong \".mcp.json\" ở gốc dự án và commit file đó vào version control.",
-        "why": "Đúng. Project scope ghi vào .mcp.json ở gốc repository, được commit để mọi người clone đều kết nối cùng server mà không cần thiết lập tay."
-      },
-      {
-        "key": "C",
         "en": "Commit the experimental log-parsing server to \".mcp.json\" so teammates can evaluate it before it is finalized.",
         "vi": "Commit server phân tích log thử nghiệm vào \".mcp.json\" để đồng đội đánh giá trước khi hoàn thiện.",
         "why": "Sai. Commit vào .mcp.json đẩy server chưa hoàn thiện tới mọi người, trái với yêu cầu kỹ sư thử riêng."
       },
       {
-        "key": "D",
+        "key": "B",
         "en": "Add the shared GitHub server to each engineer's \"~/.claude.json\" so no MCP configuration file needs to be committed.",
         "vi": "Thêm server GitHub dùng chung vào \"~/.claude.json\" của từng kỹ sư để không cần commit file cấu hình MCP nào.",
         "why": "Sai. Cấu hình tay trên từng máy dễ lệch và người mới clone không tự có server; công cụ chung nên ở project scope."
+      },
+      {
+        "key": "C",
+        "en": "Describe the experimental log-parsing server in \"~/.claude/CLAUDE.md\" so only that engineer's sessions connect to it.",
+        "vi": "Mô tả server phân tích log thử nghiệm trong \"~/.claude/CLAUDE.md\" để chỉ session của kỹ sư đó kết nối tới nó.",
+        "why": "Sai. CLAUDE.md được nạp làm chỉ dẫn; Claude Code không đọc định nghĩa MCP server từ đó. Chỗ riêng cho thử nghiệm là user scope trong ~/.claude.json."
+      },
+      {
+        "key": "D",
+        "en": "Define the shared GitHub server in \".mcp.json\" at the project root and commit that file to version control.",
+        "vi": "Định nghĩa server GitHub dùng chung trong \".mcp.json\" ở gốc dự án và commit file đó vào version control.",
+        "why": "Đúng. Project scope ghi vào .mcp.json ở gốc repository, được commit để mọi người clone đều kết nối cùng server mà không cần thiết lập tay."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "D"
     ],
     "keywords": [
-      {
-        "stem": "one engineer privately tests an experimental log-parsing server",
-        "option": "Register the experimental log-parsing server with user scope"
-      },
       {
         "stem": "available to every engineer who clones the repository",
         "option": "Define the shared GitHub server in \".mcp.json\" at the project root"
@@ -3458,35 +3446,37 @@
     "source": "team",
     "original": {
       "n": 849,
-      "explanationEn": "In the Claude Agent SDK, each subagent is described by an **AgentDefinition**. It contains the subagent's description, system prompt, and tool restrictions. A subagent's set of tools is fixed when it is defined. It is not decided at runtime. If the `tools` field is left out, the subagent inherits every tool available to subagents. If the field is present, it works as an *allowlist*, and anything not listed does not exist in that subagent's session. A missing tool causes no permission prompt and no runtime error. The model never sees it. That is why limiting the exploration subagent to `Read`, `Grep`, and `Glob` is a structural fix. This design choice is deliberate. Agents choose more reliably from a small set of tools that fit their role than from a full catalog. Tools outside a role tend to be misused because they are available.\n\nThe second field, `disallowedTools`, removes tools from the inherited set instead of listing the allowed ones, and it understands MCP naming. MCP tools have standard names of the form `mcp__SERVER__TOOL`. So a pattern such as `mcp__github__*` removes every tool that one server exposes. That makes it the natural way to stop a boilerplate generator from calling a GitHub integration it has no reason to use. The server stays available to subagents that do need it.\n\nThe incorrect approaches fail for different reasons. A system prompt rule that lists forbidden tools leaves those tools in the subagent's tool set. It depends on the model following the instruction every time. Prompts influence what Claude tries to do, but they do not grant or remove access. So a subagent that already ignores its role will continue to ignore it. Setting `allowedTools` on the parent query options is easy to confuse with the correct fix because the names look alike. But that option controls which tool calls are approved without prompting across the session. It does not make any subagent's tool set smaller. The restriction for each subagent exists only inside the agent definition.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the `tools` and `disallowedTools` fields and inheritance rules, and [MCP in the SDK](https://code.claude.com/docs/en/agent-sdk/mcp) for MCP tool naming and wildcard patterns.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, each subagent is described by an **AgentDefinition**. It contains the subagent's description, system prompt, and tool restrictions. A subagent's set of tools is fixed when it is defined. It is not decided at runtime. If the `tools` field is left out, the subagent inherits every tool available to subagents. If the field is present, it works as an *allowlist*, and anything not listed does not exist in that subagent's session. A missing tool causes no permission prompt and no runtime error. The model never sees it. That is why limiting the exploration subagent to `Read`, `Grep`, and `Glob` is a structural fix. This design choice is deliberate. Agents choose more reliably from a small set of tools that fit their role than from a full catalog. Tools outside a role tend to be misused because they are available.\n\nThe related field `disallowedTools` works the other way. It removes tools from the inherited set instead of listing the allowed ones, and it understands MCP naming. MCP tools have standard names of the form `mcp__SERVER__TOOL`, so a pattern such as `mcp__github__*` removes every tool that one server exposes from a subagent that does not need it.\n\nThe incorrect approaches fail for different reasons. A system prompt rule that lists forbidden tools leaves those tools in the subagent's tool set. It depends on the model following the instruction every time. Prompts influence what Claude tries to do, but they do not grant or remove access. So a subagent that already ignores its role will continue to ignore it. Setting `allowedTools` on the parent query options is easy to confuse with the correct fix because the names look alike. But that option controls which tool calls are approved without prompting across the session. It does not make any subagent's tool set smaller. The restriction for each subagent exists only inside the agent definition. Rewording a subagent's `description` changes when Claude delegates work to it, not which tools it has. Without a `tools` or `disallowedTools` field, the subagent still inherits every tool, including Write.\n\nSee [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for the `tools` and `disallowedTools` fields and inheritance rules, and [MCP in the SDK](https://code.claude.com/docs/en/agent-sdk/mcp) for MCP tool naming and wildcard patterns.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-distribution",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: Both subagents in this system currently inherit every tool the parent has. The exploration subagent, meant only to read and search code, keeps writing files, and the boilerplate subagent keeps calling GitHub MCP tools it never needs. Which TWO configuration changes correctly fix this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Cả hai subagent trong hệ thống hiện kế thừa mọi tool của agent cha. Subagent khám phá, vốn chỉ để đọc và tìm code, liên tục ghi file, còn subagent boilerplate liên tục gọi các tool MCP GitHub mà nó không bao giờ cần. HAI thay đổi cấu hình nào sửa đúng vấn đề này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: Both subagents in this system currently inherit every tool the parent has. The exploration subagent, meant only to read and search code, keeps writing files. Which configuration change correctly fixes this?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Cả hai subagent trong hệ thống hiện kế thừa mọi tool của agent cha. Subagent khám phá, vốn chỉ để đọc và tìm code, liên tục ghi file. Thay đổi cấu hình nào sửa đúng vấn đề này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add \"mcp__github__*\" to the boilerplate subagent's \"disallowedTools\" to remove that server's tools from it.",
-        "vi": "Thêm \"mcp__github__*\" vào \"disallowedTools\" của subagent boilerplate để gỡ các tool của server đó khỏi nó.",
-        "why": "Đúng. disallowedTools gỡ hẳn các tool khớp mẫu khỏi subagent đó, nên subagent boilerplate không còn thấy tool GitHub MCP."
-      },
-      {
-        "key": "B",
         "en": "Add a system prompt rule in each subagent definition listing the tools it is forbidden to use.",
         "vi": "Thêm một quy tắc system prompt trong mỗi định nghĩa subagent liệt kê các tool nó bị cấm dùng.",
         "why": "Sai. Quy tắc trong prompt chỉ mang tính xác suất; tool vẫn có sẵn và subagent vẫn có thể gọi."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Set \"allowedTools\" to Read, Grep, and Glob on the parent query options so subagents inherit only those.",
         "vi": "Đặt \"allowedTools\" là Read, Grep và Glob trên query options của agent cha để subagent chỉ kế thừa các tool đó.",
-        "why": "Sai. Cấu hình ở agent cha ảnh hưởng cả agent cha và mọi subagent, làm subagent boilerplate mất cả tool ghi file nó cần."
+        "why": "Sai. allowedTools ở agent cha chỉ quyết định lời gọi nào được duyệt mà không hỏi, không thu nhỏ bộ tool của subagent; giới hạn riêng phải nằm trong AgentDefinition."
+      },
+      {
+        "key": "C",
+        "en": "Reword the exploration subagent's \"description\" to cover only read-only research so it stops writing files.",
+        "vi": "Viết lại \"description\" của subagent khám phá để chỉ nói tới nghiên cứu chỉ đọc, nhờ đó nó ngừng ghi file.",
+        "why": "Sai. description chỉ ảnh hưởng tới lúc Claude giao việc cho subagent, không đổi bộ tool; thiếu trường tools thì nó vẫn kế thừa mọi tool, kể cả Write."
       },
       {
         "key": "D",
@@ -3496,21 +3486,16 @@
       }
     ],
     "answer": [
-      "A",
       "D"
     ],
     "keywords": [
       {
         "stem": "The exploration subagent, meant only to read and search code, keeps writing files",
         "option": "Set the exploration subagent's \"tools\" allowlist"
-      },
-      {
-        "stem": "the boilerplate subagent keeps calling GitHub MCP tools it never needs",
-        "option": "Add \"mcp__github__*\" to the boilerplate subagent's \"disallowedTools\""
       }
     ],
-    "tip": "Đề có subagent dùng tool không cần thì chọn giới hạn trong AgentDefinition của chính nó: allowlist tools hoặc disallowedTools.",
-    "asks": "Hai cách giới hạn tool cho từng subagent.",
+    "tip": "Đề có subagent chỉ đọc mà vẫn ghi file thì chọn đặt allowlist tools trong AgentDefinition của chính nó.",
+    "asks": "Cách giới hạn tool của một subagent chỉ nên đọc và tìm code.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",

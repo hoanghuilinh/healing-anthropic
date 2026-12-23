@@ -1302,65 +1302,56 @@
     "source": "team",
     "original": {
       "n": 794,
-      "explanationEn": "Claude chooses a tool by reading its **name** and its **description**. The names are `search`, `lookup` and `get_list`, and a description reads \"Looks up data.\" Nothing in these tells the model that one tool queries procedures, one queries inventory and one queries schedules. The call in the trace is a guess made from too little information. A question about shifts went to `search` because the definition did not say that `search` covers procedures and not schedules.\n\nTwo documented practices fix this inside the tool definitions. The first is a detailed description that says what the tool does, when it should and should not be used, what each parameter means and what the tool returns. The guidance on tool definitions calls this the most important factor in tool performance, and it suggests at least three or four sentences for each tool. The second is **meaningful namespacing**: put the service at the start of the name, for example `inventory_get_stock` or `schedule_get_shifts`, so that the name alone separates the tools. Each change helps on its own, and they work best together. Both changes are part of the tool definition, and the payroll application loads the same definitions, so one edit fixes both applications. The principle is to fix tool-call errors in the place where the model reads about the tool. See [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).\n\nThe other changes have real effects, but they do not fix the cause. Writing the same guidance into the store assistant's system prompt helps one application. The payroll application has a different system prompt, and it would still see three vague tools. Setting `tool_choice` to `any` forces the model to call one of the tools, but it does not say which one, and the defect is a wrong choice, not a missing call. Tool search with `defer_loading` keeps many tool definitions out of the context window. The guidance suggests it as a starting point at around ten or more tools. It finds tools by their names and descriptions, so vague definitions are still hard to match. See [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context).",
-      "notes": []
+      "explanationEn": "Claude chooses a tool by reading its **name** and its **description**. The names are `search`, `lookup` and `get_list`, and a description reads \"Looks up data.\" Nothing in these tells the model that one tool queries procedures, one queries inventory and one queries schedules. The call in the trace is a guess made from too little information. A question about shifts went to `search` because the definition did not say that `search` covers procedures and not schedules.\n\nThe documented fix is inside the tool definitions: a detailed description that says what the tool does, when it should and should not be used, what each parameter means and what the tool returns. The guidance on tool definitions calls this the most important factor in tool performance, and it suggests at least three or four sentences for each tool. A second practice, **meaningful namespacing**, also helps: put the service at the start of the name, for example `inventory_get_stock` or `schedule_get_shifts`, so that the name alone separates the tools. The two work best together. Both are part of the tool definition, and the payroll application loads the same definitions, so one edit fixes both applications. The principle is to fix tool-call errors in the place where the model reads about the tool. See [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).\n\nThe other changes have real effects, but they do not fix the cause. Writing the same guidance into the store assistant's system prompt helps one application. The payroll application has a different system prompt, and it would still see three vague tools. Setting `tool_choice` to `any` forces the model to call one of the tools, but it does not say which one, and the defect is a wrong choice, not a missing call. Tool search with `defer_loading` keeps many tool definitions out of the context window. The guidance suggests it as a starting point at around ten or more tools. It finds tools by their names and descriptions, so vague definitions are still hard to match. See [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
     "skill": "tool-design",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Harrow Grocers gives store managers in 140 stores an assistant that answers questions about stock levels, staff schedules and store procedures. It uses tools that call the inventory system, the scheduling system and a procedures search. The scheduling system is also used by the payroll team, who want to call the same tools from their own Claude application. Schedule changes must be approved by the store manager. Stores have unreliable internet connections. Store managers may see only their own store's data.\n\nQUESTION: The assistant's three tools are named \"search\", \"lookup\" and \"get_list\", and each has a one-line description such as \"Looks up data.\" Traces show the assistant answering a question about Saturday's shifts by calling \"search\", which queries procedures. The payroll application loads the same tool definitions and makes similar mistakes. Which two changes most directly fix the defect for both applications?",
-      "vi": "TÌNH HUỐNG: Harrow Grocers cung cấp cho quản lý của 140 cửa hàng một trợ lý trả lời câu hỏi về tồn kho, lịch làm việc của nhân viên và quy trình cửa hàng. Trợ lý dùng các tool gọi hệ thống tồn kho, hệ thống xếp lịch và một công cụ tìm quy trình. Hệ thống xếp lịch cũng được nhóm tính lương dùng, và họ muốn gọi cùng các tool đó từ ứng dụng Claude của riêng mình. Thay đổi lịch phải được quản lý cửa hàng duyệt. Các cửa hàng có kết nối internet không ổn định. Quản lý cửa hàng chỉ được xem dữ liệu của cửa hàng mình.\n\nCÂU HỎI: Ba tool của trợ lý tên là \"search\", \"lookup\" và \"get_list\", mỗi tool có mô tả một dòng như \"Looks up data.\" Trace cho thấy trợ lý trả lời câu hỏi về ca làm thứ Bảy bằng cách gọi \"search\", tool tìm quy trình. Ứng dụng tính lương nạp cùng định nghĩa tool và mắc lỗi tương tự. Hai thay đổi nào sửa trực tiếp nhất lỗi cho cả hai ứng dụng?"
+      "en": "SCENARIO: Harrow Grocers gives store managers in 140 stores an assistant that answers questions about stock levels, staff schedules and store procedures. It uses tools that call the inventory system, the scheduling system and a procedures search. The scheduling system is also used by the payroll team, who want to call the same tools from their own Claude application. Schedule changes must be approved by the store manager. Stores have unreliable internet connections. Store managers may see only their own store's data.\n\nQUESTION: The assistant's three tools are named \"search\", \"lookup\" and \"get_list\", and each has a one-line description such as \"Looks up data.\" Traces show the assistant answering a question about Saturday's shifts by calling \"search\", which queries procedures. The payroll application loads the same tool definitions and makes similar mistakes. Which change most directly fixes the defect for both applications?",
+      "vi": "TÌNH HUỐNG: Harrow Grocers cung cấp cho quản lý của 140 cửa hàng một trợ lý trả lời câu hỏi về tồn kho, lịch làm việc của nhân viên và quy trình cửa hàng. Trợ lý dùng các tool gọi hệ thống tồn kho, hệ thống xếp lịch và một công cụ tìm quy trình. Hệ thống xếp lịch cũng được nhóm tính lương dùng, và họ muốn gọi cùng các tool đó từ ứng dụng Claude của riêng mình. Thay đổi lịch phải được quản lý cửa hàng duyệt. Các cửa hàng có kết nối internet không ổn định. Quản lý cửa hàng chỉ được xem dữ liệu của cửa hàng mình.\n\nCÂU HỎI: Ba tool của trợ lý tên là \"search\", \"lookup\" và \"get_list\", mỗi tool có mô tả một dòng như \"Looks up data.\" Trace cho thấy trợ lý trả lời câu hỏi về ca làm thứ Bảy bằng cách gọi \"search\", tool tìm quy trình. Ứng dụng tính lương nạp cùng định nghĩa tool và mắc lỗi tương tự. Thay đổi nào sửa trực tiếp nhất lỗi cho cả hai ứng dụng?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Rename the tools with the system as a prefix, such as \"inventory_get_stock\", \"schedule_get_shifts\" and \"procedures_search\", so each name shows what the tool covers.",
-        "vi": "Đổi tên tool với tên hệ thống làm tiền tố, như \"inventory_get_stock\", \"schedule_get_shifts\" và \"procedures_search\", để mỗi tên cho thấy tool phụ trách gì.",
-        "why": "Đúng. Namespacing có ý nghĩa đặt tên dịch vụ ở đầu tên tool nên chỉ riêng tên đã phân biệt được tool; sửa trong định nghĩa tool nên cả hai ứng dụng cùng được hưởng."
-      },
-      {
-        "key": "B",
         "en": "Write into each tool's description which system it queries, what it returns and which questions it should and should not handle, so the model can tell the tools apart.",
         "vi": "Ghi vào mô tả của mỗi tool hệ thống nó truy vấn, thứ nó trả về và loại câu hỏi nó nên và không nên xử lý, để model phân biệt được các tool.",
         "why": "Đúng. Mô tả chi tiết là yếu tố quan trọng nhất với hiệu quả của tool; nằm trong định nghĩa tool dùng chung nên sửa được cho cả ứng dụng tính lương."
       },
       {
-        "key": "C",
-        "en": "Write into the store assistant's system prompt which system each tool queries, what it returns and which questions it should handle, so the model reads the guidance before choosing.",
-        "vi": "Ghi vào system prompt của trợ lý cửa hàng hệ thống mà mỗi tool truy vấn, thứ nó trả về và loại câu hỏi nó nên xử lý, để model đọc hướng dẫn trước khi chọn.",
-        "why": "Sai. Hướng dẫn chỉ nằm trong system prompt của trợ lý cửa hàng nên ứng dụng tính lương không nhận được; định nghĩa tool dùng chung vẫn mơ hồ."
+        "key": "B",
+        "en": "Set \"defer_loading\" on the three tools and add the tool search tool, so that the model loads a tool's definition when a question needs that tool.",
+        "vi": "Đặt \"defer_loading\" cho ba tool và thêm tool search tool, để model nạp định nghĩa của một tool khi câu hỏi cần tool đó.",
+        "why": "Sai. Tool search dành cho bộ tool lớn; với ba tool mơ hồ, việc tìm vẫn dựa trên cùng tên và mô tả kém nên vẫn chọn nhầm."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Set \"tool_choice\" to type \"any\" in both applications so that each question about stock or shifts produces a tool call and is not answered from the model's memory.",
         "vi": "Đặt \"tool_choice\" là type \"any\" ở cả hai ứng dụng để mọi câu hỏi về tồn kho hay ca làm đều sinh lệnh gọi tool và không bị trả lời từ trí nhớ của model.",
         "why": "Sai. Model đã gọi tool; lỗi là chọn nhầm tool. tool_choice any chỉ buộc phải gọi một tool nào đó, không giúp chọn đúng tool."
       },
       {
-        "key": "E",
-        "en": "Set \"defer_loading\" on the three tools and add the tool search tool, so that the model loads a tool's definition when a question needs that tool.",
-        "vi": "Đặt \"defer_loading\" cho ba tool và thêm tool search tool, để model nạp định nghĩa của một tool khi câu hỏi cần tool đó.",
-        "why": "Sai. Tool search dành cho bộ tool lớn; với ba tool mơ hồ, việc tìm vẫn dựa trên cùng tên và mô tả kém nên vẫn chọn nhầm."
+        "key": "D",
+        "en": "Write into the store assistant's system prompt which system each tool queries, what it returns and which questions it should handle, so the model reads the guidance before choosing.",
+        "vi": "Ghi vào system prompt của trợ lý cửa hàng hệ thống mà mỗi tool truy vấn, thứ nó trả về và loại câu hỏi nó nên xử lý, để model đọc hướng dẫn trước khi chọn.",
+        "why": "Sai. Hướng dẫn chỉ nằm trong system prompt của trợ lý cửa hàng nên ứng dụng tính lương không nhận được; định nghĩa tool dùng chung vẫn mơ hồ."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
-      {
-        "stem": "named \"search\", \"lookup\" and \"get_list\"",
-        "option": "Rename the tools with the system as a prefix"
-      },
       {
         "stem": "each has a one-line description",
         "option": "Write into each tool's description which system it queries"
       }
     ],
-    "tip": "Đề có \"tool tên chung chung, mô tả một dòng, model gọi nhầm tool\" thì chọn \"đặt tên có tiền tố hệ thống và viết mô tả chi tiết trong định nghĩa tool\".",
-    "asks": "Hai thay đổi trong định nghĩa tool giúp model chọn đúng tool ở mọi ứng dụng dùng chung tool đó.",
+    "tip": "Đề có \"tool tên chung chung, mô tả một dòng, nhiều ứng dụng cùng gọi nhầm tool\" thì chọn \"viết mô tả chi tiết ngay trong định nghĩa tool\".",
+    "asks": "Sửa gì trong định nghĩa tool để model chọn đúng tool ở mọi ứng dụng dùng chung tool đó.",
     "lessonRef": "",
     "trapTags": [
       "wrong-layer",
@@ -2109,8 +2100,10 @@
     "source": "team",
     "original": {
       "n": 805,
-      "explanationEn": "Correct option:\n\n**Give the agent read-only access to produce a deletion plan, then delete only approved files through a narrowly scoped deletion tool**\n\nRead-only access means the agent's analysis cannot damage anything. It can still do the useful work of identifying obsolete files and proposing a plan.\n\nDeleting only approved files, through a tool scoped to that operation, puts a human decision and a narrow permission between a wrong interpretation and data loss. This applies the least-privilege principle to the riskiest action.\n\nRoutine analysis stays automated, and the approval step can be lightweight for low-risk plans. The plan also becomes an audit record of what was removed and why.\n\nIncorrect options:\n\n**Run the agent with full write and delete permissions on the bucket during low-traffic hours only, so that a mistake affects fewer customers and is noticed before the morning peak** - Timing reduces how many customers notice a mistake at once, but full permissions still let one wrong interpretation delete active assets.\n\nThe damage happens regardless of the hour, and some customers depend on their files around the clock. The scheduling changes who notices, not whether files are lost. A narrower permission would prevent the loss entirely.\n\n**Load a listing of the whole bucket into the agent's context before each run, so that it can see all files and judge which ones customers still use** - More context can improve the agent's judgment, but it adds no control. A full listing of a large bucket also crowds the context window and can reduce accuracy.\n\nThe agent would still delete directly, so a mistake would still remove active files. Better information does not replace a limit on what the agent can do.\n\n**Let the agent delete files directly with full permissions, and rely on the storage provider's version history to restore anything removed by mistake later** - Version history helps recovery, but restoring after deletion means customers may already have lost access. Not every storage setup keeps versions for every file.\n\nPrevention through limited permissions and approval is stronger than relying on recovery. Recovery is the last line of defense, not the first. Some deletions may not be recoverable at all.\n\nReferences:\n\n[Claude Code documentation: Securely deploying AI agents – Least privilege](https://code.claude.com/docs/en/agent-sdk/secure-deployment#least-privilege)\n\n[Claude Code documentation: Configure permissions – Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules)\n\n[Claude Code documentation: Handle approvals and user input – Handle tool approval requests](https://code.claude.com/docs/en/agent-sdk/user-input#handle-tool-approval-requests)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Give the agent read-only access to produce a deletion plan, then carry out only approved deletions through a narrowly scoped deletion tool**\n\nRead-only access means the agent's analysis cannot damage anything. It can still do the useful work of identifying obsolete files and proposing a plan.\n\nDeleting only approved files, through a tool scoped to that operation, puts a human decision and a narrow permission between a wrong interpretation and data loss. This applies the least-privilege principle to the riskiest action.\n\nRoutine analysis stays automated, and the approval step can be lightweight for low-risk plans. The plan also becomes an audit record of what was removed and why.\n\nIncorrect options:\n\n**Run the agent with full write and delete permissions on the bucket during low-traffic hours only, so that a mistake affects fewer customers and is noticed before the morning peak** - Timing reduces how many customers notice a mistake at once, but full permissions still let one wrong interpretation delete active assets.\n\nThe damage happens regardless of the hour, and some customers depend on their files around the clock. The scheduling changes who notices, not whether files are lost. A narrower permission would prevent the loss entirely.\n\n**Load a listing of the whole bucket into the agent's context before each run, so that it can see all files and judge which ones customers still use** - More context can improve the agent's judgment, but it adds no control. A full listing of a large bucket also crowds the context window and can reduce accuracy.\n\nThe agent would still delete directly, so a mistake would still remove active files. Better information does not replace a limit on what the agent can do.\n\n**Let the agent delete files directly with full permissions, and rely on the storage provider's version history to restore anything removed by mistake later** - Version history helps recovery, but restoring after deletion means customers may already have lost access. Not every storage setup keeps versions for every file.\n\nPrevention through limited permissions and approval is stronger than relying on recovery. Recovery is the last line of defense, not the first. Some deletions may not be recoverable at all.\n\nReferences:\n\n[Claude Code documentation: Securely deploying AI agents – Least privilege](https://code.claude.com/docs/en/agent-sdk/secure-deployment#least-privilege)\n\n[Claude Code documentation: Configure permissions – Allow and deny rules](https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules)\n\n[Claude Code documentation: Handle approvals and user input – Handle tool approval requests](https://code.claude.com/docs/en/agent-sdk/user-input#handle-tool-approval-requests)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
@@ -2123,31 +2116,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Give the agent read-only access to produce a deletion plan, then delete only approved files through a narrowly scoped deletion tool",
-        "vi": "Cho agent quyền chỉ đọc để lập kế hoạch xoá, rồi chỉ xoá các file đã duyệt qua một tool xoá có phạm vi hẹp",
-        "why": "Đúng. Quyền chỉ đọc khiến phân tích không thể gây hại; xoá chỉ file đã duyệt qua tool phạm vi hẹp đặt người duyệt và quyền tối thiểu giữa hiểu sai và mất dữ liệu."
-      },
-      {
-        "key": "B",
-        "en": "Let the agent delete files directly with full permissions, and rely on the storage provider's version history to restore anything removed by mistake later",
-        "vi": "Cho agent xoá file trực tiếp với toàn quyền, và dựa vào lịch sử phiên bản của nhà cung cấp storage để khôi phục mọi thứ bị xoá nhầm về sau",
-        "why": "Sai. Khôi phục là xử lý sau khi sự cố đã xảy ra; khách hàng đã bị ảnh hưởng, và không phải lúc nào lịch sử phiên bản cũng được bật hay khôi phục được trọn vẹn."
-      },
-      {
-        "key": "C",
         "en": "Run the agent with full write and delete permissions on the bucket during low-traffic hours only, so that a mistake affects fewer customers and is noticed before the morning peak",
         "vi": "Chạy agent với toàn quyền ghi và xoá trên bucket chỉ vào giờ ít traffic, để một sai lầm ảnh hưởng ít khách hàng hơn và được phát hiện trước giờ cao điểm buổi sáng",
         "why": "Sai. Giờ chạy chỉ giảm số người thấy lỗi cùng lúc; toàn quyền vẫn cho một lần hiểu sai xoá tài sản đang dùng, bất kể vào giờ nào."
       },
       {
-        "key": "D",
+        "key": "B",
+        "en": "Give the agent read-only access to produce a deletion plan, then carry out only approved deletions through a narrowly scoped deletion tool",
+        "vi": "Cho agent quyền chỉ đọc để lập kế hoạch xoá, rồi chỉ thực hiện những lượt xoá đã được duyệt qua một tool xoá có phạm vi hẹp",
+        "why": "Đúng. Quyền chỉ đọc khiến phân tích không thể gây hại; xoá chỉ file đã duyệt qua tool phạm vi hẹp đặt người duyệt và quyền tối thiểu giữa hiểu sai và mất dữ liệu."
+      },
+      {
+        "key": "C",
         "en": "Load a listing of the whole bucket into the agent's context before each run, so that it can see all files and judge which ones customers still use",
         "vi": "Nạp danh sách toàn bộ bucket vào context của agent trước mỗi lần chạy, để nó thấy mọi file và tự phán đoán file nào khách hàng còn dùng",
         "why": "Sai. Thêm context vẫn để quyết định xoá cho phán đoán của model với toàn quyền; không có rào chắn nào ngăn một lần hiểu sai."
+      },
+      {
+        "key": "D",
+        "en": "Let the agent delete files directly with full permissions, and rely on the storage provider's version history to restore anything removed by mistake later",
+        "vi": "Cho agent xoá file trực tiếp với toàn quyền, và dựa vào lịch sử phiên bản của nhà cung cấp storage để khôi phục mọi thứ bị xoá nhầm về sau",
+        "why": "Sai. Khôi phục là xử lý sau khi sự cố đã xảy ra; khách hàng đã bị ảnh hưởng, và không phải lúc nào lịch sử phiên bản cũng được bật hay khôi phục được trọn vẹn."
       }
     ],
     "answer": [
-      "A"
+      "B"
     ],
     "keywords": [
       {
@@ -2323,8 +2316,10 @@
     "source": "team",
     "original": {
       "n": 808,
-      "explanationEn": "Correct option:\n\n**Have Claude generate many edge cases from the twelve seed examples, including conflicting and missing attributes, review their expected outputs, and grade revisions with code**\n\nAnthropic's eval guidance favors volume and automated grading: more test cases with automated checks give more signal than a few hand-graded ones. It also suggests using Claude to generate more test cases from a baseline set.\n\nSeeding generation with the twelve examples, and asking specifically for conflicting and missing attributes, targets the failure modes the team has seen.\n\nReviewing the expected outputs keeps the set trustworthy, and automated grading lets each revision be compared quickly. Each prompt revision can then be compared on the same larger set in minutes rather than weeks.\n\nIncorrect options:\n\n**Replace the instructions with a long list of generated examples, on the view that examples outperform explicit rules whenever inputs have missing or conflicting attributes in the source data** - Examples are powerful, but replacing instructions entirely removes the rules that define correct handling of conflicts. Examples work best alongside clear instructions.\n\nWithout an evaluation set, the team still cannot tell whether the change helps. Rules and examples work best together. The team still needs a way to measure revisions.\n\n**Keep adding emphatic phrases such as MUST and CRITICAL to the prompt until the model follows each instruction on the twelve cases that failed most recently** - Emphasis tuned to the latest failures tends to overfit them and can cause overcorrection elsewhere. The prompt grows longer and less consistent.\n\nThe team needs measurement, not stronger wording. Overfitting to recent failures makes other cases worse. More test cases would show that quickly. The prompt grows less consistent each time.\n\n**Switch to a different model after each failed case and keep whichever model produced the most convincing single description during that particular test** - Single responses cannot show which model is better, because outputs vary between runs. Switching after every failure chases noise.\n\nModel choice should follow evaluation on a representative set. Variation between runs can make any model look better once. Evaluation sets exist to prevent that. Decisions should rest on measured rates.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Eval design principles](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Example evals](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#example-evals)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Collect tasks for the initial eval dataset](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#collect-tasks-for-the-initial-eval-dataset)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Have Claude generate many edge cases from the twelve seed examples, including conflicting and missing attributes, review their expected outputs, and grade revisions with code**\n\nAnthropic's eval guidance favors volume and automated grading: more test cases with automated checks give more signal than a few hand-graded ones. It also suggests using Claude to generate more test cases from a baseline set.\n\nSeeding generation with the twelve examples, and asking specifically for conflicting and missing attributes, targets the failure modes the team has seen.\n\nReviewing the expected outputs keeps the set trustworthy, and automated grading lets each revision be compared quickly. Each prompt revision can then be compared on the same larger set in minutes rather than weeks.\n\nIncorrect options:\n\n**Replace the instructions with a long list of generated examples, on the view that examples outperform explicit rules whenever inputs have missing or conflicting attributes in the source data** - Examples are powerful, but replacing instructions entirely removes the rules that define correct handling of conflicts. Examples work best alongside clear instructions.\n\nWithout an evaluation set, the team still cannot tell whether the change helps. Rules and examples work best together. The team still needs a way to measure revisions.\n\n**Keep adding emphatic words, such as MUST, CRITICAL, and IMPORTANT, to the prompt until the model follows each instruction on the twelve cases that failed most recently** - Emphatic words tuned to the latest failures tend to overfit them, and Anthropic notes that newer models can overtrigger on aggressive language such as CRITICAL and MUST. The prompt grows longer and less consistent.\n\nTwelve cases still cannot show whether a change helps. The team needs a larger generated test set with automated grading before it revises the prompt further.\n\n**Switch to a different model after each failed case and keep whichever model produced the most convincing single description during that particular test** - Single responses cannot show which model is better, because outputs vary between runs. Switching after every failure chases noise.\n\nModel choice should follow evaluation on a representative set. Variation between runs can make any model look better once. Evaluation sets exist to prevent that. Decisions should rest on measured rates.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Eval design principles](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Example evals](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#example-evals)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Collect tasks for the initial eval dataset](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#collect-tasks-for-the-initial-eval-dataset)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -2337,31 +2332,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Switch to a different model after each failed case and keep whichever model produced the most convincing single description during that particular test",
-        "vi": "Đổi sang model khác sau mỗi ca lỗi và giữ model nào tạo ra một mô tả thuyết phục nhất trong đúng lần test đó",
-        "why": "Sai. Một kết quả thuyết phục duy nhất không phải bằng chứng; đổi model liên tục mà không có bộ test đủ lớn không cho biết gì về ca khó."
-      },
-      {
-        "key": "B",
-        "en": "Have Claude generate many edge cases from the twelve seed examples, including conflicting and missing attributes, review their expected outputs, and grade revisions with code",
-        "vi": "Cho Claude sinh nhiều ca biên từ mười hai ví dụ gốc, gồm thuộc tính mâu thuẫn và thiếu, rà soát output mong đợi, và chấm các bản sửa bằng code",
-        "why": "Đúng. Hướng dẫn eval ưu tiên số lượng và chấm tự động, và gợi ý dùng Claude sinh thêm ca test; nhắm đúng ca lỗi, rà soát output mong đợi để bộ test đáng tin."
-      },
-      {
-        "key": "C",
         "en": "Replace the instructions with a long list of generated examples, on the view that examples outperform explicit rules whenever inputs have missing or conflicting attributes in the source data",
         "vi": "Thay chỉ dẫn bằng một danh sách dài ví dụ được sinh ra, với quan điểm ví dụ luôn tốt hơn quy tắc rõ ràng khi input thiếu hoặc mâu thuẫn thuộc tính trong dữ liệu nguồn",
         "why": "Sai. Ví dụ mạnh, nhưng bỏ hẳn chỉ dẫn là bỏ các quy tắc định nghĩa thế nào là đúng; và vẫn chưa có bộ test để đo bản sửa."
       },
       {
-        "key": "D",
-        "en": "Keep adding emphatic phrases such as MUST and CRITICAL to the prompt until the model follows each instruction on the twelve cases that failed most recently",
-        "vi": "Tiếp tục thêm cụm nhấn mạnh như MUST và CRITICAL vào prompt cho tới khi model làm theo từng chỉ dẫn ở mười hai ca vừa lỗi gần nhất",
+        "key": "B",
+        "en": "Keep adding emphatic words, such as MUST, CRITICAL, and IMPORTANT, to the prompt until the model follows each instruction on the twelve cases that failed most recently",
+        "vi": "Tiếp tục thêm các từ nhấn mạnh như MUST, CRITICAL và IMPORTANT vào prompt cho tới khi model làm theo từng chỉ dẫn ở mười hai ca vừa lỗi gần nhất",
         "why": "Sai. Nhấn mạnh quá mức có thể làm model phản ứng thái quá, và chỉnh cho qua mười hai ca là quá khớp với bộ test quá nhỏ."
+      },
+      {
+        "key": "C",
+        "en": "Have Claude generate many edge cases from the twelve seed examples, including conflicting and missing attributes, review their expected outputs, and grade revisions with code",
+        "vi": "Cho Claude sinh nhiều ca biên từ mười hai ví dụ gốc, gồm thuộc tính mâu thuẫn và thiếu, rà soát output mong đợi, và chấm các bản sửa bằng code",
+        "why": "Đúng. Hướng dẫn eval ưu tiên số lượng và chấm tự động, và gợi ý dùng Claude sinh thêm ca test; nhắm đúng ca lỗi, rà soát output mong đợi để bộ test đáng tin."
+      },
+      {
+        "key": "D",
+        "en": "Switch to a different model after each failed case and keep whichever model produced the most convincing single description during that particular test",
+        "vi": "Đổi sang model khác sau mỗi ca lỗi và giữ model nào tạo ra một mô tả thuyết phục nhất trong đúng lần test đó",
+        "why": "Sai. Một kết quả thuyết phục duy nhất không phải bằng chứng; đổi model liên tục mà không có bộ test đủ lớn không cho biết gì về ca khó."
       }
     ],
     "answer": [
-      "B"
+      "C"
     ],
     "keywords": [
       {

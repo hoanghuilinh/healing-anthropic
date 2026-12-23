@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CERTS, certSlug } from "@/data/certs.ts";
-import { navHref, navLabel, parsePath } from "@/lib/nav.ts";
+import { HOME_SECTION, navHref, navLabel, parsePath } from "@/lib/nav.ts";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -86,7 +86,7 @@ function TopBar() {
         <TooltipContent side="bottom">Thanh bên (Ctrl + B)</TooltipContent>
       </Tooltip>
       {/* Dưới lg thanh bên ẩn trong Sheet: hiện logo để trang vẫn có nhận diện. Từ lg đã có huy hiệu chứng chỉ ở thanh bên. */}
-      <Link href="/" aria-label="CertPrep, Trang chủ" className="flex items-center gap-2 rounded-md font-semibold tracking-tight text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/30 lg:hidden">
+      <Link href={navHref({ section: "" }, cert)} aria-label="CertPrep, Trang chủ" className="flex items-center gap-2 rounded-md font-semibold tracking-tight text-foreground no-underline outline-none focus-visible:ring-3 focus-visible:ring-ring/30 lg:hidden">
         <BrandLogo className="size-6" />
         <span className="hidden sm:inline">CertPrep</span>
       </Link>
@@ -97,7 +97,7 @@ function TopBar() {
             <>
               <BreadcrumbItem className="hidden sm:inline-flex">
                 <BreadcrumbLink asChild>
-                  <Link href="/" className="no-underline">
+                  <Link href={navHref({ section: "" }, cert)} className="no-underline">
                     {code}
                   </Link>
                 </BreadcrumbLink>
@@ -117,7 +117,7 @@ function TopBar() {
             </>
           ) : (
             <BreadcrumbItem>
-              <BreadcrumbPage>{pathname === "/" ? "Trang chủ" : "CertPrep"}</BreadcrumbPage>
+              <BreadcrumbPage>{pathname === "/" || pathname.startsWith(`/${HOME_SECTION}/`) ? "Trang chủ" : "CertPrep"}</BreadcrumbPage>
             </BreadcrumbItem>
           )}
         </BreadcrumbList>

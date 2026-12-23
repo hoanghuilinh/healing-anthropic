@@ -27,14 +27,14 @@ Nháp: `npm run enrich:prepare-udemy -- --lot <k>`.
 | 551–600 | 50/50 | xong |
 | 601–630 | 30/30 | xong |
 
-## CCDV-F: Bộ đề chính (1128 câu, `data/source/ccdv-f-nxskillup.json`)
+## CCDV-F: Bộ đề chính (1130 câu, `data/source/ccdv-f-nxskillup.json`)
 
 Nháp: `npm run enrich:prepare -- --cert ccdv-f <từ> <đến>`.
 
-- Đã xong: **1128/1128** câu (100%).
-- Các khoảng đã xong: 1–1128.
+- Đã xong: **1130/1130** câu (100%).
+- Các khoảng đã xong: 1–1130.
 - Câu tiếp theo cần làm: **hết**.
-- Theo domain: apps-integration 211, prompt-context 176, model-optimization 146, agents-workflows 145, claude-code 131, tools-mcp 124, security-safety 118, eval-debugging 77.
+- Theo domain: apps-integration 212, prompt-context 176, agents-workflows 146, model-optimization 146, claude-code 131, tools-mcp 124, security-safety 118, eval-debugging 77.
 
 | Khoảng | Đã xong | Trạng thái |
 |---|---|---|
@@ -60,7 +60,7 @@ Nháp: `npm run enrich:prepare -- --cert ccdv-f <từ> <đến>`.
 | 951–1000 | 50/50 | xong |
 | 1001–1050 | 50/50 | xong |
 | 1051–1100 | 50/50 | xong |
-| 1101–1128 | 28/28 | xong |
+| 1101–1130 | 30/30 | xong |
 
 ## CCDV-P: Bộ đề chính (840 câu, `data/source/ccdv-p-nxskillup.json`)
 
@@ -122,14 +122,14 @@ Nháp: `npm run enrich:prepare -- --cert ccar-f <từ> <đến>`.
 | 851–900 | 50/50 | xong |
 | 901–907 | 7/7 | xong |
 
-## CCAR-P: Bộ đề chính (1556 câu, `data/source/ccar-p-nxskillup.json`)
+## CCAR-P: Bộ đề chính (1570 câu, `data/source/ccar-p-nxskillup.json`)
 
 Nháp: `npm run enrich:prepare -- --cert ccar-p <từ> <đến>`.
 
-- Đã xong: **1556/1556** câu (100%).
-- Các khoảng đã xong: 1–1556.
+- Đã xong: **1570/1570** câu (100%).
+- Các khoảng đã xong: 1–1570.
 - Câu tiếp theo cần làm: **hết**.
-- Theo domain: integration 376, solution-design 252, evaluation-optimization 243, governance-risk 231, models-prompting-context 219, stakeholder-lifecycle 142, developer-productivity 93.
+- Theo domain: integration 379, solution-design 256, evaluation-optimization 245, governance-risk 232, models-prompting-context 221, stakeholder-lifecycle 142, developer-productivity 95.
 
 | Khoảng | Đã xong | Trạng thái |
 |---|---|---|
@@ -164,4 +164,4 @@ Nháp: `npm run enrich:prepare -- --cert ccar-p <từ> <đến>`.
 | 1401–1450 | 50/50 | xong |
 | 1451–1500 | 50/50 | xong |
 | 1501–1550 | 50/50 | xong |
-| 1551–1556 | 6/6 | xong |
+| 1551–1570 | 20/20 | xong |

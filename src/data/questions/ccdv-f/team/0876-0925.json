@@ -232,8 +232,10 @@
     "source": "team",
     "original": {
       "n": 879,
-      "explanationEn": "Correct option:\n\n**Issue a separate key for each system and environment, place the keys in workspaces with their own spend and rate limits, and track usage per workspace and per key**\n\nAnthropic recommends separate API keys for different purposes and environments. Usage can then be correlated with each use case, and a compromised or misbehaving key can be disabled without stopping the other systems.\n\nWorkspaces add their own spend and rate limits, so a runaway analytics job or a test loop is capped at its workspace instead of consuming the whole organization's budget or rate limits.\n\nTracking usage by workspace and key makes the next spike attributable within minutes, and lets the team revoke only the key involved.\n\nIncorrect options:\n\n**Keep the single key but rotate it each week, so that any leaked copy stops working within days and the three systems pick up the new key from a shared configuration file** - Weekly rotation limits how long a leaked key keeps working, which is useful, but all three systems still share a single credential. Usage cannot be attributed to one system, and nothing isolates the refund agent from a runaway test.\n\nRevoking the key during an incident would also still stop all three systems together, which is the problem the team wants to solve.\n\n**Keep the single key and add a metadata field to each request naming the calling system, so usage can be attributed while all three keep sharing one credential** - Request metadata is supplied by the caller, so it can be missing, wrong, or forgotten in a test script. It offers weak attribution and does nothing for isolation, because all systems still use one credential and share one set of limits.\n\nA single revocation would still stop everything. Credentials and limits need to be separated, not just labeled.\n\n**Keep the single key in a secrets manager and grant it to all three systems, so it is stored securely and each system still reads the same credential at startup** - Storing the key in a secrets manager is good practice, but granting one shared key to all three systems keeps the attribution and blast-radius problems exactly as they are today.\n\nEach system still depends on the same credential, so revoking it stops everything. Secure storage protects the key itself; separate keys and workspaces protect the systems from each other.\n\nReferences:\n\n[Claude Help Center: API Key Best Practices – Use separate keys for different purposes](https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure#h_84bf246403)\n\n[Claude Platform documentation: Workspaces – Set workspace limits](https://platform.claude.com/docs/en/manage-claude/workspaces#set-workspace-limits)\n\n[Claude Platform documentation: Workspaces – Usage and cost tracking](https://platform.claude.com/docs/en/manage-claude/workspaces#usage-and-cost-tracking)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Issue a separate key for each system and environment, place the keys in workspaces with their own spend and rate limits, and track usage per workspace and per key**\n\nAnthropic recommends separate API keys for different purposes and environments. Usage can then be correlated with each use case, and a compromised or misbehaving key can be disabled without stopping the other systems.\n\nWorkspaces add their own spend and rate limits, so a runaway analytics job or a test loop is capped at its workspace instead of consuming the whole organization's budget or rate limits.\n\nTracking usage by workspace and key makes the next spike attributable within minutes, and lets the team revoke only the key involved.\n\nIncorrect options:\n\n**Keep the single key but rotate it each week, store it in a shared configuration file, and have the three systems reload it, so that any leaked copy stops working within days** - Weekly rotation limits how long a leaked key works, but all three systems still share one credential from one configuration file. Usage still cannot be attributed to a single system, and nothing caps a runaway test.\n\nRevoking the key during an incident would still stop all three at once. Separate keys in workspaces with their own limits solve attribution and isolation.\n\n**Keep the single key and add a metadata field to each request naming the calling system, so usage can be attributed while all three keep sharing one credential** - Request metadata is supplied by the caller, so it can be missing, wrong, or forgotten in a test script. It offers weak attribution and does nothing for isolation, because all systems still use one credential and share one set of limits.\n\nA single revocation would still stop everything. Credentials and limits need to be separated, not just labeled.\n\n**Keep the single key in a secrets manager and grant it to all three systems, so it is stored securely and each system still reads the same credential at startup** - Storing the key in a secrets manager is good practice, but granting one shared key to all three systems keeps the attribution and blast-radius problems exactly as they are today.\n\nEach system still depends on the same credential, so revoking it stops everything. Secure storage protects the key itself; separate keys and workspaces protect the systems from each other.\n\nReferences:\n\n[Claude Help Center: API Key Best Practices – Use separate keys for different purposes](https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure#h_84bf246403)\n\n[Claude Platform documentation: Workspaces – Set workspace limits](https://platform.claude.com/docs/en/manage-claude/workspaces#set-workspace-limits)\n\n[Claude Platform documentation: Workspaces – Usage and cost tracking](https://platform.claude.com/docs/en/manage-claude/workspaces#usage-and-cost-tracking)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
@@ -246,31 +248,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Keep the single key and add a metadata field to each request naming the calling system, so usage can be attributed while all three keep sharing one credential",
-        "vi": "Giữ một key và thêm trường metadata vào mỗi request ghi tên hệ thống gọi, để quy usage về từng nơi trong khi cả ba vẫn dùng chung một credential",
-        "why": "Sai. Metadata do chính hệ thống gọi tự ghi, chỉ giúp quy usage một phần; key vẫn dùng chung nên không thu hồi riêng được và không có giới hạn chi tiêu theo hệ thống."
-      },
-      {
-        "key": "B",
         "en": "Issue a separate key for each system and environment, place the keys in workspaces with their own spend and rate limits, and track usage per workspace and per key",
         "vi": "Cấp key riêng cho từng hệ thống và môi trường, đặt vào workspace có giới hạn chi tiêu và rate limit riêng, theo dõi usage theo workspace và key",
         "why": "Đúng. Anthropic khuyên dùng key riêng theo mục đích và môi trường: quy được usage, thu hồi riêng key có vấn đề; workspace thêm giới hạn chi tiêu và rate limit riêng."
       },
       {
+        "key": "B",
+        "en": "Keep the single key but rotate it each week, store it in a shared configuration file, and have the three systems reload it, so that any leaked copy stops working within days",
+        "vi": "Giữ một key nhưng xoay vòng hằng tuần, lưu nó trong một file cấu hình dùng chung và cho cả ba hệ thống nạp lại, để mọi bản sao bị lộ hết hiệu lực trong vài ngày",
+        "why": "Sai. Xoay vòng key hạn chế thiệt hại khi lộ, nhưng không quy được usage cho từng hệ thống, và mỗi lần thu hồi hay xoay vẫn ảnh hưởng cả ba cùng lúc."
+      },
+      {
         "key": "C",
-        "en": "Keep the single key in a secrets manager and grant it to all three systems, so it is stored securely and each system still reads the same credential at startup",
-        "vi": "Giữ một key trong secrets manager và cấp cho cả ba hệ thống, để key được lưu an toàn và mỗi hệ thống vẫn đọc cùng một credential khi khởi động",
-        "why": "Sai. Secrets manager giúp lưu key an toàn nhưng không giải quyết vấn đề: cả ba vẫn chung một key, nên không biết ai gây ra usage và thu hồi thì dừng cả ba."
+        "en": "Keep the single key and add a metadata field to each request naming the calling system, so usage can be attributed while all three keep sharing one credential",
+        "vi": "Giữ một key và thêm trường metadata vào mỗi request ghi tên hệ thống gọi, để quy usage về từng nơi trong khi cả ba vẫn dùng chung một credential",
+        "why": "Sai. Metadata do chính hệ thống gọi tự ghi, chỉ giúp quy usage một phần; key vẫn dùng chung nên không thu hồi riêng được và không có giới hạn chi tiêu theo hệ thống."
       },
       {
         "key": "D",
-        "en": "Keep the single key but rotate it each week, so that any leaked copy stops working within days and the three systems pick up the new key from a shared configuration file",
-        "vi": "Giữ một key nhưng xoay vòng hằng tuần, để bản sao bị lộ hết hiệu lực trong vài ngày và cả ba hệ thống lấy key mới từ một file cấu hình dùng chung",
-        "why": "Sai. Xoay vòng key hạn chế thiệt hại khi lộ, nhưng không quy được usage cho từng hệ thống, và mỗi lần thu hồi hay xoay vẫn ảnh hưởng cả ba cùng lúc."
+        "en": "Keep the single key in a secrets manager and grant it to all three systems, so it is stored securely and each system still reads the same credential at startup",
+        "vi": "Giữ một key trong secrets manager và cấp cho cả ba hệ thống, để key được lưu an toàn và mỗi hệ thống vẫn đọc cùng một credential khi khởi động",
+        "why": "Sai. Secrets manager giúp lưu key an toàn nhưng không giải quyết vấn đề: cả ba vẫn chung một key, nên không biết ai gây ra usage và thu hồi thì dừng cả ba."
       }
     ],
     "answer": [
-      "B"
+      "A"
     ],
     "keywords": [
       {

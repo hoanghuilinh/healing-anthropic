@@ -78,23 +78,25 @@
     "source": "team",
     "original": {
       "n": 677,
-      "explanationEn": "Claude Code enforces permission modes and permission rules itself, and the model cannot change them. `bypassPermissions` skips permission prompts. In this CI job, nothing stopped `rm -rf` or the push once the model decided to run them. No person is present in CI, so a command that needs a person's approval must not run there at all.\n\nTwo different controls give that result, and each one is enough on its own. The first control is a **deny rule**. Claude Code checks rules in the order deny, then ask, then allow, and deny rules apply in every permission mode. A deny rule in managed settings on the runners therefore blocks a matching command even if a job still starts in bypass mode, and engineers cannot remove it. Bash rules match the command as it is written, so a different command form with the same effect is not matched. The team should write rules for the command forms seen in the logs and for any other forms it must block. It should add sandboxing if it needs enforcement that does not depend on the command text.\n\nThe second control is the **permission mode**. The managed setting `permissions.disableBypassPermissionsMode` removes bypass mode as a choice. In `dontAsk` mode, Claude Code denies each call that would otherwise show a prompt, and it still runs calls that allow rules pre-approve. The job's allow rules cover file edits and the test command, so the job keeps working and every other command is denied. This is *least privilege*: the job can do what its task needs and nothing more.\n\nThe other changes do not enforce the rule. In `auto` mode, a classifier reviews commands, but a classifier is not a person. By default, it allows pushes to branches of the working repository. A CLAUDE.md instruction in the repository only changes what Claude tries to do. Hostile (adversarial) text in a pull request can still lead the model to call the command. An async hook cannot block, because the action continues without waiting for the hook, so its `permissionDecision` has no effect. A `PreToolUse` hook that is not async could deny the call before it runs.\n\nSee [Claude Code permissions](https://docs.anthropic.com/en/docs/claude-code/permissions) for rule order and permission modes, and the [Claude Code hooks reference](https://docs.anthropic.com/en/docs/claude-code/hooks) for async hook behavior.",
-      "notes": []
+      "explanationEn": "Claude Code enforces permission modes and permission rules itself, and the model cannot change them. `bypassPermissions` skips permission prompts. In this CI job, nothing stopped `rm -rf` or the push once the model decided to run them. No person is present in CI, so a command that needs a person's approval must not run there at all.\n\nThe control that gives that result is a **deny rule**. Claude Code checks rules in the order deny, then ask, then allow, and deny rules apply in every permission mode. A deny rule in managed settings on the runners therefore blocks a matching command even if a job still starts in bypass mode, and engineers cannot remove it. Bash rules match the command as it is written, so a different command form with the same effect is not matched. The team should write rules for the command forms seen in the logs and for any other forms it must block. It should add sandboxing if it needs enforcement that does not depend on the command text.\n\nAnother control also works, although it is not one of the options here: the **permission mode**. The managed setting `permissions.disableBypassPermissionsMode` removes bypass mode as a choice. In `dontAsk` mode, Claude Code denies each call that would otherwise show a prompt, and it still runs calls that allow rules pre-approve. The job's allow rules cover file edits and the test command, so the job keeps working and every other command is denied. This is *least privilege*: the job can do what its task needs and nothing more.\n\nThe other changes do not enforce the rule. In `auto` mode, a classifier reviews commands, but a classifier is not a person. By default, it allows pushes to branches of the working repository. A CLAUDE.md instruction in the repository only changes what Claude tries to do. Hostile (adversarial) text in a pull request can still lead the model to call the command. An async hook cannot block, because the action continues without waiting for the hook, so its `permissionDecision` has no effect. A `PreToolUse` hook that is not async could deny the call before it runs.\n\nSee [Claude Code permissions](https://docs.anthropic.com/en/docs/claude-code/permissions) for rule order and permission modes, and the [Claude Code hooks reference](https://docs.anthropic.com/en/docs/claude-code/hooks) for async hook behavior.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
     "skill": "deterministic-guardrails",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: The security team at Vantor Systems must approve how 200 engineers use Claude Code. Engineers must not be able to send code or secrets to unapproved network destinations. Commands that delete files or push to protected branches must always require a person's approval. The team wants to enforce these settings centrally so that individual engineers cannot change them. Engineers use the CLI, the desktop app and the JetBrains plugin. Some teams also run Claude Code in CI, where no person is present to approve anything.\n\nQUESTION: An engineer started a team's CI job with \"--permission-mode bypassPermissions\" so that it would not wait for prompts. Logs show that one run executed \"rm -rf\" on a fixtures directory and pushed to a protected branch. The job's work needs file edits and the test command, and its allow rules cover both. Which two changes each stop these commands from running unapproved in CI?",
-      "vi": "TÌNH HUỐNG: Nhóm bảo mật của Vantor Systems phải duyệt cách 200 kỹ sư dùng Claude Code. Kỹ sư không được gửi code hay secret tới đích mạng chưa được duyệt. Lệnh xoá file hoặc push lên nhánh được bảo vệ luôn phải có người duyệt. Nhóm muốn áp các thiết lập này tập trung để từng kỹ sư không đổi được. Kỹ sư dùng CLI, ứng dụng desktop và plugin JetBrains. Một số nhóm còn chạy Claude Code trong CI, nơi không có ai để duyệt.\n\nCÂU HỎI: Một kỹ sư khởi động CI job của một nhóm với \"--permission-mode bypassPermissions\" để job không phải chờ prompt. Log cho thấy một lần chạy đã thực thi \"rm -rf\" trên thư mục fixtures và push lên nhánh được bảo vệ. Việc của job cần sửa file và chạy lệnh test, và allow rule của job đã bao cả hai. Hai thay đổi nào, mỗi thay đổi tự nó, ngăn các lệnh này chạy mà không được duyệt trong CI?"
+      "en": "SCENARIO: The security team at Vantor Systems must approve how 200 engineers use Claude Code. Engineers must not be able to send code or secrets to unapproved network destinations. Commands that delete files or push to protected branches must always require a person's approval. The team wants to enforce these settings centrally so that individual engineers cannot change them. Engineers use the CLI, the desktop app and the JetBrains plugin. Some teams also run Claude Code in CI, where no person is present to approve anything.\n\nQUESTION: An engineer started a team's CI job with \"--permission-mode bypassPermissions\" so that it would not wait for prompts. Logs show that one run executed \"rm -rf\" on a fixtures directory and pushed to a protected branch. The job's work needs file edits and the test command, and its allow rules cover both. Which change stops these commands from running unapproved in CI?",
+      "vi": "TÌNH HUỐNG: Nhóm bảo mật của Vantor Systems phải duyệt cách 200 kỹ sư dùng Claude Code. Kỹ sư không được gửi code hay secret tới đích mạng chưa được duyệt. Lệnh xoá file hoặc push lên nhánh được bảo vệ luôn phải có người duyệt. Nhóm muốn áp các thiết lập này tập trung để từng kỹ sư không đổi được. Kỹ sư dùng CLI, ứng dụng desktop và plugin JetBrains. Một số nhóm còn chạy Claude Code trong CI, nơi không có ai để duyệt.\n\nCÂU HỎI: Một kỹ sư khởi động CI job của một nhóm với \"--permission-mode bypassPermissions\" để job không phải chờ prompt. Log cho thấy một lần chạy đã thực thi \"rm -rf\" trên thư mục fixtures và push lên nhánh được bảo vệ. Việc của job cần sửa file và chạy lệnh test, và allow rule của job đã bao cả hai. Thay đổi nào ngăn các lệnh này chạy mà không được duyệt trong CI?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add a rule to the repository's CLAUDE.md file that forbids delete commands and protected-branch pushes in CI, so that every CI session loads the same instruction.",
-        "vi": "Thêm vào file CLAUDE.md của repository một quy tắc cấm lệnh xoá và push lên nhánh được bảo vệ trong CI, để mọi session CI đều nạp cùng một chỉ dẫn.",
-        "why": "Sai. CLAUDE.md chỉ đổi điều Claude định làm, không ép buộc gì; nội dung đối nghịch trong pull request vẫn có thể khiến model gọi lệnh đó."
+        "en": "Disable bypass mode in managed settings and start the CI job in \"auto\" mode, so that a classifier reviews each command before it is allowed to run.",
+        "vi": "Tắt bypass mode trong managed settings và chạy CI job ở chế độ \"auto\", để một classifier xem xét từng lệnh trước khi cho chạy.",
+        "why": "Sai. Classifier không phải con người và mặc định vẫn cho push lên nhánh của repository đang làm; yêu cầu là lệnh cần người duyệt thì không được chạy trong CI."
       },
       {
         "key": "B",
@@ -104,39 +106,28 @@
       },
       {
         "key": "C",
-        "en": "Disable bypass mode in managed settings and start the CI job in \"auto\" mode, so that a classifier reviews each command before it is allowed to run.",
-        "vi": "Tắt bypass mode trong managed settings và chạy CI job ở chế độ \"auto\", để một classifier xem xét từng lệnh trước khi cho chạy.",
-        "why": "Sai. Classifier không phải con người và mặc định vẫn cho push lên nhánh của repository đang làm; yêu cầu là lệnh cần người duyệt thì không được chạy trong CI."
-      },
-      {
-        "key": "D",
         "en": "Add deny rules for the logged \"rm -rf\" and protected-branch push commands to managed settings on CI runners, so that matching calls are blocked in every permission mode.",
-        "vi": "Thêm deny rule cho lệnh \"rm -rf\" và lệnh push lên nhánh được bảo vệ đã thấy trong log vào managed settings trên CI runner, để các lệnh khớp bị chặn ở mọi permission mode.",
+        "vi": "Thêm deny rule cho các lệnh \"rm -rf\" và push lên nhánh được bảo vệ trong log vào managed settings trên CI runner, để lệnh khớp bị chặn ở mọi permission mode.",
         "why": "Đúng. Deny rule được xét trước ask và allow, áp dụng ở mọi permission mode kể cả bypass; đặt trong managed settings thì kỹ sư không gỡ được."
       },
       {
-        "key": "E",
-        "en": "Disable bypass mode in managed settings and start the CI job in \"dontAsk\" mode, so that any call that would prompt a person is denied automatically.",
-        "vi": "Tắt bypass mode trong managed settings và chạy CI job ở chế độ \"dontAsk\", để mọi lệnh lẽ ra phải hỏi người đều tự động bị từ chối.",
-        "why": "Đúng. disableBypassPermissionsMode loại bỏ bypass; dontAsk từ chối mọi lệnh cần hỏi, vẫn chạy lệnh allow rule đã duyệt trước, nên job làm đúng việc và không hơn."
+        "key": "D",
+        "en": "Add a rule to the repository's CLAUDE.md file that forbids delete commands and protected-branch pushes in CI, so that every CI session loads the same instruction.",
+        "vi": "Thêm vào file CLAUDE.md của repository một quy tắc cấm lệnh xoá và push lên nhánh được bảo vệ trong CI, để mọi session CI đều nạp cùng một chỉ dẫn.",
+        "why": "Sai. CLAUDE.md chỉ đổi điều Claude định làm, không ép buộc gì; nội dung đối nghịch trong pull request vẫn có thể khiến model gọi lệnh đó."
       }
     ],
     "answer": [
-      "D",
-      "E"
+      "C"
     ],
     "keywords": [
       {
         "stem": "pushed to a protected branch",
         "option": "Add deny rules"
-      },
-      {
-        "stem": "so that it would not wait for prompts",
-        "option": "\"dontAsk\" mode"
       }
     ],
-    "tip": "Đề có \"CI không có người duyệt, cần chặn lệnh nguy hiểm\" thì chọn \"deny rule trong managed settings\" hoặc \"tắt bypass, chạy dontAsk\".",
-    "asks": "Hai cơ chế nào của Claude Code, mỗi cái tự nó, ngăn lệnh xoá và push chạy không được duyệt trong CI.",
+    "tip": "Đề có \"CI không có người duyệt, job chạy bypassPermissions, cần chặn lệnh nguy hiểm\" thì chọn \"deny rule trong managed settings\".",
+    "asks": "Cơ chế nào của Claude Code ngăn lệnh xoá và push chạy không được duyệt trong CI.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -233,8 +224,10 @@
     "source": "team",
     "original": {
       "n": 679,
-      "explanationEn": "Correct option:\n\n**Grade a daily sample of production conversations with the offline rubric, compare scores with the previous version's baseline, and roll back through the prompt version if quality drops**\n\nOffline evaluations cannot cover everything production sends, so a release needs monitoring on real traffic. Grading a sample of live conversations with the same rubric keeps the measurement consistent with the evaluation the prompt already passed.\n\nComparing against the previous version's baseline shows whether quality actually changed, rather than reacting to noise. Anthropic describes production monitoring as part of a complete picture alongside offline evals.\n\nBecause the prompt is versioned, rollback is a quick change to the previous version, so a detected regression can be reversed the same day. The daily cadence meets the team's one-day detection target without waiting for complaints.\n\nIncorrect options:\n\n**Rely on the offline evaluation results and close the release ticket, reviewing quality again only if customer complaints rise noticeably above their usual weekly level** - Complaints are a slow, partial signal; many users leave without reporting problems. A regression could affect customers for days before complaints rise noticeably.\n\nThe team wanted detection within a day, which requires measuring quality directly. Offline results describe the cases the set contains, not the light-coverage traffic that worries the team. Waiting for complaints turns customers into the monitoring system.\n\n**Re-run the same offline evaluation set each hour against the new prompt, and alert the team whenever any hourly score differs from the score recorded before release** - The offline set does not change between runs, so rerunning it hourly measures the same cases again. It cannot reveal problems in the lightly covered question types.\n\nAny hourly difference would mostly reflect sampling noise, producing alerts that say nothing about production quality. The new question types never enter the measurement. The team would be watching the wrong data very closely.\n\n**Ask Claude at the end of each conversation to rate its own answer from 1 to 10, and roll the prompt back without review whenever the daily average rating falls below 8** - Self-ratings are another model output, not an independent measure. Claude can rate a wrong answer highly, so the signal may not track real quality.\n\nAutomatic rollback driven by that signal could also revert a good prompt or keep a bad one. A metric that the evaluated system produces about itself cannot serve as the evaluation. Rollback decisions need an independent signal.\n\nReferences:\n\n[Anthropic Engineering: Demystifying evals for AI agents – How evals fit with other methods for a holistic understanding of agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#how-evals-fit-with-other-methods-for-a-holistic-understanding-of-agents)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Maintain and use the eval long-term](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#maintain-and-use-the-eval-long-term)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Grade your evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Grade a daily sample of production conversations with the offline rubric, compare scores with the previous version's baseline, and roll back through the prompt version if quality drops**\n\nOffline evaluations cannot cover everything production sends, so a release needs monitoring on real traffic. Grading a sample of live conversations with the same rubric keeps the measurement consistent with the evaluation the prompt already passed.\n\nComparing against the previous version's baseline shows whether quality actually changed, rather than reacting to noise. Anthropic describes production monitoring as part of a complete picture alongside offline evals.\n\nBecause the prompt is versioned, rollback is a quick change to the previous version, so a detected regression can be reversed the same day. The daily cadence meets the team's one-day detection target without waiting for complaints.\n\nIncorrect options:\n\n**Rely on the offline evaluation results and close the release ticket, reviewing quality again only if customer complaints rise noticeably above their usual weekly level** - Complaints are a slow, partial signal; many users leave without reporting problems. A regression could affect customers for days before complaints rise noticeably.\n\nThe team wanted detection within a day, which requires measuring quality directly. Offline results describe the cases the set contains, not the light-coverage traffic that worries the team. Waiting for complaints turns customers into the monitoring system.\n\n**Re-run the same offline evaluation set each hour against the new prompt, and alert the team whenever any hourly score differs from the score recorded before release** - The offline set does not change between runs, so rerunning it hourly measures the same cases again. It cannot reveal problems in the lightly covered question types.\n\nAny hourly difference would mostly reflect sampling noise, producing alerts that say nothing about production quality. The new question types never enter the measurement. The team would be watching the wrong data very closely.\n\n**Ask Claude at the end of each conversation to rate its own answer from 1 to 10, average the ratings daily, and roll back to the previous prompt version when the average falls below 8** - Self-ratings are another model output, not an independent measure. Claude can rate a wrong answer highly, and Anthropic notes that model-based grading needs calibration against human graders.\n\nRolling back on that signal could revert a good prompt or keep a bad one. Grading sampled production conversations with the offline rubric against a baseline gives the independent signal rollback needs.\n\nReferences:\n\n[Anthropic Engineering: Demystifying evals for AI agents – How evals fit with other methods for a holistic understanding of agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#how-evals-fit-with-other-methods-for-a-holistic-understanding-of-agents)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Maintain and use the eval long-term](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#maintain-and-use-the-eval-long-term)\n\n[Claude Platform documentation: Define success criteria and build evaluations – Grade your evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -247,9 +240,9 @@
     "options": [
       {
         "key": "A",
-        "en": "Ask Claude at the end of each conversation to rate its own answer from 1 to 10, and roll the prompt back without review whenever the daily average rating falls below 8",
-        "vi": "Cuối mỗi hội thoại yêu cầu Claude tự chấm câu trả lời của mình từ 1 đến 10, và rollback prompt mà không xem xét mỗi khi điểm trung bình trong ngày xuống dưới 8",
-        "why": "Sai. Điểm do Claude tự chấm chưa được hiệu chỉnh theo người, không có mốc so sánh với bản trước, và rollback tự động không xem xét dễ phản ứng theo nhiễu."
+        "en": "Rely on the offline evaluation results and close the release ticket, reviewing quality again only if customer complaints rise noticeably above their usual weekly level",
+        "vi": "Dựa vào kết quả đánh giá offline và đóng ticket phát hành, chỉ xem lại chất lượng nếu số khiếu nại của khách tăng rõ so với mức hằng tuần thường thấy",
+        "why": "Sai. Khiếu nại là tín hiệu muộn và thô, thường đến sau nhiều ngày, nên không đáp ứng mục tiêu phát hiện hồi quy trong một ngày."
       },
       {
         "key": "B",
@@ -265,9 +258,9 @@
       },
       {
         "key": "D",
-        "en": "Rely on the offline evaluation results and close the release ticket, reviewing quality again only if customer complaints rise noticeably above their usual weekly level",
-        "vi": "Dựa vào kết quả đánh giá offline và đóng ticket phát hành, chỉ xem lại chất lượng nếu số khiếu nại của khách tăng rõ so với mức hằng tuần thường thấy",
-        "why": "Sai. Khiếu nại là tín hiệu muộn và thô, thường đến sau nhiều ngày, nên không đáp ứng mục tiêu phát hiện hồi quy trong một ngày."
+        "en": "Ask Claude at the end of each conversation to rate its own answer from 1 to 10, average the ratings daily, and roll back to the previous prompt version when the average falls below 8",
+        "vi": "Cuối mỗi hội thoại yêu cầu Claude tự chấm câu trả lời của mình từ 1 đến 10, tính điểm trung bình hằng ngày, và rollback về phiên bản prompt trước khi điểm trung bình xuống dưới 8",
+        "why": "Sai. Điểm Claude tự chấm chưa được hiệu chỉnh theo người, còn ngưỡng 8 không so với baseline của phiên bản trước, nên không cho biết chất lượng có thật sự giảm hay không."
       }
     ],
     "answer": [
@@ -519,16 +512,18 @@
     "source": "team",
     "original": {
       "n": 683,
-      "explanationEn": "The pre-send check has two separate defects. It measures the input with a ratio taken from a different model, and it compares only the input with the context window. Each defect has its own fix, and the two fixes do not depend on each other.\n\n**Token counts depend on the model.** A token is a unit produced by the model's tokenizer, and different model generations use different tokenizers. Newer Claude models use a tokenizer that produces roughly 30 percent more tokens for the same text than earlier models, and the size of the increase depends on the content. This is why the usage data shows more input tokens than the check estimated for the same contracts. The [token counting endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting) accepts structured input such as system prompts, tools, images and PDFs. It returns an estimate of the input tokens under the tokenizer of the `model` that is passed. The PDF must be sent in a supported form such as base64, because the endpoint returns an error for image or document blocks that come from a URL or a file. The result is an estimate, so the input count in the usage data can differ by a small amount, and the check should not treat it as exact. It is still much closer than a ratio measured on another model. The endpoint is free to use and has its own rate limit. Summaries are due within 24 hours, so one extra counting call per document does not cause a timing problem. The same counts are also the right pre-send estimate for planning against the fixed monthly budget.\n\n**The context window holds input and output together.** The system prompt, the messages, the documents, and the output for the turn, including thinking, all count toward the window. On current models, the API accepts a request whose input plus `max_tokens` is larger than the window. If generation then reaches the window limit, it stops with `stop_reason: \"model_context_window_exceeded\"`. This is a different stop reason from `max_tokens`, which means that the requested output limit was reached. `max_tokens` is a hard limit on total output. A check that requires input tokens plus `max_tokens` to fit within the window therefore reserves room for the output, as long as `max_tokens` is large enough for a full summary. A contract that does not fit can be split into parts, summarized in parts, and combined. The 24-hour turnaround leaves time for these extra calls, and every summary then completes the fixed section structure that firms import. See [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) for the full rules on what counts toward the window.\n\nThe other changes do not fix the cause. Raising the ratio by a fixed percentage still uses one average ratio, even though a count for each request under the new model is available. That ratio will be wrong for contracts whose content tokenizes differently from the average. A cache breakpoint lowers the price of the instruction block, but cached tokens still use space in the context window, so caching does not make room for output. Setting `max_tokens` to the space that the input leaves makes the numbers fit, but the longest contracts leave less space than a full summary needs. The output is still cut off, and firms cannot import a summary that is missing required sections. The fix must reduce the input by splitting the contract. Reducing the output limit does not produce a complete summary.",
-      "notes": []
+      "explanationEn": "The pre-send check counts the input correctly, but it compares only the input with the context window.\n\n**The context window holds input and output together.** The system prompt, the messages, the documents, and the output for the turn, including thinking, all count toward the window. On current models, the API accepts a request whose input plus `max_tokens` is larger than the window. If generation then reaches the window limit, it stops with `stop_reason: \"model_context_window_exceeded\"`. This is a different stop reason from `max_tokens`, which means that the requested output limit was reached. `max_tokens` is a hard limit on total output. A check that requires input tokens plus `max_tokens` to fit within the window therefore reserves room for the output, as long as `max_tokens` is large enough for a full summary. A contract that does not fit can be split into parts, summarized in parts, and combined. The 24-hour turnaround leaves time for these extra calls, and every summary then completes the fixed section structure that firms import. See [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) for the full rules on what counts toward the window.\n\nThe other changes do not fix the cause. A larger `max_tokens` does not help, because these summaries stop at the window limit, not at the output limit. A cache breakpoint lowers the price of the instruction block, but cached tokens still use space in the context window, so caching does not make room for output. Setting `max_tokens` to the space that the input leaves makes the numbers fit, but the longest contracts leave less space than a full summary needs. The output is still cut off, and firms cannot import a summary that is missing required sections. The fix must reduce the input by splitting the contract. Reducing the output limit does not produce a complete summary.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
     "skill": "generation-mechanics",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: Pellar's team trials a newer model release. A pre-send check estimates each request's input tokens with a tokens-per-character ratio measured on the current model and passes the request if the estimate is below the context window. In the trial, usage data shows more input tokens than estimated, and summaries of the longest contracts stop before their final sections with the stop reason \"model_context_window_exceeded\". Which two changes most directly fix the check?",
-      "vi": "TÌNH HUỐNG: Pellar Legal Tech có dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên file PDF dài 20 đến 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token rồi tới tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo cấu trúc mục cố định để các công ty nhập vào hệ thống riêng. Dịch vụ chạy với ngân sách API cố định hằng tháng đã thoả thuận với nhà đầu tư.\n\nCÂU HỎI: Nhóm của Pellar thử một bản model mới hơn. Một bước kiểm tra trước khi gửi ước lượng token input của mỗi request bằng tỷ lệ token trên ký tự đo trên model hiện tại, và cho request đi nếu ước lượng nhỏ hơn context window. Trong đợt thử, dữ liệu usage cho thấy token input nhiều hơn ước lượng, và bản tóm tắt của những hợp đồng dài nhất dừng trước các mục cuối với stop reason \"model_context_window_exceeded\". Hai thay đổi nào sửa bước kiểm tra trực tiếp nhất?"
+      "en": "SCENARIO: Pellar Legal Tech offers a service that summarizes contracts for law firms. Firms upload PDFs of 20 to 200 pages, and summaries are returned within 24 hours. The service processes 50,000 documents a month. Each request has a fixed instruction block of 3,000 tokens followed by the document. Customers in the EU require that their data be processed in the EU. Summaries must follow a fixed section structure so firms can import them into their own systems. The service runs on a fixed monthly API budget agreed with investors.\n\nQUESTION: Pellar's pre-send check counts each request's input tokens with the token counting endpoint and passes the request if the count is below the context window. Summaries of the longest contracts stop before their final sections with the stop reason \"model_context_window_exceeded\". Which change most directly fixes the check?",
+      "vi": "TÌNH HUỐNG: Pellar Legal Tech có dịch vụ tóm tắt hợp đồng cho các công ty luật. Các công ty tải lên file PDF dài 20 đến 200 trang, và bản tóm tắt được trả trong vòng 24 giờ. Dịch vụ xử lý 50.000 tài liệu mỗi tháng. Mỗi request có một khối chỉ dẫn cố định 3.000 token rồi tới tài liệu. Khách hàng ở EU yêu cầu dữ liệu của họ được xử lý tại EU. Bản tóm tắt phải theo cấu trúc mục cố định để các công ty nhập vào hệ thống riêng. Dịch vụ chạy với ngân sách API cố định hằng tháng đã thoả thuận với nhà đầu tư.\n\nCÂU HỎI: Bước kiểm tra trước khi gửi của Pellar đếm token input của mỗi request bằng endpoint đếm token, và cho request đi nếu số đếm nhỏ hơn context window. Bản tóm tắt của những hợp đồng dài nhất dừng trước các mục cuối với stop reason \"model_context_window_exceeded\". Thay đổi nào sửa bước kiểm tra trực tiếp nhất?"
     },
     "options": [
       {
@@ -539,45 +534,34 @@
       },
       {
         "key": "B",
-        "en": "Set \"max_tokens\" on each request to the space that its input leaves in the context window, so that generation stops at the output limit before the window is full.",
-        "vi": "Đặt \"max_tokens\" của mỗi request bằng phần chỗ mà input của nó để lại trong context window, để quá trình sinh dừng ở giới hạn output trước khi cửa sổ đầy.",
-        "why": "Sai. Số khớp nhưng hợp đồng dài nhất để lại quá ít chỗ, bản tóm tắt vẫn dừng trước các mục cuối, chỉ đổi stop reason thành max_tokens."
-      },
-      {
-        "key": "C",
-        "en": "Raise the stored ratio by one fixed percentage for the new release, so that the check uses an estimate of the tokens that this release will process.",
-        "vi": "Tăng tỷ lệ đã lưu thêm một phần trăm cố định cho bản model mới, để bước kiểm tra dùng ước lượng số token mà bản này sẽ xử lý.",
-        "why": "Sai. Vẫn là một tỷ lệ trung bình, sẽ sai với hợp đồng có nội dung tách token khác mức trung bình, trong khi có thể đếm chính xác từng request."
-      },
-      {
-        "key": "D",
         "en": "Pass a request only when its input tokens plus \"max_tokens\" fit within the context window, and split longer contracts, so that each summary can finish its sections.",
         "vi": "Chỉ cho request đi khi token input cộng \"max_tokens\" vừa trong context window, và chia nhỏ hợp đồng dài hơn, để mỗi bản tóm tắt viết xong các mục của nó.",
         "why": "Đúng. Context window chứa cả input lẫn output; kiểm tra input cộng max_tokens giữ chỗ cho output, hợp đồng quá dài thì chia phần rồi ghép bản tóm tắt."
       },
       {
-        "key": "E",
-        "en": "Count each request with the token counting endpoint under the new release's model ID, so that the check uses an estimate of the tokens that this release will process.",
-        "vi": "Đếm mỗi request bằng endpoint đếm token với model ID của bản mới, để bước kiểm tra dùng ước lượng số token mà bản này sẽ xử lý.",
-        "why": "Đúng. Số token phụ thuộc tokenizer của từng model; count_tokens với đúng model ID cho ước lượng sát hơn hẳn tỷ lệ đo trên model khác, miễn phí và kịp hạn 24 giờ."
+        "key": "C",
+        "en": "Set \"max_tokens\" on each request to the space that its input leaves in the context window, so that generation stops at the output limit before the window is full.",
+        "vi": "Đặt \"max_tokens\" của mỗi request bằng phần chỗ mà input của nó để lại trong context window, để quá trình sinh dừng ở giới hạn output trước khi cửa sổ đầy.",
+        "why": "Sai. Số khớp nhưng hợp đồng dài nhất để lại quá ít chỗ, bản tóm tắt vẫn dừng trước các mục cuối, chỉ đổi stop reason thành max_tokens."
+      },
+      {
+        "key": "D",
+        "en": "Set \"max_tokens\" on each request to the model's largest allowed output, so that a summary is no longer limited by the output cap before it reaches its final sections.",
+        "vi": "Đặt \"max_tokens\" của mỗi request bằng mức output lớn nhất mà model cho phép, để bản tóm tắt không còn bị trần output giới hạn trước khi tới các mục cuối.",
+        "why": "Sai. Các bản tóm tắt này dừng vì chạm giới hạn context window chứ không phải giới hạn output, nên tăng max_tokens không tạo thêm chỗ nào cho các mục cuối."
       }
     ],
     "answer": [
-      "D",
-      "E"
+      "B"
     ],
     "keywords": [
-      {
-        "stem": "a tokens-per-character ratio measured on the current model",
-        "option": "Count each request with the token counting endpoint"
-      },
       {
         "stem": "below the context window",
         "option": "its input tokens plus \"max_tokens\" fit within the context window"
       }
     ],
-    "tip": "Đề có \"ước lượng token bằng tỷ lệ của model cũ, dừng với model_context_window_exceeded\" thì chọn \"đếm bằng count_tokens theo model mới\" và \"kiểm tra input cộng max_tokens\".",
-    "asks": "Hai lỗi của bước kiểm tra token trước khi gửi khi đổi sang model mới và cách sửa từng lỗi.",
+    "tip": "Đề có \"chỉ so token input với context window, dừng với model_context_window_exceeded\" thì chọn \"kiểm tra input cộng max_tokens và chia nhỏ hợp đồng dài\".",
+    "asks": "Bước kiểm tra token trước khi gửi còn thiếu gì khi input vừa context window mà bản tóm tắt vẫn bị cụt.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -1642,8 +1626,10 @@
     "source": "team",
     "original": {
       "n": 698,
-      "explanationEn": "Correct option:\n\n**Explain that adaptive thinking lets Claude decide when and how much to think, so simple requests may be answered directly, and that effort is the setting that shifts how much Claude thinks**\n\nWith adaptive thinking, Claude dynamically decides when and how much to think. Anthropic explains that Claude calibrates its thinking from two factors, the effort parameter and the complexity of the query, and on easier queries that do not require thinking the model responds directly.\n\nThat is exactly what the logs show: complex requests think, simple lookups answer directly, and nothing is misconfigured.\n\nIf the team wants more thinking on hard requests, raising effort is the documented lever, rather than forcing a thinking block onto every simple lookup.\n\nIncorrect options:\n\n**Agree that it is a bug and switch each request to manual extended thinking with a fixed budget_tokens value, so that each response includes a thinking block before the answer text** - Several current models support only adaptive thinking, so manual budget_tokens may not be available. Anthropic also reports that adaptive thinking performs better than extended thinking in internal evaluations.\n\nForcing thinking on simple lookups would add cost and latency without improving their answers. It adds cost to requests that do not need reasoning.\n\n**Add the phrase think step by step to each prompt, so that Claude produces visible thinking blocks for simple lookups as well as for complex analysis requests** - Prompt phrasing does not change how the thinking configuration works, and asking for visible reasoning on trivial lookups adds tokens for no benefit.\n\nThe observed behavior is intended, so there is nothing to correct with prompt wording. Wording cannot override how the thinking setting works. The behavior needs no correction.\n\n**Turn thinking off for the whole workload, as a model that thinks on only some requests cannot be relied on to think on the requests where it matters** - Skipping thinking on easy queries is a feature, not unreliability. Turning thinking off removes it from the complex analysis requests that clearly benefit.\n\nThat would trade a non-problem for a real loss of quality on the hardest part of the workload. The complex requests would lose the reasoning that helps them most.\n\nReferences:\n\n[Claude Platform documentation: Building with thinking – How thinking works](https://platform.claude.com/docs/en/build-with-claude/thinking#how-thinking-works)\n\n[Claude Platform documentation: Prompting best practices – Leverage thinking & interleaved thinking capabilities](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities)\n\n[Claude Platform documentation: Effort – How effort works](https://platform.claude.com/docs/en/build-with-claude/effort#how-effort-works)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Explain that adaptive thinking lets Claude decide when and how much to think, so simple requests may be answered directly, and that effort is the setting that shifts how much Claude thinks**\n\nWith adaptive thinking, Claude dynamically decides when and how much to think. Anthropic explains that Claude calibrates its thinking from two factors, the effort parameter and the complexity of the query, and on easier queries that do not require thinking the model responds directly.\n\nThat is exactly what the logs show: complex requests think, simple lookups answer directly, and nothing is misconfigured.\n\nIf the team wants more thinking on hard requests, raising effort is the documented lever, rather than forcing a thinking block onto every simple lookup.\n\nIncorrect options:\n\n**Agree that it is a bug and switch each request to manual extended thinking with a fixed `budget_tokens` value, so that each response includes a thinking block before the answer text** - Several current models support only adaptive thinking, so manual `budget_tokens` may not be available. Anthropic also reports that adaptive thinking performs better than extended thinking in internal evaluations.\n\nForcing thinking on simple lookups would add cost and latency without improving their answers. It adds cost to requests that do not need reasoning.\n\n**Add the phrase think step by step to each prompt, so that Claude produces visible thinking blocks for simple lookups as well as for complex analysis requests** - Prompt phrasing does not change how the thinking configuration works, and asking for visible reasoning on trivial lookups adds tokens for no benefit.\n\nThe observed behavior is intended, so there is nothing to correct with prompt wording. Wording cannot override how the thinking setting works. The behavior needs no correction.\n\n**Turn thinking off for the whole workload, including analysis, triage, and lookups, as a model that thinks on only some requests cannot be relied on to think where it matters** - Skipping thinking on simple lookups is intended adaptive behavior, not unreliability. Turning thinking off for analysis, triage, and lookups alike removes it from the complex requests that clearly benefit from reasoning.\n\nThat trades a non-problem for a real loss of quality on the hardest work. If the balance needs tuning, the effort parameter is the documented lever for how often Claude thinks.\n\nReferences:\n\n[Claude Platform documentation: Building with thinking – How thinking works](https://platform.claude.com/docs/en/build-with-claude/thinking#how-thinking-works)\n\n[Claude Platform documentation: Prompting best practices – Leverage thinking & interleaved thinking capabilities](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#leverage-thinking-and-interleaved-thinking-capabilities)\n\n[Claude Platform documentation: Effort – How effort works](https://platform.claude.com/docs/en/build-with-claude/effort#how-effort-works)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "model-optimization",
@@ -1656,13 +1642,13 @@
     "options": [
       {
         "key": "A",
-        "en": "Turn thinking off for the whole workload, as a model that thinks on only some requests cannot be relied on to think on the requests where it matters",
-        "vi": "Tắt thinking cho cả khối việc, vì một model chỉ suy nghĩ ở một số request thì không thể tin là nó sẽ suy nghĩ ở những request thật sự cần",
-        "why": "Sai. Không suy nghĩ ở câu dễ chính là hành vi đúng của adaptive thinking; tắt hẳn sẽ làm mất suy nghĩ ở các request phân tích phức tạp đang cần nó."
+        "en": "Explain that adaptive thinking lets Claude decide when and how much to think, so simple requests may be answered directly, and that effort is the setting that shifts how much Claude thinks",
+        "vi": "Giải thích rằng adaptive thinking để Claude tự quyết khi nào và suy nghĩ bao nhiêu, nên câu đơn giản có thể được trả lời ngay, và effort là thiết lập điều chỉnh mức Claude suy nghĩ",
+        "why": "Đúng. Với adaptive thinking, Claude cân mức suy nghĩ theo effort và độ phức tạp của câu hỏi, câu dễ thì trả lời thẳng; muốn suy nghĩ nhiều hơn thì tăng effort."
       },
       {
         "key": "B",
-        "en": "Agree that it is a bug and switch each request to manual extended thinking with a fixed budget_tokens value, so that each response includes a thinking block before the answer text",
+        "en": "Agree that it is a bug and switch each request to manual extended thinking with a fixed `budget_tokens` value, so that each response includes a thinking block before the answer text",
         "vi": "Đồng ý đó là bug và chuyển từng request sang extended thinking thủ công với giá trị budget_tokens cố định, để mỗi response đều có một thinking block trước phần text trả lời",
         "why": "Sai. Không có bug nào; một số model hiện hành chỉ hỗ trợ adaptive thinking, và ép suy nghĩ ở mọi câu tra cứu chỉ tốn token, tăng độ trễ."
       },
@@ -1674,13 +1660,13 @@
       },
       {
         "key": "D",
-        "en": "Explain that adaptive thinking lets Claude decide when and how much to think, so simple requests may be answered directly, and that effort is the setting that shifts how much Claude thinks",
-        "vi": "Giải thích rằng adaptive thinking để Claude tự quyết khi nào và suy nghĩ bao nhiêu, nên câu đơn giản có thể được trả lời ngay, và effort là thiết lập điều chỉnh mức Claude suy nghĩ",
-        "why": "Đúng. Với adaptive thinking, Claude cân mức suy nghĩ theo effort và độ phức tạp của câu hỏi, câu dễ thì trả lời thẳng; muốn suy nghĩ nhiều hơn thì tăng effort."
+        "en": "Turn thinking off for the whole workload, including analysis, triage, and lookups, as a model that thinks on only some requests cannot be relied on to think where it matters",
+        "vi": "Tắt thinking cho cả khối việc, gồm phân tích, phân loại và tra cứu, vì một model chỉ suy nghĩ ở một số request thì không thể tin là nó sẽ suy nghĩ ở chỗ thật sự cần",
+        "why": "Sai. Không suy nghĩ ở câu dễ chính là hành vi đúng của adaptive thinking; tắt hẳn sẽ làm mất suy nghĩ ở các request phân tích phức tạp đang cần nó."
       }
     ],
     "answer": [
-      "D"
+      "A"
     ],
     "keywords": [
       {
@@ -1786,65 +1772,56 @@
     "source": "team",
     "original": {
       "n": 700,
-      "explanationEn": "A grounded request (a request that gives Claude source text to base its answer on) can only be as correct as the text it supplies. Claude treats the retrieved passages as the list of products it may write about. So two things must be true for every draft. The passages must match the company's current catalog, and the request must say what to do when there are no passages.\n\nThe first defect is a **freshness** problem. A retrieval index is a copy of the catalog, and a weekly copy can be up to seven days old. Claude cannot see that a passage describes a removed product, because the passage looks like any other supplied source. The copy must be refreshed often enough to be current when it is used. Drafts are generated in one overnight run. If each company's index is rebuilt from its live catalog before that run, every draft uses that night's catalog. Adding the rebuild date to the request does not help. The date tells Claude that the index may be old, but not which products were removed.\n\nThe second defect is a missing **\"not found\" path**. An empty products section does not tell Claude that the search found nothing. The task still asks for a personalized sales email, so Claude completes it with a product from its general knowledge. The request should state the result and the expected behavior. It should include a text block that says no matching product was found, plus an instruction to write that draft without naming a product. The [search results documentation](https://platform.claude.com/docs/en/build-with-claude/search-results) recommends the same pattern for a search that returns nothing: return a text block that describes the result, such as \"No results found.\"\n\nIf the search were repeated against an index shared by all customers, Claude would get passages, but they would describe other companies' products. That breaks two of Truvant's rules. One company's data would appear in another company's drafts, and the email could name a product that the customer does not sell.\n\nA system prompt rule that forbids products the customer does not sell cannot fix either defect. Claude learns what a company sells only from the passages in the request. When the passages are out of date or absent, the rule gives Claude nothing to check against. Grounding instructions work when the supplied content is current and when the request covers the case where the content does not contain an answer. For more on working with supplied documents, see [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).",
-      "notes": []
+      "explanationEn": "A grounded request (a request that gives Claude source text to base its answer on) can only be as correct as the text it supplies. Claude treats the retrieved passages as the list of products it may write about. So the request must say what to do when there are no passages.\n\nThe defect is a missing **\"not found\" path**. An empty products section does not tell Claude that the search found nothing. The task still asks for a personalized sales email, so Claude completes it with a product from its general knowledge. Leaving the section out has the same problem: it still does not say that nothing was found. The request should state the result and the expected behavior. It should include a text block that says no matching product was found, plus an instruction to write that draft without naming a product. The [search results documentation](https://platform.claude.com/docs/en/build-with-claude/search-results) recommends the same pattern for a search that returns nothing: return a text block that describes the result, such as \"No results found.\"\n\nIf the search were repeated against an index shared by all customers, Claude would get passages, but they would describe other companies' products. That breaks two of Truvant's rules. One company's data would appear in another company's drafts, and the email could name a product that the customer does not sell.\n\nA system prompt rule that forbids products the customer does not sell cannot fix the defect. Claude learns what a company sells only from the passages in the request. When the passages are absent, the rule gives Claude nothing to check against. Grounding instructions work when the supplied content is current and when the request covers the case where the content does not contain an answer. For more on working with supplied documents, see [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
     "skill": "grounding-citation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Truvant CRM has a feature that drafts sales follow-up emails for its 4,000 customer companies. Each draft must be personalized from the contact's CRM record and follow the tone that the customer company chose. Drafts are generated in the background overnight, about 150,000 a night. Customers complain if an email mentions a product they do not sell. Customer data from one company must never appear in another company's drafts. The team has 800 past drafts rated by sales managers and wants to test changes before release.\n\nQUESTION: For each draft, Truvant's backend retrieves passages from the customer company's product index and sends them with the CRM record. Traces show two defects. The index is rebuilt weekly, so drafts name products that a company removed from its catalog days earlier. When retrieval returns nothing, the products section is sent empty and Claude names a product anyway. Which two changes most directly fix these defects?",
-      "vi": "TÌNH HUỐNG: Truvant CRM có tính năng soạn email bán hàng tiếp nối cho 4.000 công ty khách hàng. Mỗi bản nháp phải được cá nhân hoá từ bản ghi CRM của người liên hệ và theo giọng văn mà công ty khách hàng đã chọn. Bản nháp được sinh chạy nền qua đêm, khoảng 150.000 bản mỗi đêm. Khách hàng phàn nàn nếu email nhắc tới sản phẩm họ không bán. Dữ liệu của một công ty không bao giờ được xuất hiện trong bản nháp của công ty khác. Nhóm có 800 bản nháp cũ được quản lý bán hàng chấm điểm và muốn test thay đổi trước khi phát hành.\n\nCÂU HỎI: Với mỗi bản nháp, backend của Truvant truy xuất các đoạn từ chỉ mục sản phẩm của công ty khách hàng và gửi kèm bản ghi CRM. Trace cho thấy hai lỗi. Chỉ mục được dựng lại hằng tuần, nên bản nháp nhắc tới sản phẩm mà công ty đã gỡ khỏi danh mục vài ngày trước. Khi truy xuất không trả về gì, phần sản phẩm được gửi rỗng và Claude vẫn nêu tên một sản phẩm. Hai thay đổi nào sửa hai lỗi này trực tiếp nhất?"
+      "en": "SCENARIO: Truvant CRM has a feature that drafts sales follow-up emails for its 4,000 customer companies. Each draft must be personalized from the contact's CRM record and follow the tone that the customer company chose. Drafts are generated in the background overnight, about 150,000 a night. Customers complain if an email mentions a product they do not sell. Customer data from one company must never appear in another company's drafts. The team has 800 past drafts rated by sales managers and wants to test changes before release.\n\nQUESTION: For each draft, Truvant's backend retrieves passages from the customer company's product index and sends them with the CRM record. Traces show that when retrieval returns nothing, the products section is sent empty and Claude names a product anyway. Which change most directly fixes this defect?",
+      "vi": "TÌNH HUỐNG: Truvant CRM có tính năng soạn email bán hàng tiếp nối cho 4.000 công ty khách hàng. Mỗi bản nháp phải được cá nhân hoá từ bản ghi CRM của người liên hệ và theo giọng văn mà công ty khách hàng đã chọn. Bản nháp được sinh chạy nền qua đêm, khoảng 150.000 bản mỗi đêm. Khách hàng phàn nàn nếu email nhắc tới sản phẩm họ không bán. Dữ liệu của một công ty không bao giờ được xuất hiện trong bản nháp của công ty khác. Nhóm có 800 bản nháp cũ được quản lý bán hàng chấm điểm và muốn test thay đổi trước khi phát hành.\n\nCÂU HỎI: Với mỗi bản nháp, backend của Truvant truy xuất các đoạn từ chỉ mục sản phẩm của công ty khách hàng và gửi kèm bản ghi CRM. Trace cho thấy khi truy xuất không trả về gì, phần sản phẩm được gửi rỗng và Claude vẫn nêu tên một sản phẩm. Thay đổi nào sửa lỗi này trực tiếp nhất?"
     },
     "options": [
       {
         "key": "A",
         "en": "Add a system prompt rule telling Claude never to name a product that the customer company does not sell, so that drafts stay within each company's catalog.",
         "vi": "Thêm quy tắc vào system prompt dặn Claude không bao giờ nêu sản phẩm mà công ty khách hàng không bán, để bản nháp nằm trong danh mục của từng công ty.",
-        "why": "Sai. Claude chỉ biết công ty bán gì qua các đoạn trong request; khi đoạn đã cũ hoặc không có, quy tắc không cho Claude gì để đối chiếu."
+        "why": "Sai. Claude chỉ biết công ty bán gì qua các đoạn trong request; khi không có đoạn nào, quy tắc này không cho Claude gì để đối chiếu."
       },
       {
         "key": "B",
-        "en": "Keep the weekly index but add its rebuild date to every request, so that Claude can leave out products the company may have removed since that date.",
-        "vi": "Giữ chỉ mục hằng tuần nhưng thêm ngày dựng lại vào mỗi request, để Claude bỏ qua những sản phẩm mà công ty có thể đã gỡ kể từ ngày đó.",
-        "why": "Sai. Ngày dựng chỉ cho biết chỉ mục có thể đã cũ, không cho biết sản phẩm nào đã bị gỡ, nên Claude vẫn không biết bỏ sản phẩm nào."
+        "en": "When retrieval returns nothing, repeat the search against an index shared by all customer companies, so that Claude always receives product passages to base the draft on.",
+        "vi": "Khi truy xuất không trả về gì, tìm lại trên một chỉ mục dùng chung cho mọi công ty khách hàng, để Claude luôn nhận được các đoạn sản phẩm làm nền cho bản nháp.",
+        "why": "Sai. Đoạn từ chỉ mục chung mô tả sản phẩm của công ty khác, vừa đưa dữ liệu công ty này sang bản nháp công ty kia, vừa nêu sản phẩm khách không bán."
       },
       {
         "key": "C",
-        "en": "Rebuild each company's product index from its live catalog before every nightly run, so that the retrieved passages match what the company sells that night.",
-        "vi": "Dựng lại chỉ mục sản phẩm của từng công ty từ danh mục đang hoạt động trước mỗi lần chạy đêm, để các đoạn truy xuất khớp với những gì công ty đang bán đêm đó.",
-        "why": "Đúng. Chỉ mục là bản sao của danh mục; bản nháp sinh trong một lần chạy đêm, nên dựng lại từ danh mục thật trước lần chạy giúp mọi bản nháp dùng danh mục của đêm đó."
-      },
-      {
-        "key": "D",
         "en": "When retrieval returns nothing, send a text block stating that no matching product was found, and tell Claude to write that draft without naming any product.",
         "vi": "Khi truy xuất không trả về gì, gửi một text block nói rằng không tìm thấy sản phẩm phù hợp, và dặn Claude viết bản nháp đó mà không nêu tên sản phẩm nào.",
         "why": "Đúng. Phần sản phẩm rỗng không nói rằng tìm kiếm không có kết quả, nên Claude lấy sản phẩm từ hiểu biết chung; nêu rõ kết quả rỗng và cách xử lý là đúng mẫu tài liệu khuyên."
       },
       {
-        "key": "E",
-        "en": "When retrieval returns nothing, repeat the search against an index shared by all customer companies, so that Claude always receives product passages to base the draft on.",
-        "vi": "Khi truy xuất không trả về gì, tìm lại trên một chỉ mục dùng chung cho mọi công ty khách hàng, để Claude luôn nhận được các đoạn sản phẩm làm nền cho bản nháp.",
-        "why": "Sai. Đoạn từ chỉ mục chung mô tả sản phẩm của công ty khác, vừa đưa dữ liệu công ty này sang bản nháp công ty kia, vừa nêu sản phẩm khách không bán."
+        "key": "D",
+        "en": "When retrieval returns nothing, leave the products section out of the request entirely, so that Claude is not shown an empty section to fill.",
+        "vi": "Khi truy xuất không trả về gì, bỏ hẳn phần sản phẩm khỏi request, để Claude không nhìn thấy một phần rỗng cần điền vào.",
+        "why": "Sai. Bỏ phần này đi vẫn không nói cho Claude biết là không tìm thấy sản phẩm nào; đề bài vẫn đòi email cá nhân hoá nên Claude lại lấy sản phẩm từ hiểu biết chung."
       }
     ],
     "answer": [
-      "C",
-      "D"
+      "C"
     ],
     "keywords": [
-      {
-        "stem": "The index is rebuilt weekly",
-        "option": "Rebuild each company's product index from its live catalog"
-      },
       {
         "stem": "When retrieval returns nothing",
         "option": "send a text block stating that no matching product was found"
       }
     ],
-    "tip": "Đề có \"chỉ mục cũ và truy xuất rỗng khiến Claude nêu sai sản phẩm\" thì chọn \"làm mới chỉ mục trước lần chạy\" và \"báo rõ không tìm thấy, dặn không nêu sản phẩm\".",
-    "asks": "Hai lỗi grounding (dữ liệu cũ, kết quả rỗng) và cách sửa từng lỗi ở tầng request.",
+    "tip": "Đề có \"truy xuất không trả về gì, phần dữ liệu gửi rỗng và Claude tự bịa\" thì chọn \"gửi text block báo rõ không tìm thấy, dặn không nêu sản phẩm\".",
+    "asks": "Xử lý thế nào ở request khi truy xuất rỗng để Claude không tự nêu tên sản phẩm.",
     "lessonRef": "",
     "trapTags": [
       "context-not-supplied",
@@ -2871,45 +2848,47 @@
     "source": "team",
     "original": {
       "n": 715,
-      "explanationEn": "Correct option:\n\n**Return 202 Accepted with a job ID, generate the report in a background worker using streaming, and let clients poll a status endpoint for the result**\n\nWork that runs for minutes should not hold an HTTP request open. Returning 202 Accepted with a job ID, running the generation in a background worker, and exposing a status endpoint lets clients disconnect and come back for the result.\n\nAnthropic also advises using the streaming Messages API, or the Message Batches API, for long requests, especially those over ten minutes, because networks can drop idle connections. The SDKs validate that non-streaming requests are not expected to exceed a ten-minute timeout, so the worker should stream even though no user sees the stream.\n\nClients get a fast acknowledgement and can show progress while the report is generated.\n\nIncorrect options:\n\n**Raise the web server and proxy timeouts to thirty minutes, so that clients can wait for the full report on the same HTTP request without any code changes** - Longer timeouts keep connections idle for many minutes, which other networks along the way may still drop. They also tie up server resources for each waiting client.\n\nThe underlying design problem, a synchronous request for long work, stays unchanged and would break again as reports grow. Timeouts treat the symptom rather than the design.\n\n**Lower max_tokens to 4,000 so that each report finishes within the proxy timeout, accepting shorter reports as the cost of keeping the endpoint synchronous** - Cutting max_tokens truncates the reports users need. Compliance reports that stop partway are worse than slow ones.\n\nIt also does not guarantee completion within five minutes, so the endpoint could still time out on complex inputs. Shorter output is a loss, not a fix. Users need the whole report. It is not a fix.\n\n**Wrap the call in a retry loop that resends the request each time the client times out, until one of the attempts returns a full report** - Each retry starts a new generation, multiplying cost, and every attempt meets the same timeout. The loop may never return a report at all.\n\nRetries suit transient failures, not a request that is structurally too long for a synchronous connection. Repeated attempts would multiply cost without ever succeeding. The design flaw would remain.\n\nReferences:\n\n[Claude Platform documentation: Errors – Long requests](https://platform.claude.com/docs/en/api/errors#long-requests)\n\n[Claude Platform documentation: Python SDK – Long requests](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#long-requests)\n\n[MDN Web Docs: 202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Return 202 Accepted with a job ID, generate the report in a background worker using streaming, and let clients poll a status endpoint for the result**\n\nWork that runs for minutes should not hold an HTTP request open. Returning 202 Accepted with a job ID, running the generation in a background worker, and exposing a status endpoint lets clients disconnect and come back for the result.\n\nAnthropic also advises using the streaming Messages API, or the Message Batches API, for long requests, especially those over ten minutes, because networks can drop idle connections. The SDKs validate that non-streaming requests are not expected to exceed a ten-minute timeout, so the worker should stream even though no user sees the stream.\n\nClients get a fast acknowledgement and can show progress while the report is generated.\n\nIncorrect options:\n\n**Raise the web server and proxy timeouts to thirty minutes, so that clients can wait for the full report on the same HTTP request without any code changes** - Longer timeouts keep connections idle for many minutes, which other networks along the way may still drop. They also tie up server resources for each waiting client.\n\nThe underlying design problem, a synchronous request for long work, stays unchanged and would break again as reports grow. Timeouts treat the symptom rather than the design.\n\n**Lower `max_tokens` to 4,000 so that each report finishes within the proxy timeout, accepting shorter reports as the cost of keeping the endpoint synchronous** - Cutting `max_tokens` truncates the reports users need. Compliance reports that stop partway are worse than slow ones.\n\nIt also does not guarantee completion within five minutes, so the endpoint could still time out on complex inputs. A response cut off by the limit ends with a `stop_reason` of `max_tokens`, so users would receive compliance reports that are visibly incomplete.\n\n**Wrap the call in a retry loop with backoff, jitter, and a five-attempt cap, resending the request each time the client's HTTP request times out** - Backoff, jitter, and a retry cap suit transient failures, not a request that is structurally longer than the proxy allows. Each retry starts a new generation, multiplying cost, and every attempt meets the same five-minute cutoff.\n\nAnthropic advises streaming or batches for long requests, as networks can drop idle connections. The fix is an asynchronous job with a status endpoint.\n\nReferences:\n\n[Claude Platform documentation: Errors – Long requests](https://platform.claude.com/docs/en/api/errors#long-requests)\n\n[Claude Platform documentation: Python SDK – Long requests](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#long-requests)\n\n[MDN Web Docs: 202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "messages-api",
     "type": "single",
     "stem": {
-      "en": "A Python web endpoint generates detailed compliance reports with the code below. Generation takes five to twelve minutes, clients time out waiting for the HTTP response, and the company's proxy drops idle connections after five minutes. Users need the reports reliably without keeping a browser request open.\n\n`@app.post(\"/reports\")\ndef create_report(req: ReportRequest):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=32000,\n        messages=[{\"role\": \"user\", \"content\": build_prompt(req)}],\n    )\n    return {\"report\": msg.content[0].text}\n`\n\nWhich redesign fits best?",
+      "en": "A Python web endpoint generates detailed compliance reports with the code below. Generation takes five to twelve minutes, clients time out waiting for the HTTP response, and the company's proxy drops idle connections after five minutes. Users need the reports reliably without keeping a browser request open.\n\n@app.post(\"/reports\")\ndef create_report(req: ReportRequest):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=32000,\n        messages=[{\"role\": \"user\", \"content\": build_prompt(req)}],\n    )\n    return {\"report\": msg.content[0].text}\n\nWhich redesign fits best?",
       "vi": "Một web endpoint Python sinh báo cáo tuân thủ chi tiết bằng đoạn code bên dưới. Việc sinh mất năm đến mười hai phút, client hết thời gian chờ HTTP response, và proxy của công ty ngắt kết nối nhàn rỗi sau năm phút. Người dùng cần nhận báo cáo một cách ổn định mà không phải giữ một request trình duyệt mở.\n\n`@app.post(\"/reports\")\ndef create_report(req: ReportRequest):\n    msg = client.messages.create(\n        model=MODEL, max_tokens=32000,\n        messages=[{\"role\": \"user\", \"content\": build_prompt(req)}],\n    )\n    return {\"report\": msg.content[0].text}\n`\n\nThiết kế lại nào phù hợp nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Wrap the call in a retry loop that resends the request each time the client times out, until one of the attempts returns a full report",
-        "vi": "Bọc lời gọi trong một vòng lặp retry gửi lại request mỗi khi client hết thời gian chờ, cho tới khi một lần thử trả về báo cáo đầy đủ",
-        "why": "Sai. Mỗi lần thử bắt đầu một lần sinh mới, nhân chi phí, và lần nào cũng gặp cùng mức timeout; retry dành cho lỗi tạm thời, không phải request quá dài."
-      },
-      {
-        "key": "B",
         "en": "Raise the web server and proxy timeouts to thirty minutes, so that clients can wait for the full report on the same HTTP request without any code changes",
         "vi": "Tăng timeout của web server và proxy lên ba mươi phút, để client có thể chờ được báo cáo đầy đủ trên cùng một HTTP request mà không phải sửa gì trong code",
         "why": "Sai. Kết nối nhàn rỗi nhiều phút vẫn có thể bị các mạng khác ngắt và giữ tài nguyên máy chủ; thiết kế đồng bộ cho việc dài vẫn còn nguyên."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Return 202 Accepted with a job ID, generate the report in a background worker using streaming, and let clients poll a status endpoint for the result",
         "vi": "Trả về 202 Accepted kèm job ID, sinh báo cáo trong background worker có dùng streaming, và để client hỏi định kỳ một status endpoint lấy kết quả",
         "why": "Đúng. Việc chạy nhiều phút không nên giữ HTTP request; trả 202, chạy nền và cho client hỏi trạng thái, worker dùng streaming vì request dài có thể bị ngắt và SDK chặn request trên mười phút."
       },
       {
-        "key": "D",
-        "en": "Lower max_tokens to 4,000 so that each report finishes within the proxy timeout, accepting shorter reports as the cost of keeping the endpoint synchronous",
+        "key": "C",
+        "en": "Lower `max_tokens` to 4,000 so that each report finishes within the proxy timeout, accepting shorter reports as the cost of keeping the endpoint synchronous",
         "vi": "Hạ max_tokens xuống 4.000 để mỗi báo cáo đều xong trong thời gian timeout của proxy, chấp nhận báo cáo ngắn hơn để giữ cho endpoint ở dạng đồng bộ",
         "why": "Sai. Cắt max_tokens làm báo cáo tuân thủ dừng giữa chừng, tệ hơn báo cáo chậm, mà vẫn không bảo đảm xong trong năm phút với input phức tạp."
+      },
+      {
+        "key": "D",
+        "en": "Wrap the call in a retry loop with backoff, jitter, and a five-attempt cap, resending the request each time the client's HTTP request times out",
+        "vi": "Bọc lời gọi trong một vòng lặp retry có backoff, jitter và trần năm lần thử, gửi lại request mỗi khi HTTP request của client hết thời gian chờ",
+        "why": "Sai. Backoff, jitter và trần số lần thử hợp với lỗi tạm thời; ở đây mỗi lần thử sinh lại từ đầu, nhân chi phí và vẫn gặp đúng mốc ngắt năm phút."
       }
     ],
     "answer": [
-      "C"
+      "B"
     ],
     "keywords": [
       {

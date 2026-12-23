@@ -1,6 +1,6 @@
 import type { Cert, CertCode } from "@/lib/types.ts";
 
-// Ưu tiên: CCAO-F làm trước, 4 chứng chỉ còn lại để "Sắp có".
+// Cả 5 chứng chỉ đều mở (2026-12-22). Chứng chỉ đầu danh sách (CCAO-F) là mặc định của trang chủ "/".
 // Domain CCAO-F theo exam guide chính thức v1.1 (hiệu lực 7/12/2026), xem docs/exam-guide-ccao-f.md.
 // weight là tỷ lệ câu tính điểm của domain trong đề thật. Domain của 4 chứng chỉ còn lại theo exam guide của từng chứng chỉ (docs/exam-guide-<mã>.md).
 export const CERTS: Cert[] = [
@@ -81,7 +81,7 @@ export const CERTS: Cert[] = [
     name: "Claude Certified Developer – Foundations",
     level: "Developer",
     tier: "Foundations",
-    status: "soon",
+    status: "active",
     domains: [
       {
         id: "agents-workflows",
@@ -170,7 +170,7 @@ export const CERTS: Cert[] = [
     name: "Claude Certified Developer – Professional",
     level: "Developer",
     tier: "Professional",
-    status: "soon",
+    status: "active",
     domains: [
       {
         id: "agent-architecture",
@@ -260,7 +260,7 @@ export const CERTS: Cert[] = [
     name: "Claude Certified Architect – Foundations",
     level: "Architect",
     tier: "Foundations",
-    status: "soon",
+    status: "active",
     domains: [
       {
         id: "agentic-architecture",
@@ -334,7 +334,7 @@ export const CERTS: Cert[] = [
     name: "Claude Certified Architect – Professional",
     level: "Architect",
     tier: "Professional",
-    status: "soon",
+    status: "active",
     domains: [
       {
         id: "solution-design",

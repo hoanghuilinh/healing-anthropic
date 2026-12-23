@@ -442,59 +442,56 @@
     "source": "team",
     "original": {
       "n": 207,
-      "explanationEn": "In this scenario, some files get deep comments, others get shallow comments, and identical code gets opposite verdicts. This failure pattern is **attention dilution**. When one pass must cover many files, the model cannot keep the same depth of analysis for all of them. The documented fix is a change in structure, not a bigger context window. Claude Code's guidance clearly states that performance gets worse as the context window fills. So the goal is to keep each unit of analysis small and focused, not to fit more into a single pass.\n\nThe **local-then-global** pattern does this. Each file gets its own self-contained pass. In the Agent SDK, the natural building block for this is a subagent. A subagent runs in its own context window. It does the long, detailed exploration and analysis there, and it returns only a findings summary to the parent. These per-file investigations are independent, so the coordinator can spawn them in parallel. A separate **integration pass** then works on the collected summaries. It examines what no per-file pass can see: data flow between files, type consistency, and whether the same pattern is treated the same way everywhere. Non-fork subagents do not share state with each other. So this cross-file phase belongs at the point where all the summaries come together, in the coordinator or in a synthesis step.\n\nThe incorrect options both diagnose the problem wrongly. A larger context window deals with capacity, not with the quality of attention. The files may already fit, and the depth still varies. Majority voting across repeated single-pass runs makes the flaw worse. Detection is inconsistent, so real bugs found in only one run are thrown away, and the structural cause is never fixed.\n\nSee [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for isolated context windows and parallel research, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) on managing context as it fills.",
-      "notes": []
+      "explanationEn": "In this scenario, some files get deep comments and others get shallow comments. This failure pattern is **attention dilution**. When one pass must cover many files, the model cannot keep the same depth of analysis for all of them. The documented fix is a change in structure, not a bigger context window. Claude Code's guidance clearly states that performance gets worse as the context window fills. So the goal is to keep each unit of analysis small and focused, not to fit more into a single pass.\n\nThe **local-then-global** pattern does this. Each file gets its own self-contained pass. In the Agent SDK, the natural building block for this is a subagent. A subagent runs in its own context window. It does the long, detailed exploration and analysis there, and it returns only a findings summary to the parent. These per-file investigations are independent, so the coordinator can spawn them in parallel. A separate **integration pass** then works on the collected summaries. It examines what no per-file pass can see: data flow between files, type consistency, and whether the same pattern is treated the same way everywhere. Non-fork subagents do not share state with each other. So this cross-file phase belongs at the point where all the summaries come together, in the coordinator or in a synthesis step.\n\nThe incorrect options all diagnose the problem wrongly. Raising `max_tokens` only allows a longer response. It does not change how attention is divided across the files in one pass. A larger context window deals with capacity, not with the quality of attention. The files may already fit, and the depth still varies. Majority voting across repeated single-pass runs makes the flaw worse. Detection is inconsistent, so real bugs found in only one run are thrown away, and the structural cause is never fixed.\n\nSee [Create custom subagents](https://code.claude.com/docs/en/sub-agents) for isolated context windows and parallel research, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) on managing context as it fills.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "multi-pass-review",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team uses the coordinator to review a 16-file pull request to its own code, all in one pass. Review depth varies widely by file, and a pattern flagged in one file is approved in another. Which two changes address the root cause? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm dùng coordinator để review một pull request 16 file cho chính code của mình, tất cả trong một lượt. Độ sâu review chênh lệch nhiều giữa các file, và một mẫu bị đánh dấu ở file này lại được duyệt ở file khác. Hai thay đổi nào xử lý đúng nguyên nhân gốc? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team uses the coordinator to review a 16-file pull request to its own code, all in one pass. Review depth varies widely by file: some files get detailed comments and others get only brief ones. Which change addresses the root cause?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm dùng coordinator để review một pull request 16 file cho chính code của mình, tất cả trong một lượt. Độ sâu review chênh lệch nhiều giữa các file: có file được góp ý chi tiết, có file chỉ được góp ý sơ sài. Thay đổi nào xử lý đúng nguyên nhân gốc?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the coordinator spawn a subagent per file for self-contained local analysis, each returning a findings summary.",
-        "vi": "Cho coordinator tạo mỗi file một subagent phân tích cục bộ độc lập, mỗi subagent trả về tóm tắt phát hiện.",
-        "why": "Đúng. Đây là loãng sự chú ý khi một lượt phải phủ nhiều file; mỗi file có context riêng, gọn thì được phân tích sâu đồng đều."
+        "en": "Repeat the single-pass review three times and keep only findings reported in at least two of the runs.",
+        "vi": "Lặp lại lượt review đơn ba lần rồi chỉ giữ lại những phát hiện được báo trong ít nhất hai lần chạy.",
+        "why": "Sai. Chạy lại cùng một lượt đơn lặp lại cùng điểm yếu; lấy đa số giữa các lần chạy không làm từng file được xem sâu hơn."
       },
       {
         "key": "B",
-        "en": "Run a separate integration pass over the per-file summaries to catch cross-file issues such as inconsistent data flow.",
-        "vi": "Chạy lượt tích hợp riêng trên các tóm tắt theo file để bắt lỗi xuyên file như luồng dữ liệu không nhất quán.",
-        "why": "Đúng. Phân tích theo file không thấy vấn đề xuyên file; một lượt tích hợp trên các bản tóm tắt hoàn thiện mẫu cục bộ rồi toàn cục."
-      },
-      {
-        "key": "C",
         "en": "Switch the review to a model with a larger context window so all 16 files receive equal attention in one pass.",
         "vi": "Chuyển việc review sang một model có context window lớn hơn để cả 16 file đều nhận được sự chú ý như nhau trong một lượt.",
         "why": "Sai. Cửa sổ lớn hơn không chữa loãng sự chú ý; context càng đầy thì chất lượng càng giảm, vấn đề nằm ở cấu trúc review."
       },
       {
+        "key": "C",
+        "en": "Have the coordinator spawn a subagent per file for self-contained local analysis, each returning a findings summary.",
+        "vi": "Cho coordinator tạo mỗi file một subagent phân tích cục bộ độc lập, mỗi subagent trả về tóm tắt phát hiện.",
+        "why": "Đúng. Đây là loãng sự chú ý khi một lượt phải phủ nhiều file; mỗi file có context riêng, gọn thì được phân tích sâu đồng đều."
+      },
+      {
         "key": "D",
-        "en": "Repeat the single-pass review three times and keep only findings reported in at least two of the runs.",
-        "vi": "Lặp lại lượt review đơn ba lần rồi chỉ giữ lại những phát hiện được báo trong ít nhất hai lần chạy.",
-        "why": "Sai. Chạy lại cùng một lượt đơn lặp lại cùng điểm yếu; lấy đa số giữa các lần chạy không làm từng file được xem sâu hơn."
+        "en": "Raise \"max_tokens\" on the single pass so the model can write detailed findings for all 16 files.",
+        "vi": "Tăng \"max_tokens\" cho lượt review đơn để model viết được phát hiện chi tiết cho cả 16 file.",
+        "why": "Sai. max_tokens lớn hơn chỉ cho phép response dài hơn, không thay đổi cách sự chú ý bị chia ra cho nhiều file trong cùng một lượt."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "C"
     ],
     "keywords": [
       {
         "stem": "Review depth varies widely by file",
         "option": "spawn a subagent per file for self-contained local analysis"
-      },
-      {
-        "stem": "a pattern flagged in one file is approved in another",
-        "option": "Run a separate integration pass over the per-file summaries"
       }
     ],
-    "tip": "Đề có review nhiều file trong một lượt mà độ sâu không đều, kết luận mâu thuẫn thì chọn phân tích theo từng file rồi thêm lượt tích hợp.",
-    "asks": "Hai thay đổi chữa loãng sự chú ý khi review nhiều file trong một lượt.",
+    "tip": "Đề có review nhiều file trong một lượt mà độ sâu không đều thì chọn tách mỗi file cho một subagent phân tích riêng.",
+    "asks": "Thay đổi nào chữa loãng sự chú ý khi review nhiều file trong một lượt.",
     "lessonRef": "",
     "trapTags": [
       "wrong-layer",
@@ -953,59 +950,56 @@
     "source": "team",
     "original": {
       "n": 214,
-      "explanationEn": "An Agent SDK session is a saved **conversation history**: the prompts, the tool calls, the tool results, and the responses. It is not a snapshot of the working tree. When you resume, the agent gets back everything it previously read and concluded, word for word. But the files on disk may have changed since then. This difference is the whole problem with resuming after code changes. The agent has strong, specific evidence in its context about how the synthesis subagent built citations, and that evidence is now wrong. If nothing changes, the agent will reason confidently from the old file contents, because nothing inside the transcript looks different.\n\nTwo responses fix this problem. The first is a *decision rule*: when most of the earlier tool results are outdated, start a new session instead of resuming. That is the situation in this scenario, because most of the mapped files were refactored. Give the new session a structured summary of what was learned and a clear note of which files were refactored. The agent keeps the overall understanding that took time to build. Every claim about the current code is worked out again from new reads instead of being inherited from outdated ones. Resuming is the better choice only when the earlier context is still mostly valid and the changes are small enough to point to directly.\n\nThe second response is *automation*: a `SessionStart` hook. This event runs when a session starts or is resumed, and its documented uses include loading recent codebase changes. Whatever the hook returns as `additionalContext` is placed in the model's context before its first turn. So a hook that lists the files changed since the session was last active tells the agent which earlier reads to redo. This matters because context that hooks add during a session is replayed on resume, not computed again. That is why the refresh belongs in a hook that actually runs again at resume time. Note that `systemMessage` only shows text to the user. The model sees `additionalContext`.\n\nThe incorrect approaches fail for related reasons. Resuming unchanged assumes a refresh mechanism that does not exist: file reads are not run again when a session loads. Asking the agent to rate its own confidence adds a step but not the missing fact. The model cannot know that files were refactored by examining its own reasoning, and self-rated confidence is a poor measure of whether earlier observations are still true. In both cases, the fix is to provide the information about what changed, or to redo the analysis. Do not trust the outdated transcript.\n\nSee [Agent SDK sessions](https://code.claude.com/docs/en/agent-sdk/sessions) for what a session persists and [Claude Code hooks](https://code.claude.com/docs/en/hooks) for SessionStart behavior on resume.",
-      "notes": []
+      "explanationEn": "An Agent SDK session is a saved **conversation history**: the prompts, the tool calls, the tool results, and the responses. It is not a snapshot of the working tree. When you resume, the agent gets back everything it previously read and concluded, word for word. But the files on disk may have changed since then. This difference is the whole problem with resuming after code changes. The agent has strong, specific evidence in its context about how the synthesis subagent built citations, and that evidence is now wrong. If nothing changes, the agent will reason confidently from the old file contents, because nothing inside the transcript looks different.\n\nThe fix is a *decision rule*: when most of the earlier tool results are outdated, start a new session instead of resuming. That is the situation in this scenario, because most of the mapped files were refactored. Give the new session a structured summary of what was learned and a clear note of which files were refactored. The agent keeps the overall understanding that took time to build. Every claim about the current code is worked out again from new reads instead of being inherited from outdated ones. Resuming is the better choice only when the earlier context is still mostly valid and the changes are small enough to point to directly.\n\nA `SessionStart` hook can help a resumed session in a related way. This event runs when a session starts or is resumed, and its documented uses include loading recent codebase changes. Whatever the hook returns as `additionalContext` is placed in the model's context before its first turn. So a hook that lists the files changed since the session was last active tells a resumed agent which earlier reads to redo. This matters because context that hooks add during a session is replayed on resume, not computed again. That is why the refresh belongs in a hook that actually runs again at resume time. Note that `systemMessage` only shows text to the user. The model sees `additionalContext`.\n\nThe incorrect approaches fail for related reasons. Forking the session does not give fresh reads. A fork begins with a copy of the original history, including the outdated tool results, and it reads nothing from disk. Resuming unchanged assumes a refresh mechanism that does not exist: file reads are not run again when a session loads. Asking the agent to rate its own confidence adds a step but not the missing fact. The model cannot know that files were refactored by examining its own reasoning, and self-rated confidence is a poor measure of whether earlier observations are still true. In each case, the fix is to provide the information about what changed, or to redo the analysis. Do not trust the outdated transcript.\n\nSee [Agent SDK sessions](https://code.claude.com/docs/en/agent-sdk/sessions) for what a session persists and [Claude Code hooks](https://code.claude.com/docs/en/hooks) for SessionStart behavior on resume.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "session-management",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: A developer paused an Agent SDK session in which the agent had mapped how the synthesis subagent assembles citations. Most of those source files have since been refactored. Which TWO approaches keep the continued work from relying on stale analysis? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Một lập trình viên đã tạm dừng một phiên Agent SDK trong đó agent đã lập bản đồ cách subagent tổng hợp ghép trích dẫn. Từ đó tới nay, phần lớn các file nguồn đó đã được refactor. HAI cách nào giúp phần việc tiếp theo không dựa vào phân tích đã lỗi thời? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: A developer paused an Agent SDK session in which the agent had mapped how the synthesis subagent assembles citations. Most of those source files have since been refactored. Which approach keeps the continued work from relying on stale analysis?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Một lập trình viên đã tạm dừng một phiên Agent SDK trong đó agent đã lập bản đồ cách subagent tổng hợp ghép trích dẫn. Từ đó tới nay, phần lớn các file nguồn đó đã được refactor. Cách nào giúp phần việc tiếp theo không dựa vào phân tích đã lỗi thời?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Register a \"SessionStart\" hook that injects the list of recently changed files into the agent's context on resume.",
-        "vi": "Đăng ký một hook \"SessionStart\" đưa danh sách các file vừa thay đổi vào context của agent khi resume.",
-        "why": "Đúng. Phiên chỉ là lịch sử hội thoại, không phải ảnh chụp mã nguồn; hook SessionStart báo agent file nào đã đổi để nó đọc lại trước khi dựa vào."
-      },
-      {
-        "key": "B",
         "en": "Resume the session and have the agent rate its confidence in the earlier analysis before continuing the work.",
         "vi": "Resume phiên và để agent tự chấm độ tin cậy của phân tích trước đó rồi mới tiếp tục làm việc.",
         "why": "Sai. Agent tự chấm độ tin cậy dựa trên chính nội dung cũ trong context, nên không phát hiện được file đã đổi trên đĩa."
       },
       {
-        "key": "C",
-        "en": "Start a new session seeded with a structured summary of prior findings and a note of which files were refactored.",
-        "vi": "Bắt đầu phiên mới, mồi bằng bản tóm tắt có cấu trúc các phát hiện trước và ghi chú file nào đã được refactor.",
-        "why": "Đúng. Khi phần lớn file đã đổi, phiên mới với bản tóm tắt có cấu trúc giữ phát hiện còn giá trị mà không mang theo nội dung file cũ."
+        "key": "B",
+        "en": "Fork the session with \"fork_session\" so the new branch starts from fresh reads of the current files.",
+        "vi": "Fork phiên bằng \"fork_session\" để nhánh mới bắt đầu từ những lần đọc mới các file hiện tại.",
+        "why": "Sai. Fork bắt đầu bằng bản sao lịch sử gốc, gồm cả các tool result đã lỗi thời, và không đọc lại gì từ đĩa."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Resume the session unchanged, because the agent's earlier file reads are refreshed automatically from disk when it loads.",
         "vi": "Resume phiên như cũ, vì những lần đọc file trước đó của agent được tự động làm mới từ đĩa khi phiên được nạp.",
         "why": "Sai. Resume trả lại nguyên văn những gì agent đã đọc; SDK không tự đọc lại file từ đĩa, nên agent vẫn dựa vào nội dung cũ."
+      },
+      {
+        "key": "D",
+        "en": "Start a new session seeded with a structured summary of prior findings and a note of which files were refactored.",
+        "vi": "Bắt đầu phiên mới, mồi bằng bản tóm tắt có cấu trúc các phát hiện trước và ghi chú file nào đã được refactor.",
+        "why": "Đúng. Khi phần lớn file đã đổi, phiên mới với bản tóm tắt có cấu trúc giữ phát hiện còn giá trị mà không mang theo nội dung file cũ."
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "D"
     ],
     "keywords": [
       {
         "stem": "Most of those source files have since been refactored",
-        "option": "Register a \"SessionStart\" hook"
-      },
-      {
-        "stem": "keep the continued work from relying on stale analysis",
         "option": "Start a new session seeded with a structured summary"
       }
     ],
-    "tip": "Đề có tiếp tục phiên sau khi code đã đổi nhiều thì chọn báo agent các file đã đổi khi resume hoặc phiên mới kèm bản tóm tắt có cấu trúc.",
-    "asks": "Hai cách tránh dựa vào phân tích lỗi thời khi tiếp tục phiên sau refactor.",
+    "tip": "Đề có tiếp tục công việc sau khi phần lớn file đã đổi thì chọn phiên mới kèm bản tóm tắt có cấu trúc và ghi chú file đã refactor.",
+    "asks": "Cách tránh dựa vào phân tích lỗi thời khi tiếp tục công việc sau refactor.",
     "lessonRef": "",
     "trapTags": [
       "stale-resumed-context",
@@ -1610,61 +1604,56 @@
     "source": "team",
     "original": {
       "n": 223,
-      "explanationEn": "An agent can recover from a tool failure only as well as the error response allows. A bare string like \"Error\" gives the model nothing to reason about, so it guesses, and in this case it guesses the wrong way around. It retries permission denials that will never succeed, and it gives up on timeouts that a single retry would fix. The fix is to return **structured error metadata** inside the tool result. This includes an `errorCategory` that separates *transient* failures (retry), *validation* failures (fix the input and retry), and *permission* failures (escalate). It also includes an `isRetryable` boolean and a human-readable message. These category and retryability fields are a design choice for the application's payload; they are not built-in protocol fields. The signal at the protocol level is the error flag itself, written as `isError: true` in MCP tool results and `is_error: true` in Messages API tool result blocks.\n\nErrors belong inside the result, where the model can see them, for a reason that is central to how tool use works: the model reads the failure text and corrects itself. Anthropic documents that when a tool result has an error message and the error flag is set, Claude includes the failure in its reasoning. For input problems that can be fixed, it retries with corrected parameters. Hiding the failure stops this mechanism completely. Returning an empty result marked as a success turns an outage into false information that goes into the final cited report. A prompt rule that retries everything twice applies one recovery strategy to error types that need three different ones.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for error handling in tool results and [MCP Tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) for the distinction between protocol errors and tool execution errors reported with the error flag.",
+      "explanationEn": "An agent can recover from a tool failure only as well as the error response allows. A bare string like \"Error\" gives the model nothing to reason about, so it guesses, and in this case it guesses the wrong way around. It retries permission denials that will never succeed, and it gives up on timeouts that a single retry would fix. The fix is to return **structured error metadata** inside the tool result. This includes an `errorCategory` that separates *transient* failures (retry), *validation* failures (fix the input and retry), and *permission* failures (escalate). This category field is a design choice for the application's payload; it is not a built-in protocol field. The signal at the protocol level is the error flag itself, written as `isError: true` in MCP tool results and `is_error: true` in Messages API tool result blocks. The flag alone is not enough. It says that the call failed, not why, so setting it while keeping the bare \"Error\" text leaves the agent guessing in the same way.\n\nErrors belong inside the result, where the model can see them, for a reason that is central to how tool use works: the model reads the failure text and corrects itself. Anthropic documents that when a tool result has an error message and the error flag is set, Claude includes the failure in its reasoning. For input problems that can be fixed, it retries with corrected parameters. Hiding the failure stops this mechanism completely. Returning an empty result marked as a success turns an outage into false information that goes into the final cited report. A prompt rule that retries everything twice applies one recovery strategy to error types that need three different ones.\n\nSee [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) for error handling in tool results and [MCP Tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) for the distinction between protocol errors and tool execution errors reported with the error flag.",
       "notes": [
-        "2026-12-16: Câu này gần trùng với câu 233 (cùng cách sửa bằng errorCategory và isRetryable, bản kia là tool lookup_order của agent hỗ trợ)."
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
       ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-error-responses",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The web-search subagent's \"search_scholar\" tool returns the bare string \"Error\" for every failure. Logs show the agent retrying calls that were denied for lack of permission and abandoning simple timeouts. Which TWO changes to the tool's error response fix this recovery behavior? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Tool \"search_scholar\" của subagent tìm kiếm web trả chuỗi trơn \"Error\" cho mọi lỗi. Log cho thấy agent gọi lại các lần bị từ chối vì thiếu quyền và bỏ cuộc với những lần timeout đơn giản. HAI thay đổi nào cho phản hồi lỗi của tool sửa được hành vi khôi phục này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The web-search subagent's \"search_scholar\" tool returns the bare string \"Error\" for every failure. Logs show the agent retrying calls that were denied for lack of permission and abandoning simple timeouts. Which change to the tool's error response fixes this recovery behavior?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Tool \"search_scholar\" của subagent tìm kiếm web trả chuỗi trơn \"Error\" cho mọi lỗi. Log cho thấy agent gọi lại các lần bị từ chối vì thiếu quyền và bỏ cuộc với những lần timeout đơn giản. Thay đổi nào cho phản hồi lỗi của tool sửa được hành vi khôi phục này?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Add a system prompt rule telling the agent to retry every failed tool call twice before moving on.",
+        "vi": "Thêm quy tắc system prompt dặn agent gọi lại mọi lần tool lỗi hai lần rồi mới bỏ qua.",
+        "why": "Sai. Thử lại mọi lỗi như nhau vẫn gọi lại lỗi quyền vô ích; agent vẫn không phân biệt được loại lỗi."
+      },
+      {
+        "key": "B",
+        "en": "Set \"is_error\" to true on each failed result while keeping the bare \"Error\" string as its content.",
+        "vi": "Đặt \"is_error\" là true trên mỗi kết quả lỗi nhưng vẫn giữ chuỗi trơn \"Error\" làm nội dung.",
+        "why": "Sai. Cờ is_error chỉ cho biết lần gọi đã lỗi, không cho biết vì sao; nội dung vẫn là \"Error\" trơn thì agent vẫn phải đoán như cũ."
+      },
+      {
+        "key": "C",
         "en": "Include an \"errorCategory\" field distinguishing transient, validation, and permission failures.",
         "vi": "Thêm trường \"errorCategory\" phân biệt lỗi tạm thời, lỗi kiểm tra đầu vào và lỗi quyền.",
         "why": "Đúng. Chuỗi \"Error\" trơn không cho agent căn cứ nào; errorCategory cho biết lỗi tạm thời đáng thử lại còn lỗi quyền thì không."
       },
       {
-        "key": "B",
+        "key": "D",
         "en": "Return failures as successful results with empty content so the workflow is not interrupted.",
         "vi": "Trả lỗi dưới dạng kết quả thành công có nội dung rỗng để workflow không bị gián đoạn.",
         "why": "Sai. Che lỗi thành kết quả rỗng khiến agent tưởng không có dữ liệu, và không còn tín hiệu nào để khôi phục đúng cách."
-      },
-      {
-        "key": "C",
-        "en": "Add an \"isRetryable\" boolean alongside a human-readable description of what actually went wrong.",
-        "vi": "Thêm boolean \"isRetryable\" cùng một mô tả dễ đọc về điều thật sự đã hỏng.",
-        "why": "Đúng. isRetryable nói thẳng có nên thử lại không, còn mô tả nguyên nhân giúp agent chọn bước tiếp theo hợp lý."
-      },
-      {
-        "key": "D",
-        "en": "Add a system prompt rule telling the agent to retry every failed tool call twice before moving on.",
-        "vi": "Thêm quy tắc system prompt dặn agent gọi lại mọi lần tool lỗi hai lần rồi mới bỏ qua.",
-        "why": "Sai. Thử lại mọi lỗi như nhau vẫn gọi lại lỗi quyền vô ích; agent vẫn không phân biệt được loại lỗi."
       }
     ],
     "answer": [
-      "A",
       "C"
     ],
     "keywords": [
       {
         "stem": "retrying calls that were denied for lack of permission",
         "option": "errorCategory"
-      },
-      {
-        "stem": "abandoning simple timeouts",
-        "option": "isRetryable"
       }
     ],
-    "tip": "Đề có tool trả lỗi chung chung khiến agent thử lại sai chỗ thì chọn trả lỗi có cấu trúc với errorCategory và isRetryable.",
-    "asks": "Hai thay đổi cho phản hồi lỗi để agent khôi phục đúng.",
+    "tip": "Đề có tool trả lỗi chung chung khiến agent thử lại sai chỗ thì chọn trả lỗi có cấu trúc với errorCategory.",
+    "asks": "Thay đổi nào cho phản hồi lỗi của tool để agent khôi phục đúng.",
     "lessonRef": "",
     "trapTags": [
       "fabricate-on-failure",
@@ -1760,29 +1749,31 @@
     "source": "team",
     "original": {
       "n": 225,
-      "explanationEn": "An escalation in the middle of a process only works if the human who receives it can take over the case without reading the conversation. So the agent must put together a **structured handoff summary** that contains everything needed. It includes the identifier for the request, the specific problem (in this case, two conflicting values, each with its source and publication date), what the system has already covered and what is still open, and a **recommended action** with the reasoning that supports it. Dates matter in research synthesis because a 2023 figure and a 2024 figure often show growth, not a contradiction. The editor cannot tell the difference if the dates are removed.\n\nAn escalation transfers the state of the case to a person. It is not just a request for help. The human should be able to make a decision after one reading: accept the coordinator's proposed resolution, override it, or send the case back with instructions. That is why the recommendation and its reasoning belong in the handoff, even though the human keeps the final decision. Anthropic's customer support guide treats escalation as a measurable behavior (**escalation efficiency**). That only makes sense if the handoff itself is designed deliberately and not left as free-form text.\n\nClaude does not perform the handoff itself; your application does. The escalation can be implemented as a tool, a workflow step, or orchestration logic. If you model it as a tool call (for example, an `escalate_to_human` tool), the required format can be defined in the tool's `input_schema`. Fields such as the request identifier, conflict details, sources with dates, coverage status, and recommended action can be declared as required, and marking the tool `strict: true` guarantees that the handoff data is valid against the schema. Schema validation does not guarantee that the content is correct, or that the agent decided to escalate at the right moment. Those are still handled through the prompt and through evaluation, and the same is true when the handoff is implemented without a tool definition.\n\nThe weaker choices fail in opposite directions. Forwarding every raw search result and document excerpt gives the editor unprocessed noise and forces them to repeat the synthesis that the system already did. A single self-rated confidence score for the whole draft is an unreliable signal, and it also covers the wrong scope. It tells the editor nothing about which values conflict, where they came from, or what to do next.\n\nSee the [Customer support agent guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat) for escalation as a success criterion, [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) for why handoffs are executed by your application rather than by Claude, [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for enforcing handoff fields through an input schema when a tool is used, and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for what schema validation does and does not guarantee.",
-      "notes": []
+      "explanationEn": "An escalation in the middle of a process only works if the human who receives it can take over the case without reading the conversation. So the agent must put together a **structured handoff summary** that contains everything needed. It includes the identifier for the request, the specific problem (in this case, two conflicting values, each with its source and publication date), what the system has already covered and what is still open, and a **recommended action** with the reasoning that supports it. Dates matter in research synthesis because a 2023 figure and a 2024 figure often show growth, not a contradiction. The editor cannot tell the difference if the dates are removed.\n\nAn escalation transfers the state of the case to a person. It is not just a request for help. The human should be able to make a decision after one reading: accept the coordinator's proposed resolution, override it, or send the case back with instructions. That is why the recommendation and its reasoning belong in the handoff, even though the human keeps the final decision. Anthropic's customer support guide treats escalation as a measurable behavior (**escalation efficiency**). That only makes sense if the handoff itself is designed deliberately and not left as free-form text.\n\nClaude does not perform the handoff itself; your application does. The escalation can be implemented as a tool, a workflow step, or orchestration logic. If you model it as a tool call (for example, an `escalate_to_human` tool), the required format can be defined in the tool's `input_schema`. Fields such as the request identifier, conflict details, sources with dates, coverage status, and recommended action can be declared as required, and marking the tool `strict: true` guarantees that the handoff data is valid against the schema. Schema validation does not guarantee that the content is correct, or that the agent decided to escalate at the right moment. Those are still handled through the prompt and through evaluation, and the same is true when the handoff is implemented without a tool definition.\n\nThe weaker choices fail in different ways. Averaging the two values produces a figure that neither source reports. It hides the conflict that the editor was asked to resolve, and it drops the sources and dates that might explain it. Forwarding every raw search result and document excerpt gives the editor unprocessed noise and forces them to repeat the synthesis that the system already did. A single self-rated confidence score for the whole draft is an unreliable signal, and it also covers the wrong scope. It tells the editor nothing about which values conflict, where they came from, or what to do next.\n\nSee the [Customer support agent guide](https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat) for escalation as a success criterion, [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) for why handoffs are executed by your application rather than by Claude, [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for enforcing handoff fields through an input schema when a tool is used, and [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) for what schema validation does and does not guarantee.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "escalation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator escalates to a human editor mid-research when two credible sources materially conflict on a key statistic. The editor cannot see the agent transcript. Which two elements should the handoff include? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator chuyển cấp cho một biên tập viên giữa lúc nghiên cứu khi hai nguồn đáng tin mâu thuẫn đáng kể về một số liệu then chốt. Biên tập viên không xem được transcript của agent. HAI thành phần nào nên có trong bản bàn giao? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The coordinator escalates to a human editor mid-research when two credible sources give very different values for a key statistic. The editor cannot see the agent transcript. Which element should the handoff include?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Coordinator chuyển cấp cho một biên tập viên giữa lúc nghiên cứu khi hai nguồn đáng tin đưa ra hai giá trị rất khác nhau cho một số liệu then chốt. Biên tập viên không xem được transcript của agent. Thành phần nào nên có trong bản bàn giao?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Include the coordinator's recommended resolution and its reasoning, so the editor can approve or override it.",
-        "vi": "Kèm cách giải quyết mà coordinator đề xuất cùng lập luận, để biên tập viên duyệt hoặc bác.",
-        "why": "Đúng. Đề xuất có lập luận cho phép biên tập viên quyết định nhanh, chỉ cần duyệt hoặc bác thay vì tự phân tích từ đầu."
+        "en": "Include the average of the two conflicting values, so the editor has a single figure to approve.",
+        "vi": "Kèm giá trị trung bình của hai con số mâu thuẫn, để biên tập viên chỉ phải duyệt một số liệu duy nhất.",
+        "why": "Sai. Số trung bình là con số không nguồn nào đưa ra; nó che mất mâu thuẫn cần biên tập viên xử lý và bỏ luôn nguồn cùng ngày có thể giải thích mâu thuẫn."
       },
       {
         "key": "B",
-        "en": "Include every raw search result and document excerpt the subagents gathered, so the editor can rebuild the analysis.",
-        "vi": "Kèm mọi kết quả tìm kiếm thô và trích đoạn tài liệu mà các subagent thu được, để biên tập viên tự dựng lại phân tích.",
-        "why": "Sai. Dữ liệu thô bắt biên tập viên tự làm lại việc của hệ thống; bản bàn giao phải là tóm tắt có cấu trúc, không phải đống dữ liệu."
+        "en": "Include a self-rated confidence score for the entire draft report so the editor can quickly judge whether to intervene.",
+        "vi": "Kèm điểm tin cậy tự chấm cho toàn bộ bản nháp để biên tập viên nhanh chóng quyết có cần can thiệp không.",
+        "why": "Sai. Điểm tự chấm chưa được hiệu chỉnh và không nói gì về mâu thuẫn cụ thể cần biên tập viên xử lý."
       },
       {
         "key": "C",
@@ -1792,27 +1783,22 @@
       },
       {
         "key": "D",
-        "en": "Include a self-rated confidence score for the entire draft report so the editor can quickly judge whether to intervene.",
-        "vi": "Kèm điểm tin cậy tự chấm cho toàn bộ bản nháp để biên tập viên nhanh chóng quyết có cần can thiệp không.",
-        "why": "Sai. Điểm tự chấm chưa được hiệu chỉnh và không nói gì về mâu thuẫn cụ thể cần biên tập viên xử lý."
+        "en": "Include every raw search result and document excerpt the subagents gathered, so the editor can rebuild the analysis.",
+        "vi": "Kèm mọi kết quả tìm kiếm thô và trích đoạn tài liệu mà các subagent thu được, để biên tập viên tự dựng lại phân tích.",
+        "why": "Sai. Dữ liệu thô bắt biên tập viên tự làm lại việc của hệ thống; bản bàn giao phải là tóm tắt có cấu trúc, không phải đống dữ liệu."
       }
     ],
     "answer": [
-      "A",
       "C"
     ],
     "keywords": [
       {
         "stem": "The editor cannot see the agent transcript",
         "option": "the conflicting values with their sources and dates"
-      },
-      {
-        "stem": "Which two elements should the handoff include",
-        "option": "recommended resolution and its reasoning"
       }
     ],
-    "tip": "Đề có chuyển cấp cho người không xem được transcript thì chọn bản bàn giao có cấu trúc, tự đủ, kèm đề xuất và lập luận.",
-    "asks": "Hai thành phần cần có trong bản bàn giao cho biên tập viên.",
+    "tip": "Đề có chuyển cấp cho người không xem được transcript thì chọn bản bàn giao tự đủ: định danh, giá trị mâu thuẫn kèm nguồn và ngày, phần còn mở.",
+    "asks": "Thành phần cần có trong bản bàn giao cho biên tập viên không xem được transcript.",
     "lessonRef": "",
     "trapTags": [
       "oversized-tool-result",
@@ -1986,29 +1972,31 @@
     "source": "team",
     "original": {
       "n": 228,
-      "explanationEn": "The decision to build or reuse an MCP server follows a simple rule. For **standard integrations** such as Jira, GitHub, or Slack, use an existing server instead of building your own. Use **custom MCP servers** only for proprietary, team-specific systems that no published connector covers. Claude Code can connect to hundreds of external tools and data sources through MCP. Anthropic's guidance tells teams to look first at existing, reviewed connectors before they write anything new.\n\nThis works because MCP is a protocol, not a codebase. Every server, whether built by the community or custom, exposes the same tool-calling interface to the agent. An existing Jira server already handles the API's unusual behaviors, authentication, and tool descriptions. Adopting it costs one configuration entry. A project-scoped server in `.mcp.json` can also be committed to version control so that the whole team gets it. Rebuilding the server gives you nothing that the protocol does not already standardize, and it adds maintenance work that never ends. The proprietary paper archive is the opposite case. No connector exists, the data source is unique to this team, and building a custom server is what custom MCP development is documented for.\n\nThe incorrect approaches fail in both directions. Building custom servers for everything is the classic over-engineering anti-pattern. A unified codebase is not a benefit, because the protocol already gives one uniform interface at runtime. Calling the Jira REST API through Bash gives up MCP's main value for agents. That value is structured tool definitions, with clear descriptions and schemas, that make tool selection reliable. Raw HTTP calls from the shell cannot provide this.\n\nSee [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) and [Build an MCP server for Claude](https://claude.com/docs/connectors/building) for the documented guidance on choosing and building connectors.",
-      "notes": []
+      "explanationEn": "The decision to build or reuse an MCP server follows a simple rule. For **standard integrations** such as Jira, GitHub, or Slack, use an existing server instead of building your own. Use **custom MCP servers** only for proprietary, team-specific systems that no published connector covers. Claude Code can connect to hundreds of external tools and data sources through MCP. Anthropic's guidance tells teams to look first at existing, reviewed connectors before they write anything new.\n\nThis works because MCP is a protocol, not a codebase. Every server, whether built by the community or custom, exposes the same tool-calling interface to the agent. An existing Jira server already handles the API's unusual behaviors, authentication, and tool descriptions. Adopting it costs one configuration entry. A project-scoped server in `.mcp.json` can also be committed to version control so that the whole team gets it. Rebuilding the server gives you nothing that the protocol does not already standardize, and it adds maintenance work that never ends. The proprietary paper archive is the opposite case. No connector exists, and the data source is unique to this team. A community server built for a different system, such as a public paper index, cannot reach it. This is the case that custom MCP development is documented for.\n\nThe incorrect approaches fail in different ways. Using a community server for the archive applies the standard-integration rule to a system that no published server covers. Building custom servers for everything is the classic over-engineering anti-pattern. A unified codebase is not a benefit, because the protocol already gives one uniform interface at runtime. Calling the Jira REST API through Bash gives up MCP's main value for agents. That value is structured tool definitions, with clear descriptions and schemas, that make tool selection reliable. Raw HTTP calls from the shell cannot provide this.\n\nSee [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) and [Build an MCP server for Claude](https://claude.com/docs/connectors/building) for the documented guidance on choosing and building connectors.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "mcp-integration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team needs two new backend integrations: Jira for tracking research assignments, and a proprietary internal paper archive that has no published connector. Which TWO integration decisions follow recommended practice? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm cần hai tích hợp backend mới: Jira để theo dõi việc giao nghiên cứu, và một kho bài báo nội bộ độc quyền chưa có connector công bố. HAI quyết định tích hợp nào theo đúng thực hành được khuyến nghị? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The team needs two new backend integrations: Jira for tracking research assignments, and a proprietary internal paper archive that has no published connector. Which decision follows recommended practice?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Nhóm cần hai tích hợp backend mới: Jira để theo dõi việc giao nghiên cứu, và một kho bài báo nội bộ độc quyền chưa có connector công bố. Quyết định nào theo đúng thực hành được khuyến nghị?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Build a custom MCP server only for the proprietary paper archive.",
-        "vi": "Chỉ xây MCP server tự viết cho kho bài báo độc quyền.",
-        "why": "Đúng. MCP server tự viết dành cho hệ thống riêng của nhóm mà không connector nào phủ, đúng trường hợp kho bài báo độc quyền."
-      },
-      {
-        "key": "B",
         "en": "Build custom MCP servers for both systems so the team maintains one unified codebase.",
         "vi": "Xây MCP server tự viết cho cả hai hệ thống để nhóm duy trì một codebase thống nhất.",
         "why": "Sai. Tự viết server cho Jira là làm lại thứ đã có sẵn, thêm gánh bảo trì mà không thêm giá trị."
+      },
+      {
+        "key": "B",
+        "en": "Connect the paper archive through a community MCP server written for a public paper index.",
+        "vi": "Kết nối kho bài báo qua một MCP server cộng đồng được viết cho một chỉ mục bài báo công khai.",
+        "why": "Sai. Server cộng đồng viết cho một hệ thống khác không truy cập được kho nội bộ độc quyền; đây mới là trường hợp cần MCP server tự viết."
       },
       {
         "key": "C",
@@ -2024,21 +2012,16 @@
       }
     ],
     "answer": [
-      "A",
       "D"
     ],
     "keywords": [
-      {
-        "stem": "a proprietary internal paper archive that has no published connector",
-        "option": "Build a custom MCP server only for the proprietary paper archive"
-      },
       {
         "stem": "Jira for tracking research assignments",
         "option": "Connect Jira through an existing community MCP server"
       }
     ],
     "tip": "Đề có tích hợp chuẩn (Jira, GitHub, Slack) thì chọn MCP server có sẵn; hệ thống độc quyền chưa có connector mới tự viết.",
-    "asks": "Hai quyết định tích hợp MCP đúng cho một hệ chuẩn và một hệ độc quyền.",
+    "asks": "Quyết định tích hợp MCP nào đúng cho một hệ chuẩn và một hệ độc quyền.",
     "lessonRef": "",
     "trapTags": [
       "overengineering",
@@ -2060,59 +2043,56 @@
     "source": "team",
     "original": {
       "n": 229,
-      "explanationEn": "Claude selects tools mainly by reading their **names and descriptions** and matching the user's request to the described capability. When two tools describe themselves in nearly identical terms, the model has no reliable signal to tell them apart, and routing becomes close to random. Anthropic's troubleshooting guidance explicitly lists the symptom \"Claude calls tool A when you wanted tool B\" and names *description ambiguity* as the likely cause. The documented fix is to make the tools different in **when to use them**, not only in what they do.\n\nThe two effective changes address that root cause directly. Boundary language (\"use this for uploaded documents; do NOT use this for web pages\") gives Claude the decision rule it needs at selection time, because the description is what the model actually reads when it chooses. Renaming the overlapping tools so that each name expresses its distinct function, for example a web-specific name like `extract_web_results`, also removes the overlap in meaning at the level of the names. Anthropic calls detailed descriptions \"by far the most important factor\" in tool performance. It recommends that they cover what the tool does, when it should and should not be used, and its caveats.\n\nThe other options solve different problems. **Strict tool use** guarantees schema-valid inputs and a valid tool name. It works after the model has already decided which tool to call, so it cannot correct a selection error about meaning. Setting `tool_choice` to `\"any\"` guarantees that *some* tool is called instead of a plain text answer. This is useful for ensuring structured output, but it does not change the choice among tools, so the misrouting remains.\n\nRead more in [Troubleshooting Tool Use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use), [Define Tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), and [Strict Tool Use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).",
-      "notes": []
+      "explanationEn": "Claude selects tools mainly by reading their **names and descriptions** and matching the user's request to the described capability. When two tools describe themselves in nearly identical terms, the model has no reliable signal to tell them apart, and routing becomes close to random. Anthropic's troubleshooting guidance explicitly lists the symptom \"Claude calls tool A when you wanted tool B\" and names *description ambiguity* as the likely cause. The documented fix is to make the tools different in **when to use them**, not only in what they do.\n\nThe effective change addresses that root cause directly. Boundary language (\"use this for uploaded documents; do NOT use this for web pages\") gives Claude the decision rule it needs at selection time, because the description is what the model actually reads when it chooses. Anthropic calls detailed descriptions \"by far the most important factor\" in tool performance. It recommends that they cover what the tool does, when it should and should not be used, and its caveats.\n\nThe other options solve different problems. **Strict tool use** guarantees schema-valid inputs and a valid tool name. It works after the model has already decided which tool to call, so it cannot correct a selection error about meaning. Setting `tool_choice` to `\"any\"` guarantees that *some* tool is called instead of a plain text answer. This is useful for ensuring structured output, but it does not change the choice among tools, so the misrouting remains. Setting `temperature` to 0 only reduces randomness in generation. It gives Claude no new information to tell the tools apart, so the most likely choice, which may be the wrong tool, is made more consistently.\n\nRead more in [Troubleshooting Tool Use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use), [Define Tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), and [Strict Tool Use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Requests that mention uploaded reports frequently trigger the web-search subagent's \"gather_info\" tool instead of the document agent's \"extract_info\" tool; the two tools carry nearly identical one-line descriptions. Which TWO changes most directly fix the misrouting? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Các request nhắc tới báo cáo được tải lên thường kích hoạt tool \"gather_info\" của subagent tìm kiếm web thay vì tool \"extract_info\" của agent tài liệu; hai tool có mô tả một dòng gần như giống hệt nhau. HAI thay đổi nào sửa trực tiếp nhất việc định tuyến sai? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Requests that mention uploaded reports frequently trigger the web-search subagent's \"gather_info\" tool instead of the document agent's \"extract_info\" tool; the two tools carry nearly identical one-line descriptions. Which change most directly fixes the misrouting?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Các request nhắc tới báo cáo được tải lên thường kích hoạt tool \"gather_info\" của subagent tìm kiếm web thay vì tool \"extract_info\" của agent tài liệu; hai tool có mô tả một dòng gần như giống hệt nhau. Thay đổi nào sửa trực tiếp nhất việc định tuyến sai?"
     },
     "options": [
       {
         "key": "A",
         "en": "Rewrite both tool descriptions with boundary language stating when each applies, such as uploaded files versus live web pages.",
-        "vi": "Viết lại cả hai mô tả tool với câu chữ nêu ranh giới khi nào mỗi tool áp dụng, như file được tải lên so với trang web đang hoạt động.",
+        "vi": "Viết lại cả hai mô tả tool, nêu ranh giới khi nào dùng mỗi tool, như file được tải lên so với trang web đang hoạt động.",
         "why": "Đúng. Claude chọn tool chủ yếu qua tên và mô tả; mô tả nói rõ ranh giới file tải lên với trang web cho nó tín hiệu để tách hai tool."
       },
       {
         "key": "B",
-        "en": "Rename the tools so each name signals its distinct function, for example \"extract_web_results\" for the web-search tool.",
-        "vi": "Đổi tên các tool để mỗi tên thể hiện chức năng riêng, ví dụ \"extract_web_results\" cho tool tìm kiếm web.",
-        "why": "Đúng. Tên gần nghĩa như gather_info và extract_info gây nhầm; tên nói rõ chức năng là thêm một tín hiệu định tuyến trực tiếp."
-      },
-      {
-        "key": "C",
-        "en": "Enable strict tool use on both tool definitions so Claude's inputs always validate exactly against each input schema.",
-        "vi": "Bật strict tool use trên cả hai định nghĩa tool để input của Claude luôn khớp chính xác với input schema của từng tool.",
-        "why": "Sai. strict chỉ bảo đảm input khớp schema của tool đã được chọn, không giúp Claude chọn đúng tool nào."
-      },
-      {
-        "key": "D",
         "en": "Set \"tool_choice\" to \"any\" in the coordinator's requests so Claude is guaranteed to call some tool instead of answering in text.",
         "vi": "Đặt \"tool_choice\" thành \"any\" trong request của coordinator để Claude chắc chắn gọi một tool nào đó thay vì trả lời bằng text.",
         "why": "Sai. \"any\" chỉ ép gọi một tool nào đó; Claude vẫn có thể chọn nhầm tool tìm kiếm web."
+      },
+      {
+        "key": "C",
+        "en": "Set \"temperature\" to 0 in the coordinator's requests so Claude makes the same tool choice for similar requests.",
+        "vi": "Đặt \"temperature\" là 0 trong request của coordinator để Claude chọn cùng một tool cho các request tương tự nhau.",
+        "why": "Sai. temperature 0 chỉ giảm tính ngẫu nhiên, không cho Claude thêm thông tin để phân biệt hai tool; lựa chọn sai có thể chỉ lặp lại đều đặn hơn."
+      },
+      {
+        "key": "D",
+        "en": "Enable strict tool use on both tool definitions so Claude's inputs always validate exactly against each input schema.",
+        "vi": "Bật strict tool use trên cả hai định nghĩa tool để input của Claude luôn khớp chính xác với input schema của từng tool.",
+        "why": "Sai. strict chỉ bảo đảm input khớp schema của tool đã được chọn, không giúp Claude chọn đúng tool nào."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
       {
         "stem": "the two tools carry nearly identical one-line descriptions",
         "option": "Rewrite both tool descriptions with boundary language"
-      },
-      {
-        "stem": "trigger the web-search subagent's \"gather_info\" tool instead of the document agent's \"extract_info\" tool",
-        "option": "Rename the tools so each name signals its distinct function"
       }
     ],
-    "tip": "Đề có hai tool mô tả gần giống nhau khiến Claude chọn nhầm thì chọn viết lại mô tả có ranh giới rõ và đổi tên thể hiện chức năng.",
-    "asks": "Hai thay đổi sửa việc chọn nhầm giữa hai tool có mô tả gần giống nhau.",
+    "tip": "Đề có hai tool mô tả gần giống nhau khiến Claude chọn nhầm thì chọn viết lại mô tả, nêu ranh giới rõ khi nào dùng tool nào.",
+    "asks": "Thay đổi nào sửa việc chọn nhầm giữa hai tool có mô tả gần giống nhau.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",

@@ -224,23 +224,25 @@
     "source": "team",
     "original": {
       "n": 604,
-      "explanationEn": "This situation is the classic point where **few-shot examples** are justified. The instructions are already clear and specific, but the output still varies from run to run. Anthropic's guidance on increasing consistency states clearly that showing examples of the desired output constrains format better than abstract instructions do. The reason is mechanical. A written description of a format still has to be interpreted, and every interpretation is a chance for the format to change. A worked example removes that interpretation step, because it gives the model a concrete artifact to match. For a CI reviewer, this means two to four findings written in the form the pipeline wants. Each has a location, an issue statement, a severity, and a concrete fix.\n\nWhich examples you choose matters as much as whether you include them. The documented properties of good examples are these. They are *relevant*: they match the real inputs the model will see. They are *diverse*: they cover the edge cases without introducing unintended patterns. They are *structured*: each is wrapped in an XML tag named example, or several are placed inside a tag named examples, so the model can tell demonstration apart from instruction. Take examples from real code in the repository, including the ambiguous cases where the reviewer is currently inconsistent. Add the reasoning for each verdict. This lets the model learn the judgment, not only repeat the sample text. A small, targeted set is better than a large one. Too many examples dilute attention and push out the instructions they are meant to support.\n\nThe other two approaches fix different problems, or no problem at all. Writing the same instruction in capitals with ALWAYS and NEVER only changes the priority order among rules that the model already fails to apply uniformly. Emphasis should be used for only a few critical constraints, and it does not replace a demonstration. Self-rated confidence scores are useful for directing human attention toward uncertain findings. But they do nothing to change how a finding is written. Discarding low-confidence items only removes output; it does not make the remaining output consistent.\n\nKeep one limit in mind: examples shape format and judgment, but they are not a hard guarantee of structure that a machine can parse. When the pipeline must parse JSON byte for byte, the stronger mechanisms are **Structured outputs** via `output_config.format` with a JSON schema, or a tool definition whose input schema is the finding format. Those enforce syntax and shape. Few-shot examples are what make the content inside that shape consistently actionable. See [Increase output consistency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency), [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).",
-      "notes": []
+      "explanationEn": "This situation is the classic point where **few-shot examples** are justified. The instructions are already clear and specific, but the output still varies from run to run. Anthropic's guidance on increasing consistency states clearly that showing examples of the desired output constrains format better than abstract instructions do. The reason is mechanical. A written description of a format still has to be interpreted, and every interpretation is a chance for the format to change. A worked example removes that interpretation step, because it gives the model a concrete artifact to match. For a CI reviewer, this means two to four findings written in the form the pipeline wants. Each has a location, an issue statement, a severity, and a concrete fix.\n\nWhich examples you choose matters as much as whether you include them. The documented properties of good examples are these. They are *relevant*: they match the real inputs the model will see. They are *diverse*: they cover the edge cases without introducing unintended patterns. They are *structured*: each is wrapped in an XML tag named example, or several are placed inside a tag named examples, so the model can tell demonstration apart from instruction. Take examples from real code in the repository, including the ambiguous cases where the reviewer is currently inconsistent. Add the reasoning for each verdict. This lets the model learn the judgment, not only repeat the sample text. A small, targeted set is better than a large one. Too many examples dilute attention and push out the instructions they are meant to support.\n\nThe other approaches fix different problems, or no problem at all. Writing the same instruction in capitals with ALWAYS and NEVER only changes the priority order among rules that the model already fails to apply uniformly. Emphasis should be used for only a few critical constraints, and it does not replace a demonstration. A model with a larger context window adds space that the prompt does not need. The instructions already fit, and more room does not change how they are interpreted. Self-rated confidence scores are useful for directing human attention toward uncertain findings. But they do nothing to change how a finding is written. Discarding low-confidence items only removes output; it does not make the remaining output consistent.\n\nKeep one limit in mind: examples shape format and judgment, but they are not a hard guarantee of structure that a machine can parse. When the pipeline must parse JSON byte for byte, the stronger mechanisms are **Structured outputs** via `output_config.format` with a JSON schema, or a tool definition whose input schema is the finding format. Those enforce syntax and shape. Few-shot examples are what make the content inside that shape consistently actionable. See [Increase output consistency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency), [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "few-shot",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: This team's review prompt spells out the required finding format in detail, yet findings still alternate between concrete fixes and vague notes. Which TWO changes best restore consistent, actionable output? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Prompt review của nhóm này đã mô tả rất chi tiết định dạng phát hiện cần có, vậy mà các phát hiện vẫn lúc là cách sửa cụ thể, lúc là ghi chú mơ hồ. HAI thay đổi nào giúp khôi phục đầu ra nhất quán, làm theo được? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: This team's review prompt spells out the required finding format in detail, yet findings still alternate between concrete fixes and vague notes. Which change best restores consistent, actionable output?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Prompt review của nhóm này đã mô tả rất chi tiết định dạng phát hiện cần có, vậy mà các phát hiện vẫn lúc là cách sửa cụ thể, lúc là ghi chú mơ hồ. Thay đổi nào giúp khôi phục tốt nhất đầu ra nhất quán, làm theo được?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Use real cases from the codebase as examples, including ambiguous ones, and show the reasoning behind each verdict.",
-        "vi": "Dùng các ca thật từ codebase làm ví dụ, kể cả các ca mơ hồ, và trình bày lập luận đằng sau mỗi kết luận.",
-        "why": "Đúng. Ví dụ lấy từ code thật, có cả ca mơ hồ và lập luận, dạy model cách phán đoán ở đúng chỗ nó đang thiếu nhất quán."
+        "en": "Have the model attach a self-rated confidence score to each finding and discard anything below a fixed threshold.",
+        "vi": "Cho model gắn điểm tin cậy tự chấm vào mỗi phát hiện và loại mọi phát hiện có điểm dưới một ngưỡng cố định.",
+        "why": "Sai. Điểm tự chấm chưa hiệu chỉnh không đáng tin, và lọc bớt phát hiện không làm các phát hiện còn lại theo đúng định dạng."
       },
       {
         "key": "B",
@@ -250,33 +252,28 @@
       },
       {
         "key": "C",
-        "en": "Have the model attach a self-rated confidence score to each finding and discard anything below a fixed threshold.",
-        "vi": "Cho model gắn điểm tin cậy tự chấm vào mỗi phát hiện và loại mọi phát hiện có điểm dưới một ngưỡng cố định.",
-        "why": "Sai. Điểm tự chấm chưa hiệu chỉnh không đáng tin, và lọc bớt phát hiện không làm các phát hiện còn lại theo đúng định dạng."
-      },
-      {
-        "key": "D",
         "en": "Rewrite the format instructions in capital letters with phrases like ALWAYS and NEVER to raise their priority over other guidance.",
         "vi": "Viết lại chỉ dẫn định dạng bằng chữ in hoa với các cụm như ALWAYS và NEVER để nâng mức ưu tiên hơn chỉ dẫn khác.",
         "why": "Sai. Chỉ dẫn vốn đã rõ; viết hoa và từ tuyệt đối không thêm thông tin, với model mới còn dễ làm nó áp dụng quá mức."
+      },
+      {
+        "key": "D",
+        "en": "Move the review to a model with a larger context window so the detailed format instructions fit with the code.",
+        "vi": "Chuyển việc review sang model có context window lớn hơn để chỉ dẫn định dạng chi tiết vừa chỗ cùng với code.",
+        "why": "Sai. Chỉ dẫn vốn đã vừa trong context; thêm chỗ không thay đổi cách model diễn giải chúng, nên đầu ra vẫn không đều."
       }
     ],
     "answer": [
-      "A",
       "B"
     ],
     "keywords": [
-      {
-        "stem": "spells out the required finding format in detail",
-        "option": "Use real cases from the codebase as examples"
-      },
       {
         "stem": "findings still alternate between concrete fixes and vague notes",
         "option": "Add two to four examples"
       }
     ],
-    "tip": "Đề có chỉ dẫn định dạng đã chi tiết mà đầu ra vẫn không đều thì chọn thêm vài ví dụ mẫu thật, có lập luận.",
-    "asks": "Cách làm đầu ra review nhất quán khi chỉ dẫn đã rõ.",
+    "tip": "Đề có chỉ dẫn định dạng đã chi tiết mà đầu ra vẫn không đều thì chọn thêm hai đến bốn ví dụ mẫu cụ thể.",
+    "asks": "Cách làm đầu ra review nhất quán khi chỉ dẫn định dạng đã rõ.",
     "lessonRef": "",
     "trapTags": [
       "unverified-judge",
@@ -879,59 +876,56 @@
     "source": "team",
     "original": {
       "n": 613,
-      "explanationEn": "In structured extraction, the **schema controls shape** and the **prompt controls meaning**. When a strict schema is attached to a tool or provided through `output_config.format`, a compiled grammar constrains Claude's output. So a successful response is syntactically valid JSON with the declared types and required keys. This guarantee applies to the normal completion path. Anthropic documents that a refusal (returned with `stop_reason: \"refusal\"`) or output cut off at `max_tokens` can produce output that does not match the schema, so parsing code should still handle those cases. More important for this question, the grammar knows nothing about what a percentage or a currency amount should look like after it is taken out of messy text. That is why *format normalization rules* must be stated explicitly: percentages as decimal fractions, currency as a numeric amount plus a currency code, and relative dates converted to absolute dates. Anthropic's prompting guidance is to be specific about output constraints and to put these instructions in the prompt or in the field descriptions, where the model actually reads them.\n\nThe developer's proposal fails for two separate reasons. First, Anthropic's JSON Schema support is deliberately limited to what the grammar compiler can enforce. Numeric constraints such as `minimum`, `maximum`, and `multipleOf` are not supported and can cause the request to be rejected. SDK helpers such as `client.messages.parse()` may remove unsupported constraints, add them to field descriptions, and then validate against the original model after the response arrives. But that validation happens in your code, not in the API. Second, even a supported range check would not convert anything. The task is to turn \"half\" into 0.5 and \"USD 1200\" into a structured amount. That is a problem for instructions, not for types.\n\nThat is also why validation in code stays in the design. A schema-conformant response can still contain a semantically wrong value. Examples are a percentage left on a 0 to 100 scale, or a currency amount with the symbol included inside a string. The documented pattern for fixing this is to validate after parsing and to send specific errors back for a retry. Marking fields required controls whether a value is present, not its format. Requiring too many fields is an anti-pattern, because it encourages the model to invent values for data that the document never contained. For such data, nullable optional fields are the safer choice.\n\nSee [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) for the supported and unsupported schema features, the refusal and max_tokens caveats, and the SDK transformation behavior, and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for guidance on explicit formatting instructions.",
-      "notes": []
+      "explanationEn": "In structured extraction, the **schema controls shape** and the **prompt controls meaning**. When a strict schema is attached to a tool or provided through `output_config.format`, a compiled grammar constrains Claude's output. So a successful response is syntactically valid JSON with the declared types and required keys. This guarantee applies to the normal completion path. Anthropic documents that a refusal (returned with `stop_reason: \"refusal\"`) or output cut off at `max_tokens` can produce output that does not match the schema, so parsing code should still handle those cases. More important for this question, the grammar knows nothing about what a percentage or a currency amount should look like after it is taken out of messy text. That is why *format normalization rules* must be stated explicitly: percentages as decimal fractions, currency as a numeric amount plus a currency code, and relative dates converted to absolute dates. Anthropic's prompting guidance is to be specific about output constraints and to put these instructions in the prompt or in the field descriptions, where the model actually reads them.\n\nThe developer's proposal fails for two separate reasons. First, Anthropic's JSON Schema support is deliberately limited to what the grammar compiler can enforce. Numeric constraints such as `minimum`, `maximum`, and `multipleOf` are not supported and can cause the request to be rejected. SDK helpers such as `client.messages.parse()` may remove unsupported constraints, add them to field descriptions, and then validate against the original model after the response arrives. But that validation happens in your code, not in the API. Second, even a supported range check would not convert anything. The task is to turn \"half\" into 0.5 and \"USD 1200\" into a structured amount. That is a problem for instructions, not for types.\n\nChanging the field types does not help either. Making the fields plain strings lets every style pass the schema, but nothing converts the values, so \"5%\" and \"0.05\" both arrive unchanged. A schema-conformant response can still contain a semantically wrong value. Examples are a percentage left on a 0 to 100 scale, or a currency amount with the symbol included inside a string. Note that the documented pattern also validates values after parsing and sends specific errors back for a retry. Marking fields required controls whether a value is present, not its format. Requiring too many fields is an anti-pattern, because it encourages the model to invent values for data that the document never contained. For such data, nullable optional fields are the safer choice.\n\nSee [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) for the supported and unsupported schema features, the refusal and max_tokens caveats, and the SDK transformation behavior, and [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for guidance on explicit formatting instructions.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "prompt-structured-output",
     "skill": "structured-output",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: The extraction tool uses a strict JSON schema, and the source documents write percentages and amounts in different styles (for example \"5%\" or \"0.05\", \"$1,200\" or \"1200 USD\"). A developer proposes handling this entirely through \"minimum\" and \"maximum\" schema keywords. Which TWO approaches should the team use instead? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Tool trích xuất dùng một JSON schema strict, còn tài liệu nguồn ghi tỷ lệ phần trăm và số tiền theo nhiều kiểu (ví dụ \"5%\" hay \"0.05\", \"$1,200\" hay \"1200 USD\"). Một lập trình viên đề xuất xử lý toàn bộ việc này bằng các từ khoá \"minimum\" và \"maximum\" trong schema. Nhóm nên dùng HAI cách nào thay vào đó? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high accuracy. It must handle edge cases gracefully and integrate with downstream systems.\n\nQUESTION: The extraction tool uses a strict JSON schema, and the source documents write percentages and amounts in different styles (for example \"5%\" or \"0.05\", \"$1,200\" or \"1200 USD\"). A developer proposes handling this entirely through \"minimum\" and \"maximum\" schema keywords. Which approach should the team use?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ tài liệu không có cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema và giữ độ chính xác cao. Hệ thống phải xử lý êm các trường hợp biên và tích hợp được với các hệ thống phía sau.\n\nCÂU HỎI: Tool trích xuất dùng một JSON schema strict, còn tài liệu nguồn ghi tỷ lệ phần trăm và số tiền theo nhiều kiểu (ví dụ \"5%\" hay \"0.05\", \"$1,200\" hay \"1200 USD\"). Một lập trình viên đề xuất xử lý toàn bộ việc này bằng các từ khoá \"minimum\" và \"maximum\" trong schema. Nhóm nên dùng cách nào?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add \"minimum\" and \"maximum\" keywords to the schema so the API rejects any value outside the expected range.",
-        "vi": "Thêm từ khoá \"minimum\" và \"maximum\" vào schema để API từ chối mọi giá trị nằm ngoài khoảng mong đợi.",
-        "why": "Sai. Strict mode không hỗ trợ ràng buộc giá trị như minimum và maximum; mà dù có, khoảng giá trị cũng không nói phải chuẩn hoá \"5%\" thành 0.05."
-      },
-      {
-        "key": "B",
         "en": "Mark the percentage and currency fields as required in the schema so the model is forced into the standard form.",
         "vi": "Đánh dấu các trường phần trăm và tiền tệ là bắt buộc trong schema để ép model dùng dạng chuẩn.",
         "why": "Sai. Bắt buộc chỉ bảo đảm trường có mặt, không nói giá trị phải ở dạng chuẩn nào."
       },
       {
+        "key": "B",
+        "en": "Add \"minimum\" and \"maximum\" keywords to the schema so the API rejects any value outside the expected range.",
+        "vi": "Thêm từ khoá \"minimum\" và \"maximum\" vào schema để API từ chối mọi giá trị nằm ngoài khoảng mong đợi.",
+        "why": "Sai. Strict mode không hỗ trợ ràng buộc giá trị như minimum và maximum; mà dù có, khoảng giá trị cũng không nói phải chuẩn hoá \"5%\" thành 0.05."
+      },
+      {
         "key": "C",
-        "en": "Write the percentage and currency normalization rules into the prompt or field descriptions rather than schema keywords.",
-        "vi": "Viết quy tắc chuẩn hoá phần trăm và tiền tệ vào prompt hoặc mô tả trường thay vì vào từ khoá schema.",
-        "why": "Đúng. Schema kiểm soát hình dạng, prompt kiểm soát ý nghĩa; quy tắc chuẩn hoá phải nói rõ bằng lời trong prompt hay mô tả trường."
+        "en": "Set the fields' type to \"string\" so the schema accepts every style that the documents use.",
+        "vi": "Đặt kiểu của các trường là \"string\" để schema chấp nhận mọi kiểu ghi mà tài liệu dùng.",
+        "why": "Sai. Chuỗi thuần cho mọi kiểu ghi lọt qua schema nhưng không chuyển đổi gì, nên \"5%\" và \"0.05\" vẫn đến nguyên dạng khác nhau."
       },
       {
         "key": "D",
-        "en": "Validate parsed values in code afterward, because a schema-conformant response can still contain un-normalized numbers.",
-        "vi": "Kiểm tra giá trị đã parse bằng code sau đó, vì response đúng schema vẫn có thể chứa số chưa chuẩn hoá.",
-        "why": "Đúng. Đúng schema chỉ bảo đảm kiểu và cấu trúc; code vẫn phải kiểm tra giá trị đã chuẩn hoá đúng, ví dụ 5% thành 0.05."
+        "en": "Write the percentage and currency normalization rules into the prompt or field descriptions rather than schema keywords.",
+        "vi": "Viết quy tắc chuẩn hoá phần trăm và tiền tệ vào prompt hoặc mô tả trường thay vì vào từ khoá schema.",
+        "why": "Đúng. Schema kiểm soát hình dạng, prompt kiểm soát ý nghĩa; quy tắc chuẩn hoá phải nói rõ bằng lời trong prompt hay mô tả trường."
       }
     ],
     "answer": [
-      "C",
       "D"
     ],
     "keywords": [
       {
         "stem": "write percentages and amounts in different styles",
         "option": "normalization rules into the prompt or field descriptions"
-      },
-      {
-        "stem": "handling this entirely through \"minimum\" and \"maximum\" schema keywords",
-        "option": "Validate parsed values in code afterward"
       }
     ],
-    "tip": "Đề có dữ liệu nguồn ghi nhiều kiểu cần chuẩn hoá thì chọn quy tắc chuẩn hoá trong prompt cộng kiểm tra giá trị bằng code, không dựa vào từ khoá schema.",
-    "asks": "Cách chuẩn hoá số và tiền tệ khi trích xuất bằng schema strict.",
+    "tip": "Đề có dữ liệu nguồn ghi nhiều kiểu cần chuẩn hoá thì chọn viết quy tắc chuẩn hoá trong prompt hay mô tả trường, không dựa vào từ khoá schema.",
+    "asks": "Cách chuẩn hoá phần trăm và tiền tệ khi trích xuất bằng schema strict.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -1023,35 +1017,37 @@
     "source": "team",
     "original": {
       "n": 615,
-      "explanationEn": "The choice between **plan mode** and **direct execution** depends on scope and ambiguity, not on how important the code is. In plan mode, Claude can read files and run exploratory commands to research the codebase, and then it proposes an implementation plan that the developer reviews. Edits are generally blocked until the plan is approved, with some documented exceptions. This approval step is valuable when the cost of a wrong first move is high. Examples are changes with *architectural implications*, changes where *several viable approaches* exist and one must be chosen deliberately, and *large migrations* across dozens of files, where consistency matters. Restructuring a service into separate stages and migrating an HTTP library across 45+ files both match this description, so both should begin with a reviewed plan.\n\nBy contrast, for small, clear tasks, planning costs more than it gains. A null reference fix located by a stack trace and a single validation check are well-understood changes with a narrow scope. Plan mode would add a review step without improving the result. Changing a plan costs little, while cleaning up after a wrong execution across many files costs a lot. So spend the planning effort only where this difference in cost actually applies. Teams often combine the two: plan the migration first, approve the plan, and then let Claude carry it out directly.\n\nSee [Permission modes](https://code.claude.com/docs/en/permission-modes) for how plan mode blocks edits until the plan is approved, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for guidance on when planning is justified.",
-      "notes": []
+      "explanationEn": "The choice between **plan mode** and **direct execution** depends on scope and ambiguity, not on how important the code is. In plan mode, Claude can read files and run exploratory commands to research the codebase, and then it proposes an implementation plan that the developer reviews. Edits are generally blocked until the plan is approved, with some documented exceptions. This approval step is valuable when the cost of a wrong first move is high. Examples are changes with *architectural implications*, changes where *several viable approaches* exist and one must be chosen deliberately, and *large migrations* across dozens of files, where consistency matters. Restructuring the review service into separate stages, with several viable integration approaches, matches this description, so it should begin with a reviewed plan.\n\nBy contrast, for small, clear tasks, planning costs more than it gains. A null reference fix located by a stack trace, a single validation check, and a spelling fix in one error message are well-understood changes with a narrow scope. Plan mode would add a review step without improving the result. Changing a plan costs little, while cleaning up after a wrong execution across many files costs a lot. So spend the planning effort only where this difference in cost actually applies. Teams often combine the two: plan the restructuring first, approve the plan, and then let Claude carry it out directly.\n\nSee [Permission modes](https://code.claude.com/docs/en/permission-modes) for how plan mode blocks edits until the plan is approved, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for guidance on when planning is justified.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "plan-mode",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: Developers on this team also use Claude Code interactively to maintain the pipeline codebase itself. Four tasks are queued this sprint. Which two tasks should be started in plan mode? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Lập trình viên trong nhóm này cũng dùng Claude Code tương tác để bảo trì chính codebase của pipeline. Có bốn việc trong sprint này. Hai việc nào nên bắt đầu ở plan mode? (Chọn HAI.)"
+      "en": "SCENARIO: You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.\n\nQUESTION: Developers on this team also use Claude Code interactively to maintain the pipeline codebase itself. Four tasks are queued this sprint. Which task should be started in plan mode?",
+      "vi": "TÌNH HUỐNG: Bạn đang tích hợp Claude Code vào pipeline CI/CD (Continuous Integration/Continuous Deployment). Hệ thống chạy code review tự động, sinh test case và góp ý trên các pull request. Bạn cần thiết kế prompt sao cho góp ý làm theo được ngay và ít false positive nhất.\n\nCÂU HỎI: Lập trình viên trong nhóm này cũng dùng Claude Code tương tác để bảo trì chính codebase của pipeline. Có bốn việc trong sprint này. Việc nào nên bắt đầu ở plan mode?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Restructuring the review service into separate pipeline stages, where several integration approaches are viable.",
-        "vi": "Tái cấu trúc service review thành các giai đoạn pipeline riêng, khi có nhiều cách tích hợp đều khả thi.",
-        "why": "Đúng. Thay đổi kiến trúc với nhiều hướng khả thi cần chọn có cân nhắc; plan mode cho xem xét kế hoạch trước khi sửa."
-      },
-      {
-        "key": "B",
         "en": "Adding a single date-format validation check to the pull request metadata parser module.",
         "vi": "Thêm một kiểm tra định dạng ngày vào module parser metadata của pull request.",
         "why": "Sai. Một kiểm tra nhỏ, phạm vi rõ trong một module thì sửa trực tiếp; lập kế hoạch tốn hơn lợi ích nó mang lại."
       },
       {
+        "key": "B",
+        "en": "Restructuring the review service into separate pipeline stages, where several integration approaches are viable.",
+        "vi": "Tái cấu trúc service review thành các giai đoạn pipeline riêng, khi có nhiều cách tích hợp đều khả thi.",
+        "why": "Đúng. Thay đổi kiến trúc với nhiều hướng khả thi cần chọn có cân nhắc; plan mode cho xem xét kế hoạch trước khi sửa."
+      },
+      {
         "key": "C",
-        "en": "Migrating the pipeline codebase's HTTP client library, a change touching more than 45 files.",
-        "vi": "Chuyển thư viện HTTP client của codebase pipeline, một thay đổi đụng tới hơn 45 file.",
-        "why": "Đúng. Migration trên hơn 45 file cần nhất quán; một kế hoạch được duyệt trước giúp tránh sửa sai hàng loạt."
+        "en": "Correcting a spelling mistake in one error message string in the pipeline's logging helper module.",
+        "vi": "Sửa một lỗi chính tả trong một chuỗi thông báo lỗi ở module hỗ trợ ghi log của pipeline.",
+        "why": "Sai. Sửa chính tả một chuỗi là việc nhỏ, rõ ràng, phạm vi hẹp; plan mode chỉ thêm một bước duyệt mà không làm kết quả tốt hơn."
       },
       {
         "key": "D",
@@ -1061,20 +1057,15 @@
       }
     ],
     "answer": [
-      "A",
-      "C"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "Which two tasks should be started in plan mode",
+        "stem": "Which task should be started in plan mode",
         "option": "several integration approaches are viable"
-      },
-      {
-        "stem": "Four tasks are queued this sprint",
-        "option": "a change touching more than 45 files"
       }
     ],
-    "tip": "Đề có thay đổi kiến trúc nhiều hướng hay migration trên hàng chục file thì chọn plan mode; sửa nhỏ, rõ thì làm trực tiếp.",
+    "tip": "Đề có thay đổi kiến trúc với nhiều hướng khả thi thì chọn plan mode; sửa nhỏ, rõ thì làm trực tiếp.",
     "asks": "Việc nào nên bắt đầu bằng plan mode.",
     "lessonRef": "",
     "trapTags": [
@@ -1310,59 +1301,56 @@
     "source": "team",
     "original": {
       "n": 619,
-      "explanationEn": "Claude Code gives you two different kinds of mechanism, and the scenario needs one of each. **Conditional conventions** belong in `.claude/rules/` with YAML frontmatter (the settings block at the top of the file). A file that begins with `paths: [\"terraform/**/*\"]` stays out of context until Claude reads, writes, or edits a file that matches that glob (or views one through a read-like Bash command such as `cat`). This is the purpose of path scoping: the conventions apply automatically when they are relevant, and they cost nothing when they are not. The directory structure under `.claude/rules/` plays no part in this decision. Subfolders exist so that teams can organize many rule files. Any rule without a `paths` field is loaded unconditionally at launch, the same as CLAUDE.md content.\n\n**Hard prohibitions** need a different mechanism, because rules and CLAUDE.md are instructions, not configuration. Every line in those files competes for the model's attention. Even a rule written in capitals is followed probabilistically, which means compliance is likely but not guaranteed. A `PreToolUse` hook, by contrast, is code that runs before the Bash tool executes. It can inspect the command and exit with a blocking status, so the call never happens. Permission deny rules give the same deterministic result for whole tools or command patterns. If a violation would only be annoying, write guidance. If a violation must be impossible, write a hook or a permission rule.\n\nPutting everything into the root CLAUDE.md fails on both points. It loads the Terraform conventions into sessions that will never work on infrastructure, and this makes the rest of the file less effective. It also leaves the `terraform apply` ban as a request that the model could still ignore when other instructions compete with it. Documentation: [Claude Code memory and rules](https://code.claude.com/docs/en/memory), [Hooks reference](https://code.claude.com/docs/en/hooks), and [Permissions](https://code.claude.com/docs/en/permissions).",
-      "notes": []
+      "explanationEn": "Claude Code gives you two different kinds of mechanism: rule files that load only when they are relevant, and code that enforces a limit. The correct step uses the first kind. **Conditional conventions** belong in `.claude/rules/` with YAML frontmatter (the settings block at the top of the file). A file that begins with `paths: [\"terraform/**/*\"]` stays out of context until Claude reads, writes, or edits a file that matches that glob (or views one through a read-like Bash command such as `cat`). This is the purpose of path scoping: the conventions apply automatically when they are relevant, and they cost nothing when they are not. The directory structure under `.claude/rules/` plays no part in this decision. Subfolders exist so that teams can organize many rule files. Any rule without a `paths` field is loaded unconditionally at launch, the same as CLAUDE.md content.\n\n**Hard prohibitions** need a different mechanism, because rules and CLAUDE.md are instructions, not configuration. Every line in those files competes for the model's attention. Even a rule written in capitals is followed probabilistically, which means compliance is likely but not guaranteed. A `PreToolUse` hook, by contrast, is code that runs before the Bash tool executes. It can inspect the command and exit with a blocking status, so the call never happens. Permission deny rules give the same deterministic result for whole tools or command patterns. If a violation would only be annoying, write guidance. If a violation must be impossible, write a hook or a permission rule.\n\nPutting everything into the root CLAUDE.md fails on both points. It loads the Terraform conventions into sessions that will never work on infrastructure, and this makes the rest of the file less effective. It also leaves the `terraform apply` ban as a request that the model could still ignore when other instructions compete with it.\n\nAn `@` import in the root CLAUDE.md does not make loading conditional. Claude Code expands imported files inline at launch, so the Terraform conventions would still load in every session. Imports organize content into separate files, but they do not reduce context. Documentation: [Claude Code memory and rules](https://code.claude.com/docs/en/memory), [Hooks reference](https://code.claude.com/docs/en/hooks), and [Permissions](https://code.claude.com/docs/en/permissions).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "path-specific-rules",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: This team keeps Terraform conventions that should load only while Claude edits files under terraform/, and it must guarantee that \"terraform apply\" never runs from a session. Which two steps achieve this? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm này có các quy ước Terraform chỉ nên được nạp khi Claude sửa file trong terraform/, và phải bảo đảm \"terraform apply\" không bao giờ chạy từ một session. Hai bước nào đạt được điều này? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: This team keeps Terraform conventions that should load only while Claude edits files under terraform/. A PreToolUse hook already blocks \"terraform apply\" commands. Which step should the team take for the conventions?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm này có các quy ước Terraform chỉ nên được nạp khi Claude sửa file trong terraform/. Một hook PreToolUse đã chặn sẵn các lệnh \"terraform apply\". Nhóm nên làm bước nào cho các quy ước?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Create a \".claude/rules/\" file with \"paths: [\\\"terraform/**/*\\\"]\" frontmatter containing the Terraform conventions.",
-        "vi": "Tạo một file trong \".claude/rules/\" có frontmatter \"paths: [\\\"terraform/**/*\\\"]\" chứa các quy ước Terraform.",
-        "why": "Đúng. Rule có trường paths chỉ được nạp khi Claude đọc hay sửa file khớp glob, nên quy ước Terraform chỉ vào context khi cần."
-      },
-      {
-        "key": "B",
-        "en": "Put the conventions and the apply ban in the root CLAUDE.md, marked IMPORTANT so they are reliably followed.",
-        "vi": "Đưa các quy ước và lệnh cấm apply vào CLAUDE.md gốc, đánh dấu IMPORTANT để chúng được tuân theo đáng tin cậy.",
-        "why": "Sai. CLAUDE.md gốc nạp ở mọi session, và chỉ dẫn dù đánh dấu IMPORTANT vẫn không bảo đảm chặn được lệnh apply."
-      },
-      {
-        "key": "C",
         "en": "Save the conventions in \".claude/rules/terraform/\" with no frontmatter, relying on the subdirectory to scope loading.",
         "vi": "Lưu các quy ước trong \".claude/rules/terraform/\" không có frontmatter, dựa vào thư mục con để giới hạn việc nạp.",
         "why": "Sai. Thư mục con trong .claude/rules/ chỉ để sắp xếp; rule không có paths được nạp vô điều kiện lúc khởi động."
       },
       {
+        "key": "B",
+        "en": "Add an \"@terraform/conventions.md\" import to the root CLAUDE.md so the file loads only when needed.",
+        "vi": "Thêm dòng import \"@terraform/conventions.md\" vào CLAUDE.md gốc để file chỉ được nạp khi cần.",
+        "why": "Sai. Claude Code mở rộng file import bằng @ ngay lúc khởi động, nên quy ước Terraform vẫn được nạp ở mọi session."
+      },
+      {
+        "key": "C",
+        "en": "Put the conventions and the apply ban in the root CLAUDE.md, marked IMPORTANT so they are reliably followed.",
+        "vi": "Đưa các quy ước và lệnh cấm apply vào CLAUDE.md gốc, đánh dấu IMPORTANT để chúng được tuân theo đáng tin cậy.",
+        "why": "Sai. CLAUDE.md gốc nạp ở mọi session, và chỉ dẫn dù đánh dấu IMPORTANT vẫn không bảo đảm chặn được lệnh apply."
+      },
+      {
         "key": "D",
-        "en": "Add a \"PreToolUse\" hook in settings that blocks Bash commands containing \"terraform apply\".",
-        "vi": "Thêm một hook \"PreToolUse\" trong settings chặn các lệnh Bash có chứa \"terraform apply\".",
-        "why": "Đúng. Hook PreToolUse chạy trước khi lệnh thực thi và chặn được một cách tất định, khác với chỉ dẫn trong prompt."
+        "en": "Create a \".claude/rules/\" file with \"paths: [\\\"terraform/**/*\\\"]\" frontmatter containing the Terraform conventions.",
+        "vi": "Tạo một file trong \".claude/rules/\" có frontmatter \"paths: [\\\"terraform/**/*\\\"]\" chứa các quy ước Terraform.",
+        "why": "Đúng. Rule có trường paths chỉ được nạp khi Claude đọc hay sửa file khớp glob, nên quy ước Terraform chỉ vào context khi cần."
       }
     ],
     "answer": [
-      "A",
       "D"
     ],
     "keywords": [
       {
         "stem": "should load only while Claude edits files under terraform/",
         "option": "frontmatter containing the Terraform conventions"
-      },
-      {
-        "stem": "guarantee that \"terraform apply\" never runs",
-        "option": "\"PreToolUse\" hook"
       }
     ],
-    "tip": "Đề có quy ước chỉ cho một thư mục cộng một lệnh phải cấm tuyệt đối thì chọn rule có paths cộng hook PreToolUse chặn lệnh.",
-    "asks": "Cách nạp quy ước theo đường dẫn và chặn chắc chắn một lệnh nguy hiểm.",
+    "tip": "Đề có quy ước chỉ nạp khi sửa file trong một thư mục thì chọn file trong .claude/rules/ có frontmatter paths.",
+    "asks": "Cách nạp quy ước chỉ khi Claude làm việc với file trong một thư mục.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -1542,29 +1530,31 @@
     "source": "team",
     "original": {
       "n": 622,
-      "explanationEn": "Tracing usage through **wrapper modules** is a problem with two stages. A wrapper can re-export a function under a different name. This means the identifier at the call site is the alias, not the original name. So if you search for the original name alone, the results look complete but are not. The search succeeds and returns results, but it leaves out every caller that imports through a wrapper, and nothing tells you that they are missing. The reliable workflow is to list the names first and then search for each of them. First, use `Read` (or a targeted `Grep` for export statements) on the wrapper files to collect every exported alias. Only then run `Grep` across the codebase for each name on that list.\n\nThis follows the same staged exploration that Anthropic documents for work on a codebase. First find the relevant files, then understand how they relate to each other, then trace the flow. No tool has a built-in mode that finds exports before searching. It is a workflow that the agent must be told to follow. For this reason, it is useful to write it explicitly in prompts or agent instructions when completeness matters.\n\nIt also matters which search tool does which job. **Glob** matches file paths against name patterns and never looks inside files. So it cannot find where an identifier is used. That is the job of **Grep**, which performs regex search over file contents. Treating an alias as something Glob could match uses a path-matching tool for a content-search task. Searching only for the original function name is a less obvious failure. It is the first thing most people would try. It works perfectly in codebases that have no re-export layers. That is why people keep doing it, until a wrapper module hides half of the call sites.\n\nSee the [Claude Code tools reference](https://code.claude.com/docs/en/tools) for how Grep and Glob behave, and [Common workflows](https://code.claude.com/docs/en/common-workflows) for the documented exploration pattern of finding files first and then tracing the flow.",
-      "notes": []
+      "explanationEn": "Tracing usage through **wrapper modules** is a problem with two stages. A wrapper can re-export a function under a different name. This means the identifier at the call site is the alias, not the original name. So if you search for the original name alone, the results look complete but are not. The search succeeds and returns results, but it leaves out every caller that imports through a wrapper, and nothing tells you that they are missing. The reliable workflow is to list the names first and then search for each of them. First, use `Read` (or a targeted `Grep` for export statements) on the wrapper files to collect every exported alias. Only then run `Grep` across the codebase for each name on that list. Reading only the module that defines the function is not enough. That module exports the original name, and the aliases are created in the wrappers.\n\nThis follows the same staged exploration that Anthropic documents for work on a codebase. First find the relevant files, then understand how they relate to each other, then trace the flow. No tool has a built-in mode that finds exports before searching. It is a workflow that the agent must be told to follow. For this reason, it is useful to write it explicitly in prompts or agent instructions when completeness matters.\n\nIt also matters which search tool does which job. **Glob** matches file paths against name patterns and never looks inside files. So it cannot find where an identifier is used. That is the job of **Grep**, which performs regex search over file contents. Treating an alias as something Glob could match uses a path-matching tool for a content-search task. Searching only for the original function name is a less obvious failure. It is the first thing most people would try. It works perfectly in codebases that have no re-export layers. That is why people keep doing it, until a wrapper module hides half of the call sites.\n\nSee the [Claude Code tools reference](https://code.claude.com/docs/en/tools) for how Grep and Glob behave, and [Common workflows](https://code.claude.com/docs/en/common-workflows) for the documented exploration pattern of finding files first and then tracing the flow.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "codebase-exploration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The agent must find every call site of a utility function \"formatCurrency\" that several wrapper modules re-export under different alias names. Which TWO steps form the correct tracing workflow? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Agent phải tìm mọi chỗ gọi hàm tiện ích \"formatCurrency\", hàm mà vài module wrapper export lại dưới các tên alias khác nhau. HAI bước nào tạo thành quy trình lần theo đúng? (Chọn HAI.)"
+      "en": "SCENARIO: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.\n\nQUESTION: The agent must find every call site of a utility function \"formatCurrency\" that several wrapper modules re-export under different alias names. Which step is part of the correct way to find these call sites?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá codebase lạ, hiểu hệ thống cũ (legacy), sinh code khung (boilerplate) và tự động hoá việc lặp lại. Agent dùng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP (Model Context Protocol) server.\n\nCÂU HỎI: Agent phải tìm mọi chỗ gọi hàm tiện ích \"formatCurrency\", hàm mà vài module wrapper export lại dưới các tên alias khác nhau. Bước nào thuộc cách làm đúng để tìm các chỗ gọi này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Grep the codebase for each exported alias to locate call sites that import through the wrappers.",
-        "vi": "Grep codebase cho từng alias đã export để tìm các chỗ gọi import qua wrapper.",
-        "why": "Đúng. Sau khi có danh sách alias, Grep từng tên tìm ra các chỗ gọi đi qua wrapper mà tìm tên gốc sẽ bỏ sót."
+        "en": "Glob for each alias across file contents, since identifiers can be expressed as path patterns.",
+        "vi": "Glob từng alias trong nội dung file, vì định danh có thể viết thành mẫu đường dẫn.",
+        "why": "Sai. Glob tìm theo tên đường dẫn file, không tìm trong nội dung file; tìm định danh trong code là việc của Grep."
       },
       {
         "key": "B",
-        "en": "Read each wrapper module to identify every name under which \"formatCurrency\" is exported.",
-        "vi": "Read từng module wrapper để xác định mọi tên mà \"formatCurrency\" được export dưới đó.",
-        "why": "Đúng. Đọc wrapper trước để lập đủ danh sách tên export lại; thiếu bước này thì không biết cần tìm những tên nào."
+        "en": "Grep the codebase for each exported alias to locate call sites that import through the wrappers.",
+        "vi": "Grep codebase cho từng alias đã export để tìm các chỗ gọi import qua wrapper.",
+        "why": "Đúng. Sau khi có danh sách alias, Grep từng tên tìm ra các chỗ gọi đi qua wrapper mà tìm tên gốc sẽ bỏ sót."
       },
       {
         "key": "C",
@@ -1574,27 +1564,22 @@
       },
       {
         "key": "D",
-        "en": "Glob for each alias across file contents, since identifiers can be expressed as path patterns.",
-        "vi": "Glob từng alias trong nội dung file, vì định danh có thể viết thành mẫu đường dẫn.",
-        "why": "Sai. Glob tìm theo tên đường dẫn file, không tìm trong nội dung file; tìm định danh trong code là việc của Grep."
+        "en": "Read only the module that defines \"formatCurrency\", since it lists every alias the wrappers use.",
+        "vi": "Chỉ đọc module định nghĩa \"formatCurrency\", vì nó liệt kê mọi alias mà các wrapper dùng.",
+        "why": "Sai. Module định nghĩa chỉ export tên gốc; các alias được tạo trong wrapper, nên phải đọc wrapper mới có danh sách alias."
       }
     ],
     "answer": [
-      "A",
       "B"
     ],
     "keywords": [
       {
         "stem": "re-export under different alias names",
         "option": "Grep the codebase for each exported alias"
-      },
-      {
-        "stem": "several wrapper modules",
-        "option": "Read each wrapper module"
       }
     ],
-    "tip": "Đề có hàm bị export lại dưới alias qua wrapper thì chọn đọc wrapper lấy danh sách tên rồi Grep từng tên.",
-    "asks": "Quy trình lần theo mọi chỗ gọi một hàm qua các alias.",
+    "tip": "Đề có hàm bị export lại dưới alias qua wrapper thì chọn Grep từng alias đã export, không chỉ tìm tên gốc.",
+    "asks": "Bước đúng để tìm mọi chỗ gọi một hàm được export lại qua các alias.",
     "lessonRef": "",
     "trapTags": [
       "partial-fix",
@@ -1969,59 +1954,56 @@
     "source": "team",
     "original": {
       "n": 628,
-      "explanationEn": "Claude chooses tools and builds their arguments almost entirely from the **tool description** and the `input_schema`. Anthropic's guidance calls the description by far the most important factor in tool performance. It recommends that the description cover what the tool does, when to use it and when not to, what each parameter means and what format it expects, and any limits on what the tool returns or does not return. The two failures in this scenario match two of those elements. The agent does not know what an order identifier looks like. And it does not know what a no-match result means.\n\nStating the **input format** with a concrete example, such as an order number like `ORD-48213`, gives the model a pattern to match before it calls the tool. An email address then no longer looks like a reasonable argument. For complex inputs or inputs with a strict format, Anthropic also offers the optional `input_examples` field, but the description itself is still the first thing to fix. Documenting the **edge case** makes clear that an empty result is a successful lookup with zero matches, not an outage. This separates a valid empty result from an access failure. With that distinction, the agent can respond correctly: it asks the customer for the right identifier instead of apologizing for a system that is working fine.\n\nThe other approaches miss how the mechanism works. A system prompt reminder is far from where the model actually reads tool guidance, and it does not address the misreading of empty results at all. Automatic retries on empty results build in the same confusion the team is trying to fix. A query that is correctly empty stays empty on every attempt. Retry logic is for temporary errors such as timeouts, not for successful queries with no matches. Read more at [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview).",
-      "notes": []
+      "explanationEn": "Claude chooses tools and builds their arguments almost entirely from the **tool description** and the `input_schema`. Anthropic's guidance calls the description by far the most important factor in tool performance. It recommends that the description cover what the tool does, when to use it and when not to, what each parameter means and what format it expects, and any limits on what the tool returns or does not return. The failures in this scenario match two of those elements. The agent does not know what an order identifier looks like. And it does not know what a no-match result means.\n\nStating the **input format** with a concrete example, such as an order number like `ORD-48213`, gives the model a pattern to match before it calls the tool. An email address then no longer looks like a reasonable argument. For complex inputs or inputs with a strict format, Anthropic also offers the optional `input_examples` field, but the description itself is still the first thing to fix. With the right identifier, most lookups stop coming back empty. The no-match case still needs to be understood as a successful lookup with zero matches, not an outage. A complete description states this edge case too, which separates a valid empty result from an access failure. The agent can then ask the customer for the right identifier instead of apologizing for a system that is working fine.\n\nThe other approaches miss how the mechanism works. Returning empty lookups with `is_error` set to true does the opposite of what is needed. It tells the agent that the call failed, which is the same mistake that makes it report an outage. A system prompt rule covers the right topics, but it is far from where the model actually reads tool guidance when it calls the tool. Automatic retries on empty results build in the same confusion the team is trying to fix. A query that is correctly empty stays empty on every attempt. Retry logic is for temporary errors such as timeouts, not for successful queries with no matches. Read more at [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) and [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview).",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Production logs show lookup_order frequently receives a customer's email address as its identifier, and when it returns no matches the agent tells customers the order system is down. Which TWO changes most directly fix these behaviors? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Log production cho thấy lookup_order thường nhận địa chỉ email của khách làm định danh, và khi nó không trả kết quả nào thì agent bảo khách là hệ thống đơn hàng đang sập. HAI thay đổi nào sửa trực tiếp nhất các hành vi này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: Production logs show lookup_order frequently receives a customer's email address as its identifier, and when it returns no matches the agent tells customers the order system is down. Which change most directly addresses these behaviors?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Log production cho thấy lookup_order thường nhận địa chỉ email của khách làm định danh, và khi nó không trả kết quả nào thì agent bảo khách là hệ thống đơn hàng đang sập. Thay đổi nào xử lý trực tiếp nhất các hành vi này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Configure the agent to retry lookup_order with backoff whenever it returns an empty result.",
-        "vi": "Cấu hình agent retry lookup_order với backoff mỗi khi nó trả kết quả rỗng.",
-        "why": "Sai. Kết quả rỗng không phải lỗi tạm thời; retry với cùng một email sai vẫn không ra kết quả mà còn tốn lượt."
+        "en": "Add a system prompt rule telling the agent to pass only valid order identifiers to lookup_order and to treat empty results as no match.",
+        "vi": "Thêm quy tắc trong system prompt bảo agent chỉ truyền định danh đơn hàng hợp lệ cho lookup_order và coi kết quả rỗng là không khớp.",
+        "why": "Sai. Quy tắc này nói đúng chủ đề nhưng nằm xa mô tả tool, nơi model thật sự đọc hướng dẫn khi gọi tool, và không nêu định dạng hợp lệ trông thế nào."
       },
       {
         "key": "B",
-        "en": "Document the accepted identifier format with an example value, such as an order number like \"ORD-48213\".",
-        "vi": "Ghi rõ định dạng định danh được chấp nhận kèm một giá trị ví dụ, chẳng hạn mã đơn hàng như \"ORD-48213\".",
-        "why": "Đúng. Mô tả tool nêu định dạng input kèm ví dụ cụ thể cho model một mẫu để khớp, nên email không còn trông giống mã đơn hàng."
+        "en": "In the tool description, state the identifier format with an example such as \"ORD-48213\", and say that an empty result means no order matched.",
+        "vi": "Trong mô tả tool, nêu định dạng định danh kèm ví dụ như \"ORD-48213\", và nói rằng kết quả rỗng nghĩa là không có đơn nào khớp.",
+        "why": "Đúng. Model dựng tham số chủ yếu từ mô tả tool; định dạng kèm ví dụ ngăn việc truyền email, còn ý nghĩa kết quả rỗng giúp phân biệt không khớp với sự cố."
       },
       {
         "key": "C",
-        "en": "Explain that an empty result means no matching order exists rather than a service outage.",
-        "vi": "Giải thích rằng kết quả rỗng nghĩa là không có đơn hàng khớp chứ không phải dịch vụ bị sập.",
-        "why": "Đúng. Mô tả nói rõ ý nghĩa của kết quả rỗng giúp agent báo đúng là không tìm thấy đơn, thay vì bảo hệ thống sập."
+        "en": "Return empty lookups with \"is_error\" set to true so the agent knows that no order matched.",
+        "vi": "Trả các lượt tra cứu rỗng với \"is_error\" là true để agent biết rằng không có đơn nào khớp.",
+        "why": "Sai. is_error true báo rằng lời gọi thất bại, đúng sự nhầm lẫn đang khiến agent bảo khách là hệ thống sập."
       },
       {
         "key": "D",
-        "en": "Add a system prompt rule reminding the agent to pass only valid order identifiers to lookup_order.",
-        "vi": "Thêm quy tắc trong system prompt nhắc agent chỉ truyền định danh đơn hàng hợp lệ cho lookup_order.",
-        "why": "Sai. Nhắc \"định danh hợp lệ\" mà không nói hợp lệ là gì thì agent vẫn không biết định dạng; thông tin đó thuộc về mô tả tool."
+        "en": "Configure the agent to retry lookup_order with backoff whenever it returns an empty result.",
+        "vi": "Cấu hình agent retry lookup_order với backoff mỗi khi nó trả kết quả rỗng.",
+        "why": "Sai. Kết quả rỗng không phải lỗi tạm thời; retry với cùng một email sai vẫn không ra kết quả mà còn tốn lượt."
       }
     ],
     "answer": [
-      "B",
-      "C"
+      "B"
     ],
     "keywords": [
       {
         "stem": "receives a customer's email address as its identifier",
-        "option": "Document the accepted identifier format with an example value"
-      },
-      {
-        "stem": "tells customers the order system is down",
-        "option": "an empty result means no matching order exists"
+        "option": "state the identifier format with an example"
       }
     ],
     "tip": "Đề có agent truyền sai định dạng tham số và hiểu sai kết quả rỗng thì chọn bổ sung mô tả tool: định dạng kèm ví dụ và ý nghĩa kết quả rỗng.",
-    "asks": "Cách sửa mô tả tool để agent truyền đúng tham số và hiểu đúng kết quả.",
+    "asks": "Cách sửa để agent truyền đúng định danh và hiểu đúng kết quả rỗng của tool.",
     "lessonRef": "",
     "trapTags": [
       "retry-permanent-error",
@@ -3576,58 +3558,55 @@
     "source": "team",
     "original": {
       "n": 650,
-      "explanationEn": "In the Claude Agent SDK, a **subagent** is a separate agent instance that the main agent starts for a focused subtask. Unless it is a fork of the current conversation, it starts with a *fresh context window*. It sees its own system prompt and the prompt that the coordinator wrote when invoking it. It does not see the coordinator's history, tool results, or system prompt. Its intermediate tool calls stay inside its own context, and only its final report returns to the parent. This is why the architecture is called hub-and-spoke: every spoke talks only to the hub, and the hub decides what is passed between spokes.\n\nThis design is a deliberate tradeoff. Context isolation keeps long search output and document text out of the coordinator's context window, and out of subagents that do not need it. It also makes each delegation reproducible, because everything the subagent knows is visible in the prompt it was given. The cost is that nothing is passed automatically. For the research system, the coordinator must take the document analysis report and write it into the synthesis subagent's prompt, together with the relevant web search findings. It is best to use a structured form that keeps content separate from metadata such as source URLs and dates, so the citations are not lost in the handoff.\n\nThe same isolation is what makes **centralized error handling** work. Every subagent reports back to the coordinator. So the coordinator can tell a timeout apart from a valid empty result, retry a search with a narrower query, send a task to a different subagent, or continue with partial findings and note the gap in the final report. If the analysis subagent sent results directly to synthesis, the coordinator would not see that transfer. If the design relied on inherited history, the synthesis subagent would have no findings at all, because default subagents inherit nothing from the parent conversation.\n\nAnthropic does offer a different mode, **agent teams**, in which teammates message each other directly and coordinate through a shared task list. It is experimental and separate from ordinary subagent delegation, where the main agent manages all the work. For a coordinator-subagent research system, keep routing and recovery in the hub. See [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how subagent context and results flow, and [Parallel work approaches](https://code.claude.com/docs/en/agents) for how subagents compare with agent teams and dynamic workflows.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, a **subagent** is a separate agent instance that the main agent starts for a focused subtask. Unless it is a fork of the current conversation, it starts with a *fresh context window*. It sees its own system prompt and the prompt that the coordinator wrote when invoking it. It does not see the coordinator's history, tool results, or system prompt. Its intermediate tool calls stay inside its own context, and only its final report returns to the parent. This is why the architecture is called hub-and-spoke: every spoke talks only to the hub, and the hub decides what is passed between spokes.\n\nThis design is a deliberate tradeoff. Context isolation keeps long search output and document text out of the coordinator's context window, and out of subagents that do not need it. It also makes each delegation reproducible, because everything the subagent knows is visible in the prompt it was given. The cost is that nothing is passed automatically. For the research system, the coordinator must take the document analysis report and write it into the synthesis subagent's prompt, together with the relevant web search findings. It is best to use a structured form that keeps content separate from metadata such as source URLs and dates, so the citations are not lost in the handoff.\n\nThe same isolation is what makes **centralized error handling** work. Every subagent reports back to the coordinator. So the coordinator can tell a timeout apart from a valid empty result, retry a search with a narrower query, send a task to a different subagent, or continue with partial findings and note the gap in the final report. If the analysis subagent sent results directly to synthesis, the coordinator would not see that transfer. If the design relied on inherited history, the synthesis subagent would have no findings at all, because default subagents inherit nothing from the parent conversation.\n\nAnthropic does offer a different mode, **agent teams**, in which teammates message each other directly and coordinate through a shared task list. It is separate from ordinary subagent delegation, where the main agent manages all the work. Turning the two subagents into teammates would recreate the direct handoff that the teammate suggested. For a coordinator-subagent research system, keep routing and recovery in the hub. See [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) for how subagent context and results flow, and [Parallel work approaches](https://code.claude.com/docs/en/agents) for how subagents compare with agent teams and dynamic workflows.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "multi-agent-orchestration",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: A teammate suggests letting the document analysis subagent hand its findings straight to the synthesis subagent. Which two design choices keep the system consistent with the hub-and-spoke pattern? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Một đồng nghiệp đề xuất cho subagent phân tích tài liệu chuyển thẳng phát hiện của nó cho subagent tổng hợp. Hai lựa chọn thiết kế nào giữ hệ thống đúng với mô hình hub-and-spoke? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: A teammate suggests letting the document analysis subagent hand its findings straight to the synthesis subagent. Which design choice keeps the system consistent with the hub-and-spoke pattern?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Một đồng nghiệp đề xuất cho subagent phân tích tài liệu chuyển thẳng phát hiện của nó cho subagent tổng hợp. Lựa chọn thiết kế nào giữ hệ thống đúng với mô hình hub-and-spoke?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Let the analysis subagent send its findings directly to the synthesis subagent to remove a coordinator hop.",
-        "vi": "Cho subagent phân tích gửi phát hiện thẳng tới subagent tổng hợp để bớt một chặng qua coordinator.",
-        "why": "Sai. Liên lạc trực tiếp giữa các spoke phá mô hình; coordinator mất khả năng thấy và kiểm soát thông tin truyền qua lại."
+        "en": "Rely on the synthesis subagent inheriting the coordinator's conversation history instead of passing findings explicitly.",
+        "vi": "Dựa vào việc subagent tổng hợp thừa hưởng lịch sử hội thoại của coordinator thay vì truyền phát hiện một cách tường minh.",
+        "why": "Sai. Subagent bắt đầu với context mới, không thừa hưởng lịch sử của coordinator; phát hiện phải được truyền tường minh trong prompt."
       },
       {
         "key": "B",
+        "en": "Run the analysis and synthesis subagents as an agent team so they message each other directly.",
+        "vi": "Chạy subagent phân tích và subagent tổng hợp thành một agent team để chúng nhắn tin trực tiếp cho nhau.",
+        "why": "Sai. Agent team cho các thành viên nhắn thẳng cho nhau, tức là tạo lại đúng việc chuyển giao trực tiếp phá vỡ mô hình hub-and-spoke."
+      },
+      {
+        "key": "C",
         "en": "Return the analysis results to the coordinator, which includes them explicitly in the synthesis subagent's prompt.",
         "vi": "Trả kết quả phân tích về coordinator, rồi coordinator đưa chúng một cách tường minh vào prompt của subagent tổng hợp.",
         "why": "Đúng. Trong hub-and-spoke mọi thông tin đi qua hub; coordinator quyết định và truyền tường minh những gì subagent tổng hợp cần."
       },
       {
-        "key": "C",
-        "en": "Keep error handling in the coordinator so it sees every subagent failure and decides recovery in one place.",
-        "vi": "Giữ việc xử lý lỗi ở coordinator để nó thấy mọi lỗi của subagent và quyết định cách khôi phục ở một chỗ.",
-        "why": "Đúng. Xử lý lỗi tập trung ở coordinator giúp nó thấy mọi lỗi của subagent và chọn cách khôi phục nhất quán."
-      },
-      {
         "key": "D",
-        "en": "Rely on the synthesis subagent inheriting the coordinator's conversation history instead of passing findings explicitly.",
-        "vi": "Dựa vào việc subagent tổng hợp thừa hưởng lịch sử hội thoại của coordinator thay vì truyền phát hiện một cách tường minh.",
-        "why": "Sai. Subagent bắt đầu với context mới, không thừa hưởng lịch sử của coordinator; phát hiện phải được truyền tường minh trong prompt."
+        "en": "Let the analysis subagent send its findings directly to the synthesis subagent to remove a coordinator hop.",
+        "vi": "Cho subagent phân tích gửi phát hiện thẳng tới subagent tổng hợp để bớt một chặng qua coordinator.",
+        "why": "Sai. Liên lạc trực tiếp giữa các spoke phá mô hình; coordinator mất khả năng thấy và kiểm soát thông tin truyền qua lại."
       }
     ],
     "answer": [
-      "B",
       "C"
     ],
     "keywords": [
       {
         "stem": "hub-and-spoke pattern",
         "option": "Return the analysis results to the coordinator"
-      },
-      {
-        "stem": "hand its findings straight to the synthesis subagent",
-        "option": "Keep error handling in the coordinator"
       }
     ],
-    "tip": "Đề có ý cho subagent nói chuyện trực tiếp với nhau thì chọn mọi thông tin và lỗi đi qua coordinator.",
+    "tip": "Đề có ý cho subagent chuyển thẳng kết quả cho nhau thì chọn trả kết quả về coordinator để coordinator truyền tiếp.",
     "asks": "Thiết kế đúng mô hình hub-and-spoke cho hệ nhiều agent.",
     "lessonRef": "",
     "trapTags": [

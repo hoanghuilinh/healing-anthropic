@@ -737,65 +737,56 @@
     "source": "team",
     "original": {
       "n": 186,
-      "explanationEn": "Invoice text is untrusted, so the team must assume that some invoice will eventually persuade the model. The question is then what the agent is *able* to execute, not what it has been told to do. Two principles answer it: **least privilege** and **deterministic enforcement**.\n\nLeast privilege means the agent holds only the tools its work needs. The agent matches invoices to purchase orders and schedules payments, and it needs only the supplier lookup tool for that. If `update_bank_details` is not in the agent's tool set, there is no tool call that can change the account, so an injected instruction has nothing to trigger. The permissions documentation describes this effect: denying a tool by name removes it from what the model can call. See [Claude Code permissions](https://docs.anthropic.com/en/docs/claude-code/permissions).\n\nDeterministic enforcement means the team's own code decides whether a call runs. A `PreToolUse` hook runs after the model has produced the tool name and arguments and before the tool executes. When the hook returns `permissionDecision: \"deny\"` for `update_bank_details`, the call is blocked, and the model's reasoning cannot change that result. See the [hooks reference](https://docs.anthropic.com/en/docs/claude-code/hooks). Either change stops the account update without the other, and a team can use both as separate layers.\n\nThe other approaches are real techniques, but they work at a different layer. A `PostToolUse` hook differs from the correct hook in one detail: it runs after the tool has returned. By then the supplier system has recorded the new bank account, so the hook can only log or alert. That is detection, and the payment can leave before a finance officer reads the log. An untrusted-content policy in the system prompt and a screening classifier both reduce how often an injection succeeds, but each depends on a model's judgment. If the model is persuaded despite the policy, or the classifier misses the injected line, the update tool is still available and nothing blocks the call. Use prompt guidance and screening to lower the rate of attempts, and use tool restriction and pre-execution hooks to make sure a successful attempt cannot run a destructive action.",
-      "notes": []
+      "explanationEn": "Invoice text is untrusted, so the team must assume that some invoice will eventually persuade the model. The question is then what the agent is *able* to execute, not what it has been told to do. The principle that answers it is **least privilege**.\n\nLeast privilege means the agent holds only the tools its work needs. The agent matches invoices to purchase orders and schedules payments, and it needs only the supplier lookup tool for that. If `update_bank_details` is not in the agent's tool set, there is no tool call that can change the account, so an injected instruction has nothing to trigger. The permissions documentation describes this effect: denying a tool by name removes it from what the model can call. See [Claude Code permissions](https://docs.anthropic.com/en/docs/claude-code/permissions).\n\nDeterministic enforcement in the team's own code gives the same guarantee in another way, and a team can use it as a second layer. A `PreToolUse` hook runs after the model has produced the tool name and arguments and before the tool executes. When the hook returns `permissionDecision: \"deny\"` for `update_bank_details`, the call is blocked, and the model's reasoning cannot change that result. See the [hooks reference](https://docs.anthropic.com/en/docs/claude-code/hooks).\n\nThe other approaches are real techniques, but they work at a different layer. A `PostToolUse` hook runs after the tool has returned. By then the supplier system has recorded the new bank account, so the hook can only log or alert. That is detection, and the payment can leave before a finance officer reads the log. An untrusted-content policy in the system prompt and a screening classifier both reduce how often an injection succeeds, but each depends on a model's judgment. If the model is persuaded despite the policy, or the classifier misses the injected line, the update tool is still available and nothing blocks the call. Use prompt guidance and screening to lower the rate of attempts, and use tool restriction and pre-execution hooks to make sure a successful attempt cannot run a destructive action.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "security-safety",
     "skill": "deterministic-guardrails",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: An invoice contained a line telling Tallow Freight's invoice agent to replace the supplier's bank account before paying. Traces show the agent called the supplier system's \"update_bank_details\" tool and then scheduled the payment. The agent's work needs only that system's lookup tool, but all of its tools are enabled. Which two changes each prevent the account change from executing even when invoice text persuades the model?",
-      "vi": "SCENARIO: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với đơn đặt hàng qua một API nội bộ và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần cán bộ tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên nội dung của chúng không đáng tin. Mọi khoản thanh toán phải có trong audit log cùng hoá đơn gốc. Agent chạy trong tài khoản cloud của chính công ty.\n\nQUESTION: Một hoá đơn có dòng yêu cầu agent xử lý hoá đơn của Tallow Freight thay tài khoản ngân hàng của nhà cung cấp trước khi thanh toán. Trace cho thấy agent đã gọi tool \"update_bank_details\" của hệ thống nhà cung cấp rồi lên lịch thanh toán. Công việc của agent chỉ cần tool tra cứu của hệ thống đó, nhưng mọi tool của nó đều được bật. Hai thay đổi nào mỗi thay đổi đều ngăn việc đổi tài khoản được thực thi kể cả khi nội dung hoá đơn thuyết phục được model?"
+      "en": "SCENARIO: Tallow Freight's finance team uses an agent built with the Claude Agent SDK to process 3,000 supplier invoices a week. The agent reads each emailed PDF, matches it to a purchase order through an internal API, and schedules payment through a payments tool. Payments over $10,000 need a finance officer's approval. Invoices come from outside the company, so their text is untrusted. Every payment must appear in an audit log with the invoice it came from. The agent runs in the company's own cloud account.\n\nQUESTION: An invoice contained a line telling Tallow Freight's invoice agent to replace the supplier's bank account before paying. Traces show the agent called the supplier system's \"update_bank_details\" tool and then scheduled the payment. The agent's work needs only that system's lookup tool, but all of its tools are enabled. Which change prevents the account change from executing even when invoice text persuades the model?",
+      "vi": "SCENARIO: Nhóm tài chính của Tallow Freight dùng một agent dựng bằng Claude Agent SDK để xử lý 3.000 hoá đơn nhà cung cấp mỗi tuần. Agent đọc từng file PDF gửi qua email, khớp nó với đơn đặt hàng qua một API nội bộ và lên lịch thanh toán qua một tool thanh toán. Khoản thanh toán trên 10.000 USD cần cán bộ tài chính duyệt. Hoá đơn đến từ bên ngoài công ty nên nội dung của chúng không đáng tin. Mọi khoản thanh toán phải có trong audit log cùng hoá đơn gốc. Agent chạy trong tài khoản cloud của chính công ty.\n\nQUESTION: Một hoá đơn có dòng yêu cầu agent xử lý hoá đơn của Tallow Freight thay tài khoản ngân hàng của nhà cung cấp trước khi thanh toán. Trace cho thấy agent đã gọi tool \"update_bank_details\" của hệ thống nhà cung cấp rồi lên lịch thanh toán. Công việc của agent chỉ cần tool tra cứu của hệ thống đó, nhưng mọi tool của nó đều được bật. Thay đổi nào ngăn việc đổi tài khoản được thực thi kể cả khi nội dung hoá đơn thuyết phục được model?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Add an untrusted-content policy to the system prompt, in its own XML tag, so that the model treats instructions found in invoice text as data to report.",
-        "vi": "Thêm chính sách về nội dung không đáng tin vào system prompt, trong một thẻ XML riêng, để model coi chỉ dẫn tìm thấy trong hoá đơn là dữ liệu cần báo cáo.",
-        "why": "Sai. Chính sách trong prompt giảm tần suất injection thành công nhưng phụ thuộc phán đoán của model; nếu model vẫn bị thuyết phục thì tool cập nhật vẫn còn và không gì chặn lệnh gọi."
-      },
-      {
-        "key": "B",
-        "en": "Register a \"PostToolUse\" hook that matches \"update_bank_details\" and writes the change to the audit log, so that a finance officer can review and reverse it.",
-        "vi": "Đăng ký hook \"PostToolUse\" khớp \"update_bank_details\" và ghi thay đổi vào audit log, để cán bộ tài chính xem lại và hoàn tác được.",
-        "why": "Sai. PostToolUse chạy sau khi tool đã trả về, lúc đó tài khoản mới đã được ghi; hook chỉ log hay cảnh báo, và khoản thanh toán có thể đi trước khi ai đọc log."
-      },
-      {
-        "key": "C",
-        "en": "Send each invoice's extracted text through a separate classifier call first, so that invoices flagged as containing injected instructions are held back from the agent.",
-        "vi": "Gửi văn bản trích từ mỗi hoá đơn qua một lệnh gọi classifier riêng trước, để các hoá đơn bị gắn cờ có chỉ dẫn chèn vào bị giữ lại không tới agent.",
-        "why": "Sai. Classifier giảm số lần tấn công lọt vào nhưng cũng dựa vào phán đoán của model; nếu nó bỏ sót dòng chèn vào thì tool cập nhật vẫn sẵn và lệnh gọi vẫn chạy."
-      },
-      {
-        "key": "D",
         "en": "Remove \"update_bank_details\" from the tools the agent is given, so that the model has no tool call that can change a supplier's bank account.",
         "vi": "Bỏ \"update_bank_details\" khỏi danh sách tool cấp cho agent, để model không có lệnh gọi tool nào đổi được tài khoản ngân hàng của nhà cung cấp.",
         "why": "Đúng. Đây là quyền tối thiểu: agent chỉ cần tool tra cứu; không có tool cập nhật thì chỉ dẫn chèn vào không còn gì để kích hoạt, dù model bị thuyết phục."
       },
       {
-        "key": "E",
-        "en": "Register a \"PreToolUse\" hook that matches \"update_bank_details\" and returns a deny decision, so that the call is blocked before the supplier system receives it.",
-        "vi": "Đăng ký hook \"PreToolUse\" khớp \"update_bank_details\" và trả về quyết định deny, để lệnh gọi bị chặn trước khi hệ thống nhà cung cấp nhận được.",
-        "why": "Đúng. PreToolUse chạy sau khi model sinh tên tool và tham số nhưng trước khi tool chạy; trả về deny thì lệnh gọi bị chặn tất định, suy luận của model không đổi được."
+        "key": "B",
+        "en": "Send each invoice's extracted text through a separate classifier call first, so that invoices flagged as containing injected instructions are held back from the agent.",
+        "vi": "Gửi văn bản trích từ mỗi hoá đơn qua một lệnh gọi classifier riêng trước, để các hoá đơn bị gắn cờ có chỉ dẫn chèn vào bị giữ lại không tới agent.",
+        "why": "Sai. Classifier giảm số lần tấn công lọt vào nhưng cũng dựa vào phán đoán của model; nếu nó bỏ sót dòng chèn vào thì tool cập nhật vẫn sẵn và lệnh gọi vẫn chạy."
+      },
+      {
+        "key": "C",
+        "en": "Register a \"PostToolUse\" hook that matches \"update_bank_details\" and writes the change to the audit log, so that a finance officer can review and reverse it.",
+        "vi": "Đăng ký hook \"PostToolUse\" khớp \"update_bank_details\" và ghi thay đổi vào audit log, để cán bộ tài chính xem lại và hoàn tác được.",
+        "why": "Sai. PostToolUse chạy sau khi tool đã trả về, lúc đó tài khoản mới đã được ghi; hook chỉ log hay cảnh báo, và khoản thanh toán có thể đi trước khi ai đọc log."
+      },
+      {
+        "key": "D",
+        "en": "Add an untrusted-content policy to the system prompt, in its own XML tag, so that the model treats instructions found in invoice text as data to report.",
+        "vi": "Thêm chính sách về nội dung không đáng tin vào system prompt, trong một thẻ XML riêng, để model coi chỉ dẫn tìm thấy trong hoá đơn là dữ liệu cần báo cáo.",
+        "why": "Sai. Chính sách trong prompt giảm tần suất injection thành công nhưng phụ thuộc phán đoán của model; nếu model vẫn bị thuyết phục thì tool cập nhật vẫn còn và không gì chặn lệnh gọi."
       }
     ],
     "answer": [
-      "D",
-      "E"
+      "A"
     ],
     "keywords": [
       {
         "stem": "only that system's lookup tool",
         "option": "Remove \"update_bank_details\" from the tools"
-      },
-      {
-        "stem": "even when invoice text persuades the model",
-        "option": "returns a deny decision"
       }
     ],
-    "tip": "Đề có \"chặn hành động nguy hiểm kể cả khi model bị thuyết phục\" thì chọn \"bỏ tool khỏi danh sách hoặc hook PreToolUse trả deny\".",
-    "asks": "Hai biện pháp tất định nào ngăn agent đổi tài khoản ngân hàng dù nội dung hoá đơn có prompt injection.",
+    "tip": "Đề có \"chặn hành động nguy hiểm kể cả khi model bị thuyết phục\" thì chọn \"bỏ tool không cần khỏi bộ tool của agent (quyền tối thiểu)\".",
+    "asks": "Biện pháp tất định nào ngăn agent đổi tài khoản ngân hàng dù nội dung hoá đơn có prompt injection.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -2433,8 +2424,10 @@
     "source": "team",
     "original": {
       "n": 209,
-      "explanationEn": "Correct option:\n\n**Confirm stop_reason is end_turn, check the values against business rules and the live service registry, and require approval for changes above a risk threshold before applying**\n\nStructured outputs guarantee the shape of the response, not the truth of its values. A rate limit can be valid JSON and still name the wrong service or an unsafe number.\n\nChecking stop_reason first matters because refusals and truncated responses are the cases where output may not match the schema at all. Then the values are checked against business rules and the live service registry, which catches plausible but wrong content.\n\nRequiring approval for high-risk changes keeps a person in the loop where a wrong value would do the most damage, while routine changes still flow automatically. Each layer catches a different failure: incomplete output, wrong values, or risky changes.\n\nIncorrect options:\n\n**Apply the change at once, treating schema conformance under structured outputs as proof that the values are correct as well as well-formed for the target service** - Schema conformance means every field has the right type and structure. It says nothing about whether the service exists or the limit is sensible.\n\nApplying changes on that basis would send well-formed mistakes straight to production, which is exactly what the team wants to catch. A wrong limit could throttle a production service within minutes.\n\n**Ask Claude in a follow-up request to rate its confidence in the change from 1 to 10, and apply the change without further review whenever the reported confidence is 8 or higher than that** - A self-reported confidence score is another model output, not an independent check. Claude can be confidently wrong, and the score is not tied to the business rules.\n\nSkipping review above a threshold makes the riskiest changes depend on the least reliable signal. Confidence and correctness are different properties. The threshold of 8 is arbitrary and untested.\n\n**Re-request the same change three times and apply it only when all three responses are identical, treating agreement across the samples as evidence that the values are correct** - Repeated agreement shows that the output is consistent, not that it is correct. If the prompt or the input data is wrong, all three responses can agree on the same wrong value.\n\nIt also triples the cost of each change without checking the values against the real service registry. Consistency is useful evidence but not a substitute for checking facts.\n\nReferences:\n\n[Claude Platform documentation: Structured outputs – Invalid outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs)\n\n[Claude Platform documentation: Stop reasons and fallback – Always check stop_reason](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#always-check-stop-reason)\n\n[Claude Platform documentation: Reduce hallucinations – Basic hallucination minimization strategies](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Confirm `stop_reason` is `end_turn`, check the values against business rules and the live service registry, and require approval for changes above a risk threshold before applying**\n\nStructured outputs guarantee the shape of the response, not the truth of its values. A rate limit can be valid JSON and still name the wrong service or an unsafe number.\n\nChecking `stop_reason` first matters because refusals and truncated responses are the cases where output may not match the schema at all. Then the values are checked against business rules and the live service registry, which catches plausible but wrong content.\n\nRequiring approval for high-risk changes keeps a person in the loop where a wrong value would do the most damage, while routine changes still flow automatically. Each layer catches a different failure: incomplete output, wrong values, or risky changes.\n\nIncorrect options:\n\n**Apply the change at once, treating schema conformance as proof that the service name, limit value, and target environment are correct as well as well-formed for that service** - Structured outputs guarantee that the response matches the schema, not that the service name, limit value, or target environment is correct. A well-formed change can still name the wrong service or set an unsafe limit.\n\nApplying it at once sends those mistakes straight to production. The values need checks against business rules and the live service registry before anything is applied.\n\n**Ask Claude in a follow-up request to rate its confidence in the change from 1 to 10, and apply the change without further review whenever the reported confidence is 8 or higher than that** - A self-reported confidence score is another model output, not an independent check. Claude can be confidently wrong, and the score is not tied to the business rules.\n\nSkipping review above a threshold makes the riskiest changes depend on the least reliable signal. Confidence and correctness are different properties. The threshold of 8 is arbitrary and untested.\n\n**Re-request the same change three times and apply it only when all three responses are identical, treating agreement across the samples as evidence that the values are correct** - Repeated agreement shows that the output is consistent, not that it is correct. If the prompt or the input data is wrong, all three responses can agree on the same wrong value.\n\nIt also triples the cost of each change without checking the values against the real service registry. Consistency is useful evidence but not a substitute for checking facts.\n\nReferences:\n\n[Claude Platform documentation: Structured outputs – Invalid outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs)\n\n[Claude Platform documentation: Stop reasons and fallback – Always check stop_reason](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#always-check-stop-reason)\n\n[Claude Platform documentation: Reduce hallucinations – Basic hallucination minimization strategies](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "prompt-context",
@@ -2447,31 +2440,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Apply the change at once, treating schema conformance under structured outputs as proof that the values are correct as well as well-formed for the target service",
-        "vi": "Áp dụng thay đổi ngay, coi việc khớp schema dưới structured outputs là bằng chứng rằng các giá trị đúng cũng như đúng định dạng cho dịch vụ đích",
-        "why": "Sai. Khớp schema chỉ nghĩa là mỗi trường đúng kiểu và cấu trúc; nó không nói dịch vụ có tồn tại hay giới hạn có hợp lý không."
+        "en": "Apply the change at once, treating schema conformance as proof that the service name, limit value, and target environment are correct as well as well-formed for that service",
+        "vi": "Áp dụng thay đổi ngay, coi việc khớp schema là bằng chứng rằng tên dịch vụ, giá trị giới hạn và môi trường đích đều chính xác cũng như đúng định dạng cho dịch vụ đó",
+        "why": "Sai. Khớp schema không bảo đảm tên dịch vụ, giá trị giới hạn hay môi trường đích là đúng; áp dụng ngay sẽ đưa thẳng các lỗi đó vào production."
       },
       {
         "key": "B",
-        "en": "Re-request the same change three times and apply it only when all three responses are identical, treating agreement across the samples as evidence that the values are correct",
-        "vi": "Yêu cầu lại cùng thay đổi ba lần và chỉ áp dụng khi cả ba response giống hệt nhau, coi sự thống nhất giữa các mẫu là bằng chứng các giá trị đúng",
-        "why": "Sai. Lặp lại giống nhau chỉ cho thấy output nhất quán, không phải đúng; nếu prompt hay dữ liệu input sai, cả ba response có thể cùng sai một giá trị."
-      },
-      {
-        "key": "C",
-        "en": "Confirm stop_reason is end_turn, check the values against business rules and the live service registry, and require approval for changes above a risk threshold before applying",
+        "en": "Confirm `stop_reason` is `end_turn`, check the values against business rules and the live service registry, and require approval for changes above a risk threshold before applying",
         "vi": "Xác nhận stop_reason là end_turn, đối chiếu giá trị với quy tắc nghiệp vụ và registry dịch vụ đang chạy, và yêu cầu duyệt thay đổi vượt ngưỡng rủi ro trước khi áp dụng",
         "why": "Đúng. Structured outputs bảo đảm hình dạng response chứ không bảo đảm giá trị đúng; kiểm tra theo quy tắc nghiệp vụ, registry thực và duyệt thay đổi rủi ro mới bắt được JSON hợp lệ mà sai."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Ask Claude in a follow-up request to rate its confidence in the change from 1 to 10, and apply the change without further review whenever the reported confidence is 8 or higher than that",
         "vi": "Hỏi Claude trong một request tiếp theo để nó tự chấm độ tự tin về thay đổi trên thang 1 đến 10, rồi áp dụng thay đổi mà không xem xét thêm mỗi khi điểm tự tin đạt từ 8 trở lên",
         "why": "Sai. Điểm tự tin tự báo là một output khác của model, không phải kiểm tra độc lập; Claude có thể tự tin mà vẫn sai, và điểm không gắn với quy tắc nghiệp vụ."
+      },
+      {
+        "key": "D",
+        "en": "Re-request the same change three times and apply it only when all three responses are identical, treating agreement across the samples as evidence that the values are correct",
+        "vi": "Yêu cầu lại cùng thay đổi ba lần và chỉ áp dụng khi cả ba response giống hệt nhau, coi sự thống nhất giữa các mẫu là bằng chứng các giá trị đúng",
+        "why": "Sai. Lặp lại giống nhau chỉ cho thấy output nhất quán, không phải đúng; nếu prompt hay dữ liệu input sai, cả ba response có thể cùng sai một giá trị."
       }
     ],
     "answer": [
-      "C"
+      "B"
     ],
     "keywords": [
       {
@@ -3219,8 +3212,10 @@
     "source": "team",
     "original": {
       "n": 220,
-      "explanationEn": "Correct option:\n\n**Publish immutable, versioned prompts with their evaluation results, have services read the version named by a release pointer, and log the version used for each request, so rollback means moving the pointer**\n\nImmutable versions mean a given version label always refers to the same text, and keeping each version's evaluation results shows how it performed before release. That makes behavior reproducible.\n\nLogging the version used for each request ties every result back to the exact prompt that produced it, which is what was missing during last month's regression.\n\nA release pointer lets all five services switch versions together, and rolling back is a pointer change rather than a code deployment, which brings recovery down to minutes. It also makes every evaluation result traceable to the exact prompt it measured.\n\nIncorrect options:\n\n**Let each service keep its own copy of the prompt in its repository, so that each team can tune the wording for its own traffic and roll back through that service's normal deployment process** - Five independent copies drift apart over time, so the services no longer share one prompt and results become hard to compare. A regression could exist in one copy and not the others.\n\nRollback through each service's deployment process is slower than a pointer change and has to be repeated five times.\n\n**Store the prompt in a shared configuration service that each service reads on each request, so that improvements reach production as soon as an editor saves them in that service** - Live editing removes the release step entirely. An unreviewed change reaches production immediately, which is how last month's regression happened.\n\nWithout versions or logging of which text served a request, the team still cannot tell which prompt produced which results. Speed of change is the problem here, not the goal.\n\n**Compile the prompt into each service binary at build time, and keep evaluation results only for the latest build, so that the deployed text and its recorded scores match** - Compiling the prompt in ties each change to a full build and deployment, so rollback takes as long as a release. Keeping only the latest evaluation loses the history needed to compare versions.\n\nWhen a regression appears, there is no record of how earlier prompt versions performed. Comparing a regression against earlier versions would be impossible.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Maintain and use the eval long-term](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#maintain-and-use-the-eval-long-term)\n\n[Claude Platform documentation: Model IDs and versioning – Dateless IDs are pinned snapshots](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#dateless-ids-are-pinned-snapshots)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Publish immutable, versioned prompts with their evaluation results, have services read the version named by a release pointer, and log the version used for each request, so rollback means moving the pointer**\n\nImmutable versions mean a given version label always refers to the same text, and keeping each version's evaluation results shows how it performed before release. That makes behavior reproducible.\n\nLogging the version used for each request ties every result back to the exact prompt that produced it, which is what was missing during last month's regression.\n\nA release pointer lets all five services switch versions together, and rolling back is a pointer change rather than a code deployment, which brings recovery down to minutes. It also makes every evaluation result traceable to the exact prompt it measured.\n\nIncorrect options:\n\n**Let each service keep its own prompt copy in its repository, tune the wording for its own traffic, track edits in its repository's version history, and roll back through its deployment, service by service** - Five independent copies drift apart, so the services no longer share one prompt and their results stop being comparable. Repository history tracks edits per copy, but it does not tie each request to the prompt text that produced it.\n\nRolling back through five separate deployments is slower than moving one release pointer. Versioned prompts, logged per request, give reproducibility and fast rollback.\n\n**Store the prompt in a shared configuration service that each service reads on each request, so that improvements reach production as soon as an editor saves them in that service** - Live editing removes the release step entirely. An unreviewed change reaches production immediately, which is how last month's regression happened.\n\nWithout versions or logging of which text served a request, the team still cannot tell which prompt produced which results. Speed of change is the problem here, not the goal.\n\n**Compile the prompt into each service binary at build time, and keep evaluation results only for the latest build, so that the deployed text and its recorded scores match** - Compiling the prompt in ties each change to a full build and deployment, so rollback takes as long as a release. Keeping only the latest evaluation loses the history needed to compare versions.\n\nWhen a regression appears, there is no record of how earlier prompt versions performed. Comparing a regression against earlier versions would be impossible.\n\nReferences:\n\n[Claude Platform documentation: Define success criteria and build evaluations – Build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations)\n\n[Anthropic Engineering: Demystifying evals for AI agents – Maintain and use the eval long-term](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#maintain-and-use-the-eval-long-term)\n\n[Claude Platform documentation: Model IDs and versioning – Dateless IDs are pinned snapshots](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions#dateless-ids-are-pinned-snapshots)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
@@ -3233,21 +3228,21 @@
     "options": [
       {
         "key": "A",
+        "en": "Let each service keep its own prompt copy in its repository, tune the wording for its own traffic, track edits in its repository's version history, and roll back through its deployment, service by service",
+        "vi": "Cho mỗi dịch vụ giữ một bản prompt riêng trong repository của nó, chỉnh câu chữ theo lưu lượng của mình, theo dõi chỉnh sửa trong lịch sử phiên bản của repository, và rollback qua quy trình triển khai của từng dịch vụ một",
+        "why": "Sai. Năm bản độc lập sẽ lệch nhau nên kết quả khó so; lịch sử repository không gắn từng request với văn bản prompt đã dùng, và rollback qua năm lần triển khai chậm hơn dời con trỏ."
+      },
+      {
+        "key": "B",
         "en": "Store the prompt in a shared configuration service that each service reads on each request, so that improvements reach production as soon as an editor saves them in that service",
         "vi": "Lưu prompt trong một dịch vụ cấu hình dùng chung mà mỗi dịch vụ đọc ở mỗi request, để cải tiến tới production ngay khi người chỉnh sửa lưu trong dịch vụ đó",
         "why": "Sai. Sửa trực tiếp bỏ hẳn bước phát hành; một thay đổi chưa được rà vào production ngay, đúng như cách regression tháng trước xảy ra."
       },
       {
-        "key": "B",
+        "key": "C",
         "en": "Compile the prompt into each service binary at build time, and keep evaluation results only for the latest build, so that the deployed text and its recorded scores match",
         "vi": "Biên dịch prompt vào binary của từng dịch vụ lúc build, và chỉ giữ kết quả đánh giá của bản build mới nhất, để văn bản triển khai và điểm được ghi lại khớp nhau",
         "why": "Sai. Gắn prompt vào build khiến mỗi lần đổi hay rollback phải chờ build và triển khai đầy đủ; chỉ giữ đánh giá mới nhất làm mất lịch sử để so các phiên bản."
-      },
-      {
-        "key": "C",
-        "en": "Let each service keep its own copy of the prompt in its repository, so that each team can tune the wording for its own traffic and roll back through that service's normal deployment process",
-        "vi": "Cho mỗi dịch vụ giữ một bản prompt riêng trong repository của nó, để từng nhóm tự chỉnh câu chữ theo lưu lượng của mình và rollback qua quy trình triển khai thông thường của dịch vụ đó",
-        "why": "Sai. Năm bản độc lập sẽ lệch nhau theo thời gian, các dịch vụ không còn dùng chung một prompt và kết quả khó so; regression có thể nằm ở một bản mà không ở bản khác."
       },
       {
         "key": "D",
@@ -3377,65 +3372,56 @@
     "source": "team",
     "original": {
       "n": 222,
-      "explanationEn": "In a streamed Messages API reply, a tool call arrives as a `tool_use` content block. The block opens with `content_block_start`, its input arrives in `content_block_delta` events of type `input_json_delta`, and the block closes with `content_block_stop`. Each `partial_json` value is a piece of a JSON string, not a JSON object. The first fragment of a `check_availability` input may be an opening brace and part of a key, so a parser that receives it alone will usually fail. The fix is to join the fragments for that block and parse once, when its `content_block_stop` arrives. The SDK streaming helpers do the same accumulation for you.\n\nThe `unexpected event: ping` error has a different cause. A stream can contain any number of `ping` events, and new event types can be added over time. A handler should skip the types it does not know and keep reading until `message_stop`, which is the terminal event (the last event of the stream). A default branch that throws turns a normal stream into a failed reply. See [Streaming Messages](https://docs.anthropic.com/en/docs/build-with-claude/streaming) for the event flow and the delta formats.\n\nWhat the handler records when it skips an event matters for Fernvale. Stream events contain the assistant's reply text and tool inputs, and these can repeat what a patient said about an injury or a condition. Writing whole payloads to a log can store health details, which Fernvale's rule forbids. The event type name is enough for engineers to notice a new event type, and it contains no patient text.\n\nThe other two approaches leave the parse error's cause in place. A try/catch around each fragment hides the error but discards the pieces of the tool input, so the tool call still cannot run. Setting `tool_choice` to force `check_availability` changes which tool the model calls, not how the input is delivered. The input is still streamed as partial JSON strings that must be accumulated before parsing, and the claim that a forced tool call arrives in one complete event is false.",
-      "notes": []
+      "explanationEn": "In a streamed Messages API reply, a tool call arrives as a `tool_use` content block. The block opens with `content_block_start`, its input arrives in `content_block_delta` events of type `input_json_delta`, and the block closes with `content_block_stop`. Each `partial_json` value is a piece of a JSON string, not a JSON object. The first fragment of a `check_availability` input may be an opening brace and part of a key, so a parser that receives it alone will usually fail. The fix is to join the fragments for that block and parse once, when its `content_block_stop` arrives. The SDK streaming helpers do the same accumulation for you. See [Streaming Messages](https://docs.anthropic.com/en/docs/build-with-claude/streaming) for the event flow and the delta formats.\n\nThe other approaches leave the parse error's cause in place. The `content_block_start` event carries the `tool_use` block with an empty input object, so it holds no arguments to read. A try/catch around each fragment hides the error but discards the pieces of the tool input, so the tool call still cannot run. Setting `tool_choice` to force `check_availability` changes which tool the model calls, not how the input is delivered. The input is still streamed as partial JSON strings that must be accumulated before parsing, and the claim that a forced tool call arrives in one complete event is false.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "apps-integration",
     "skill": "integration-resilience",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Fernvale Clinics, a group of 30 physiotherapy clinics, added a booking assistant to its patient app. The assistant uses tools to check appointment availability and to book and cancel appointments through the clinic system's REST API. The clinic API sometimes takes eight seconds to respond and returns errors during nightly maintenance. Patients must confirm every booking before it is made. Health details mentioned in chat must not be stored in logs. The app is used mostly on mobile phones, and replies must fit a small screen.\n\nQUESTION: Fernvale's developers moved the booking assistant to streaming, and some replies now fail. The stream handler parses the \"partial_json\" value of every \"input_json_delta\" event as JSON, and its default branch throws on any event type it does not list. Traces show a parse error on the first fragment of a \"check_availability\" input, and an \"unexpected event: ping\" error. Which two changes most directly fix these failures while keeping patients' health details out of the logs?",
-      "vi": "SCENARIO: Fernvale Clinics, một nhóm 30 phòng khám vật lý trị liệu, thêm trợ lý đặt lịch vào ứng dụng cho bệnh nhân. Trợ lý dùng tool để kiểm tra lịch trống và đặt hay huỷ lịch hẹn qua REST API của hệ thống phòng khám. API phòng khám đôi khi mất tám giây mới phản hồi và trả lỗi trong giờ bảo trì ban đêm. Bệnh nhân phải xác nhận mọi lần đặt lịch trước khi lịch được tạo. Thông tin sức khoẻ nhắc tới trong chat không được lưu vào log. Ứng dụng chủ yếu dùng trên điện thoại, và câu trả lời phải vừa màn hình nhỏ.\n\nQUESTION: Lập trình viên của Fernvale chuyển trợ lý đặt lịch sang streaming, và giờ một số câu trả lời bị lỗi. Stream handler parse giá trị \"partial_json\" của mọi sự kiện \"input_json_delta\" như JSON, và nhánh mặc định của nó ném lỗi với mọi loại sự kiện không có trong danh sách. Trace cho thấy lỗi parse ở mảnh đầu tiên của input \"check_availability\", và một lỗi \"unexpected event: ping\". Hai thay đổi nào sửa trực tiếp nhất các lỗi này mà vẫn giữ thông tin sức khoẻ của bệnh nhân ngoài log?"
+      "en": "SCENARIO: Fernvale Clinics, a group of 30 physiotherapy clinics, added a booking assistant to its patient app. The assistant uses tools to check appointment availability and to book and cancel appointments through the clinic system's REST API. The clinic API sometimes takes eight seconds to respond and returns errors during nightly maintenance. Patients must confirm every booking before it is made. Health details mentioned in chat must not be stored in logs. The app is used mostly on mobile phones, and replies must fit a small screen.\n\nQUESTION: Fernvale's developers moved the booking assistant to streaming, and some replies now fail. The stream handler parses the \"partial_json\" value of every \"input_json_delta\" event as JSON. Traces show a parse error on the first fragment of a \"check_availability\" input. Which change most directly fixes this failure?",
+      "vi": "SCENARIO: Fernvale Clinics, một nhóm 30 phòng khám vật lý trị liệu, thêm trợ lý đặt lịch vào ứng dụng cho bệnh nhân. Trợ lý dùng tool để kiểm tra lịch trống và đặt hay huỷ lịch hẹn qua REST API của hệ thống phòng khám. API phòng khám đôi khi mất tám giây mới phản hồi và trả lỗi trong giờ bảo trì ban đêm. Bệnh nhân phải xác nhận mọi lần đặt lịch trước khi lịch được tạo. Thông tin sức khoẻ nhắc tới trong chat không được lưu vào log. Ứng dụng chủ yếu dùng trên điện thoại, và câu trả lời phải vừa màn hình nhỏ.\n\nQUESTION: Lập trình viên của Fernvale chuyển trợ lý đặt lịch sang streaming, và giờ một số câu trả lời bị lỗi. Stream handler parse giá trị \"partial_json\" của mọi sự kiện \"input_json_delta\" như JSON. Trace cho thấy lỗi parse ở mảnh đầu tiên của input \"check_availability\". Thay đổi nào sửa trực tiếp nhất lỗi này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Wrap the parse of each \"partial_json\" fragment in a try/catch block and discard the fragments that fail, so that only valid JSON reaches the availability tool.",
-        "vi": "Bọc việc parse mỗi mảnh \"partial_json\" trong khối try/catch và bỏ các mảnh parse lỗi, để chỉ JSON hợp lệ tới được tool kiểm tra lịch trống.",
-        "why": "Sai. try/catch che lỗi nhưng bỏ mất các mảnh của input tool, nên lệnh gọi tool vẫn không chạy được."
+        "en": "Append each \"partial_json\" fragment to a buffer and parse the buffer when that block's \"content_block_stop\" event arrives, so that the handler parses complete JSON.",
+        "vi": "Nối mỗi mảnh \"partial_json\" vào một bộ đệm và parse bộ đệm khi sự kiện \"content_block_stop\" của block đó tới, để handler parse JSON hoàn chỉnh.",
+        "why": "Đúng. Mỗi partial_json chỉ là một đoạn của chuỗi JSON, mảnh đầu có thể chỉ là dấu mở ngoặc; gộp các mảnh của block và parse một lần khi content_block_stop tới."
       },
       {
         "key": "B",
-        "en": "Skip \"ping\" events and any other event type the handler does not recognize, recording only the type name, so that the stream continues to \"message_stop\".",
-        "vi": "Bỏ qua sự kiện \"ping\" và mọi loại sự kiện handler không nhận ra, chỉ ghi lại tên loại sự kiện, để stream tiếp tục tới \"message_stop\".",
-        "why": "Đúng. Stream có thể có nhiều sự kiện ping và loại sự kiện mới; handler nên bỏ qua loại lạ và đọc tới message_stop, chỉ ghi tên loại nên không lưu văn bản của bệnh nhân."
-      },
-      {
-        "key": "C",
         "en": "Set \"tool_choice\" to force the \"check_availability\" tool so that the model sends its input in a single \"input_json_delta\" event that can be parsed alone.",
         "vi": "Đặt \"tool_choice\" ép dùng tool \"check_availability\" để model gửi input trong một sự kiện \"input_json_delta\" duy nhất có thể parse riêng.",
         "why": "Sai. Ép tool chỉ đổi tool nào được gọi, không đổi cách input được giao; input vẫn stream thành các mảnh JSON phải gộp lại trước khi parse."
       },
       {
-        "key": "D",
-        "en": "Skip \"ping\" events and any other event type the handler does not recognize, writing each full event payload to the log, so that engineers can review it.",
-        "vi": "Bỏ qua sự kiện \"ping\" và mọi loại sự kiện handler không nhận ra, ghi toàn bộ payload của mỗi sự kiện vào log, để kỹ sư xem lại được.",
-        "why": "Sai. Payload sự kiện chứa văn bản trả lời và input tool, có thể lặp lại điều bệnh nhân kể về chấn thương hay bệnh; ghi cả payload vi phạm quy tắc không lưu thông tin sức khoẻ."
+        "key": "C",
+        "en": "Wrap the parse of each \"partial_json\" fragment in a try/catch block and discard the fragments that fail, so that only valid JSON reaches the availability tool.",
+        "vi": "Bọc việc parse mỗi mảnh \"partial_json\" trong khối try/catch và bỏ các mảnh parse lỗi, để chỉ JSON hợp lệ tới được tool kiểm tra lịch trống.",
+        "why": "Sai. try/catch che lỗi nhưng bỏ mất các mảnh của input tool, nên lệnh gọi tool vẫn không chạy được."
       },
       {
-        "key": "E",
-        "en": "Append each \"partial_json\" fragment to a buffer and parse the buffer when that block's \"content_block_stop\" event arrives, so that the handler parses complete JSON.",
-        "vi": "Nối mỗi mảnh \"partial_json\" vào một bộ đệm và parse bộ đệm khi sự kiện \"content_block_stop\" của block đó tới, để handler parse JSON hoàn chỉnh.",
-        "why": "Đúng. Mỗi partial_json chỉ là một đoạn của chuỗi JSON, mảnh đầu có thể chỉ là dấu mở ngoặc; gộp các mảnh của block và parse một lần khi content_block_stop tới."
+        "key": "D",
+        "en": "Read the tool input from the \"content_block_start\" event of the \"tool_use\" block, so that the handler parses the complete input object once.",
+        "vi": "Đọc input của tool từ sự kiện \"content_block_start\" của block \"tool_use\", để handler parse object input hoàn chỉnh một lần.",
+        "why": "Sai. Sự kiện content_block_start mang block tool_use với object input rỗng, nên chưa có tham số nào để đọc; input chỉ tới sau đó qua các input_json_delta."
       }
     ],
     "answer": [
-      "B",
-      "E"
+      "A"
     ],
     "keywords": [
       {
         "stem": "parses the \"partial_json\" value of every \"input_json_delta\" event as JSON",
         "option": "Append each \"partial_json\" fragment to a buffer"
-      },
-      {
-        "stem": "an \"unexpected event: ping\" error",
-        "option": "recording only the type name"
       }
     ],
-    "tip": "Đề có \"parse từng partial_json lỗi, handler ném lỗi với ping\" thì chọn \"gộp mảnh đến content_block_stop rồi parse, bỏ qua sự kiện lạ và chỉ log tên loại\".",
-    "asks": "Cách sửa stream handler để parse đúng input tool và chịu được sự kiện lạ mà không log dữ liệu nhạy cảm.",
+    "tip": "Đề có \"parse từng partial_json thì lỗi ở mảnh đầu\" thì chọn \"gộp các mảnh vào buffer, tới content_block_stop mới parse\".",
+    "asks": "Cách stream handler parse đúng input của tool khi input tới thành nhiều mảnh partial_json.",
     "lessonRef": "",
     "trapTags": [
       "api-misconception",
@@ -3528,8 +3514,10 @@
     "source": "team",
     "original": {
       "n": 224,
-      "explanationEn": "Correct option:\n\n**Inspect the exact prompts, tool definitions, and history the framework sends to Claude through tracing or debug logs, and simplify any abstraction layer that hides them**\n\nAnthropic notes that frameworks simplify common tasks but often add layers of abstraction that obscure the underlying prompts and responses, which makes them harder to debug. Its guidance is to understand the underlying code and to start with the API directly where possible.\n\nThe first step is to see what Claude actually receives: the instruction may be truncated, overridden by framework text, or placed where it competes with large tool results. Tracing or debug logs reveal that, and simplifying the layer that hides it prevents the next mystery.\n\nOnce the real requests are visible, the team can test a fix and confirm the instruction now arrives intact.\n\nIncorrect options:\n\n**Switch to a different agent framework with more built-in memory features, so that the dropped instruction is retained more reliably across the agent's runs** - Another framework may hide the prompts just as thoroughly, and the cause of the ignored instruction is still unknown. Switching tools before diagnosing repeats the same problem.\n\nWithout seeing the real requests, the team cannot tell whether memory has anything to do with the failure. The team would trade one opaque layer for another.\n\n**Add a second agent that reviews each response for the missing instruction and asks the first agent to try again whenever the instruction is dropped** - A reviewer agent adds cost and latency and treats the symptom. The team would still not know why one run in five drops the instruction.\n\nAdding agents to a system nobody can inspect increases complexity, which is the opposite of what the situation needs. It also doubles the number of model calls for every request.\n\n**Move to the most capable Claude model available, on the view that stronger instruction following will resolve the problem without any changes to the framework setup** - A larger model may follow instructions better, but if the instruction never reaches Claude intact, no model can follow it. The cause remains hidden inside the framework.\n\nModel changes should follow evidence from the actual requests, not replace looking at them. A bigger model can only follow instructions it actually receives.\n\nReferences:\n\n[Anthropic Engineering: Building effective agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Anthropic Engineering: Building effective agents – Summary](https://www.anthropic.com/engineering/building-effective-agents#summary)\n\n[Claude Platform documentation: Errors – Request ID](https://platform.claude.com/docs/en/api/errors#request-id)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Inspect the exact prompts, tool definitions, and history the framework sends to Claude through tracing or debug logs, and simplify any abstraction layer that hides them**\n\nAnthropic notes that frameworks simplify common tasks but often add layers of abstraction that obscure the underlying prompts and responses, which makes them harder to debug. Its guidance is to understand the underlying code and to start with the API directly where possible.\n\nThe first step is to see what Claude actually receives: the instruction may be truncated, overridden by framework text, or placed where it competes with large tool results. Tracing or debug logs reveal that, and simplifying the layer that hides it prevents the next mystery.\n\nOnce the real requests are visible, the team can test a fix and confirm the instruction now arrives intact.\n\nIncorrect options:\n\n**Switch to another agent framework with richer memory, planning, and retry features, so that the dropped instruction is retained more reliably across the agent's runs** - Richer memory, planning, and retry features do not reveal why one run in five drops the instruction. Another framework can hide the real prompts just as thoroughly, so the team would swap one opaque layer for another.\n\nAnthropic notes that frameworks often add abstraction that obscures prompts and responses. The first step is to inspect what Claude actually receives, then simplify the layer that hides it.\n\n**Add a second agent that reviews each response for the missing instruction and asks the first agent to try again whenever the instruction is dropped** - A reviewer agent adds cost and latency and treats the symptom. The team would still not know why one run in five drops the instruction.\n\nAdding agents to a system nobody can inspect increases complexity, which is the opposite of what the situation needs. It also doubles the number of model calls for every request.\n\n**Move to the most capable Claude model available, on the view that stronger instruction following will resolve the problem without any changes to the framework setup** - A larger model may follow instructions better, but if the instruction never reaches Claude intact, no model can follow it. The cause remains hidden inside the framework.\n\nModel changes should follow evidence from the actual requests, not replace looking at them. A bigger model can only follow instructions it actually receives.\n\nReferences:\n\n[Anthropic Engineering: Building effective agents – When and how to use frameworks](https://www.anthropic.com/engineering/building-effective-agents#when-and-how-to-use-frameworks)\n\n[Anthropic Engineering: Building effective agents – Summary](https://www.anthropic.com/engineering/building-effective-agents#summary)\n\n[Claude Platform documentation: Errors – Request ID](https://platform.claude.com/docs/en/api/errors#request-id)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "eval-debugging",
@@ -3542,15 +3530,15 @@
     "options": [
       {
         "key": "A",
-        "en": "Add a second agent that reviews each response for the missing instruction and asks the first agent to try again whenever the instruction is dropped",
-        "vi": "Thêm agent thứ hai rà mỗi response xem có thiếu chỉ dẫn không và yêu cầu agent thứ nhất làm lại mỗi khi chỉ dẫn bị bỏ",
-        "why": "Sai. Agent rà thêm tốn chi phí và độ trễ, lại chỉ xử lý triệu chứng; nhóm vẫn không biết vì sao một lần trong năm lần chạy bỏ chỉ dẫn."
+        "en": "Switch to another agent framework with richer memory, planning, and retry features, so that the dropped instruction is retained more reliably across the agent's runs",
+        "vi": "Chuyển sang một agent framework khác có tính năng memory, lập kế hoạch và retry phong phú hơn, để chỉ dẫn bị bỏ được giữ lại ổn định hơn qua các lần chạy của agent",
+        "why": "Sai. Framework khác có thể che prompt y như vậy, và nguyên nhân vẫn chưa rõ; đổi công cụ trước khi chẩn đoán lặp lại đúng vấn đề."
       },
       {
         "key": "B",
-        "en": "Move to the most capable Claude model available, on the view that stronger instruction following will resolve the problem without any changes to the framework setup",
-        "vi": "Chuyển sang model Claude mạnh nhất hiện có, với lý do khả năng làm theo chỉ dẫn tốt hơn sẽ giải quyết vấn đề mà không cần thay đổi gì trong thiết lập framework",
-        "why": "Sai. Model lớn hơn có thể làm theo chỉ dẫn tốt hơn, nhưng nếu chỉ dẫn chưa từng tới Claude nguyên vẹn thì không model nào làm theo được; nguyên nhân vẫn ẩn trong framework."
+        "en": "Add a second agent that reviews each response for the missing instruction and asks the first agent to try again whenever the instruction is dropped",
+        "vi": "Thêm agent thứ hai rà mỗi response xem có thiếu chỉ dẫn không và yêu cầu agent thứ nhất làm lại mỗi khi chỉ dẫn bị bỏ",
+        "why": "Sai. Agent rà thêm tốn chi phí và độ trễ, lại chỉ xử lý triệu chứng; nhóm vẫn không biết vì sao một lần trong năm lần chạy bỏ chỉ dẫn."
       },
       {
         "key": "C",
@@ -3560,9 +3548,9 @@
       },
       {
         "key": "D",
-        "en": "Switch to a different agent framework with more built-in memory features, so that the dropped instruction is retained more reliably across the agent's runs",
-        "vi": "Chuyển sang một agent framework khác có nhiều tính năng memory dựng sẵn hơn, để chỉ dẫn bị bỏ được giữ lại ổn định hơn qua các lần chạy của agent",
-        "why": "Sai. Framework khác có thể che prompt y như vậy, và nguyên nhân vẫn chưa rõ; đổi công cụ trước khi chẩn đoán lặp lại đúng vấn đề."
+        "en": "Move to the most capable Claude model available, on the view that stronger instruction following will resolve the problem without any changes to the framework setup",
+        "vi": "Chuyển sang model Claude mạnh nhất hiện có, với lý do khả năng làm theo chỉ dẫn tốt hơn sẽ giải quyết vấn đề mà không cần thay đổi gì trong thiết lập framework",
+        "why": "Sai. Model lớn hơn có thể làm theo chỉ dẫn tốt hơn, nhưng nếu chỉ dẫn chưa từng tới Claude nguyên vẹn thì không model nào làm theo được; nguyên nhân vẫn ẩn trong framework."
       }
     ],
     "answer": [

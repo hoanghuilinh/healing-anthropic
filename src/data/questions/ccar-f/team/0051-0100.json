@@ -1019,29 +1019,31 @@
     "source": "team",
     "original": {
       "n": 65,
-      "explanationEn": "Hooks in the Claude Agent SDK are code that runs at fixed points in the agent loop. Each point in the lifecycle gives a different control. **PreToolUse** fires before a tool runs. It can change the outgoing arguments through `updatedInput` or deny the call completely. **PostToolUse** fires after the tool has returned, and it controls the result itself. The hook receives `tool_name`, `tool_input`, and `tool_response`, and it can return a replacement through `updatedToolOutput`. Because `tool_response` is untyped, normalizer code has to check each result carefully. That is why a single hook is a good place to turn Unix timestamps, ISO 8601 strings, and numeric status codes into one standard format.\n\nTwo details decide whether the model really gets the converted values. First, the replacement must go in `updatedToolOutput`. If the hook adds text or returns a `block` decision, the model still sees the raw payload, and the hook's text is only added next to it. Second, the hook must return *synchronously*. The agent waits for ordinary hook callbacks. But if a hook reports async output, the agent continues at once. Anything the hook produces later can no longer change, block, or inject context. Async hooks are for logging and other side effects, not for changing what Claude reasons about.\n\nIt also helps to know what replacement does not do. The tool has already run, so any side effects remain. Telemetry also records the original output before the hook changed it. Replacement values for built-in tools must match the tool's output schema, or they are ignored. MCP tool output, such as the output of these custom backend tools, passes through without schema validation. Use `updatedToolOutput` instead of the MCP-only `updatedMCPToolOutput`. Also remember that MCP tools appear in matchers under their full names, like `mcp__SERVER__get_customer`.\n\nSee [Agent SDK hooks](https://code.claude.com/docs/en/agent-sdk/hooks), the [hooks reference](https://code.claude.com/docs/en/hooks), and the [Python Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/python) for the hook input and output types.",
-      "notes": []
+      "explanationEn": "Hooks in the Claude Agent SDK are code that runs at fixed points in the agent loop. Each point in the lifecycle gives a different control. **PreToolUse** fires before a tool runs. It can change the outgoing arguments through `updatedInput` or deny the call completely. **PostToolUse** fires after the tool has returned, and it controls the result itself. The hook receives `tool_name`, `tool_input`, and `tool_response`, and it can return a replacement through `updatedToolOutput`. Because `tool_response` is untyped, normalizer code has to check each result carefully. That is why a single hook is a good place to turn Unix timestamps, ISO 8601 strings, and numeric status codes into one standard format.\n\nThe replacement must go in `updatedToolOutput`. If the hook adds text or returns a `block` decision, the model still sees the raw payload, and the hook's text is only added next to it. How the hook returns also matters. By default, the agent waits for a hook callback to return. But if a hook reports async output, the agent continues at once. Anything the hook produces later can no longer change, block, or inject context. Async hooks are for logging and other side effects, not for changing what Claude reasons about. A converting hook that returns async output lets the raw values reach the model.\n\nIt also helps to know what replacement does not do. The tool has already run, so any side effects remain. Telemetry also records the original output before the hook changed it. Replacement values for built-in tools must match the tool's output schema, or they are ignored. MCP tool output, such as the output of these custom backend tools, passes through without schema validation. Use `updatedToolOutput` instead of the MCP-only `updatedMCPToolOutput`. Also remember that MCP tools appear in matchers under their full names, like `mcp__SERVER__get_customer`.\n\nSee [Agent SDK hooks](https://code.claude.com/docs/en/agent-sdk/hooks), the [hooks reference](https://code.claude.com/docs/en/hooks), and the [Python Agent SDK reference](https://code.claude.com/docs/en/agent-sdk/python) for the hook input and output types.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "agent-sdk-hooks",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: A \"PostToolUse\" hook in this agent converts Unix timestamps from \"get_customer\" into dates and numeric status codes from \"lookup_order\" into status names. Which TWO implementation details ensure the model receives the converted values rather than the raw ones? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Một hook \"PostToolUse\" trong agent này chuyển Unix timestamp từ \"get_customer\" thành ngày và mã trạng thái dạng số từ \"lookup_order\" thành tên trạng thái. HAI chi tiết cài đặt nào bảo đảm model nhận giá trị đã chuyển đổi thay vì giá trị thô? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools (get_customer, lookup_order, process_refund, escalate_to_human). Your target is 80%+ first-contact resolution while knowing when to escalate.\n\nQUESTION: A \"PostToolUse\" hook in this agent converts Unix timestamps from \"get_customer\" into dates and numeric status codes from \"lookup_order\" into status names. Which implementation detail ensures the model receives the converted values rather than the raw ones?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có nhiều điểm mơ hồ như trả hàng, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập các hệ thống backend qua các MCP (Model Context Protocol) tool tự viết: get_customer, lookup_order, process_refund, escalate_to_human. Mục tiêu là giải quyết ngay từ lần liên hệ đầu trên 80%, đồng thời biết khi nào cần chuyển cho người.\n\nCÂU HỎI: Một hook \"PostToolUse\" trong agent này chuyển Unix timestamp từ \"get_customer\" thành ngày và mã trạng thái dạng số từ \"lookup_order\" thành tên trạng thái. Chi tiết cài đặt nào bảo đảm model nhận giá trị đã chuyển đổi thay vì giá trị thô?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Have the hook finish synchronously and return its result before the agent moves on to the next step.",
-        "vi": "Cho hook chạy xong đồng bộ và trả kết quả trước khi agent sang bước tiếp theo.",
-        "why": "Đúng. Agent chờ hook đồng bộ; nếu hook báo chạy async thì agent đi tiếp ngay và mọi thứ hook trả về sau đó không còn thay đổi được những gì Claude nhận."
+        "en": "Return async output from the hook so the conversion runs in the background without delaying the agent.",
+        "vi": "Trả async output từ hook để việc chuyển đổi chạy ngầm mà không làm agent bị chậm.",
+        "why": "Sai. Khi hook báo async output, agent chạy tiếp ngay và kết quả có sau đó không còn thay đổi được gì, nên model vẫn đọc giá trị thô. Async chỉ hợp với ghi log."
       },
       {
         "key": "B",
-        "en": "Move the conversion into a \"PreToolUse\" hook that rewrites the request through \"updatedInput\".",
-        "vi": "Chuyển việc chuyển đổi sang một hook \"PreToolUse\" ghi lại request qua \"updatedInput\".",
-        "why": "Sai. PreToolUse chạy trước khi tool chạy và chỉ sửa tham số gửi đi; timestamp và mã trạng thái nằm trong output nên phải xử lý ở PostToolUse."
+        "en": "Return the converted result in the hook's \"updatedToolOutput\" field to replace the raw output.",
+        "vi": "Trả kết quả đã chuyển đổi trong trường \"updatedToolOutput\" của hook để thay output thô.",
+        "why": "Đúng. updatedToolOutput là trường thay thế tool result mà model nhận; chỉ thêm text bên cạnh thì model vẫn thấy dữ liệu thô."
       },
       {
         "key": "C",
@@ -1051,27 +1053,22 @@
       },
       {
         "key": "D",
-        "en": "Return the converted result in the hook's \"updatedToolOutput\" field to replace the raw output.",
-        "vi": "Trả kết quả đã chuyển đổi trong trường \"updatedToolOutput\" của hook để thay output thô.",
-        "why": "Đúng. updatedToolOutput là trường thay thế tool result mà model nhận; chỉ thêm text bên cạnh thì model vẫn thấy dữ liệu thô."
+        "en": "Move the conversion into a \"PreToolUse\" hook that rewrites the request through \"updatedInput\".",
+        "vi": "Chuyển việc chuyển đổi sang một hook \"PreToolUse\" ghi lại request qua \"updatedInput\".",
+        "why": "Sai. PreToolUse chạy trước khi tool chạy và chỉ sửa tham số gửi đi; timestamp và mã trạng thái nằm trong output nên phải xử lý ở PostToolUse."
       }
     ],
     "answer": [
-      "A",
-      "D"
+      "B"
     ],
     "keywords": [
       {
-        "stem": "ensure the model receives the converted values rather than the raw ones",
-        "option": "replace the raw output"
-      },
-      {
-        "stem": "Which TWO implementation details",
-        "option": "Have the hook finish synchronously"
+        "stem": "ensures the model receives the converted values rather than the raw ones",
+        "option": "\"updatedToolOutput\" field to replace the raw output"
       }
     ],
-    "tip": "Đề có hook PostToolUse cần đổi dữ liệu trước khi model đọc thì chọn hook chạy đồng bộ và trả updatedToolOutput.",
-    "asks": "Hai chi tiết cài đặt nào giúp hook PostToolUse thay được output thô bằng giá trị đã chuẩn hoá.",
+    "tip": "Đề có hook PostToolUse cần đổi dữ liệu trước khi model đọc thì chọn trả kết quả đã đổi trong updatedToolOutput.",
+    "asks": "Chi tiết cài đặt nào giúp hook PostToolUse thay được output thô bằng giá trị đã chuyển đổi.",
     "lessonRef": "",
     "trapTags": [
       "hook-misfit",
@@ -3379,23 +3376,25 @@
     "source": "team",
     "original": {
       "n": 98,
-      "explanationEn": "**Plan mode** is a permission mode in Claude Code. In this mode, the model reads files, explores the codebase, and proposes an implementation plan. It does not edit source files until the user approves the plan. The key idea is to design before you commit. Some changes are large, or several approaches could work, or the engineer does not yet understand the code being changed. In these cases, the cost of reviewing a plan is small compared with the cost of reworking a large change built on the wrong approach. This is why the documented workflow is explore, then plan, then implement. Improving a written plan is much faster than improving a half-finished multi-file edit.\n\nThe same reasoning explains when plan mode is the wrong tool. Anthropic's guidance says clearly that direct execution is preferred if the diff can be described in one sentence. Examples are a typo fix, a log line, a rename, or a single-file bug with a clear stack trace. For these, the planning steps add delay and do not reduce any real risk. Plan mode is also not a way to save tokens. Its purpose is to spend effort on exploration and analysis at the start, so expecting it to skip reads is the opposite of its purpose. So the choice between the two modes depends on how much is uncertain and how much could be damaged, not on speed.\n\nSee [Permission modes](https://code.claude.com/docs/en/permission-modes) for how plan mode behaves and how plans are approved, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for the explore-plan-implement workflow and the simple guideline for when planning is useful.",
-      "notes": []
+      "explanationEn": "**Plan mode** is a permission mode in Claude Code. In this mode, the model reads files, explores the codebase, and proposes an implementation plan. It does not edit source files until the user approves the plan. Its purpose is to design before you commit. Some changes are large, or several approaches could work, or the engineer does not yet understand the code being changed. In these cases, the cost of reviewing a plan is small compared with the cost of reworking a large change built on the wrong approach. This is why the documented workflow is explore, then plan, then implement. Improving a written plan is much faster than improving a half-finished multi-file edit.\n\nThe same reasoning explains when plan mode is the wrong tool. Anthropic's guidance says clearly that direct execution is preferred if the diff can be described in one sentence. Examples are a typo fix, a log line, a rename, or a single-file bug with a clear stack trace. For these, the planning steps add delay and do not reduce any real risk. Plan mode is also not a way to save tokens. Its purpose is to spend effort on exploration and analysis at the start, so expecting it to skip reads is the opposite of its purpose. Nor does plan mode let Claude edit while it plans: the session stays read-only until the plan is approved. So the choice between the two modes depends on how much is uncertain and how much could be damaged, not on speed.\n\nSee [Permission modes](https://code.claude.com/docs/en/permission-modes) for how plan mode behaves and how plans are approved, and [Claude Code best practices](https://code.claude.com/docs/en/best-practices) for the explore-plan-implement workflow and the simple guideline for when planning is useful.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "plan-mode",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your team is triaging a backlog and deciding how plan mode should be applied before Claude Code writes any code. Which two approaches follow the documented guidance? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm của bạn đang phân loại backlog và quyết định nên áp dụng plan mode thế nào trước khi Claude Code viết bất kỳ dòng code nào. Hai cách nào làm đúng hướng dẫn trong tài liệu? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your team is triaging a backlog and deciding how plan mode should be applied before Claude Code writes any code. Which approach follows the documented guidance?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Nhóm của bạn đang phân loại backlog và quyết định nên áp dụng plan mode thế nào trước khi Claude Code viết bất kỳ dòng code nào. Cách nào làm đúng hướng dẫn trong tài liệu?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Use plan mode for work in an unfamiliar part of the codebase that needs exploration before any edits.",
-        "vi": "Dùng plan mode cho việc ở một phần codebase chưa quen, cần khám phá trước khi sửa bất cứ gì.",
-        "why": "Đúng. Khi chưa hiểu phần code sắp sửa, khám phá rồi lên kế hoạch trước khi sửa giúp tránh làm lại cả một thay đổi lớn dựa trên hướng sai."
+        "en": "Use plan mode so Claude can start editing source files while it is still drafting the plan.",
+        "vi": "Dùng plan mode để Claude có thể bắt đầu sửa file nguồn ngay trong lúc vẫn đang soạn bản kế hoạch.",
+        "why": "Sai. Plan mode không cho Claude vừa lập kế hoạch vừa sửa file; phiên làm việc chỉ được đọc cho tới khi bản kế hoạch được duyệt."
       },
       {
         "key": "B",
@@ -3405,32 +3404,27 @@
       },
       {
         "key": "C",
-        "en": "Use plan mode when a task must finish quickly, since it skips exploratory file reads to save tokens.",
-        "vi": "Dùng plan mode khi việc phải xong nhanh, vì nó bỏ qua các lần đọc file khám phá để tiết kiệm token.",
-        "why": "Sai. Plan mode không phải cách tiết kiệm token; mục đích của nó là dành công sức cho khám phá và phân tích từ đầu, ngược với việc bỏ qua đọc file."
-      },
-      {
-        "key": "D",
         "en": "Use plan mode for a single-file bug fix that has a clear stack trace and an obvious correction.",
         "vi": "Dùng plan mode cho lỗi trong một file, có stack trace rõ và cách sửa hiển nhiên.",
         "why": "Sai. Tài liệu khuyên thực thi trực tiếp khi thay đổi mô tả được trong một câu, như lỗi một file có stack trace rõ; lên kế hoạch chỉ thêm độ trễ."
+      },
+      {
+        "key": "D",
+        "en": "Use plan mode when a task must finish quickly, since it skips exploratory file reads to save tokens.",
+        "vi": "Dùng plan mode khi việc phải xong nhanh, vì nó bỏ qua các lần đọc file khám phá để tiết kiệm token.",
+        "why": "Sai. Plan mode không phải cách tiết kiệm token; mục đích của nó là dành công sức cho khám phá và phân tích từ đầu, ngược với việc bỏ qua đọc file."
       }
     ],
     "answer": [
-      "A",
       "B"
     ],
     "keywords": [
-      {
-        "stem": "deciding how plan mode should be applied",
-        "option": "unfamiliar part of the codebase that needs exploration"
-      },
       {
         "stem": "before Claude Code writes any code",
         "option": "touches dozens of files and has several viable implementation approaches"
       }
     ],
-    "tip": "Đề hỏi khi nào dùng plan mode thì chọn việc lớn nhiều file, nhiều hướng khả thi hoặc vùng code chưa quen; sửa nhỏ rõ ràng thì thực thi trực tiếp.",
+    "tip": "Đề hỏi khi nào dùng plan mode thì chọn việc động tới nhiều file và có nhiều hướng khả thi; sửa nhỏ rõ ràng thì thực thi trực tiếp.",
     "asks": "Trường hợp nào nên dùng plan mode theo hướng dẫn của Claude Code.",
     "lessonRef": "",
     "trapTags": [
@@ -3453,59 +3447,56 @@
     "source": "team",
     "original": {
       "n": 99,
-      "explanationEn": "The hand-off decision in this triage workflow is a **classification problem over explicit criteria**. The criteria are what the bug requires, whether the repository's conventions cover the needed change, and whether Claude can make real progress. Neither of the two signals the team chose measures any of these things. Reporter tone measures emotion. Anthropic's ticket-routing guidance names the *emotion over intent* failure mode, where a model pays attention to how a customer feels instead of what the customer needs. An angry reporter can be describing a one-line fix, and a calm one can be describing a data corruption bug that spans several modules. A self-rated confidence number is only text that the model was asked to produce. The Messages API returns fields such as `content`, `stop_reason` and `usage`, not a calibrated probability. So the rating has no guarantee of accuracy. In practice, models tend to be confident and wrong on the same hard cases that a hand-off rule exists to catch.\n\nThe reliable pattern is to state the hand-off criteria plainly in the command prompt and support them with a few concrete examples. Include a report that should be fixed directly, a report that should be handed off, and the reasoning for each. Examples teach where the decision boundary is, not only the output format. Add a structural trigger as well, such as handing off whenever the fix needs a decision that the repository's conventions do not cover. That trigger connects escalation to a property of the case itself. The same logic applies to other standard triggers, such as an explicit request for a human, or failing to make progress after a limited number of attempts.\n\nChanging the confidence threshold and adding extended thinking both keep the unreliable signal. They only change how it is used. A higher cutoff sends more easy bugs to engineers but does not catch the hard ones that the model judges wrongly. Deeper reasoning does not turn a self-report into a measurement. When an indirect signal does not correlate with the thing you care about, replace the signal instead of adjusting it.\n\nSee [Ticket Routing](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) for the emotion-over-intent discussion and criteria-based classification, and [Working with Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) for the actual shape of an API response.",
-      "notes": []
+      "explanationEn": "The hand-off decision in this triage workflow is a **classification problem over explicit criteria**. The criteria are what the bug requires, whether the repository's conventions cover the needed change, and whether Claude can make real progress. Neither of the two signals the team chose measures any of these things. Reporter tone measures emotion. Anthropic's ticket-routing guidance names the *emotion over intent* failure mode, where a model pays attention to how a customer feels instead of what the customer needs. An angry reporter can be describing a one-line fix, and a calm one can be describing a data corruption bug that spans several modules. A self-rated confidence number is only text that the model was asked to produce. The Messages API returns fields such as `content`, `stop_reason` and `usage`, not a calibrated probability. So the rating has no guarantee of accuracy. In practice, models tend to be confident and wrong on the same hard cases that a hand-off rule exists to catch.\n\nThe reliable pattern is to state the hand-off criteria plainly in the command prompt and support them with a few concrete examples. Include a report that should be fixed directly, a report that should be handed off, and the reasoning for each. Examples teach where the decision boundary is, not only the output format. Good criteria describe properties of the case itself. One example is to hand off whenever the fix needs a decision that the repository's conventions do not cover. Other standard triggers are an explicit request for a human, or no progress after a limited number of attempts.\n\nChanging the confidence threshold, adding extended thinking and adding sentiment analysis all keep an unreliable signal. They only change how it is used or measured. A higher cutoff sends more easy bugs to engineers but does not catch the hard ones that the model judges wrongly. Deeper reasoning does not turn a self-report into a measurement. A sentiment score is a more careful measure of tone, and tone is the signal that already fails. It is the emotion-over-intent failure in another form. When an indirect signal does not correlate with the thing you care about, replace the signal instead of adjusting it.\n\nSee [Ticket Routing](https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing) for the emotion-over-intent discussion and criteria-based classification, and [Working with Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) for the actual shape of an API response.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "context-reliability",
     "skill": "escalation",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: The team's /triage command, run with \"claude -p\" on new bug reports, hands a bug to an engineer when Claude rates its confidence below 6 or the report sounds frustrated. As a result, easy reports written angrily go to an engineer, while hard reports written calmly are left for Claude to fix. Which TWO changes make the hand-off decision reliable? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Lệnh /triage của nhóm, chạy bằng \"claude -p\" cho các báo cáo lỗi mới, chuyển lỗi cho kỹ sư khi Claude tự chấm độ tin cậy dưới 6 hoặc khi báo cáo nghe có vẻ bực bội. Kết quả là báo cáo dễ nhưng viết giận dữ thì tới tay kỹ sư, còn báo cáo khó nhưng viết bình tĩnh lại để Claude tự sửa. HAI thay đổi nào làm quyết định chuyển giao đáng tin cậy? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: The team's /triage command, run with \"claude -p\" on new bug reports, hands a bug to an engineer when Claude rates its confidence below 6 or the report sounds frustrated. As a result, easy reports written angrily go to an engineer, while hard reports written calmly are left for Claude to fix. Which change makes the hand-off decision reliable?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: Lệnh /triage của nhóm, chạy bằng \"claude -p\" cho các báo cáo lỗi mới, chuyển lỗi cho kỹ sư khi Claude tự chấm độ tin cậy dưới 6 hoặc khi báo cáo nghe có vẻ bực bội. Kết quả là báo cáo dễ nhưng viết giận dữ thì tới tay kỹ sư, còn báo cáo khó nhưng viết bình tĩnh lại để Claude tự sửa. Thay đổi nào làm quyết định chuyển giao đáng tin cậy?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Replace both signals with explicit hand-off criteria and few-shot examples of fix versus hand-off cases.",
-        "vi": "Thay cả hai tín hiệu bằng tiêu chí chuyển giao rõ và ví dụ few-shot về ca nên tự sửa, ca nên chuyển giao.",
-        "why": "Đúng. Giọng điệu đo cảm xúc, điểm tự chấm không được hiệu chỉnh; tiêu chí rõ về điều lỗi cần kèm vài ví dụ tự sửa và chuyển giao cho quyết định nhất quán."
+        "en": "Add a sentiment analysis step that scores each report and hands off only the most negative ones.",
+        "vi": "Thêm một bước phân tích cảm xúc để chấm điểm từng báo cáo và chỉ chuyển giao những báo cáo có điểm tiêu cực nhất.",
+        "why": "Sai. Điểm cảm xúc chỉ đo giọng điệu kỹ hơn, mà giọng điệu chính là tín hiệu đang gây lỗi; nó không cho biết lỗi khó hay dễ."
       },
       {
         "key": "B",
-        "en": "Hand off whenever the fix would require a decision that the repository's conventions do not cover.",
-        "vi": "Chuyển giao mỗi khi bản sửa cần một quyết định mà quy ước của repository không nói tới.",
-        "why": "Đúng. Đây là tiêu chí khách quan dựa trên điều bản sửa cần: khi quy ước của repository không bao quát quyết định đó thì cần con người, bất kể giọng báo cáo."
-      },
-      {
-        "key": "C",
         "en": "Enable extended thinking for the triage step so the self-rated confidence score becomes better calibrated.",
         "vi": "Bật extended thinking cho bước triage để điểm độ tin cậy mà Claude tự chấm được hiệu chỉnh tốt hơn.",
         "why": "Sai. Extended thinking không biến một con số model tự viết ra thành xác suất đã hiệu chỉnh; tín hiệu giọng điệu cũng vẫn còn nguyên."
       },
       {
-        "key": "D",
+        "key": "C",
         "en": "Raise the confidence threshold from 6 to 8 so more borderline reports are routed to an engineer.",
         "vi": "Nâng ngưỡng độ tin cậy từ 6 lên 8 để có nhiều báo cáo nằm ở ranh giới được chuyển cho kỹ sư hơn.",
         "why": "Sai. Đổi ngưỡng vẫn dựa trên cùng một điểm tự chấm không đáng tin, và tín hiệu bực bội vẫn chuyển nhầm các báo cáo dễ."
+      },
+      {
+        "key": "D",
+        "en": "Replace both signals with explicit hand-off criteria and few-shot examples of fix versus hand-off cases.",
+        "vi": "Thay cả hai tín hiệu bằng tiêu chí chuyển giao rõ và ví dụ few-shot về ca nên tự sửa, ca nên chuyển giao.",
+        "why": "Đúng. Giọng điệu đo cảm xúc, điểm tự chấm không được hiệu chỉnh; tiêu chí rõ về điều lỗi cần kèm vài ví dụ tự sửa và chuyển giao cho quyết định nhất quán."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "D"
     ],
     "keywords": [
       {
         "stem": "rates its confidence below 6 or the report sounds frustrated",
         "option": "Replace both signals with explicit hand-off criteria"
-      },
-      {
-        "stem": "make the hand-off decision reliable",
-        "option": "a decision that the repository's conventions do not cover"
       }
     ],
-    "tip": "Đề có chuyển giao dựa trên độ tin cậy tự chấm hay giọng điệu người viết thì chọn tiêu chí chuyển giao rõ ràng kèm ví dụ.",
-    "asks": "Hai thay đổi nào làm quyết định chuyển lỗi cho kỹ sư dựa trên tiêu chí đáng tin thay vì cảm xúc và điểm tự chấm.",
+    "tip": "Đề có chuyển giao dựa trên độ tin cậy tự chấm hay giọng điệu người viết thì chọn tiêu chí chuyển giao rõ ràng kèm ví dụ few-shot.",
+    "asks": "Thay đổi nào làm quyết định chuyển lỗi cho kỹ sư dựa trên tiêu chí đáng tin thay vì cảm xúc và điểm tự chấm.",
     "lessonRef": "",
     "trapTags": [
       "unverified-judge",

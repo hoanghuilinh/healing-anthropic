@@ -16,9 +16,9 @@ import {
   Lightbulb,
   X,
 } from "lucide-react";
-import { TRAP_SHORT, TRAP_TAGS, trapName, type Domain, type OptionKey, type Question } from "@/lib/types.ts";
-import { GLOSSARY, hasGlossary, termsInText } from "@/data/glossary.ts";
-import { getLesson } from "@/data/lessons/index.ts";
+import { TRAP_SHORT, TRAP_TAGS, trapName, type CertCode, type Domain, type OptionKey, type Question } from "@/lib/types.ts";
+import { termsInText } from "@/data/glossary.ts";
+import { lessonMeta } from "@/data/lessons/meta.ts";
 import { type LangMode } from "@/lib/storage.ts";
 import { cn } from "@/lib/utils.ts";
 import { Badge } from "@/components/ui/badge.tsx";
@@ -27,6 +27,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group.tsx";
+import { examPositionOf } from "@/data/questionSets.ts";
 import { RichText, type Mark } from "./RichText.tsx";
 
 const REPO = "https://github.com/hoanghuilinh/anthropic-cert-prep";
@@ -37,12 +38,10 @@ function reportUrl(q: Question) {
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
-const COURSE_NAME = { maarek: "Maarek", kane: "Kane" } as const;
-
-/** Chú thích của nhãn số câu: vị trí trong đề gốc (CCAO-F bộ Udemy) hoặc số gốc trong bộ. */
+/** Chú thích của nhãn số câu: vị trí trong đề gốc (mọi chứng chỉ có đề gốc) hoặc số gốc trong bộ. */
 function idTitle(q: Question): string {
-  const u = q.original?.udemy;
-  return u ? `${COURSE_NAME[u.course]} ${u.test}, câu ${u.pos} trong đề gốc` : "Số câu gốc trong bộ đề";
+  const at = examPositionOf(q);
+  return at ? `${at.name}, câu ${at.pos} trong đề gốc` : "Số câu gốc trong bộ đề";
 }
 
 const POSITION_LABELS = ["A", "B", "C", "D", "E", "F"] as const;
@@ -159,7 +158,7 @@ export function QuestionCard({
           )
         }
       >
-        <OptionText option={o} lang={lang} revealEn={checked} marks={isAnswer ? optionMarks : []} glossary={hasGlossary(q.cert)} />
+        <OptionText option={o} lang={lang} revealEn={checked} marks={isAnswer ? optionMarks : []} cert={q.cert} />
         {checked && (
           <span className="mt-1 text-sm text-muted-foreground">
             <strong className="font-medium text-foreground">{isAnswer ? "Vì sao đúng: " : "Vì sao sai: "}</strong>
@@ -351,7 +350,7 @@ export function QuestionCard({
           <Button variant="outline" size="sm" className="max-w-full" asChild>
             <Link href={`/lessons/${q.cert.toLowerCase()}/${q.lessonRef}`}>
               <BookOpen data-icon="inline-start" aria-hidden />
-              <span className="truncate">Học lại bài: {getLesson(q.lessonRef)?.title ?? q.lessonRef}</span>
+              <span className="truncate">Học lại bài: {lessonMeta(q.lessonRef)?.title ?? q.lessonRef}</span>
             </Link>
           </Button>
         )}
@@ -484,16 +483,15 @@ export function QuestionStem({
   glossary?: boolean;
 }) {
   const { viFirst, showEn, showVi } = langLayout(lang, revealEn);
-  // Chứng chỉ chưa có bảng thuật ngữ thì không gắn popup (thuật ngữ hiện chỉ có của CCAO-F).
-  glossary = glossary && hasGlossary(q.cert);
+  const cert = glossary ? q.cert : undefined;
   const en = (
     <p className={viFirst ? STEM_TEXT.secondary : STEM_TEXT.primary} lang="en">
-      <RichText text={q.stem.en} marks={marks} glossary={glossary} />
+      <RichText text={q.stem.en} marks={marks} cert={cert} />
     </p>
   );
   const vi = (
     <p className={viFirst ? STEM_TEXT.primary : STEM_TEXT.secondary}>
-      {viFirst ? <RichText text={q.stem.vi} /> : q.stem.vi}
+      {viFirst ? <RichText text={q.stem.vi} cert={cert} /> : q.stem.vi}
     </p>
   );
   return (
@@ -508,7 +506,7 @@ export function QuestionStem({
                 l === "en"
                   ? showEn && (
                       <span key={l} className={cn("block", j > 0 && LINE_TEXT.secondary)} lang="en">
-                        <RichText text={s.en} glossary={glossary} />
+                        <RichText text={s.en} cert={cert} />
                       </span>
                     )
                   : showVi && (
@@ -531,25 +529,26 @@ export function OptionText({
   lang,
   revealEn = false,
   marks = [],
-  glossary = true,
+  cert,
 }: {
   option: { en: string; vi: string };
   lang: LangMode;
   revealEn?: boolean;
   marks?: Mark[];
-  glossary?: boolean;
+  /** Chứng chỉ để gắn popup thuật ngữ; bỏ trống thì không gắn (lúc làm bài Thi thử). */
+  cert?: CertCode;
 }) {
   const { viFirst, showEn, showVi } = langLayout(lang, revealEn);
   const same = option.vi === option.en;
   const en = (
     <span className={viFirst ? LINE_TEXT.secondary : LINE_TEXT.primary} lang="en">
-      <RichText text={option.en} marks={marks} glossary={glossary} />
+      <RichText text={option.en} marks={marks} cert={cert} />
     </span>
   );
   if (same) return en;
   const vi = (
     <span className={viFirst ? LINE_TEXT.primary : LINE_TEXT.secondary}>
-      {viFirst ? <RichText text={option.vi} /> : option.vi}
+      {viFirst ? <RichText text={option.vi} cert={cert} /> : option.vi}
     </span>
   );
   return (
@@ -611,8 +610,7 @@ export function OptionCard({
 
 /** Các thuật ngữ trong bảng thuật ngữ xuất hiện ở đề và đáp án, kèm link sang trang Thuật ngữ. */
 function QuestionTerms({ q }: { q: Question }) {
-  const ids = termsInText([q.stem.en, ...(q.steps ?? []).map((s) => s.en), ...q.options.map((o) => o.en)].join("\n"));
-  const terms = hasGlossary(q.cert) ? GLOSSARY.filter((t) => ids.has(t.id)) : [];
+  const terms = termsInText([q.stem.en, ...(q.steps ?? []).map((s) => s.en), ...q.options.map((o) => o.en)].join("\n"), q.cert);
   if (!terms.length) return null;
   return (
     <div className="flex flex-col gap-2">

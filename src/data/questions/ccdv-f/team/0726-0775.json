@@ -509,8 +509,10 @@
     "source": "team",
     "original": {
       "n": 733,
-      "explanationEn": "Correct option:\n\n**Host the Claude Agent SDK in the company's cluster, one subprocess per session in its own container, and mirror transcripts to durable storage with a SessionStore adapter for resume**\n\nThe Agent SDK runs inside a process the company operates, so the agent can use the cluster's package mirrors, sidecars, and identity controls while operations owns the runtime.\n\nEach session runs as a subprocess that keeps its transcript on local disk. In containers that disk is lost on restart or rescheduling, so the hosting guidance is to mirror transcripts to durable storage with a SessionStore adapter.\n\nWith transcripts in a durable store, a migration can be resumed by session ID the next day, even on a different pod.\n\nIncorrect options:\n\n**Use Claude Managed Agents with a cloud sandbox, so that Anthropic operates the runtime and the team avoids maintaining containers, while attaching the company's observability sidecars to each managed session** - Managed Agents is a strong choice when a team does not want to operate infrastructure. Here operations must own the runtime and attach custom sidecars, which a managed cloud sandbox does not provide.\n\nThe requirement points to a self-hosted harness inside the existing cluster. The managed environment cannot host the company's own sidecars and identity controls. Ownership of the runtime is the deciding requirement.\n\n**Run Claude Code interactively on an engineer's laptop and connect it to the production cluster with the engineer's personal credentials for each migration that needs to run that week** - Personal credentials and a laptop bypass the company's identity controls and make the runtime depend on one person's machine. Nothing is owned by operations.\n\nInterrupted migrations also depend on that laptop staying available, which does not meet the resume requirement. Security and continuity both depend on one engineer. Neither matches an operations-owned deployment.\n\n**Send stateless Messages API calls from the cluster with no agent loop, and rely on Claude to track migration progress and retries across requests on its own** - Without an agent loop, nothing executes tools or carries state between requests; the Messages API is stateless. Claude cannot track progress on its own.\n\nThe company would have to build the loop, tools, and session handling that the Agent SDK already provides. Resume across days would also be impossible without stored sessions. The SDK plus a SessionStore covers both needs.\n\nReferences:\n\n[Claude Code documentation: Hosting the Agent SDK – The subprocess model](https://code.claude.com/docs/en/agent-sdk/hosting#the-subprocess-model)\n\n[Claude Code documentation: Hosting the Agent SDK – Session and state persistence](https://code.claude.com/docs/en/agent-sdk/hosting#session-and-state-persistence)\n\n[Claude Code documentation: Persist sessions to external storage – Resume from the store](https://code.claude.com/docs/en/agent-sdk/session-storage#resume-from-the-store)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Host the Claude Agent SDK in the company's cluster, one subprocess per session in its own container, and mirror transcripts to durable storage with a `SessionStore` adapter for resume**\n\nThe Agent SDK runs inside a process the company operates, so the agent can use the cluster's package mirrors, sidecars, and identity controls while operations owns the runtime.\n\nEach session runs as a subprocess that keeps its transcript on local disk. In containers that disk is lost on restart or rescheduling, so the hosting guidance is to mirror transcripts to durable storage with a `SessionStore` adapter.\n\nWith transcripts in a durable store, a migration can be resumed by session ID the next day, even on a different pod.\n\nIncorrect options:\n\n**Use Claude Managed Agents with a cloud sandbox, so that Anthropic operates the runtime and the team avoids maintaining containers, while attaching the company's observability sidecars to each managed session** - Managed Agents is a strong choice when a team does not want to operate infrastructure. Here operations must own the runtime and attach custom sidecars, which a managed cloud sandbox does not provide.\n\nThe requirement points to a self-hosted harness inside the existing cluster. The managed environment cannot host the company's own sidecars and identity controls. Ownership of the runtime is the deciding requirement.\n\n**Run Claude Code interactively on an engineer's laptop and connect it to the production cluster with the engineer's personal credentials for each migration that needs to run that week** - Personal credentials and a laptop bypass the company's identity controls and make the runtime depend on one person's machine. Nothing is owned by operations.\n\nInterrupted migrations also depend on that laptop staying available, which does not meet the resume requirement. Security and continuity both depend on one engineer. Neither matches an operations-owned deployment.\n\n**Send stateless Messages API calls from the cluster with no agent loop, session store, or tool executor, and rely on Claude to track migration progress and retries across requests** - The Messages API is stateless, so without an agent loop, session store, or tool executor, nothing runs tools or carries migration progress between requests. Claude cannot track that state across calls on its own.\n\nThe team would end up rebuilding what the Agent SDK provides. Hosting the SDK in the cluster with a `SessionStore` adapter covers both execution and next-day resume.\n\nReferences:\n\n[Claude Code documentation: Hosting the Agent SDK – The subprocess model](https://code.claude.com/docs/en/agent-sdk/hosting#the-subprocess-model)\n\n[Claude Code documentation: Hosting the Agent SDK – Session and state persistence](https://code.claude.com/docs/en/agent-sdk/hosting#session-and-state-persistence)\n\n[Claude Code documentation: Persist sessions to external storage – Resume from the store](https://code.claude.com/docs/en/agent-sdk/session-storage#resume-from-the-store)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "agents-workflows",
@@ -523,31 +525,31 @@
     "options": [
       {
         "key": "A",
-        "en": "Host the Claude Agent SDK in the company's cluster, one subprocess per session in its own container, and mirror transcripts to durable storage with a SessionStore adapter for resume",
-        "vi": "Host Claude Agent SDK trong cụm của công ty, mỗi session một subprocess trong container riêng, và sao transcript sang bộ lưu trữ bền vững bằng adapter SessionStore để resume",
-        "why": "Đúng. Agent SDK chạy trong tiến trình công ty vận hành nên dùng được mirror, sidecar và danh tính nội bộ; SessionStore giữ transcript bền vững để resume theo session ID hôm sau."
-      },
-      {
-        "key": "B",
         "en": "Use Claude Managed Agents with a cloud sandbox, so that Anthropic operates the runtime and the team avoids maintaining containers, while attaching the company's observability sidecars to each managed session",
         "vi": "Dùng Claude Managed Agents với cloud sandbox để Anthropic vận hành runtime và nhóm khỏi bảo trì container, đồng thời gắn observability sidecar của công ty vào mỗi managed session",
         "why": "Sai. Managed Agents hợp khi không muốn vận hành hạ tầng, nhưng ở đây vận hành phải sở hữu runtime và gắn sidecar, mirror, danh tính nội bộ trong cụm của mình."
       },
       {
-        "key": "C",
+        "key": "B",
         "en": "Run Claude Code interactively on an engineer's laptop and connect it to the production cluster with the engineer's personal credentials for each migration that needs to run that week",
         "vi": "Chạy Claude Code tương tác trên laptop của một kỹ sư và kết nối tới cụm production bằng credential cá nhân của kỹ sư đó cho mỗi lần chuyển đổi cần chạy trong tuần",
         "why": "Sai. Laptop cá nhân không phải runtime do vận hành sở hữu, và dùng credential cá nhân để truy cập production vi phạm kiểm soát danh tính nội bộ."
       },
       {
+        "key": "C",
+        "en": "Host the Claude Agent SDK in the company's cluster, one subprocess per session in its own container, and mirror transcripts to durable storage with a `SessionStore` adapter for resume",
+        "vi": "Host Claude Agent SDK trong cụm của công ty, mỗi session một subprocess trong container riêng, và sao transcript sang bộ lưu trữ bền vững bằng adapter SessionStore để resume",
+        "why": "Đúng. Agent SDK chạy trong tiến trình công ty vận hành nên dùng được mirror, sidecar và danh tính nội bộ; SessionStore giữ transcript bền vững để resume theo session ID hôm sau."
+      },
+      {
         "key": "D",
-        "en": "Send stateless Messages API calls from the cluster with no agent loop, and rely on Claude to track migration progress and retries across requests on its own",
-        "vi": "Gửi các lệnh gọi Messages API stateless từ cụm mà không có vòng lặp agent, và dựa vào Claude tự theo dõi tiến độ chuyển đổi và retry giữa các request",
+        "en": "Send stateless Messages API calls from the cluster with no agent loop, session store, or tool executor, and rely on Claude to track migration progress and retries across requests",
+        "vi": "Gửi các lệnh gọi Messages API stateless từ cụm mà không có vòng lặp agent, kho lưu session hay bộ thực thi tool, và dựa vào Claude theo dõi tiến độ chuyển đổi và retry giữa các request",
         "why": "Sai. Messages API không giữ trạng thái giữa các request và không có vòng lặp agent; Claude không thể tự theo dõi tiến độ hay resume nếu ứng dụng không lưu gì."
       }
     ],
     "answer": [
-      "A"
+      "C"
     ],
     "keywords": [
       {
@@ -1904,8 +1906,10 @@
     "source": "team",
     "original": {
       "n": 752,
-      "explanationEn": "Correct options:\n\n**Expose each catalog document as a resource with a URI that clients can list and read, and support resource subscriptions so that clients learn when documents change during the day**\n\nResources are passive data sources that give read-only context, and the host application decides how to include them.\n\nA catalog that users browse and Claude reads fits that role.\n\nThe resources specification supports optional subscriptions, so clients can be notified when a document changes instead of polling for updates during the day.\n\n**Expose document updates as a tool with a clear input schema, and rely on the host to show each update call to a person who can deny it**\n\nUpdating a document is an action, which makes it a tool: a function the model can call with parameters defined by an input schema.\n\nThe MCP specification says there should always be a human in the loop with the ability to deny tool invocations, which is how each update gets confirmed before it runs.\n\nExposing updates as a tool also keeps the read-only catalog and the write operation clearly separated for users and reviewers.\n\nIncorrect options:\n\n**Expose the catalog as an MCP prompt template that lists each document's contents, and refresh the template text and its version number whenever an editor publishes a change to any of the documents** - Prompts are reusable instruction templates, typically chosen by the user. Embedding every document's contents in one template loads the whole catalog at once and gives clients no way to list or read individual documents.\n\nChanges would require rewriting the template rather than notifying clients that a resource changed. It also loads every document into context whether or not it is needed.\n\n**Expose document updates as a writable resource, so that the client can change a document by writing to its URI when Claude decides an edit is needed** - Resources provide read-only access to information for context. MCP does not define writing to a resource URI as a way to perform changes.\n\nAn update is an operation with side effects, which belongs in a tool where it can be described, validated, and confirmed. Writes need the explicit, confirmable form that a tool provides.\n\n**Describe both the catalog and the update operation in the system prompt of each Claude application, so that no MCP primitives need to be built on the server** - A description in a system prompt gives Claude no way to read the documents or perform an update. It also has to be repeated in every application that connects.\n\nMCP primitives exist so the server defines these capabilities once for every client. Descriptions cannot read or change anything on their own.\n\nReferences:\n\n[Model Context Protocol: Understanding MCP servers – Core server features](https://modelcontextprotocol.io/docs/learn/server-concepts#core-server-features)\n\n[Model Context Protocol: Resources – Subscriptions](https://modelcontextprotocol.io/specification/2025-11-25/server/resources#subscriptions)\n\n[Model Context Protocol: Tools – User interaction model](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#user-interaction-model)",
-      "notes": []
+      "explanationEn": "Correct options:\n\n**Expose each catalog document as a resource with a URI that clients can list and read, and support resource subscriptions so that clients learn when documents change during the day**\n\nResources are passive data sources that give read-only context, and the host application decides how to include them.\n\nA catalog that users browse and Claude reads fits that role.\n\nThe resources specification supports optional subscriptions, so clients can be notified when a document changes instead of polling for updates during the day.\n\n**Expose document updates as a tool with a clear input schema, and rely on the host application to show each update call to a person who can deny it before it runs**\n\nUpdating a document is an action, which makes it a tool: a function the model can call with parameters defined by an input schema.\n\nThe MCP specification says there should always be a human in the loop with the ability to deny tool invocations, which is how each update gets confirmed before it runs.\n\nExposing updates as a tool also keeps the read-only catalog and the write operation clearly separated for users and reviewers.\n\nIncorrect options:\n\n**Expose the catalog as an MCP prompt template that lists each document's contents, and refresh the template text and its version number whenever an editor publishes a change to any of the documents** - Prompts are reusable instruction templates, typically chosen by the user. Embedding every document's contents in one template loads the whole catalog at once and gives clients no way to list or read individual documents.\n\nChanges would require rewriting the template rather than notifying clients that a resource changed. It also loads every document into context whether or not it is needed.\n\n**Expose document updates as a writable resource, so that the client can change a document by writing to its URI when Claude decides an edit is needed** - Resources provide read-only access to information for context. MCP does not define writing to a resource URI as a way to perform changes.\n\nAn update is an operation with side effects, which belongs in a tool where it can be described, validated, and confirmed. Writes need the explicit, confirmable form that a tool provides.\n\n**Describe both the catalog and the update operation in the system prompt of each Claude application, so that no MCP primitives need to be built on the server** - A description in a system prompt gives Claude no way to read the documents or perform an update. It also has to be repeated in every application that connects.\n\nMCP primitives exist so the server defines these capabilities once for every client. Descriptions cannot read or change anything on their own.\n\nReferences:\n\n[Model Context Protocol: Understanding MCP servers – Core server features](https://modelcontextprotocol.io/docs/learn/server-concepts#core-server-features)\n\n[Model Context Protocol: Resources – Subscriptions](https://modelcontextprotocol.io/specification/2025-11-25/server/resources#subscriptions)\n\n[Model Context Protocol: Tools – User interaction model](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#user-interaction-model)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
@@ -1918,27 +1922,27 @@
     "options": [
       {
         "key": "A",
-        "en": "Expose document updates as a writable resource, so that the client can change a document by writing to its URI when Claude decides an edit is needed",
-        "vi": "Cung cấp việc cập nhật tài liệu thành một resource ghi được, để client đổi tài liệu bằng cách ghi vào URI của nó khi Claude quyết định cần sửa",
-        "why": "Sai. Resource là nguồn dữ liệu thụ động, chỉ đọc; MCP không có resource ghi được, và cách này không có bước người xác nhận."
-      },
-      {
-        "key": "B",
         "en": "Expose each catalog document as a resource with a URI that clients can list and read, and support resource subscriptions so that clients learn when documents change during the day",
         "vi": "Cung cấp mỗi tài liệu trong danh mục thành một resource có URI mà client liệt kê và đọc được, và hỗ trợ resource subscription để client biết khi tài liệu đổi trong ngày",
         "why": "Đúng. Resource cho context chỉ đọc do host quyết định đưa vào; subscription giúp client được báo khi tài liệu thay đổi thay vì phải polling."
       },
       {
+        "key": "B",
+        "en": "Expose the catalog as an MCP prompt template that lists each document's contents, and refresh the template text and its version number whenever an editor publishes a change to any of the documents",
+        "vi": "Cung cấp danh mục thành một MCP prompt template liệt kê nội dung từng tài liệu, và làm mới chữ của template cùng số phiên bản mỗi khi biên tập viên phát hành thay đổi ở bất kỳ tài liệu nào",
+        "why": "Sai. Prompt là mẫu do người dùng chủ động gọi, không phải danh mục dữ liệu để duyệt; nhồi nội dung tài liệu vào template cũng không có cơ chế báo thay đổi."
+      },
+      {
         "key": "C",
-        "en": "Expose document updates as a tool with a clear input schema, and rely on the host to show each update call to a person who can deny it",
-        "vi": "Cung cấp việc cập nhật tài liệu thành một tool có input schema rõ ràng, và dựa vào host hiển thị từng lần gọi cập nhật cho một người có thể từ chối",
+        "en": "Expose document updates as a tool with a clear input schema, and rely on the host application to show each update call to a person who can deny it before it runs",
+        "vi": "Cung cấp việc cập nhật tài liệu thành một tool có input schema rõ ràng, và dựa vào ứng dụng host hiển thị từng lần gọi cập nhật cho một người có thể từ chối trước khi nó chạy",
         "why": "Đúng. Tool là hành động model gọi được; đặc tả MCP khuyến nghị host cho người dùng thấy và xác nhận lệnh gọi tool, đúng yêu cầu duyệt từng lần cập nhật."
       },
       {
         "key": "D",
-        "en": "Expose the catalog as an MCP prompt template that lists each document's contents, and refresh the template text and its version number whenever an editor publishes a change to any of the documents",
-        "vi": "Cung cấp danh mục thành một MCP prompt template liệt kê nội dung từng tài liệu, và làm mới chữ của template cùng số phiên bản mỗi khi biên tập viên phát hành thay đổi ở bất kỳ tài liệu nào",
-        "why": "Sai. Prompt là mẫu do người dùng chủ động gọi, không phải danh mục dữ liệu để duyệt; nhồi nội dung tài liệu vào template cũng không có cơ chế báo thay đổi."
+        "en": "Expose document updates as a writable resource, so that the client can change a document by writing to its URI when Claude decides an edit is needed",
+        "vi": "Cung cấp việc cập nhật tài liệu thành một resource ghi được, để client đổi tài liệu bằng cách ghi vào URI của nó khi Claude quyết định cần sửa",
+        "why": "Sai. Resource là nguồn dữ liệu thụ động, chỉ đọc; MCP không có resource ghi được, và cách này không có bước người xác nhận."
       },
       {
         "key": "E",
@@ -1948,7 +1952,7 @@
       }
     ],
     "answer": [
-      "B",
+      "A",
       "C"
     ],
     "keywords": [
@@ -2881,65 +2885,56 @@
     "source": "team",
     "original": {
       "n": 765,
-      "explanationEn": "A **plugin** is a folder of components that Claude Code loads as one unit. Its manifest is at `.claude-plugin/plugin.json`, and the manifest is the only file that belongs inside `.claude-plugin/`. Components belong at the plugin root, in `skills/`, `agents/`, `hooks/hooks.json` and `.mcp.json`.\n\nThe first defect is the line `hollins-ci/.claude-plugin/agents/log-summarizer.md`. The agent file is inside the manifest folder, so Claude Code does not load it, and the delegation step in the skill fails. The path should be `hollins-ci/agents/log-summarizer.md`. The skill itself loads because `skills/` is already at the plugin root. This is why developers can start it with its command, `/hollins-ci:ci-flow`.\n\nThe second defect is the line `description: Hollins platform workflow` in the skill's *frontmatter* (the settings block at the top of SKILL.md). The body of a skill is not loaded into a session until the skill is used. Before that, Claude sees only the skill's name and description, and it uses them to decide whether the skill is relevant to the request. The name `ci-flow` and this description do not mention tests or pull requests. So Claude does not connect the prompt \"Fix the failing tests on this pull request\" to the skill. Local sessions do not show this defect, because a developer types the command. The CI job runs automatically and no person types a command, so Claude must choose the skill from the prompt. The description should say what the skill does and when to use it, for example that it repairs failing tests on a pull request.\n\nThe other changes do not fix both causes in both environments. Moving `skills/` into `.claude-plugin/` would stop the skill from loading, and the subagent would still be missing. Setting `user-invocable: false` only hides the skill from the command menu. Claude's decision to load the skill still depends on the description, and developers would lose their typed command. Copying `log-summarizer.md` into each developer's `~/.claude/agents/` folder would make the agent available on those machines only. The CI runners would not have the file, so the CI job would fail at the delegation step once the skill loads there. The personal copies could also become different from each other over time.\n\nHollins Cloud's developers want the CI job to follow the same conventions as their local sessions. Both fixes are changes to the plugin, so the CI job and local sessions get them from the same source. See [Create a plugin](https://code.claude.com/docs/en/plugins/create.md) for the manifest and the component layout, [Extend Claude with skills](https://code.claude.com/docs/en/skills.md) for how the description controls automatic loading, and [Subagents](https://code.claude.com/docs/en/sub-agents.md) for the locations of agent files.",
-      "notes": []
+      "explanationEn": "A **plugin** is a folder of components that Claude Code loads as one unit. Its manifest is at `.claude-plugin/plugin.json`, and the manifest is the only file that belongs inside `.claude-plugin/`. Components belong at the plugin root, in `skills/`, `agents/`, `hooks/hooks.json` and `.mcp.json`.\n\nThe skill loads in local sessions because `skills/` is already at the plugin root, so developers can start it with its command, `/hollins-ci:ci-flow`. The defect is the line `description: Hollins platform workflow` in the skill's *frontmatter* (the settings block at the top of SKILL.md). The body of a skill is not loaded into a session until the skill is used. Before that, Claude sees only the skill's name and description, and it uses them to decide whether the skill is relevant to the request. The name `ci-flow` and this description do not mention tests or pull requests. So Claude does not connect the prompt \"Fix the failing tests on this pull request\" to the skill. Local sessions do not show this defect, because a developer types the command. The CI job runs automatically and no person types a command, so Claude must choose the skill from the prompt. The description should say what the skill does and when to use it, for example that it repairs failing tests on a pull request.\n\nThe other changes do not fix the cause. Moving `skills/` into `.claude-plugin/` would stop the skill from loading. Setting `user-invocable: false` only hides the skill from the command menu. Claude's decision to load the skill still depends on the description, and developers would lose their typed command. Shortening the body of SKILL.md is good practice, but Claude does not read the body before it decides to load the skill.\n\nHollins Cloud's developers want the CI job to follow the same conventions as their local sessions. The fix is a change to the plugin, so the CI job and local sessions get it from the same source. See [Create a plugin](https://code.claude.com/docs/en/plugins/create.md) for the manifest and the component layout, and [Extend Claude with skills](https://code.claude.com/docs/en/skills.md) for how the description controls automatic loading.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "claude-code",
     "skill": "claude-code-extension",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: Hollins Cloud's platform team runs Claude Code in CI to fix failing tests on pull requests automatically, for about 300 pull requests a day. The CI job must not ask for permission interactively. It must never push to the main branch, and every fix must go through human review. The team pins the model version in CI. Developers want the CI job to follow the same conventions as their local sessions. The CI runners have no access to production systems, and API keys for CI are separate from developers' keys.\n\nQUESTION: Hollins Cloud's platform team packaged its test-repair workflow as a plugin named \"hollins-ci\", so that the CI job and developers' local sessions follow the same workflow. The manifest sets only the plugin's name and version. The plugin's files are:\n\nhollins-ci/.claude-plugin/plugin.json\nhollins-ci/.claude-plugin/agents/log-summarizer.md\nhollins-ci/skills/ci-flow/SKILL.md\n\nThe frontmatter of SKILL.md is:\n\nname: ci-flow\ndescription: Hollins platform workflow\n\nThe CI prompt is \"Fix the failing tests on this pull request\". Transcripts show the skill is listed as available, but Claude never loads it. Locally, developers start the skill by its command, but its step that delegates to the \"log-summarizer\" subagent fails because no such agent is found. Which two changes most directly fix these two defects for both the CI job and local sessions?",
-      "vi": "TÌNH HUỐNG: Nhóm platform của Hollins Cloud chạy Claude Code trong CI để tự động sửa test lỗi trên pull request, khoảng 300 pull request mỗi ngày. Job CI không được hỏi quyền theo kiểu tương tác. Nó không bao giờ được push lên nhánh main, và mọi bản sửa phải qua người review. Nhóm ghim phiên bản model trong CI. Lập trình viên muốn job CI theo cùng quy ước như session local của họ. Runner CI không truy cập được hệ thống production, và API key cho CI tách riêng với key của lập trình viên.\n\nCÂU HỎI: Nhóm platform của Hollins Cloud đóng gói workflow sửa test thành một plugin tên \"hollins-ci\", để job CI và session local của lập trình viên theo cùng một workflow. Manifest chỉ đặt tên và phiên bản của plugin. Các file của plugin là:\n\nhollins-ci/.claude-plugin/plugin.json\nhollins-ci/.claude-plugin/agents/log-summarizer.md\nhollins-ci/skills/ci-flow/SKILL.md\n\nFrontmatter của SKILL.md là:\n\nname: ci-flow\ndescription: Hollins platform workflow\n\nPrompt của CI là \"Fix the failing tests on this pull request\". Transcript cho thấy skill được liệt kê là có sẵn, nhưng Claude không bao giờ nạp nó. Ở local, lập trình viên khởi chạy skill bằng lệnh của nó, nhưng bước giao việc cho subagent \"log-summarizer\" lỗi vì không tìm thấy agent đó. Hai thay đổi nào sửa trực tiếp nhất hai lỗi này cho cả job CI và session local?"
+      "en": "SCENARIO: Hollins Cloud's platform team runs Claude Code in CI to fix failing tests on pull requests automatically, for about 300 pull requests a day. The CI job must not ask for permission interactively. It must never push to the main branch, and every fix must go through human review. The team pins the model version in CI. Developers want the CI job to follow the same conventions as their local sessions. The CI runners have no access to production systems, and API keys for CI are separate from developers' keys.\n\nQUESTION: Hollins Cloud's platform team packaged its test-repair workflow as a plugin named \"hollins-ci\", so that the CI job and developers' local sessions follow the same workflow. The manifest sets only the plugin's name and version. The plugin's files are:\n\nhollins-ci/.claude-plugin/plugin.json\nhollins-ci/skills/ci-flow/SKILL.md\n\nThe frontmatter of SKILL.md is:\n\nname: ci-flow\ndescription: Hollins platform workflow\n\nThe CI prompt is \"Fix the failing tests on this pull request\". Transcripts show the skill is listed as available, but Claude never loads it. Locally, developers start the skill by its command, and it works. Which change most directly fixes this defect for the CI job?",
+      "vi": "TÌNH HUỐNG: Nhóm platform của Hollins Cloud chạy Claude Code trong CI để tự động sửa test lỗi trên pull request, khoảng 300 pull request mỗi ngày. Job CI không được hỏi quyền theo kiểu tương tác. Nó không bao giờ được push lên nhánh main, và mọi bản sửa phải qua người review. Nhóm ghim phiên bản model trong CI. Lập trình viên muốn job CI theo cùng quy ước như session local của họ. Runner CI không truy cập được hệ thống production, và API key cho CI tách riêng với key của lập trình viên.\n\nCÂU HỎI: Nhóm platform của Hollins Cloud đóng gói workflow sửa test thành một plugin tên \"hollins-ci\", để job CI và session local của lập trình viên theo cùng một workflow. Manifest chỉ đặt tên và phiên bản của plugin. Các file của plugin là:\n\nhollins-ci/.claude-plugin/plugin.json\nhollins-ci/skills/ci-flow/SKILL.md\n\nFrontmatter của SKILL.md là:\n\nname: ci-flow\ndescription: Hollins platform workflow\n\nPrompt của CI là \"Fix the failing tests on this pull request\". Transcript cho thấy skill được liệt kê là có sẵn, nhưng Claude không bao giờ nạp nó. Ở local, lập trình viên khởi chạy skill bằng lệnh của nó và nó chạy được. Thay đổi nào sửa trực tiếp nhất lỗi này cho job CI?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Copy \"log-summarizer.md\" into each developer's \"~/.claude/agents/\" folder, so that the skill's delegation step finds the subagent in personal scope.",
-        "vi": "Chép \"log-summarizer.md\" vào thư mục \"~/.claude/agents/\" của mỗi lập trình viên, để bước giao việc của skill tìm thấy subagent ở phạm vi cá nhân.",
-        "why": "Sai. Bản chép ở máy cá nhân không có trên runner CI và tạo nhiều bản cần đồng bộ; plugin vẫn đặt agent sai chỗ."
-      },
-      {
-        "key": "B",
-        "en": "Move the \"agents\" folder out of \".claude-plugin/\" to the plugin root, so that Claude Code finds \"log-summarizer\" where it reads plugin subagents.",
-        "vi": "Chuyển thư mục \"agents\" ra khỏi \".claude-plugin/\" lên thư mục gốc của plugin, để Claude Code tìm thấy \"log-summarizer\" ở nơi nó đọc subagent của plugin.",
-        "why": "Đúng. Chỉ manifest nằm trong .claude-plugin/; component như agents/ phải ở thư mục gốc plugin, nên chuyển ra đó thì subagent được nạp ở cả CI lẫn local."
-      },
-      {
-        "key": "C",
         "en": "Add \"user-invocable: false\" to the skill's frontmatter, so that the skill is reserved for Claude to start when the CI prompt asks for a test fix.",
         "vi": "Thêm \"user-invocable: false\" vào frontmatter của skill, để skill chỉ dành cho Claude khởi chạy khi prompt CI yêu cầu sửa test.",
         "why": "Sai. Trường này chỉ ẩn lệnh khỏi người dùng; Claude vẫn không biết khi nào dùng skill vì description quá chung, và lập trình viên mất lệnh gọi."
       },
       {
-        "key": "D",
-        "en": "Move the \"skills\" folder into \".claude-plugin/\" beside the manifest, so that Claude Code loads the skill and the subagent from one location in the plugin.",
-        "vi": "Chuyển thư mục \"skills\" vào \".claude-plugin/\" cạnh manifest, để Claude Code nạp skill và subagent từ một chỗ trong plugin.",
-        "why": "Sai. .claude-plugin/ chỉ dành cho manifest; chuyển skills vào đó làm skill cũng không được nạp, đi ngược cấu trúc đúng."
+        "key": "B",
+        "en": "Move the \"skills\" folder into \".claude-plugin/\" beside the manifest, so that Claude Code loads the skill from the same location as the plugin's manifest.",
+        "vi": "Chuyển thư mục \"skills\" vào \".claude-plugin/\" cạnh manifest, để Claude Code nạp skill từ cùng vị trí với manifest của plugin.",
+        "why": "Sai. .claude-plugin/ chỉ dành cho manifest, các thành phần phải nằm ở gốc plugin; chuyển skills vào đó làm skill không còn được nạp."
       },
       {
-        "key": "E",
+        "key": "C",
+        "en": "Shorten the body of SKILL.md to well under 500 lines, so that Claude can fit the whole skill into its context when it decides whether to load it.",
+        "vi": "Rút ngắn phần thân của SKILL.md xuống dưới hẳn 500 dòng, để Claude chứa vừa toàn bộ skill trong context khi quyết định có nạp nó hay không.",
+        "why": "Sai. Rút gọn SKILL.md là thói quen tốt, nhưng trước khi nạp skill Claude chỉ thấy tên và description, chưa đọc phần thân, nên độ dài không ảnh hưởng tới quyết định này."
+      },
+      {
+        "key": "D",
         "en": "Rewrite the skill's \"description\" to state that it repairs failing tests on pull requests, so that Claude can match the CI prompt to the skill.",
         "vi": "Viết lại \"description\" của skill nói rõ nó sửa test lỗi trên pull request, để Claude ghép được prompt của CI với skill.",
         "why": "Đúng. Claude chọn skill dựa vào description; \"Hollins platform workflow\" không nói skill làm gì, nên mô tả cụ thể việc sửa test giúp Claude nạp skill khi prompt CI yêu cầu."
       }
     ],
     "answer": [
-      "B",
-      "E"
+      "D"
     ],
     "keywords": [
-      {
-        "stem": "hollins-ci/.claude-plugin/agents/log-summarizer.md",
-        "option": "Move the \"agents\" folder out of \".claude-plugin/\""
-      },
       {
         "stem": "description: Hollins platform workflow",
         "option": "Rewrite the skill's \"description\""
       }
     ],
-    "tip": "Đề có \"agent đặt trong .claude-plugin/\" và \"skill có description chung chung không được nạp\" thì chọn \"chuyển agents/ ra gốc plugin\" và \"viết description cụ thể\".",
-    "asks": "Sửa cấu trúc plugin và mô tả skill thế nào để subagent được tìm thấy và skill được Claude tự nạp.",
+    "tip": "Đề có \"skill được liệt kê, gõ lệnh thì chạy, nhưng Claude không tự nạp vì description chung chung\" thì chọn \"viết lại description nêu rõ skill làm gì, dùng khi nào\".",
+    "asks": "Sửa gì để Claude tự nạp skill từ prompt của job CI, nơi không có người gõ lệnh.",
     "lessonRef": "",
     "trapTags": [
       "duplicate-source",

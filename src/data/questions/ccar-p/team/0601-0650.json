@@ -3571,8 +3571,10 @@
     "source": "team",
     "original": {
       "n": 650,
-      "explanationEn": "Correct option:\n\n**Consolidate duplicate operations into distinct, clearly described capabilities, and expose only the tools each role is approved to use in a session**\n\nSelection errors come from overlapping tools that do nearly the same thing. Consolidating duplicates into distinct capabilities removes the ambiguity rather than asking Claude to work around it.\n\nClear descriptions for each remaining capability give Claude reliable signals for selection, which is central to Anthropic's guidance on writing tools for agents.\n\nExposing only the tools each role is approved to use shrinks the choice to the two actions most users need, which also limits what a mistaken selection could do. The team should re-measure the selection error rate after the change.\n\nIncorrect options:\n\n**Replace the payment tools with one finance tool that takes an action name and parameters, validating the action against the user's role on the server** - A single tool removes the naming choice, and server-side role validation is good practice. Moving the choice into a free-form action name, however, hides each operation's schema and shifts ambiguity into a parameter.\n\nErrors would surface as invalid actions instead of wrong tools. Distinct, typed capabilities keep contracts clear while reducing their number.\n\n**Enable tool search over the 24 payment tools so that Claude loads only the definitions whose descriptions match the wording of each request** - Tool search reduces how many definitions enter context, which helps with large catalogs. Matching on wording, however, will still surface near-duplicates whose descriptions overlap, so ambiguity remains among the loaded tools.\n\nRole scoping is also missing. Consolidation plus role-based exposure addresses both bloat and ambiguity. Most users would still see tools beyond their role.\n\n**Keep the tools but add detailed descriptions with examples that contrast each one against similar operations, so that Claude can tell them apart** - Contrasting descriptions with examples can reduce some confusion and is cheap to add. The overlapping tools remain, however, and each new near-duplicate requires more contrasting text.\n\nEvery user also still sees all 24 tools. Consolidating duplicates and scoping tools by role removes the ambiguity at its source. Descriptions alone cannot remove duplicates.\n\nReferences:\n\n[Anthropic Engineering: Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)\n\n[Claude Platform Docs: Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)\n\n[Claude Platform Docs: Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Consolidate duplicate operations into distinct, clearly described capabilities, and expose only the tools each role is approved to use in a session**\n\nSelection errors come from overlapping tools that do nearly the same thing. Consolidating duplicates into distinct capabilities removes the ambiguity rather than asking Claude to work around it.\n\nClear descriptions for each remaining capability give Claude reliable signals for selection, which is central to Anthropic's guidance on writing tools for agents.\n\nExposing only the tools each role is approved to use shrinks the choice to the two actions most users need, which also limits what a mistaken selection could do. The team should re-measure the selection error rate after the change.\n\nvia - [Anthropic Engineering: Writing effective tools for agents — with agents - Choosing the right tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents#choosing-the-right-tools-for-agents)\n\nIncorrect options:\n\n**Replace the 24 payment tools with one finance tool taking a free-form action name and parameters object, and reject disallowed actions on the server** - Grouping related operations behind an `action` parameter is a documented pattern, and server-side rejection is good practice. Folding 24 different operations into a free-form name and an untyped object, however, discards each operation's schema and shifts ambiguity into a parameter.\n\nEvery user still chooses among all 24 actions, so errors would surface as rejected actions instead of wrong tools. Distinct, typed capabilities scoped by role keep contracts clear while reducing their number.\n\n**Enable tool search over the 24 payment tools so that Claude loads only the definitions whose descriptions match the wording of each request** - Tool search reduces how many definitions enter context, which helps with large catalogs. Matching on wording, however, will still surface near-duplicates whose descriptions overlap, so ambiguity remains among the loaded tools.\n\nRole scoping is also missing. Consolidation plus role-based exposure addresses both bloat and ambiguity. Most users would still see tools beyond their role.\n\n**Keep the tools but add detailed descriptions with examples that contrast each one against similar operations, so that Claude can tell them apart** - Contrasting descriptions with examples can reduce some confusion and is cheap to add. The overlapping tools remain, however, and each new near-duplicate requires more contrasting text.\n\nEvery user also still sees all 24 tools. Consolidating duplicates and scoping tools by role removes the ambiguity at its source. Descriptions alone cannot remove duplicates.\n\nReferences:\n\n[Anthropic Engineering: Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)\n\n[Claude Platform Docs: Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)\n\n[Claude Platform Docs: Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-P",
     "domain": "integration",
@@ -3585,31 +3587,31 @@
     "options": [
       {
         "key": "A",
+        "en": "Replace the 24 payment tools with one finance tool taking a free-form action name and parameters object, and reject disallowed actions on the server",
+        "vi": "Thay 24 tool thanh toán bằng một tool tài chính nhận tên hành động dạng tự do và một object tham số, và từ chối các hành động không được phép ở phía server",
+        "why": "Sai. Từ chối ở server là cách làm tốt, nhưng dồn 24 thao tác vào tên hành động tự do và object không định kiểu làm mất schema từng thao tác, chỉ chuyển sự mơ hồ vào tham số."
+      },
+      {
+        "key": "B",
         "en": "Enable tool search over the 24 payment tools so that Claude loads only the definitions whose descriptions match the wording of each request",
         "vi": "Bật tool search trên 24 tool thanh toán để Claude chỉ nạp các định nghĩa có mô tả khớp với cách diễn đạt của từng request",
         "why": "Sai. Tool search giảm số định nghĩa nạp vào context, nhưng tìm theo cách diễn đạt vẫn đưa lên các tool gần trùng có mô tả chồng lấn, và không giới hạn theo vai trò."
       },
       {
-        "key": "B",
-        "en": "Consolidate duplicate operations into distinct, clearly described capabilities, and expose only the tools each role is approved to use in a session",
-        "vi": "Gộp các thao tác trùng thành các năng lực riêng biệt, mô tả rõ, và chỉ cung cấp những tool mà mỗi vai trò được duyệt dùng trong phiên",
-        "why": "Đúng. Gộp tool trùng xoá sự mơ hồ tận gốc, mô tả rõ cho tín hiệu chọn đáng tin, và chỉ cung cấp tool vai trò được duyệt thu hẹp lựa chọn, giới hạn hậu quả khi chọn nhầm."
-      },
-      {
         "key": "C",
-        "en": "Replace the payment tools with one finance tool that takes an action name and parameters, validating the action against the user's role on the server",
-        "vi": "Thay các tool thanh toán bằng một tool tài chính nhận tên hành động và tham số, kiểm tra hành động theo vai trò của người dùng ở phía server",
-        "why": "Sai. Kiểm tra vai trò ở server là đúng, nhưng dồn vào một tên hành động tự do làm mất schema của từng thao tác và chỉ chuyển sự mơ hồ vào tham số."
-      },
-      {
-        "key": "D",
         "en": "Keep the tools but add detailed descriptions with examples that contrast each one against similar operations, so that Claude can tell them apart",
         "vi": "Giữ các tool nhưng thêm mô tả chi tiết có ví dụ đối chiếu từng tool với các thao tác tương tự, để Claude có thể phân biệt được chúng",
         "why": "Sai. Mô tả đối chiếu rẻ và giảm được chút nhầm lẫn, nhưng các tool trùng vẫn còn, mỗi tool mới lại cần thêm chữ, và mọi người dùng vẫn thấy cả 24 tool."
+      },
+      {
+        "key": "D",
+        "en": "Consolidate duplicate operations into distinct, clearly described capabilities, and expose only the tools each role is approved to use in a session",
+        "vi": "Gộp các thao tác trùng thành các năng lực riêng biệt, mô tả rõ, và chỉ cung cấp những tool mà mỗi vai trò được duyệt dùng trong phiên",
+        "why": "Đúng. Gộp tool trùng xoá sự mơ hồ tận gốc, mô tả rõ cho tín hiệu chọn đáng tin, và chỉ cung cấp tool vai trò được duyệt thu hẹp lựa chọn, giới hạn hậu quả khi chọn nhầm."
       }
     ],
     "answer": [
-      "B"
+      "D"
     ],
     "keywords": [
       {

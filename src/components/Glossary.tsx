@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ExternalLink, Layers, Search } from "lucide-react";
-import { EXTENDED_LABEL, GLOSSARY, type GlossaryTerm } from "@/data/glossary.ts";
+import { EXTENDED_LABEL, type GlossaryTerm } from "@/data/glossary.ts";
 import { useStoredState } from "@/lib/storage.ts";
-import { SORTED_TERMS, fold } from "@/lib/terms.ts";
+import { fold, sortedTerms } from "@/lib/terms.ts";
 import type { Cert } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { Badge } from "@/components/ui/badge.tsx";
@@ -37,7 +37,6 @@ const VIEWS: { value: View; label: string; hint: string }[] = [
 const INDEX_MIN = 10;
 
 const letterOf = (t: GlossaryTerm) => t.term[0].toUpperCase();
-const LETTERS = [...new Set(SORTED_TERMS.map(letterOf))];
 
 /** Tô phần chữ khớp từ khoá tìm kiếm (không phân biệt dấu). */
 function Highlight({ text, q }: { text: string; q: string }) {
@@ -71,6 +70,8 @@ function Highlight({ text, q }: { text: string; q: string }) {
 
 export function Glossary({ cert }: { cert: Cert }) {
   const slug = cert.code.toLowerCase();
+  const all = sortedTerms(cert.code);
+  const letters = [...new Set(all.map(letterOf))];
   const [query, setQuery] = useState("");
   const [domain, setDomain] = useState("");
   const [view, setView] = useStoredState<View>(VIEW_KEY, "compact");
@@ -80,12 +81,12 @@ export function Glossary({ cert }: { cert: Cert }) {
 
   const terms = useMemo(
     () =>
-      SORTED_TERMS.filter(
+      all.filter(
         (t) =>
           (!domain || t.domain === domain) &&
           (!q || fold([t.term, ...(t.aliases ?? []), t.vi, t.example.en, t.example.vi].join(" ")).includes(q)),
       ),
-    [q, domain],
+    [all, q, domain],
   );
   const firstOf = new Map<string, string>();
   for (const t of terms) if (!firstOf.has(letterOf(t))) firstOf.set(letterOf(t), t.id);
@@ -106,7 +107,7 @@ export function Glossary({ cert }: { cert: Cert }) {
     }
   }, [jump]);
   const goToTerm = (id: string) => {
-    const t = SORTED_TERMS.find((x) => x.id === id);
+    const t = all.find((x) => x.id === id);
     if (t && !terms.includes(t)) {
       setQuery("");
       setDomain("");
@@ -118,7 +119,7 @@ export function Glossary({ cert }: { cert: Cert }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={`Thuật ngữ ${cert.code}`}
-        description={`${GLOSSARY.length} thuật ngữ. Giữ nguyên tên tiếng Anh như trong đề (viết hoa khi là tên riêng như tính năng, model, khung; viết thường khi là khái niệm chung); định nghĩa tiếng Việt ngắn gọn, dễ hiểu.`}
+        description={`${all.length} thuật ngữ. Giữ nguyên tên tiếng Anh như trong đề (viết hoa khi là tên riêng như tính năng, model, khung; viết thường khi là khái niệm chung); định nghĩa tiếng Việt ngắn gọn, dễ hiểu.`}
         when="tra cứu khi gặp thuật ngữ lạ trong câu hỏi hoặc bài học."
       >
         <Button variant="outline" asChild>
@@ -151,14 +152,14 @@ export function Glossary({ cert }: { cert: Cert }) {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="all">Tất cả domain ({GLOSSARY.length})</SelectItem>
+                <SelectItem value="all">Tất cả domain ({all.length})</SelectItem>
               </SelectGroup>
               <SelectSeparator />
               <SelectGroup>
                 <SelectLabel>Theo domain</SelectLabel>
                 {cert.domains.map((d) => (
                   <SelectItem key={d.id} value={d.id}>
-                    {d.name.vi} ({GLOSSARY.filter((t) => t.domain === d.id).length})
+                    {d.name.vi} ({all.filter((t) => t.domain === d.id).length})
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -185,16 +186,16 @@ export function Glossary({ cert }: { cert: Cert }) {
             ))}
           </ToggleGroup>
         </div>
-        {terms.length !== GLOSSARY.length && terms.length > 0 && (
+        {terms.length !== all.length && terms.length > 0 && (
           <p className="m-0 text-xs text-muted-foreground tabular-nums" aria-live="polite">
-            {terms.length}/{GLOSSARY.length} thuật ngữ
+            {terms.length}/{all.length} thuật ngữ
           </p>
         )}
       </div>
 
       {terms.length >= INDEX_MIN && (
         <nav aria-label="Chỉ mục A–Z" className="sticky top-14 z-20 -my-3 flex gap-1 overflow-x-auto bg-background py-2">
-          {LETTERS.map((l) => {
+          {letters.map((l) => {
             const id = firstOf.get(l);
             return (
               <Button

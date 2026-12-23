@@ -2958,50 +2958,52 @@
     "source": "team",
     "original": {
       "n": 166,
-      "explanationEn": "Correct option:\n\n**Define the tool's input_schema with count as a required integer, for example through a Zod schema in the SDK's tool helpers, and check in the executor that count is at least 1**\n\nTypeScript types exist only at compile time. Claude never sees the ShipInput type; it sees the tool's input_schema, which is the contract the model actually follows.\n\nDeclaring count as a required integer in that schema tells Claude the field must be present and numeric. The TypeScript SDK's tool helpers can build the schema from a Zod definition, so the type and the schema come from one source.\n\nPositive-value checks are not enforceable through every schema mode, so the executor still verifies that count is at least 1 before shipping. Validation errors then surface before any shipment is created rather than partway through.\n\nIncorrect options:\n\n**Keep count optional in the TypeScript type, and add the phrase use a sensible package count to the tool description so Claude can infer a valid value from the conversation** - A vague description gives Claude no clear rule, and the TypeScript type still never reaches the model. Missing and zero values would continue.\n\nThe fix has to be in the schema Claude receives, with validation in the executor, not in looser wording. Executor failures would continue on every call that omits the field. The contract has to be enforced where Claude reads it.\n\n**Take count out of the tool input and have the executor parse the number of packages from the user's original message after each tool call arrives at the service** - Parsing counts from free text is less reliable than a structured field, and the original message may not even state a number. Tool calls exist to provide structured arguments.\n\nThis moves the problem from schema design to natural-language parsing. It also discards the structure that makes tool calls dependable. A required integer field solves the problem at its source.\n\n**Change count to a string in the TypeScript type so that values such as several or a few are accepted, then validate and convert them in the executor where possible** - Strings make the field looser, not stricter. \"Several\" has no reliable conversion, so the executor would guess or fail.\n\nThe problem is an under-specified contract, and a string type makes it worse. Values such as several cannot be validated or converted reliably. The executor would end up guessing on real shipments.\n\nReferences:\n\n[Claude Platform documentation: TypeScript SDK – Tool helpers](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#tool-helpers)\n\n[Claude Platform documentation: Define tools – Specifying client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools)\n\n[Claude Platform documentation: Strict tool use – How it works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works)",
-      "notes": []
+      "explanationEn": "Correct option:\n\n**Define the tool's `input_schema` with count as a required integer, for example through a Zod schema in the SDK's tool helpers, and check in the executor that count is at least 1**\n\nTypeScript types exist only at compile time. Claude never sees the `ShipInput` type; it sees the tool's `input_schema`, which is the contract the model actually follows.\n\nDeclaring count as a required integer in that schema tells Claude the field must be present and numeric. The TypeScript SDK's tool helpers can build the schema from a Zod definition, so the type and the schema come from one source.\n\nPositive-value checks are not enforceable through every schema mode, so the executor still verifies that count is at least 1 before shipping. Validation errors then surface before any shipment is created rather than partway through.\n\nIncorrect options:\n\n**Keep count optional in the TypeScript type, and add the phrase use a sensible package count to the tool description so Claude can infer a valid value from the conversation** - A vague description gives Claude no clear rule, and the TypeScript type still never reaches the model. Missing and zero values would continue.\n\nThe fix has to be in the schema Claude receives, with validation in the executor, not in looser wording. Executor failures would continue on every call that omits the field. The contract has to be enforced where Claude reads it.\n\n**Take count out of the tool input and have the executor parse the number of packages from the user's original message after each tool call arrives at the service** - Parsing counts from free text is less reliable than a structured field, and the original message may not even state a number. Tool calls exist to provide structured arguments.\n\nThis moves the problem from schema design to natural-language parsing. It also discards the structure that makes tool calls dependable. A required integer field solves the problem at its source.\n\n**Change count to a string in the TypeScript type, accept values such as several or a few in tool calls, and then validate and convert them in the executor where possible** - A string type makes the contract looser, not stricter, and the TypeScript type never reaches Claude anyway. Claude reads the tool's `input_schema`, the JSON Schema that defines the expected parameters.\n\nValues such as several have no reliable numeric conversion, so the executor would end up guessing on real shipments. A required integer in the schema, plus a check that count is at least 1, closes the gap.\n\nReferences:\n\n[Claude Platform documentation: TypeScript SDK – Tool helpers](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#tool-helpers)\n\n[Claude Platform documentation: Define tools – Specifying client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools)\n\n[Claude Platform documentation: Strict tool use – How it works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works)",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCDV-F",
     "domain": "tools-mcp",
     "skill": "tool-design",
     "type": "single",
     "stem": {
-      "en": "A TypeScript shipping tool declares its input with the type below, and the developer assumes Claude will respect it. Claude's tool calls sometimes omit count or send zero, and the executor fails. The developer is surprised, because TypeScript reports no type errors anywhere in the project.\n\n`type ShipInput = {\n destination: string;\n count?: number;\n};\n`\n\nWhich change best strengthens the contract?",
+      "en": "A TypeScript shipping tool declares its input with the type below, and the developer assumes Claude will respect it. Claude's tool calls sometimes omit count or send zero, and the executor fails. The developer is surprised, because TypeScript reports no type errors anywhere in the project.\n\ntype ShipInput = {\ndestination: string;\ncount?: number;\n};\n\nWhich change best strengthens the contract?",
       "vi": "Một tool giao hàng viết bằng TypeScript khai báo input bằng kiểu dữ liệu bên dưới, và developer cho rằng Claude sẽ tuân theo nó. Các tool call của Claude đôi khi bỏ count hoặc gửi số 0, và executor bị lỗi. Developer ngạc nhiên vì TypeScript không báo lỗi kiểu nào trong cả project.\n\n`type ShipInput = {\n destination: string;\n count?: number;\n};\n`\n\nThay đổi nào củng cố hợp đồng tốt nhất?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Change count to a string in the TypeScript type so that values such as several or a few are accepted, then validate and convert them in the executor where possible",
-        "vi": "Đổi count thành string trong kiểu TypeScript để chấp nhận các giá trị như several hay a few, rồi kiểm tra và chuyển đổi chúng trong executor khi có thể",
-        "why": "Sai. Dùng string làm trường lỏng hơn chứ không chặt hơn; giá trị như \"several\" không chuyển đổi đáng tin cậy được, executor sẽ phải đoán trên các lô hàng thật."
-      },
-      {
-        "key": "B",
         "en": "Keep count optional in the TypeScript type, and add the phrase use a sensible package count to the tool description so Claude can infer a valid value from the conversation",
         "vi": "Giữ count là tuỳ chọn trong kiểu TypeScript, và thêm cụm use a sensible package count vào mô tả tool để Claude suy ra giá trị hợp lệ từ hội thoại",
         "why": "Sai. Mô tả mơ hồ không cho Claude quy tắc rõ ràng, còn kiểu TypeScript vẫn không bao giờ tới được model, nên giá trị thiếu và giá trị 0 vẫn tiếp diễn."
       },
       {
-        "key": "C",
-        "en": "Define the tool's input_schema with count as a required integer, for example through a Zod schema in the SDK's tool helpers, and check in the executor that count is at least 1",
-        "vi": "Định nghĩa input_schema của tool với count là integer bắt buộc, ví dụ qua Zod schema trong tool helper của SDK, và kiểm tra trong executor rằng count ít nhất là 1",
-        "why": "Đúng. Kiểu TypeScript chỉ tồn tại lúc biên dịch, Claude chỉ thấy input_schema; khai báo count là integer bắt buộc trong schema, còn điều kiện ít nhất là 1 kiểm tra thêm trong executor."
-      },
-      {
-        "key": "D",
+        "key": "B",
         "en": "Take count out of the tool input and have the executor parse the number of packages from the user's original message after each tool call arrives at the service",
         "vi": "Bỏ count khỏi input của tool và cho executor tự parse số kiện hàng từ tin nhắn gốc của người dùng sau khi mỗi tool call tới dịch vụ",
         "why": "Sai. Parse số lượng từ văn bản tự do kém tin cậy hơn một trường có cấu trúc, tin nhắn gốc có khi còn không nêu con số; cách này bỏ đi chính cấu trúc làm tool call đáng tin cậy."
+      },
+      {
+        "key": "C",
+        "en": "Change count to a string in the TypeScript type, accept values such as several or a few in tool calls, and then validate and convert them in the executor where possible",
+        "vi": "Đổi count thành string trong kiểu TypeScript, chấp nhận các giá trị như several hay a few trong tool call, rồi kiểm tra và chuyển đổi chúng trong executor khi có thể",
+        "why": "Sai. Dùng string làm trường lỏng hơn chứ không chặt hơn; giá trị như \"several\" không chuyển đổi đáng tin cậy được, executor sẽ phải đoán trên các lô hàng thật."
+      },
+      {
+        "key": "D",
+        "en": "Define the tool's `input_schema` with count as a required integer, for example through a Zod schema in the SDK's tool helpers, and check in the executor that count is at least 1",
+        "vi": "Định nghĩa input_schema của tool với count là integer bắt buộc, ví dụ qua Zod schema trong tool helper của SDK, và kiểm tra trong executor rằng count ít nhất là 1",
+        "why": "Đúng. Kiểu TypeScript chỉ tồn tại lúc biên dịch, Claude chỉ thấy input_schema; khai báo count là integer bắt buộc trong schema, còn điều kiện ít nhất là 1 kiểm tra thêm trong executor."
       }
     ],
     "answer": [
-      "C"
+      "D"
     ],
     "keywords": [
       {
-        "stem": "TypeScript reports no type errors anywhere in the project",
-        "option": "Define the tool's input_schema with count as a required integer"
+        "stem": "tool calls sometimes omit count or send zero",
+        "option": "count as a required integer"
       }
     ],
     "tip": "Đề có \"khai báo kiểu TypeScript mà Claude vẫn bỏ trường\" thì chọn \"khai báo trường bắt buộc trong input_schema, kiểm tra thêm trong executor\".",

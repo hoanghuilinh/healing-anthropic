@@ -2081,59 +2081,56 @@
     "source": "team",
     "original": {
       "n": 730,
-      "explanationEn": "Claude chooses among available tools almost entirely from what their **descriptions** tell it. Anthropic calls a detailed description by far the most important factor in tool performance. Suppose a subagent has a built-in tool such as `Grep` and also an MCP tool whose description is one vague sentence. The built-in tool usually wins. The model already has a clear, well-described idea of what `Grep` does, while \"Searches research documents\" gives it no reason to believe that the MCP tool does anything different or better. The documented fix is to improve the MCP description so that it points out the unique data and context that the built-in tool cannot provide.\n\nTwo kinds of content do most of this work. First, describe the *outputs*. Ranked passages, source citations, and page numbers are the information that a research pipeline with many citations needs. `Grep`, whose default output mode returns only matching file paths, cannot supply them. Second, describe *when the tool applies*. State that the tool handles conceptual or topical queries across the indexed corpus, and that literal string matching over local files is still a job for `Grep`. Anthropic recommends at least three or four sentences that cover what a tool does, when to use it and when not to, what it returns, and what it does not return. In Claude Code with tool search enabled, MCP tool descriptions are deferred until needed, and server instructions load first. So the server's instructions should be just as clear. The most important words for tool choice should come early in the text, because long descriptions are truncated.\n\nThe other approaches miss how tool selection works. A system prompt rule to always use `search_corpus` leaves the description empty and depends on probabilistic compliance. It also causes over-triggering on exact identifier lookups, where `Grep` is appropriate. Anthropic specifically warns against general \"always use this tool\" prompting. Renaming the tool to look like `grep` creates overlap with the built-in tool, which is the usual cause of wrong tool choices, and names carry much less weight than descriptions anyway. If a competing built-in tool must really be unavailable, the correct control is tool availability on the subagent definition or a permission rule, not wording. But the scenario asks how to fix the preference while both tools remain available.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices, [Claude Code MCP](https://code.claude.com/docs/en/mcp) for how MCP descriptions and server instructions are loaded, and [Claude Code tools](https://code.claude.com/docs/en/tools) for what the built-in `Grep` actually returns.",
-      "notes": []
+      "explanationEn": "Claude chooses among available tools almost entirely from what their **descriptions** tell it. Anthropic calls a detailed description by far the most important factor in tool performance. Suppose a subagent has a built-in tool such as `Grep` and also an MCP tool whose description is one vague sentence. The built-in tool usually wins. The model already has a clear, well-described idea of what `Grep` does, while \"Searches research documents\" gives it no reason to believe that the MCP tool does anything different or better. The documented fix is to improve the MCP description so that it points out the unique data and context that the built-in tool cannot provide.\n\nThe most direct content to add is the *outputs*. Ranked passages, source citations, and page numbers are the information that a research pipeline with many citations needs. `Grep`, whose default output mode returns only matching file paths, cannot supply them. A complete description also says *when the tool applies*. State that the tool handles conceptual or topical queries across the indexed corpus, and that literal string matching over local files is still a job for `Grep`. Anthropic recommends at least three or four sentences that cover what a tool does, when to use it and when not to, what it returns, and what it does not return. In Claude Code with tool search enabled, MCP tool descriptions are deferred until needed, and server instructions load first. So the server's instructions should be just as clear. The most important words for tool choice should come early in the text, because long descriptions are truncated.\n\nThe other approaches miss how tool selection works. Shortening the description to one word removes even the little information the model has now. A system prompt rule to always use `search_corpus` leaves the description empty and depends on probabilistic compliance. It also causes over-triggering on exact identifier lookups, where `Grep` is appropriate. Anthropic specifically warns against general \"always use this tool\" prompting. Renaming the tool to look like `grep` creates overlap with the built-in tool, which is the usual cause of wrong tool choices, and names carry much less weight than descriptions anyway. If a competing built-in tool must really be unavailable, the correct control is tool availability on the subagent definition or a permission rule, not wording. But the scenario asks how to fix the preference while both tools remain available.\n\nSee [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) for description best practices, [Claude Code MCP](https://code.claude.com/docs/en/mcp) for how MCP descriptions and server instructions are loaded, and [Claude Code tools](https://code.claude.com/docs/en/tools) for what the built-in `Grep` actually returns.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "tool-design-mcp",
     "skill": "tool-interfaces",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent keeps running built-in Grep over downloaded files instead of calling its MCP tool \"search_corpus\". That tool returns ranked passages with source citations and page numbers, but its description says only \"Searches research documents.\" Which TWO changes most directly fix this preference? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent phân tích tài liệu cứ chạy built-in Grep trên các file đã tải về thay vì gọi MCP tool \"search_corpus\" của nó. Tool đó trả các đoạn văn đã xếp hạng kèm trích dẫn nguồn và số trang, nhưng description chỉ ghi \"Searches research documents.\" HAI thay đổi nào sửa trực tiếp nhất xu hướng chọn tool này? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: The document analysis subagent keeps running built-in Grep over downloaded files instead of calling its MCP tool \"search_corpus\". That tool returns ranked passages with source citations and page numbers, but its description says only \"Searches research documents.\" Which change most directly fixes this preference?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Subagent phân tích tài liệu cứ chạy built-in Grep trên các file đã tải về thay vì gọi MCP tool \"search_corpus\" của nó. Tool đó trả các đoạn văn đã xếp hạng kèm trích dẫn nguồn và số trang, nhưng description chỉ ghi \"Searches research documents.\" Thay đổi nào sửa trực tiếp nhất xu hướng chọn tool này?"
     },
     "options": [
       {
         "key": "A",
-        "en": "Rename the tool to grep_corpus so the agent associates it with the built-in search tool it already favors.",
-        "vi": "Đổi tên tool thành grep_corpus để agent liên tưởng nó với built-in tool tìm kiếm mà nó đang ưa dùng.",
-        "why": "Sai. Đổi tên giống Grep làm hai tool càng dễ lẫn, trong khi description vẫn không nói tool này khác gì hay hơn ở đâu."
-      },
-      {
-        "key": "B",
-        "en": "Expand the description to list the ranked passages, source citations, and page numbers it returns that Grep cannot.",
-        "vi": "Mở rộng description, liệt kê các đoạn văn xếp hạng, trích dẫn nguồn và số trang mà nó trả còn Grep thì không.",
-        "why": "Đúng. Description là yếu tố quan trọng nhất khi chọn tool; nêu rõ dữ liệu riêng như đoạn xếp hạng, trích dẫn và số trang cho model lý do chọn nó."
-      },
-      {
-        "key": "C",
         "en": "Add a rule to the subagent's system prompt stating it must always call search_corpus instead of Grep for every lookup.",
         "vi": "Thêm quy tắc vào system prompt của subagent rằng luôn phải gọi search_corpus thay cho Grep ở mọi lần tra cứu.",
         "why": "Sai. Quy tắc tuyệt đối trong prompt không sửa gốc là description mơ hồ, và ép dùng cả ở chỗ tìm chuỗi chính xác bằng Grep hợp hơn."
       },
       {
+        "key": "B",
+        "en": "Shorten the description to the single word \"search\" so it matches more of the agent's lookups.",
+        "vi": "Rút description còn đúng một từ \"search\" để nó khớp với nhiều lượt tra cứu của agent hơn.",
+        "why": "Sai. Rút còn một từ bỏ nốt chút thông tin ít ỏi model đang có, càng không cho nó lý do chọn search_corpus thay vì Grep."
+      },
+      {
+        "key": "C",
+        "en": "Rename the tool to grep_corpus so the agent associates it with the built-in search tool it already favors.",
+        "vi": "Đổi tên tool thành grep_corpus để agent liên tưởng nó với built-in tool tìm kiếm mà nó đang ưa dùng.",
+        "why": "Sai. Đổi tên giống Grep làm hai tool càng dễ lẫn, trong khi description vẫn không nói tool này khác gì hay hơn ở đâu."
+      },
+      {
         "key": "D",
-        "en": "Add text to the tool's description saying when to use it instead of plain text search over the files.",
-        "vi": "Thêm vào description của tool phần nói khi nào nên dùng nó thay cho tìm kiếm văn bản thường trên các file.",
-        "why": "Đúng. Nói rõ khi nào dùng tool, như câu hỏi theo chủ đề trên kho đã đánh chỉ mục, giúp model phân biệt nó với tìm chuỗi bằng Grep."
+        "en": "Expand the description to list the ranked passages, source citations, and page numbers it returns that Grep cannot.",
+        "vi": "Mở rộng description, liệt kê các đoạn văn xếp hạng, trích dẫn nguồn và số trang mà nó trả còn Grep thì không.",
+        "why": "Đúng. Description là yếu tố quan trọng nhất khi chọn tool; nêu rõ dữ liệu riêng như đoạn xếp hạng, trích dẫn và số trang cho model lý do chọn nó."
       }
     ],
     "answer": [
-      "B",
       "D"
     ],
     "keywords": [
       {
         "stem": "its description says only \"Searches research documents.\"",
         "option": "Expand the description to list the ranked passages"
-      },
-      {
-        "stem": "keeps running built-in Grep over downloaded files",
-        "option": "saying when to use it instead of plain text search"
       }
     ],
-    "tip": "Đề có agent bỏ qua MCP tool để dùng built-in tool vì description sơ sài thì chọn mở rộng description: dữ liệu riêng và khi nào dùng.",
-    "asks": "Hai thay đổi description giúp agent chọn MCP tool thay cho built-in tool.",
+    "tip": "Đề có agent bỏ qua MCP tool để dùng built-in tool vì description sơ sài thì chọn mở rộng description, nêu dữ liệu riêng mà tool trả về.",
+    "asks": "Thay đổi giúp agent chọn MCP tool thay cho built-in tool.",
     "lessonRef": "",
     "trapTags": [
       "prompt-not-enforcement",
@@ -2450,16 +2447,18 @@
     "source": "team",
     "original": {
       "n": 735,
-      "explanationEn": "In the Claude Agent SDK, hooks are code that runs at fixed points in the agent lifecycle. Each event happens on a specific side of tool execution: before it or after it. **PreToolUse** fires before a tool runs, and it can change the arguments with `updatedInput`. **PostToolUse** fires after the tool returns, and it can replace what the model sees with `updatedToolOutput`. Normalizing results in different formats (Unix timestamps, ISO 8601 strings, free-text dates) is by definition a transformation of the *result*. So it belongs in PostToolUse. The replacement happens before Claude processes the output. This means the model only ever reasons over the standard format. It also happens in deterministic code, so it works on every call, not only on most calls.\n\nThe second part of the design is choosing which tools the hook applies to. Tool lifecycle hooks match on the tool name. MCP tools appear under full names that follow the `mcp__SERVER__TOOL` convention (for example `mcp__memory__create_entities`). A matcher on those names, or a pattern such as `mcp__.*` that matches every name beginning with `mcp__`, limits the normalizer to the tools that produce inconsistent formats. It does not affect built-in tools such as Read or Grep, whose replacement output would also have to match their schemas.\n\nThe incorrect choices show two classic failures. Rewriting dates with `updatedInput` in PreToolUse mixes up the two sides of execution. At that point there is no result to rewrite, only arguments that are about to be sent. Describing the formats in subagent system prompts is the usual mistake of relying on prompt guidance. It can reduce the error rate, but it cannot guarantee correct interpretation. Data normalization is a mechanical rule of the kind that should be enforced in code, not requested from the model.\n\nSee the [Agent SDK hooks guide](https://code.claude.com/docs/en/agent-sdk/hooks) for PostToolUse output replacement, the [hooks reference](https://code.claude.com/docs/en/hooks) for event behavior and MCP tool matching, and the [Agent SDK MCP guide](https://code.claude.com/docs/en/agent-sdk/mcp) for the tool naming convention.",
-      "notes": []
+      "explanationEn": "In the Claude Agent SDK, hooks are code that runs at fixed points in the agent lifecycle. Each event happens on a specific side of tool execution: before it or after it. **PreToolUse** fires before a tool runs, and it can change the arguments with `updatedInput`. **PostToolUse** fires after the tool returns, and it can replace what the model sees with `updatedToolOutput`. Normalizing results in different formats (Unix timestamps, ISO 8601 strings, free-text dates) is by definition a transformation of the *result*. So it belongs in PostToolUse. The replacement happens before Claude processes the output. This means the model only ever reasons over the standard format. It also happens in deterministic code, so it works on every call, not only on most calls.\n\nA related design detail is choosing which tools the hook applies to. Tool lifecycle hooks match on the tool name. MCP tools appear under full names that follow the `mcp__SERVER__TOOL` convention (for example `mcp__memory__create_entities`). A matcher on those names, or a pattern such as `mcp__.*` that matches every name beginning with `mcp__`, limits the normalizer to the tools that produce inconsistent formats. It does not affect built-in tools such as Read or Grep, whose replacement output would also have to match their schemas.\n\nThe incorrect choices show three common failures. A **Stop** hook runs when Claude is about to end its turn. By then the model has already processed the raw dates, so converting them at that point is too late. Rewriting dates with `updatedInput` in PreToolUse mixes up the two sides of execution. At that point there is no result to rewrite, only arguments that are about to be sent. Describing the formats in subagent system prompts is the usual mistake of relying on prompt guidance. It can reduce the error rate, but it cannot guarantee correct interpretation. Data normalization is a mechanical rule of the kind that should be enforced in code, not requested from the model.\n\nSee the [Agent SDK hooks guide](https://code.claude.com/docs/en/agent-sdk/hooks) for PostToolUse output replacement, the [hooks reference](https://code.claude.com/docs/en/hooks) for event behavior and MCP tool matching, and the [Agent SDK MCP guide](https://code.claude.com/docs/en/agent-sdk/mcp) for the tool naming convention.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "agentic-architecture",
     "skill": "agent-sdk-hooks",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Different MCP tools in this system return dates as Unix timestamps, ISO 8601 strings, and plain text, and subagents sometimes misread them. Which two implementation choices correctly normalize these results before the model processes them? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Các MCP tool khác nhau trong hệ thống trả ngày dưới dạng Unix timestamp, chuỗi ISO 8601 và văn bản thường, và các subagent đôi khi đọc sai. Hai lựa chọn cài đặt nào chuẩn hoá đúng các kết quả này trước khi model xử lý? (Chọn HAI.)"
+      "en": "SCENARIO: You are building a multi-agent research system using the Claude Agent SDK. A coordinator agent delegates to specialized subagents: one searches the web, one analyzes documents, one synthesizes findings, and one generates reports. The system researches topics and produces comprehensive, cited reports.\n\nQUESTION: Different MCP tools in this system return dates as Unix timestamps, ISO 8601 strings, and plain text, and subagents sometimes misread them. Which implementation choice correctly normalizes these results before the model processes them?",
+      "vi": "TÌNH HUỐNG: Bạn đang xây một hệ thống nghiên cứu nhiều agent bằng Claude Agent SDK. Một coordinator agent giao việc cho các subagent chuyên trách: một subagent tìm kiếm trên web, một subagent phân tích tài liệu, một subagent tổng hợp kết quả và một subagent viết báo cáo. Hệ thống nghiên cứu các chủ đề và tạo báo cáo đầy đủ, có trích dẫn nguồn.\n\nCÂU HỎI: Các MCP tool khác nhau trong hệ thống trả ngày dưới dạng Unix timestamp, chuỗi ISO 8601 và văn bản thường, và các subagent đôi khi đọc sai. Lựa chọn cài đặt nào chuẩn hoá đúng các kết quả này trước khi model xử lý?"
     },
     "options": [
       {
@@ -2470,15 +2469,15 @@
       },
       {
         "key": "B",
-        "en": "Scope the hook with a matcher on the tools' full names in the \"mcp__SERVER__TOOL\" naming pattern.",
-        "vi": "Giới hạn hook bằng matcher theo tên đầy đủ của tool theo mẫu đặt tên \"mcp__SERVER__TOOL\".",
-        "why": "Đúng. Hook vòng đời tool khớp theo tên tool, và MCP tool mang tên đầy đủ dạng mcp__SERVER__TOOL, nên matcher này áp đúng các tool cần chuẩn hoá."
-      },
-      {
-        "key": "C",
         "en": "Describe each tool's date conventions in every subagent's system prompt so the model converts values itself.",
         "vi": "Mô tả quy ước ngày của từng tool trong system prompt của mọi subagent để model tự đổi giá trị.",
         "why": "Sai. Để model tự đổi dựa vào chỉ dẫn là không tất định; subagent vốn đang đọc sai, thêm mô tả không bảo đảm đổi đúng mọi lần."
+      },
+      {
+        "key": "C",
+        "en": "Register the normalizer as a \"Stop\" hook so dates are converted when the agent finishes.",
+        "vi": "Đăng ký bộ chuẩn hoá làm hook \"Stop\" để các ngày được chuyển đổi khi agent kết thúc.",
+        "why": "Sai. Hook Stop chạy khi Claude sắp kết thúc lượt; lúc đó model đã xử lý các ngày thô rồi nên chuyển đổi là quá muộn."
       },
       {
         "key": "D",
@@ -2488,21 +2487,16 @@
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "A"
     ],
     "keywords": [
       {
-        "stem": "correctly normalize these results before the model processes them",
-        "option": "returns \"updatedToolOutput\""
-      },
-      {
-        "stem": "Different MCP tools in this system",
-        "option": "matcher on the tools' full names"
+        "stem": "before the model processes them",
+        "option": "\"PostToolUse\" hook that returns \"updatedToolOutput\""
       }
     ],
-    "tip": "Đề cần chuẩn hoá kết quả MCP tool trước khi model đọc thì chọn hook PostToolUse với updatedToolOutput và matcher theo tên mcp__SERVER__TOOL.",
-    "asks": "Cách chuẩn hoá kết quả của MCP tool bằng hook.",
+    "tip": "Đề cần chuẩn hoá kết quả MCP tool trước khi model đọc thì chọn hook PostToolUse trả updatedToolOutput.",
+    "asks": "Cách chuẩn hoá kết quả của MCP tool bằng hook trước khi model đọc.",
     "lessonRef": "",
     "trapTags": [
       "hook-misfit",
@@ -2821,59 +2815,56 @@
     "source": "team",
     "original": {
       "n": 740,
-      "explanationEn": "The `.claude/rules/` directory is the documented way to split one large CLAUDE.md into focused Markdown files, one per topic, such as `testing.md` or `deployment.md`. These files can load in two ways. A rule file **without** frontmatter (the settings block at the top of the file) loads at launch together with the project CLAUDE.md. So it behaves like project context that is always on, but it is easier to maintain in smaller files. A rule file **with** a `paths` field in YAML frontmatter is *conditionally loaded*. It enters the context only when Claude actually works on a file that matches the glob pattern, for example when Claude edits a file that matches `**/*.test.tsx`. This conditional loading is the real benefit of the split. Conventions that matter only for part of the codebase stop using context and attention in every session. So the right division is a short CLAUDE.md that contains only the universal standards (Anthropic recommends keeping each CLAUDE.md under about 200 lines). The conventions for specific file types, which are spread across the codebase, move into path-scoped rules.\n\nCLAUDE.md imports, written as `@path` references to other files, are a different tool for a different problem. Imports let you organize a long CLAUDE.md across several files. But everything that is imported is still expanded into context at launch. So imports make maintenance easier, but they do not save any context. In the same way, moving content into rule files without paths changes how it is organized, not how it is loaded. Rules without paths load at launch with the same priority as the project CLAUDE.md. Only the `paths` frontmatter actually delays loading.\n\nSee [Claude Code Memory](https://code.claude.com/docs/en/memory) for rules, imports, and loading behavior, and [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) for guidance on keeping instruction files short.",
-      "notes": []
+      "explanationEn": "The `.claude/rules/` directory is the documented way to split one large CLAUDE.md into focused Markdown files, one per topic, such as `testing.md` or `deployment.md`. These files can load in two ways. A rule file **without** frontmatter (the settings block at the top of the file) loads at launch together with the project CLAUDE.md. So it behaves like project context that is always on, but it is easier to maintain in smaller files. A rule file **with** a `paths` field in YAML frontmatter is *conditionally loaded*. It enters the context only when Claude actually works on a file that matches the glob pattern, for example when Claude edits a file that matches `**/*.test.tsx`. This conditional loading is the real benefit of the split. Conventions that matter only for part of the codebase stop using context and attention in every session. So the right division is a short CLAUDE.md that contains only the universal standards (Anthropic recommends keeping each CLAUDE.md under about 200 lines). The conventions for specific file types, which are spread across the codebase, move into path-scoped rules.\n\nA CLAUDE.md file in a subdirectory also loads only when it is needed, but it is tied to one directory. It applies when Claude works with files in that directory. Test files that are spread across the codebase are not in one directory, so a directory-level file misses the ones outside it. Path-scoped rules match by glob pattern, so they work whatever the directory structure is.\n\nCLAUDE.md imports, written as `@path` references to other files, are a different tool for a different problem. Imports let you organize a long CLAUDE.md across several files. But everything that is imported is still expanded into context at launch. So imports make maintenance easier, but they do not save any context. In the same way, moving content into rule files without paths changes how it is organized, not how it is loaded. Rules without paths load at launch with the same priority as the project CLAUDE.md. Only the `paths` frontmatter actually delays loading.\n\nSee [Claude Code Memory](https://code.claude.com/docs/en/memory) for rules, imports, and loading behavior, and [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) for guidance on keeping instruction files short.",
+      "notes": [
+        "2026-12-22: cập nhật theo bản Udemy mới (tác giả đã sửa đề hoặc đáp án so với bản NxSkillUp)."
+      ]
     },
     "cert": "CCAR-F",
     "domain": "claude-code-config",
     "skill": "claude-md-hierarchy",
-    "type": "multi",
+    "type": "single",
     "stem": {
-      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your project CLAUDE.md has grown to 600 lines, mixing universal coding standards with testing conventions that apply only to test files scattered across the codebase. Which two actions best reorganize this configuration? (Select TWO.)",
-      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: CLAUDE.md của dự án đã dài tới 600 dòng, trộn tiêu chuẩn code chung với các quy ước test chỉ áp cho file test nằm rải rác khắp codebase. Hai việc nào tổ chức lại cấu hình này tốt nhất? (Chọn HAI.)"
+      "en": "SCENARIO: You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution.\n\nQUESTION: Your project CLAUDE.md has grown to 600 lines, mixing universal coding standards with testing conventions that apply only to test files scattered across the codebase. Which action best reorganizes this configuration?",
+      "vi": "TÌNH HUỐNG: Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó để sinh code, refactor, gỡ lỗi và viết tài liệu. Bạn cần đưa nó vào quy trình phát triển với slash command tự tạo, cấu hình CLAUDE.md, và hiểu khi nào nên dùng plan mode, khi nào thực thi trực tiếp.\n\nCÂU HỎI: CLAUDE.md của dự án đã dài tới 600 dòng, trộn tiêu chuẩn code chung với các quy ước test chỉ áp cho file test nằm rải rác khắp codebase. Việc nào tổ chức lại cấu hình này tốt nhất?"
     },
     "options": [
       {
         "key": "A",
+        "en": "Move the testing conventions into a CLAUDE.md file in one tests subdirectory so they load on demand.",
+        "vi": "Chuyển quy ước test vào một file CLAUDE.md trong một thư mục con tests để chúng được nạp khi cần.",
+        "why": "Sai. CLAUDE.md trong thư mục con chỉ áp cho file thuộc thư mục đó; file test nằm rải rác khắp codebase nên những file ở ngoài bị bỏ sót."
+      },
+      {
+        "key": "B",
+        "en": "Move every convention into unscoped .claude/rules/ files so none of the content consumes context at launch.",
+        "vi": "Chuyển mọi quy ước vào các file .claude/rules/ không giới hạn để không phần nào tốn context lúc khởi động.",
+        "why": "Sai. File rule không có paths nạp lúc khởi động cùng CLAUDE.md, nên vẫn tốn context như trước; chỉ dễ bảo trì hơn."
+      },
+      {
+        "key": "C",
         "en": "Move the testing conventions into a .claude/rules/ file with a \"paths\" glob matching the test files.",
         "vi": "Chuyển quy ước test vào một file trong .claude/rules/ có glob \"paths\" khớp các file test.",
         "why": "Đúng. File rule có paths chỉ nạp khi Claude làm việc với file khớp glob, nên quy ước test thôi tốn context ở các phiên không đụng tới test."
       },
       {
-        "key": "B",
-        "en": "Keep the universal coding standards in a short project-level CLAUDE.md so they load in every session.",
-        "vi": "Giữ tiêu chuẩn code chung trong một CLAUDE.md cấp dự án ngắn gọn để nó nạp ở mọi phiên.",
-        "why": "Đúng. Tiêu chuẩn chung cần ở mọi phiên nên giữ trong CLAUDE.md dự án, ngắn gọn để dễ theo và ít tốn context."
-      },
-      {
-        "key": "C",
+        "key": "D",
         "en": "Split the file using \"@path\" imports from CLAUDE.md so each imported section loads only when it is needed.",
         "vi": "Tách file bằng import \"@path\" từ CLAUDE.md để mỗi phần được import chỉ nạp khi thật sự cần.",
         "why": "Sai. File import bằng @path được mở rộng ngay lúc khởi động, nên toàn bộ nội dung vẫn vào context ở mọi phiên."
-      },
-      {
-        "key": "D",
-        "en": "Move every convention into unscoped .claude/rules/ files so none of the content consumes context at launch.",
-        "vi": "Chuyển mọi quy ước vào các file .claude/rules/ không giới hạn để không phần nào tốn context lúc khởi động.",
-        "why": "Sai. File rule không có paths nạp lúc khởi động cùng CLAUDE.md, nên vẫn tốn context như trước; chỉ dễ bảo trì hơn."
       }
     ],
     "answer": [
-      "A",
-      "B"
+      "C"
     ],
     "keywords": [
       {
         "stem": "testing conventions that apply only to test files",
         "option": "Move the testing conventions into a .claude/rules/ file"
-      },
-      {
-        "stem": "mixing universal coding standards",
-        "option": "Keep the universal coding standards in a short project-level CLAUDE.md"
       }
     ],
-    "tip": "Đề có CLAUDE.md dài trộn quy tắc chung với quy tắc cho một loại file thì chọn giữ phần chung ở CLAUDE.md ngắn và chuyển phần riêng vào .claude/rules/ có paths.",
-    "asks": "Hai cách tổ chức lại một CLAUDE.md quá dài.",
+    "tip": "Đề có CLAUDE.md dài chứa quy ước cho một loại file nằm rải rác thì chọn chuyển phần đó vào .claude/rules/ có paths.",
+    "asks": "Cách tổ chức lại một CLAUDE.md quá dài có quy ước chỉ dành cho file test.",
     "lessonRef": "",
     "trapTags": [
       "non-effective-field",

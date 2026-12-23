@@ -6,8 +6,8 @@ import { BookA, ChevronLeft, ChevronRight, Grid3x3, Shuffle } from "lucide-react
 import { EXTENDED_LABEL, type GlossaryTerm } from "@/data/glossary.ts";
 import { readJSON, writeJSON } from "@/lib/kv.ts";
 import { useStoredState } from "@/lib/storage.ts";
-import { SORTED_TERMS } from "@/lib/terms.ts";
-import type { Cert } from "@/lib/types.ts";
+import { sortedTerms } from "@/lib/terms.ts";
+import type { Cert, CertCode } from "@/lib/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -36,6 +36,8 @@ const DOMAIN_KEY = "cards:domain";
 const ORDER_KEY = "cards:order";
 const SHUFFLE_KEY = "cards:shuffle";
 const POS_KEY = "cards:pos";
+/** Domain, thứ tự xáo và vị trí nhớ riêng từng chứng chỉ; CCAO-F giữ khoá có từ trước. */
+const certKey = (key: string, cert: CertCode) => (cert === "CCAO-F" ? key : `${key}:${cert}`);
 const NO_IDS: string[] = [];
 const NO_POS: Positions = {};
 const SWIPE_PX = 50;
@@ -63,21 +65,22 @@ function shuffled(ids: string[]): string[] {
 /** Flashcard thuật ngữ: vào là học ngay, lọc domain, thứ tự A–Z hoặc xáo, chọn thẻ từ danh sách. Không chấm điểm hay hẹn lịch ôn. */
 export function Flashcards({ cert }: { cert: Cert }) {
   const slug = cert.code.toLowerCase();
+  const all = sortedTerms(cert.code);
   const [front, setFront] = useStoredState<Front>(FRONT_KEY, "term");
-  const [domain, setDomain] = useStoredState<string>(DOMAIN_KEY, "");
+  const [domain, setDomain] = useStoredState<string>(certKey(DOMAIN_KEY, cert.code), "");
   const [order, setOrder] = useStoredState<Order>(ORDER_KEY, "default");
-  const [shuffleIds, setShuffleIds] = useStoredState<string[]>(SHUFFLE_KEY, NO_IDS);
-  const [rawPos, setRawPos] = useStoredState<unknown>(POS_KEY, NO_POS);
+  const [shuffleIds, setShuffleIds] = useStoredState<string[]>(certKey(SHUFFLE_KEY, cert.code), NO_IDS);
+  const [rawPos, setRawPos] = useStoredState<unknown>(certKey(POS_KEY, cert.code), NO_POS);
   const [flipped, setFlipped] = useState(false);
   const cardRef = useRef<HTMLButtonElement>(null);
   const positions = asPositions(rawPos);
 
-  const byId = new Map(SORTED_TERMS.map((t) => [t.id, t]));
+  const byId = new Map(all.map((t) => [t.id, t]));
   const validDomain = cert.domains.some((d) => d.id === domain) ? domain : "";
   const inDomain = (t: GlossaryTerm) => !validDomain || t.domain === validDomain;
-  const shuffleOk = Array.isArray(shuffleIds) && shuffleIds.length === SORTED_TERMS.length && shuffleIds.every((id) => byId.has(id));
+  const shuffleOk = Array.isArray(shuffleIds) && shuffleIds.length === all.length && shuffleIds.every((id) => byId.has(id));
   const deck =
-    order === "shuffle" && shuffleOk ? shuffleIds.map((id) => byId.get(id)!).filter(inDomain) : SORTED_TERMS.filter(inDomain);
+    order === "shuffle" && shuffleOk ? shuffleIds.map((id) => byId.get(id)!).filter(inDomain) : all.filter(inDomain);
   const key = posKey(order, validDomain);
   const found = deck.findIndex((t) => t.id === positions[key]);
   const index = found >= 0 ? found : 0;
@@ -93,12 +96,12 @@ export function Flashcards({ cert }: { cert: Cert }) {
   const go = (delta: number) => goTo(index + delta);
 
   const changeOrder = (next: Order) => {
-    if (next === "shuffle" && !shuffleOk) setShuffleIds(shuffled(SORTED_TERMS.map((x) => x.id)));
+    if (next === "shuffle" && !shuffleOk) setShuffleIds(shuffled(all.map((x) => x.id)));
     setOrder(next);
     setFlipped(false);
   };
   const reshuffle = () => {
-    setShuffleIds(shuffled(SORTED_TERMS.map((x) => x.id)));
+    setShuffleIds(shuffled(all.map((x) => x.id)));
     const { [key]: _drop, ...rest } = positions;
     void _drop;
     setRawPos(rest);
@@ -108,15 +111,15 @@ export function Flashcards({ cert }: { cert: Cert }) {
   // Mở từ trang Thuật ngữ (?term=<mã>): tới đúng thẻ đó, bỏ lọc domain nếu thẻ nằm ngoài domain đang lọc.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("term");
-    const term = id ? SORTED_TERMS.find((x) => x.id === id) : undefined;
+    const term = id ? all.find((x) => x.id === id) : undefined;
     if (!term) return;
-    const curDomain = readJSON<string>(DOMAIN_KEY, "");
+    const curDomain = readJSON<string>(certKey(DOMAIN_KEY, cert.code), "");
     const curOrder = readJSON<Order>(ORDER_KEY, "default") === "shuffle" ? "shuffle" : "default";
     const nextDomain = curDomain && curDomain !== term.domain ? "" : curDomain;
-    if (nextDomain !== curDomain) writeJSON(DOMAIN_KEY, nextDomain);
-    writeJSON(POS_KEY, { ...asPositions(readJSON(POS_KEY, {})), [posKey(curOrder, nextDomain)]: term.id });
+    if (nextDomain !== curDomain) writeJSON(certKey(DOMAIN_KEY, cert.code), nextDomain);
+    writeJSON(certKey(POS_KEY, cert.code), { ...asPositions(readJSON(certKey(POS_KEY, cert.code), {})), [posKey(curOrder, nextDomain)]: term.id });
     window.history.replaceState(null, "", window.location.pathname);
-  }, []);
+  }, [all, cert.code]);
 
   // Phím tắt: Space lật thẻ, mũi tên trái / phải chuyển thẻ. Bỏ qua khi đang ở ô nhập, ô chọn hay nhóm nút tự xử lý phím.
   const goRef = useRef(go);
@@ -167,7 +170,7 @@ export function Flashcards({ cert }: { cert: Cert }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={`Flashcard thuật ngữ ${cert.code}`}
-        description={`${SORTED_TERMS.length} thẻ thuật ngữ, cùng thứ tự A–Z với trang Thuật ngữ. Lật thẻ để xem nghĩa và ví dụ.`}
+        description={`${all.length} thẻ thuật ngữ, cùng thứ tự A–Z với trang Thuật ngữ. Lật thẻ để xem nghĩa và ví dụ.`}
         when="lúc rảnh vài phút, để nhớ tên tính năng và thuật ngữ tiếng Anh trong đề."
       >
         <Button variant="outline" asChild>
@@ -191,14 +194,14 @@ export function Flashcards({ cert }: { cert: Cert }) {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="all">Tất cả domain ({SORTED_TERMS.length} thẻ)</SelectItem>
+              <SelectItem value="all">Tất cả domain ({all.length} thẻ)</SelectItem>
             </SelectGroup>
             <SelectSeparator />
             <SelectGroup>
               <SelectLabel>Theo domain</SelectLabel>
               {cert.domains.map((d) => (
                 <SelectItem key={d.id} value={d.id}>
-                  {d.name.vi} ({SORTED_TERMS.filter((x) => x.domain === d.id).length})
+                  {d.name.vi} ({all.filter((x) => x.domain === d.id).length})
                 </SelectItem>
               ))}
             </SelectGroup>

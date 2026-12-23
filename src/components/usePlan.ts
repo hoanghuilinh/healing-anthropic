@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { hasGlossary } from "@/data/glossary.ts";
-import { lessonsFor } from "@/data/lessons/index.ts";
+import { lessonMetaFor } from "@/data/lessons/meta.ts";
 import { EXAM_SETS } from "@/data/questionSets.ts";
 import type { ExamRecord } from "@/lib/exam.ts";
 import { buildPlan, dailyActivity, isPlan, planKey, type PlanState } from "@/lib/plan.ts";
@@ -33,7 +33,7 @@ export function usePlan(cert: Cert, questions: QuestionMeta[]) {
       cert,
       slug: cert.code.toLowerCase(),
       questions,
-      lessons: lessonsFor(cert.code),
+      lessons: lessonMetaFor(cert.code),
       readLessons: new Set(read),
       last: lastResults(attempts.filter((a) => ids.has(a.qid))),
       exams,

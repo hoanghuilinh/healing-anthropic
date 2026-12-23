@@ -1,0 +1,3601 @@
+[
+ {
+  "slug": "solution-design/human-ai-delegation",
+  "domain": "solution-design",
+  "skills": [
+   "human-ai-delegation"
+  ],
+  "title": "Phân việc giữa Claude và người theo khả năng đảo ngược",
+  "summary": "Giúp bạn trả lời câu hỏi bước nào giao cho Claude, bước nào người giữ, bước nào làm cùng, và lý do đằng sau từng lựa chọn.",
+  "keyPoints": [
+   "Xét từng bước theo ba tiêu chí: sai thì có đảo ngược được không, hậu quả nặng tới đâu, và ai phải chịu trách nhiệm về kết quả.",
+   "Claude hợp với phần nặng về ngôn ngữ hoặc dữ liệu phi cấu trúc: trích dữ kiện, phân loại, tóm tắt, soạn nháp kèm bằng chứng để người kiểm.",
+   "Quy tắc đã cố định (mức bồi thường, phí, điều kiện) nên ở lại hệ thống hay code đang giữ nó, không để Claude suy lại từ văn bản chính sách trong prompt.",
+   "Người giữ quyết định khó đảo ngược, và phải có đủ thời gian cùng bằng chứng gốc để kiểm tra thật. Duyệt vài chục giây mỗi hồ sơ chỉ là hình thức.",
+   "Yêu cầu còn mơ hồ hoặc quy trình mỗi nơi làm một kiểu thì khám phá trước: quan sát công việc thật, xác định người dùng và một kết quả đo được."
+  ],
+  "whenToUse": [
+   "Khi thiết kế quy trình có cả bước soạn thảo lẫn bước quyết định có hệ quả.",
+   "Khi khâu duyệt của người đang quá tải và chất lượng kiểm tra giảm."
+  ],
+  "whenNot": [
+   "Đừng giao cả quy trình cho một bên chỉ vì một bước nhạy cảm.",
+   "Đừng dùng Claude thay thành phần chuyên dụng như chỉ mục vector hay bộ tính phí."
+  ],
+  "example": {
+   "situation": "Phòng nhân sự một chuỗi khách sạn nhận 300 đơn xin điều chuyển mỗi tháng. Mỗi đơn cần đọc thư, đối chiếu quy định, rồi trưởng bộ phận ký.",
+   "approach": "Claude trích nguyện vọng, thời hạn, lý do và đánh dấu chỗ thiếu. Hệ thống nhân sự kiểm điều kiện thâm niên bằng quy tắc. Trưởng bộ phận đọc bản tóm tắt cạnh thư gốc rồi quyết định, dành nhiều thời gian hơn cho ca bị gắn cờ."
+  },
+  "traps": [
+   "Coi việc người duyệt im lặng là đã đồng ý.",
+   "Kiểm mẫu sau khi giao với loại việc không rút lại được.",
+   "Để Claude chọn mức tiền dù hệ thống đã có quy tắc."
+  ],
+  "recap": [
+   "Đảo ngược được và ít rủi ro thì giao, khó đảo ngược thì người quyết.",
+   "Mỗi quyết định ở đúng chủ: ngôn ngữ cho Claude, quy tắc cho code, trách nhiệm cho người."
+  ],
+  "terms": [
+   "ccar-p-system-prompt"
+  ],
+  "sources": [
+   {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "title": "Agent SDK permissions",
+    "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+   },
+   {
+    "title": "Agent SDK approvals and user input",
+    "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Giá trị của việc giao cho Claude đến từ những bước tốn thời gian đọc và viết, còn rủi ro đến từ những bước tạo ra thay đổi khó lấy lại. Hai nhóm này hiếm khi trùng nhau hoàn toàn. Tách quy trình thành từng bước nhỏ cho phép bạn lấy gần hết phần tiết kiệm mà vẫn giữ điểm kiểm soát ở đúng chỗ.",
+    "Khâu duyệt chỉ có tác dụng khi người duyệt còn khả năng phát hiện lỗi. Nếu mọi thứ đều phải duyệt, họ sẽ bấm cho qua. Vì vậy thiết kế tốt bớt việc duyệt ở phần sửa được, rồi dồn thời gian cho phần không rút lại được. Tín hiệu phân luồng nên là một trường có sẵn trong hệ thống, không phải cảm nhận của model."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent dọn kho ảnh sản phẩm trùng lặp trong đêm.",
+     "wrong": "Cho agent xoá thẳng file nó thấy trùng để sáng ra là xong.",
+     "right": "Agent gỡ liên kết trên một nhánh riêng và lập danh sách; người sở hữu ảnh quyết định xoá file."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Phương án có người trong vòng lặp nhưng chỉ trên danh nghĩa.",
+     "spot": "Tìm các chi tiết như tự gửi sau vài phút, thời gian duyệt quá ngắn, hoặc giấu bằng chứng thô khỏi người duyệt."
+    },
+    {
+     "trap": "Phương án quá thận trọng, dừng mọi việc chờ người.",
+     "spot": "Đề nói phần chẩn đoán hay soạn nháp ít rủi ro và đang là chỗ chậm; giữ hết cho người là bỏ mất giá trị."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Lấy mẫu sau khi giao và duyệt trước khi giao",
+     "diff": "Lấy mẫu hợp với kết quả sửa được sau đó; duyệt trước cần cho kết quả đã phát hành là không thu lại được."
+    }
+   ],
+   "checklist": [
+    "Bước này sai thì có hoàn tác được không?",
+    "Ai đứng tên chịu trách nhiệm?",
+    "Có quy tắc cố định nào hệ thống đã giữ?",
+    "Người duyệt có đủ thời gian và bằng chứng gốc?"
+   ]
+  }
+ },
+ {
+  "slug": "solution-design/end-to-end-architecture",
+  "domain": "solution-design",
+  "skills": [
+   "end-to-end-architecture"
+  ],
+  "title": "Đọc kiến trúc đầu cuối và tìm thành phần hỏng trước",
+  "summary": "Giúp bạn xét một kiến trúc từ input tới vòng phản hồi, rồi chỉ ra phần hỏng trước tiên khi tải tăng hoặc khi phải giải trình kết quả.",
+  "keyPoints": [
+   "Đi theo bốn chặng: input (chuẩn hoá, bổ sung ngữ cảnh), xử lý (Claude và tool), output (kiểm tra, định tuyến), phản hồi (gắn nhãn kết quả thật để cải thiện).",
+   "Dưới tải, thành phần hỏng trước là thứ có công suất cố định nhỏ nhất so với nhu cầu. Thường đó là hệ thống lõi phía sau, không phải API của model.",
+   "Response thành công chưa chắc đã trọn vẹn. Đọc stop_reason: giá trị max_tokens nghĩa là output bị cắt, cần chặn lại và thử lại trước khi chuyển tiếp.",
+   "Trước khi mở rộng từ prototype, cần cổng sẵn sàng: đánh giá trên dữ liệu đại diện, kiểm thử bảo mật, quyền dữ liệu, giám sát, người trực và kế hoạch rollback (quay về bản cũ).",
+   "Muốn giải thích được kết quả thì lưu căn cứ ngay lúc xử lý, ví dụ điểm theo từng tiêu chí."
+  ],
+  "whenToUse": [
+   "Khi đề đưa sơ đồ pipeline kèm số liệu tải hoặc yêu cầu kiểm toán.",
+   "Khi quyết định prototype đã đủ điều kiện ra toàn công ty chưa."
+  ],
+  "whenNot": [
+   "Đừng thiết kế lại kiến trúc chỉ vì đổi phiên bản model; đó là việc vòng đời thông thường.",
+   "Đừng tối ưu phần model khi số liệu cho thấy nút thắt nằm chỗ khác."
+  ],
+  "example": {
+   "situation": "Một công ty điện nước dùng Claude phân loại yêu cầu sửa chữa. Mùa mưa bão lượng yêu cầu tăng sáu lần, trong khi hệ thống tra cứu khách hàng chỉ chịu được 30 lượt mỗi giây và dùng chung với tổng đài.",
+   "approach": "Đặt một bộ giới hạn dùng chung thấp hơn mức tổng đài cần chừa, cho yêu cầu xếp hàng chờ, và cảnh báo theo độ dài hàng đợi. Model vẫn giữ nguyên vì chưa phải chỗ nghẽn."
+  },
+  "traps": [
+   "Thêm câu dặn trong prompt để tránh output bị cắt.",
+   "Mở cho mọi người trước rồi mới phân người trực.",
+   "Nhờ Claude viết lời giải thích sau khi đã xếp hạng."
+  ],
+  "recap": [
+   "Tìm chỗ có công suất cố định nhỏ nhất.",
+   "Output cần cổng kiểm tra riêng.",
+   "Căn cứ phải lưu lúc ra kết quả."
+  ],
+  "terms": [
+   "ccar-p-trace",
+   "ccar-p-model-tier"
+  ],
+  "sources": [
+   {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "title": "Working with Messages",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+   },
+   {
+    "title": "Deploying AI from pilot to production",
+    "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một chuỗi xử lý chỉ nhanh và chắc bằng khâu yếu nhất. Khi lưu lượng tăng, các khâu co giãn được vẫn ổn, còn khâu có trần cố định bắt đầu từ chối hoặc chậm lại. Vì thế nới rộng khâu khác không giúp gì, đôi khi còn dồn thêm tải vào chỗ đang nghẽn và kéo theo hệ thống khác dùng chung nó.",
+    "Điều kiện tin cậy cũng là một loại tải. Yêu cầu như giải trình cho người bị ảnh hưởng, giữ quyền truy cập, hay không phát hành bản dở dang chỉ được đáp ứng khi có thành phần cụ thể phụ trách. Lời giải thích tạo ra sau là một output mới, có thể khác mỗi lần hỏi, nên không chứng minh được kết quả ban đầu đã hình thành thế nào."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bản tin tự động đôi khi kết thúc giữa câu khi lên trang.",
+     "wrong": "Dặn Claude trong prompt rằng luôn phải viết trọn câu cuối.",
+     "right": "Kiểm stop_reason ở tầng output, giữ lại bản dừng vì max_tokens và chạy lại với giới hạn phù hợp."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đổ lỗi cho model theo phản xạ.",
+     "spot": "Đọc số liệu load test: nếu không có lỗi rate limit ở API của model, phương án chuyển sang Batches không chạm đúng chỗ."
+    },
+    {
+     "trap": "Vòng phản hồi quá chậm hoặc quá gộp.",
+     "spot": "Các cụm như review hằng quý hay theo doanh thu quý không cho biết ca nào sai."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Cải tiến thường lệ và thiết kế lại",
+     "diff": "Chỉnh prompt hay lên phiên bản model là thường lệ; phải đổi trách nhiệm thành phần hoặc interface cốt lõi mới cần xem lại kiến trúc."
+    }
+   ],
+   "checklist": [
+    "Đủ bốn chặng input, xử lý, output, phản hồi?",
+    "Trần công suất của từng phụ thuộc là bao nhiêu?",
+    "Output dở dang bị chặn ở đâu?",
+    "Có rollback và người trực chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "solution-design/pattern-selection",
+  "domain": "solution-design",
+  "skills": [
+   "pattern-selection"
+  ],
+  "title": "Chọn augmented LLM, workflow, agent hay Skill",
+  "summary": "Giúp bạn chọn mẫu kiến trúc đơn giản nhất đáp ứng ràng buộc và nêu rõ ai quyết định điều gì: Claude hay code.",
+  "keyPoints": [
+   "Augmented LLM là một lần gọi Claude có thêm truy xuất, tool hoặc tài liệu trong context. Đủ cho hỏi đáp có trích dẫn hay phép biến đổi cố định.",
+   "Workflow là chuỗi bước do code định sẵn, ví dụ routing (phân loại rồi gửi tới handler riêng) hoặc nối chuỗi có cổng kiểm tra. Hợp khi biết trước các giai đoạn.",
+   "Agent tự chọn bước và tool tiếp theo dựa trên kết quả vừa có. Chỉ đáng dùng khi không thể đoán trước lộ trình.",
+   "Skill đóng gói chỉ dẫn và tài nguyên để dùng lại. Nó đổi điều Claude biết, không giới hạn tool nào đang được gắn.",
+   "Quy định bắt buộc và hành động rủi ro nên để code thực thi, còn model diễn giải, thu thập và giải thích."
+  ],
+  "whenToUse": [
+   "Khi đề hỏi mẫu nào hợp và ranh giới giao việc nằm ở đâu.",
+   "Khi có đề xuất nâng một lần gọi đang chạy tốt lên thành agent."
+  ],
+  "whenNot": [
+   "Đừng phân rã khi một lần gọi đã đạt mục tiêu chất lượng và không cần xem kết quả trung gian.",
+   "Đừng dùng agent cho luồng phê duyệt có giai đoạn cố định."
+  ],
+  "example": {
+   "situation": "Phòng tập gym nhận ba loại tin nhắn: hỏi lịch lớp, đổi gói, yêu cầu hoàn phí. Chỉ nhóm tài chính được phép tạo yêu cầu hoàn phí.",
+   "approach": "Dùng routing: một lần gọi phân loại tin, code chuyển tới handler tương ứng. Tool hoàn phí chỉ gắn vào handler tài chính. Mỗi nhóm sửa prompt của mình mà không ảnh hưởng nhóm khác."
+  },
+  "traps": [
+   "Thay bằng agent khi lỗi thật ra ở bước truy xuất.",
+   "Tin rằng tách Skill là đã giới hạn được tool.",
+   "Để model tự tính điều khoản do luật quy định."
+  ],
+  "recap": [
+   "Bắt đầu từ mẫu đơn giản nhất, chỉ thêm khi có nhu cầu đo được.",
+   "Biết trước đường đi: workflow. Không biết trước: agent."
+  ],
+  "terms": [
+   "ccar-p-augmented-llm",
+   "ccar-p-skill",
+   "ccar-p-subagent"
+  ],
+  "sources": [
+   {
+    "title": "Building Effective Agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "title": "Agent Skills overview",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+   },
+   {
+    "title": "Agent SDK overview",
+    "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mỗi mẫu trao quyền quyết định cho một bên khác nhau. Với augmented LLM và workflow, code quyết định thứ tự; với agent, model quyết định. Càng trao nhiều quyền cho model, hệ thống càng linh hoạt nhưng càng khó dự đoán, tốn thêm lượt gọi và khó kiểm toán. Vì vậy sự linh hoạt chỉ đáng giá khi công việc thật sự thay đổi theo từng ca.",
+    "Ranh giới giao việc còn là ranh giới an toàn. Model đọc văn bản không tin cậy, như email từ bên ngoài, có thể bị chỉ dẫn chèn trong đó dẫn dắt. Nếu thành phần đọc chỉ trả về các trường cố định và code đối chiếu trước khi hành động, chỉ dẫn lạ không có đường biến thành hành động."
+   ],
+   "contrasts": [
+    {
+     "situation": "Trợ lý tra cứu nội quy trả lời sai vài câu; log cho thấy bước tìm không trả đúng đoạn.",
+     "wrong": "Thay bằng agent được tìm nhiều lượt tuỳ ý.",
+     "right": "Giữ một lần gọi và sửa bước truy xuất, vì đó là nơi phát sinh lỗi."
+    },
+    {
+     "situation": "Email khách có thể chứa chỉ dẫn độc hại.",
+     "wrong": "Dặn trong system prompt rằng email chỉ là dữ liệu, vẫn giữ tool hoàn tiền.",
+     "right": "Bỏ tool hành động khỏi phần đọc email, để code kiểm trường trả về với đơn hàng."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Chọn mẫu mạnh nhất cho chắc.",
+     "spot": "Đề nhấn mạnh yêu cầu ổn định, giới hạn vài giây hoặc bước cố định: agent thường là đáp án thừa."
+    },
+    {
+     "trap": "Dùng lời dặn thay cho kiểm soát.",
+     "spot": "Yêu cầu chứa chữ không được phép hoặc bắt buộc thì cần code hay cấu hình tool."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Skill và handler riêng trong routing",
+     "diff": "Skill chia chỉ dẫn; handler riêng chia cả prompt lẫn bộ tool, nên mới chặn được quyền."
+    }
+   ],
+   "checklist": [
+    "Có biết trước các bước không?",
+    "Có cần kiểm kết quả trung gian?",
+    "Điều gì code phải quyết?",
+    "Một lần gọi đã đủ chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "solution-design/orchestrator-decomposition",
+  "domain": "solution-design",
+  "skills": [
+   "orchestrator-decomposition"
+  ],
+  "title": "Chia việc cho orchestrator và subagent mà không mất ngữ cảnh",
+  "summary": "Giúp bạn đánh giá cách chia việc nhiều agent: ranh giới có đúng không, context truyền đủ chưa, bước tổng hợp có che mất bất đồng không.",
+  "keyPoints": [
+   "Orchestrator (agent điều phối, còn gọi là coordinator hay supervisor) chia việc, giao đi và tổng hợp. Subagent làm một phần trong context window riêng.",
+   "Giao tốt nhất là các việc độc lập, chạy song song được, không dùng chung trạng thái. Việc cần toàn bộ lịch sử hội thoại nên ở lại luồng chính.",
+   "Subagent chỉ biết những gì có trong lời giao. Nêu đủ quy tắc áp dụng, phạm vi và định dạng output mỗi lần giao.",
+   "Chuyển giao bằng artifact có cấu trúc và ghi lại từng lần giao, để người xem truy được lỗi và chỉ chạy lại phần hỏng.",
+   "Trước khi tổng hợp, thêm bước kiểm chứng: đối chiếu khẳng định với bằng chứng và xử lý mâu thuẫn giữa các lĩnh vực."
+  ],
+  "whenToUse": [
+   "Khi công việc tách được thành các mảng có đầu vào, đầu ra rõ ràng.",
+   "Khi báo cáo nhiều agent nhất quán bề ngoài nhưng sai ở chỗ các mảng giao nhau."
+  ],
+  "whenNot": [
+   "Đừng chia khi các phần liên tục sửa kết quả của nhau.",
+   "Đừng dồn mọi tin nhắn trung gian vào mọi agent."
+  ],
+  "example": {
+   "situation": "Một công ty tổ chức sự kiện cần đánh giá năm địa điểm về chi phí, an toàn và giao thông.",
+   "approach": "Orchestrator giao mỗi địa điểm cho một subagent, kèm bảng tiêu chí, ngày tổ chức và mẫu bảng trả về. Một agent kiểm chứng đối chiếu số liệu với báo giá gốc, đánh dấu chỗ hai nguồn trái nhau, rồi orchestrator mới viết khuyến nghị."
+  },
+  "traps": [
+   "Cho rằng subagent tự biết điều agent chính đã đọc.",
+   "Chọn kết luận theo đa số khi các agent bất đồng.",
+   "Cộng thẳng các yếu tố có phần chồng lấn."
+  ],
+  "recap": [
+   "Lời giao phải tự đủ nghĩa.",
+   "Độc lập thì chạy song song, phụ thuộc thì theo thứ tự.",
+   "Kiểm chứng trước, tổng hợp sau."
+  ],
+  "terms": [
+   "ccar-p-orchestrator",
+   "ccar-p-subagent",
+   "ccar-p-trace"
+  ],
+  "sources": [
+   {
+    "title": "How we built our multi-agent research system",
+    "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "title": "Subagents in the SDK",
+    "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Context riêng vừa là điểm mạnh vừa là điểm yếu của subagent. Nó giữ phần đọc dài ra khỏi luồng chính, nhưng cũng nghĩa là mọi quy tắc nằm ở luồng chính sẽ không tự đi theo. Phần lớn lỗi khó hiểu của hệ nhiều agent là lỗi giao việc thiếu thông tin, chứ không phải subagent yếu.",
+    "Bước tổng hợp là nơi thông tin bị nén mạnh nhất. Nếu orchestrator chỉ nhận kết luận, nó có xu hướng làm phẳng bất đồng để bài viết trơn tru. Giữ bằng chứng kèm từng khẳng định cho phép giải quyết mâu thuẫn dựa trên dữ kiện, và giúp người đọc thấy chỗ nào còn chưa chắc."
+   ],
+   "contrasts": [
+    {
+     "situation": "Các subagent lập dự toán bỏ qua hệ số giá của công ty.",
+     "wrong": "Chỉ ghi thêm trace mọi lần gọi tool để người duyệt tự phát hiện.",
+     "right": "Đưa hệ số giá, phạm vi hạng mục và mẫu output vào từng lời giao, rồi lưu lời giao cạnh kết quả."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Bộ nhớ chung cho mọi agent sửa của nhau.",
+     "spot": "Nghe có vẻ hợp tác tốt nhưng làm mờ trách nhiệm; tìm phương án có ranh giới và người kiểm độc lập."
+    },
+    {
+     "trap": "Sinh kết luận trước rồi tìm bằng chứng.",
+     "spot": "Thứ tự đúng đi từ dữ liệu sạch, phân tích, tới tổng hợp; đảo lại chỉ còn biện minh."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Quan sát tốt hơn và sửa nguyên nhân",
+     "diff": "Trace giúp thấy subagent làm gì; muốn nó làm đúng thì phải sửa nội dung lời giao."
+    }
+   ],
+   "checklist": [
+    "Các phần có độc lập không?",
+    "Lời giao đủ quy tắc, phạm vi, định dạng?",
+    "Mâu thuẫn được xử lý ở bước nào?",
+    "Có chạy lại riêng từng phần được không?"
+   ]
+  }
+ },
+ {
+  "slug": "solution-design/value-based-decisions",
+  "domain": "solution-design",
+  "skills": [
+   "value-based-decisions"
+  ],
+  "title": "Quyết định kiến trúc theo giá trị đo được và trần chi phí",
+  "summary": "Giúp bạn chọn đề xuất tạo kết quả kinh doanh lớn nhất trong ngân sách hoặc SLA, thay vì chọn theo điểm benchmark hay ý thích.",
+  "keyPoints": [
+   "Gắn mỗi quan sát vào đúng trụ cột: hiệu quả (bớt công), năng suất (thêm đầu ra), chuyển đổi, chi phí giải pháp, SLA hiệu năng (cam kết về thời gian phản hồi, độ sẵn sàng).",
+   "Tính chi phí trên mỗi kết quả, ví dụ số tiền cho mỗi lần liên hệ lại tránh được, rồi xét tổ hợp nào vừa trần ngân sách.",
+   "Đo mốc nền trước khi triển khai. Không có mốc nền thì không chứng minh được khoản tiết kiệm.",
+   "Tính số ròng: trừ chi phí review, sửa lỗi và vận hành khỏi phần tiết kiệm gộp.",
+   "Đặt mục tiêu độ trễ, độ chính xác theo từng workflow vì nhu cầu mỗi nơi khác nhau."
+  ],
+  "whenToUse": [
+   "Khi có nhiều tính năng cạnh tranh một khoản ngân sách.",
+   "Khi trình bày với lãnh đạo cần gắn phương án với ưu tiên và rủi ro của họ."
+  ],
+  "whenNot": [
+   "Đừng dùng điểm benchmark công khai hay điểm judge làm bằng chứng giá trị kinh doanh.",
+   "Đừng áp một SLA chung cho mọi luồng việc."
+  ],
+  "example": {
+   "situation": "Một siêu thị trực tuyến có 20 triệu đồng mỗi tháng cho cải tiến trợ lý. Đề xuất A tốn 12 triệu, bớt 4.000 cuộc gọi hỏi đơn. Đề xuất B tốn 16 triệu, bớt 800 cuộc. Đề xuất C tốn 7 triệu, bớt 1.500 cuộc.",
+   "approach": "A tốn 3.000 đồng mỗi cuộc, C khoảng 4.700 đồng, B tới 20.000 đồng. Chọn A và C: tổng 19 triệu, vẫn trong trần và bớt 5.500 cuộc. Ghi mốc nền trước khi bật để so lại sau một tháng."
+  },
+  "traps": [
+   "Coi thời gian tiết kiệm là đầu ra tăng.",
+   "Chọn chỉ số sau khi thí điểm đã xong.",
+   "Xếp công sửa lỗi thành vấn đề SLA."
+  ],
+  "recap": [
+   "So theo kết quả trên mỗi đồng, trong trần đã cho.",
+   "Mốc nền trước, triển khai sau.",
+   "Báo số ròng."
+  ],
+  "terms": [
+   "ccar-p-model-tier",
+   "ccar-p-trace"
+  ],
+  "sources": [
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Optimizing for cost and intelligence",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+   },
+   {
+    "title": "Usage and Cost API",
+    "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-api"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Chỉ số kỹ thuật và kết quả kinh doanh không tự động đi cùng nhau. Điểm chất lượng của model có thể tăng mà khách vẫn gọi lại như cũ, vì nguyên nhân gọi lại là thiếu dữ liệu hoá đơn. Do đó mỗi đề xuất cần một chuỗi lý lẽ ngắn: thay đổi gì, hành vi nào đổi theo, và con số kinh doanh nào sẽ phản ánh điều đó.",
+    "Trần chi phí biến bài toán thành chọn tổ hợp. Phương án riêng lẻ hấp dẫn nhất chưa chắc nằm trong tổ hợp tốt nhất nếu nó chiếm gần hết ngân sách. Vì vậy bạn loại phương án phá ràng buộc trước, tính hiệu quả trên mỗi đồng, rồi mới ghép và so tổng kết quả."
+   ],
+   "contrasts": [
+    {
+     "situation": "Nhân viên soạn báo giá nhanh hơn 30% nhưng số báo giá gửi đi mỗi tuần không đổi.",
+     "wrong": "Báo cáo rằng năng suất đã tăng 30%.",
+     "right": "Ghi nhận lợi ích hiệu quả, nói rõ chưa thấy tăng đầu ra, và tìm xem thời gian dư đi đâu."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Phương án ấn tượng về kỹ thuật nhưng kết quả nhỏ.",
+     "spot": "Chia chi phí cho số kết quả trong đề; con số lộ ra ngay phương án nào đắt."
+    },
+    {
+     "trap": "Mối quan tâm bị gắn nhầm chiều đo.",
+     "spot": "Khách bỏ đi vì chờ lâu là độ trễ, còn tóm tắt thiếu ý là chất lượng."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Hiệu quả và năng suất",
+     "diff": "Hiệu quả là cùng việc tốn ít công hơn; năng suất là làm ra nhiều đầu ra hơn. Có cái đầu chưa chắc có cái sau."
+    }
+   ],
+   "checklist": [
+    "Trần ngân sách và SLA là gì?",
+    "Mốc nền đã đo chưa?",
+    "Chi phí trên mỗi kết quả bao nhiêu?",
+    "Đã trừ công review và sửa lỗi?"
+   ]
+  }
+ },
+ {
+  "slug": "solution-design/deployment-surface-runtime",
+  "domain": "solution-design",
+  "skills": [
+   "deployment-surface-runtime"
+  ],
+  "title": "Chọn nền tảng triển khai và agent runtime theo ràng buộc dữ liệu",
+  "summary": "Giúp bạn xác định ràng buộc quyết định (nơi xử lý, quyền giữ dữ liệu, ai vận hành), rồi chọn nền tảng cùng runtime và nêu đúng cái giá phải trả.",
+  "keyPoints": [
+   "Tách hai câu hỏi: gọi model qua đâu (Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry) và ai chạy vòng lặp agent.",
+   "Vòng lặp tự viết trên Messages API: không giữ trạng thái, hợp việc ngắn và thoả thuận zero data retention; bạn tự lo vòng lặp tool và lưu phiên.",
+   "Agent SDK tự host: nạp được skill, cấu hình MCP và thiết lập của công ty; đổi lại phải vận hành một runtime có trạng thái.",
+   "Claude Managed Agents: Anthropic chạy vòng lặp và lưu lịch sử phiên, nên không đủ điều kiện zero data retention, kể cả khi sandbox đặt ở phía bạn.",
+   "Nơi lưu và nơi xử lý là hai chuyện khác nhau. Workspace lưu ở Hoa Kỳ vẫn cần ghim inference_geo nếu quy định đòi xử lý trong nước, với giá token cao hơn."
+  ],
+  "whenToUse": [
+   "Khi đề nêu hợp đồng, quy định khu vực hoặc bên xử lý được chấp thuận.",
+   "Khi agent mất tiến độ vì container khởi động lại hoặc bị thu nhỏ."
+  ],
+  "whenNot": [
+   "Đừng so chi phí hay uptime trước khi phương án qua được điều kiện tuân thủ.",
+   "Đừng chọn runtime có trạng thái cho câu hỏi ngắn, độc lập."
+  ],
+  "example": {
+   "situation": "Một phòng khám nha khoa muốn agent nhắc tái khám. Hợp đồng bảo hiểm cấm nhà cung cấp giữ nội dung hội thoại, và đội kỹ thuật chỉ có hai người.",
+   "approach": "Điều khoản lưu giữ loại Managed Agents trước tiên. Chạy vòng lặp Messages API theo thoả thuận zero data retention, lưu trạng thái từng lịch hẹn trong cơ sở dữ liệu của phòng khám. Ghi rõ cái giá: đội hai người phải tự vận hành phần này."
+  },
+  "traps": [
+   "Nghĩ sandbox tự host thì lịch sử phiên cũng ở phía mình.",
+   "Chọn đúng runtime nhưng nêu sai ràng buộc quyết định.",
+   "Nhầm nơi lưu với nơi xử lý."
+  ],
+  "recap": [
+   "Ràng buộc cứng lọc trước, đánh đổi tính sau.",
+   "Trạng thái quan trọng phải nằm ở kho bền, không nằm trong container."
+  ],
+  "terms": [
+   "ccar-p-managed-agents",
+   "ccar-p-zero-data-retention",
+   "ccar-p-skill"
+  ],
+  "sources": [
+   {
+    "title": "Claude Managed Agents",
+    "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+   },
+   {
+    "title": "Data residency",
+    "url": "https://platform.claude.com/docs/en/manage-claude/data-residency"
+   },
+   {
+    "title": "Hosting guide",
+    "url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Runtime được quản lý tiện vì nhà cung cấp giữ phiên giúp bạn. Chính việc giữ phiên đó lại là dữ liệu nằm ngoài hạ tầng của bạn. Vì thế một lợi ích vận hành có thể đồng thời là điểm vi phạm hợp đồng, và không khoản tiết kiệm nào bù được một điều kiện bắt buộc bị trượt.",
+    "Với runtime tự host, trạng thái thường nằm trên đĩa hoặc trong bộ nhớ của container. Container có thể bị thay bất cứ lúc nào, nên thiết kế bền là ghi giai đoạn hay transcript sang kho lưu trữ riêng, rồi cho bất kỳ container nào đọc lại và chạy tiếp. Khi đó khởi động lại chỉ làm mất một lượt ngắn."
+   ],
+   "contrasts": [
+    {
+     "situation": "Hợp đồng chỉ chấp thuận một nhà cung cấp cloud làm bên xử lý.",
+     "wrong": "Tự host agent nhưng gọi thẳng Anthropic API, vì phiên đã lưu ở nhà mình.",
+     "right": "Dùng dịch vụ model do chính cloud đó quản lý, tự host vòng lặp và tự lưu phiên, vì từng request model cũng là xử lý dữ liệu."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Bảng định tuyến khách về đúng container cũ.",
+     "spot": "Hỏi: container đó còn tồn tại không? Nếu đĩa mất theo container, biết địa chỉ cũ cũng vô ích."
+    },
+    {
+     "trap": "Mong muốn bị trình bày như điều kiện.",
+     "spot": "Phân biệt bên đặt điều kiện cấp vốn hay pháp lý với nhóm chỉ nói họ thích phương án nào."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Data residency và zero data retention",
+     "diff": "Data residency nói dữ liệu được lưu hay xử lý ở đâu; zero data retention nói nhà cung cấp có giữ lại dữ liệu sau khi trả lời hay không."
+    }
+   ],
+   "checklist": [
+    "Điều khoản nào bắt buộc?",
+    "Ai được phép xử lý và giữ phiên?",
+    "Trạng thái nằm ở kho bền chưa?",
+    "Cái giá vận hành đã nêu rõ?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/model-tier",
+  "domain": "models-prompting-context",
+  "skills": [
+   "model-tier"
+  ],
+  "title": "Chọn tầng model: lọc ràng buộc trước, tối ưu sau",
+  "summary": "Giúp bạn chọn tầng model đạt mọi ràng buộc về độ trễ, chi phí, chất lượng, và nói được vì sao từng phương án kia bị loại.",
+  "keyPoints": [
+   "Tầng model là mức cân bằng giữa năng lực, tốc độ và giá: Haiku nhanh và rẻ nhất, Sonnet cân bằng, Opus mạnh hơn nhưng chậm và đắt hơn.",
+   "Loại phương án vi phạm bất kỳ ràng buộc cứng nào, rồi trong số còn lại chọn theo thước đo mà đề ưu tiên.",
+   "Ràng buộc quyết định là cái làm phương án khác nhau. Nếu mọi tầng đều vượt mức sàn chất lượng thì độ trễ hoặc ngân sách mới quyết định.",
+   "Tải hỗn hợp thì dùng routing: việc thường tới tầng nhanh, ca khó tới tầng mạnh, có ngưỡng đo được và kiểm chứng từng nhánh.",
+   "Quyết định bằng đánh giá trên ca tiêu biểu của chính bạn, không bằng benchmark chung hay kích thước context window."
+  ],
+  "whenToUse": [
+   "Khi đề cho bảng số liệu từng tầng kèm giới hạn cụ thể.",
+   "Khi một pipeline có nhiều bước độ khó khác nhau."
+  ],
+  "whenNot": [
+   "Đừng đổi tầng khi mọi tầng sai cùng những ca giống nhau: prompt đang thiếu thông tin.",
+   "Đừng chạy hai model cho mọi request rồi lấy cái về trước."
+  ],
+  "example": {
+   "situation": "Một báo điện tử gắn thẻ chủ đề cho 50.000 bài mỗi ngày và viết phần dẫn cho 200 bài nổi bật. Thử nghiệm cho thấy gắn thẻ đạt 97% ở cả Haiku và Sonnet, còn phần dẫn do Haiku viết bị biên tập viên trả lại nhiều.",
+   "approach": "Đưa bước gắn thẻ sang Haiku vì chất lượng bằng nhau mà rẻ hơn. Giữ Sonnet cho phần dẫn. Theo dõi tỷ lệ bài bị trả lại để biết khi nào cần xem lại lựa chọn."
+  },
+  "traps": [
+   "Chọn tầng rẻ nhất dù lãnh đạo đo bằng tỷ lệ giải quyết.",
+   "Chọn tầng mạnh nhất vì sai có thể gây hại, dù tầng nào cũng đạt mức sàn.",
+   "Dùng một model cho mọi bước cho gọn."
+  ],
+  "recap": [
+   "Lọc theo ràng buộc cứng, rồi tối ưu thước đo chính.",
+   "Các tầng sai giống nhau: sửa thông tin, đừng đổi model."
+  ],
+  "terms": [
+   "ccar-p-model-tier",
+   "ccar-p-effort",
+   "ccar-p-system-prompt"
+  ],
+  "sources": [
+   {
+    "title": "Choosing the right model",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+   },
+   {
+    "title": "Optimizing for cost and intelligence",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+   },
+   {
+    "title": "Models overview",
+    "url": "https://platform.claude.com/docs/en/models/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Phần lớn hệ thống có phân bố việc lệch: đa số request đơn giản, một phần nhỏ khó. Dùng tầng mạnh cho tất cả nghĩa là trả giá của ca khó cho cả ca dễ. Dùng tầng rẻ cho tất cả thì ca khó hỏng. Routing khớp chi phí với độ khó, nhưng chỉ an toàn khi bộ phân loại và từng nhánh đều được đo.",
+    "Năng lực model chỉ sửa được lỗi do năng lực. Nếu prompt thiếu một điều khoản, tầng nào cũng đoán, và chúng thường đoán sai ở cùng chỗ. Vì vậy xem các tầng sai có trùng nhau không là cách chẩn đoán rẻ: trùng nhau thì bổ sung thông tin và thử lại trên tầng rẻ nhất đạt yêu cầu."
+   ],
+   "contrasts": [
+    {
+     "situation": "Giới hạn 2.000 đồng mỗi hội thoại. Tầng mạnh đạt 94% với 3.100 đồng, routing đạt 92% với 1.500 đồng, tầng nhanh đạt 85% với 600 đồng.",
+     "wrong": "Chọn tầng nhanh vì rẻ nhất, hoặc tầng mạnh vì tỷ lệ cao nhất.",
+     "right": "Loại tầng mạnh vì vượt trần, rồi chọn routing vì có tỷ lệ cao nhất trong số còn lại."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án đúng model nhưng sai lý do.",
+     "spot": "Kiểm lại ràng buộc được nêu có thật sự loại phương án khác không; nếu tầng nào cũng đạt thì nó không quyết định."
+    },
+    {
+     "trap": "Bù chất lượng bằng review mẫu sau khi gửi.",
+     "spot": "Nếu mức chất lượng tính trên câu trả lời đã tới người dùng, sửa sau không làm bước đó đạt mức."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Đổi tầng model và tăng effort",
+     "diff": "Đổi tầng là đổi model; effort chỉnh mức suy luận của cùng một model. Cả hai đều không thay được thông tin còn thiếu trong prompt."
+    }
+   ],
+   "checklist": [
+    "Ràng buộc cứng nào loại phương án nào?",
+    "Thước đo ưu tiên là gì?",
+    "Các bước có thể dùng tầng khác nhau không?",
+    "Lỗi có trùng giữa các tầng không?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/system-prompt-revision",
+  "domain": "models-prompting-context",
+  "skills": [
+   "system-prompt-revision"
+  ],
+  "title": "Tìm chỗ mơ hồ trong system prompt và sửa vừa đủ",
+  "summary": "Giúp bạn nhận ra câu chỉ dẫn nào gây output lệch, rồi chọn bản sửa đủ hẹp để hết lỗi mà vẫn giữ các biến thể hợp lệ.",
+  "keyPoints": [
+   "Tìm từ có hai nghĩa hợp lý, chỉ dẫn trái nhau, hoặc quyền được ngầm hiểu mà chưa nói. Đó là nguồn của output lúc thế này lúc thế khác.",
+   "Nêu lý do của quy tắc, ví dụ output sẽ được đọc thành tiếng. Claude áp dụng theo mục đích và tránh được cả vi phạm chưa liệt kê.",
+   "Tách chỉ dẫn, ví dụ và dữ liệu bằng thẻ XML có nhãn như <instructions>, <example> để ví dụ không bị hiểu thành lệnh.",
+   "Cho lối ra khi thiếu thông tin, chẳng hạn ghi \"not stated\" hoặc hỏi lại, thay vì buộc điền mọi mục.",
+   "Chuyển sang model mới mà gọi tool quá nhiều: thay lời nhấn mạnh kiểu bắt buộc, luôn luôn bằng hướng dẫn có điều kiện khi nào nên dùng."
+  ],
+  "whenToUse": [
+   "Khi cùng một loại yêu cầu cho kết quả khác nhau giữa các lần.",
+   "Khi vừa đổi model và hành vi thay đổi dù prompt giữ nguyên."
+  ],
+  "whenNot": [
+   "Đừng sửa theo cảm giác khi chưa có tiêu chí thành công và bộ test.",
+   "Đừng khoá cứng độ dài hay số dòng nếu dữ liệu vào rất đa dạng."
+  ],
+  "example": {
+   "situation": "Trợ lý của một công ty bảo trì thang máy viết nhật ký ca trực. System prompt chỉ ghi: tóm tắt ngắn gọn và đầy đủ. Bản thì ba dòng, bản thì hai trang, có bản còn khuyên cách sửa.",
+   "approach": "Ghi rõ người đọc là quản lý toà nhà cần biết thang nào dừng. Mỗi sự cố có bốn mục cố định, thiếu thì ghi không có thông tin, không đưa lời khuyên kỹ thuật. Độ dài đi theo số sự cố. Chạy lại trên 30 nhật ký cũ để so."
+  },
+  "traps": [
+   "Hạ temperature để sửa chỉ dẫn mơ hồ.",
+   "Đổi sang model mạnh hơn khi hai chỉ dẫn trái nhau.",
+   "Gỡ hẳn tool vì đôi khi nó bị dùng sai lúc."
+  ],
+  "recap": [
+   "Sửa đúng câu gây lỗi, kèm lý do.",
+   "Đủ hẹp để hết lỗi, đủ rộng cho ca hợp lệ.",
+   "Đo trước và sau."
+  ],
+  "terms": [
+   "ccar-p-system-prompt",
+   "ccar-p-few-shot"
+  ],
+  "sources": [
+   {
+    "title": "Prompting best practices",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "title": "Reduce hallucinations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+   },
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Khi một câu chỉ dẫn có hai cách hiểu hợp lý, model phải chọn, và lựa chọn đó có thể đổi theo từng request. Người viết prompt thường không thấy vì họ đã biết ý mình. Cách phát hiện là đọc các output lệch, rồi hỏi: câu nào trong prompt cho phép cả hai kiểu này?",
+    "Bản sửa quá rộng tạo lỗi mới. Cấm mọi câu về tương lai để tránh hứa hẹn cũng xoá luôn lịch họp đã chốt. Một quy tắc hẹp kèm lý do cho Claude đủ thông tin để phân biệt ca bị cấm với ca trông giống nhưng hợp lệ, kể cả những ca bạn chưa nghĩ tới khi viết."
+   ],
+   "contrasts": [
+    {
+     "situation": "Prompt vừa bảo chỉ dùng hồ sơ, vừa bảo tự bổ sung cho đủ ý khi hồ sơ thiếu.",
+     "wrong": "Nâng tầng model, hy vọng nó hiểu đúng ý định.",
+     "right": "Bỏ câu bảo tự bổ sung, thay bằng cách xử lý khi thiếu: nêu mục còn thiếu hoặc hỏi lại."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Bản sửa hết lỗi nhưng chặn luôn nhu cầu hợp lệ.",
+     "spot": "Thử vài ca hợp lệ trong đề với phương án; nếu chúng bị từ chối thì phương án quá rộng."
+    },
+    {
+     "trap": "Dời chỗ chỉ dẫn thay vì sửa nội dung.",
+     "spot": "Chuyển từ system prompt sang user message giữ nguyên câu chữ thì nguyên nhân vẫn còn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Mẫu cố định và cấu trúc cố định",
+     "diff": "Mẫu cố định ép số dòng, số từ; cấu trúc cố định chỉ quy định các mục cần có, còn độ dài theo nội dung."
+    }
+   ],
+   "checklist": [
+    "Câu nào có thể hiểu hai cách?",
+    "Có chỉ dẫn nào trái nhau?",
+    "Đã nêu lý do và cách xử lý khi thiếu?",
+    "Bộ test đã có ca hợp lệ dễ bị chặn nhầm?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/prompting-technique",
+  "domain": "models-prompting-context",
+  "skills": [
+   "prompting-technique"
+  ],
+  "title": "Chọn kỹ thuật prompt theo đúng kiểu lỗi quan sát được",
+  "summary": "Giúp bạn ghép kiểu lỗi (định dạng, phong cách, suy luận, thiếu căn cứ, thiếu quy tắc) với kỹ thuật sửa rẻ nhất.",
+  "keyPoints": [
+   "Zero-shot (chỉ dẫn, không ví dụ): đủ khi việc quen thuộc, tiêu chí rõ và đo thấy ví dụ không giúp thêm.",
+   "Few-shot (kèm vài ví dụ): sửa lỗi phong cách, độ dài, định dạng. Khoảng ba tới năm ví dụ đa dạng, dùng đúng tên trường cần trả.",
+   "Adaptive thinking: model tự quyết request nào cần suy luận, nên hợp khi chỉ một phần nhỏ ca phải áp nhiều quy tắc.",
+   "Structured outputs: khoá hình dạng JSON theo schema, nhưng không đảm bảo nội dung có căn cứ.",
+   "Nội dung bịa: yêu cầu trích nguyên văn đoạn nguồn trước, rồi viết mỗi câu từ đoạn đã trích và kèm tham chiếu."
+  ],
+  "whenToUse": [
+   "Khi đề mô tả lỗi cụ thể và hỏi cách sửa ít token nhất.",
+   "Khi cân nhắc bật thinking cho tất cả hay chỉ một số loại request."
+  ],
+  "whenNot": [
+   "Đừng lấy chain-of-thought (viết suy luận từng bước) làm mặc định cho mọi việc.",
+   "Đừng thêm ví dụ khi lỗi là thiếu một quy tắc cụ thể."
+  ],
+  "example": {
+   "situation": "Công cụ tính phí gửi xe đúng gần hết, chỉ sai khi vé vừa qua đêm, vừa có thẻ thành viên, vừa trùng ngày lễ. Nhóm định yêu cầu Claude viết lập luận cho mọi vé.",
+   "approach": "Bật adaptive thinking ở effort vừa phải, để vé đơn giản đi thẳng còn vé nhiều quy tắc được suy luận. So sai số và số token trên 200 vé có nhãn trước khi áp dụng."
+  },
+  "traps": [
+   "Dùng schema để sửa nội dung thiếu căn cứ.",
+   "Tăng effort để sửa giọng văn.",
+   "Năm ví dụ cùng một kiểu, model học luôn cả bố cục của kiểu đó."
+  ],
+  "recap": [
+   "Gọi tên kiểu lỗi trước, chọn kỹ thuật sau.",
+   "Phong cách: ví dụ. Suy luận: thinking. Hình dạng: schema. Căn cứ: trích nguồn."
+  ],
+  "terms": [
+   "ccar-p-few-shot",
+   "ccar-p-effort",
+   "ccar-p-system-prompt"
+  ],
+  "sources": [
+   {
+    "title": "Prompting best practices",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "title": "Structured outputs",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+   },
+   {
+    "title": "Steering thinking",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mỗi kỹ thuật bổ sung một thứ khác nhau vào request. Ví dụ cho model thấy đích đến trông ra sao, thứ khó tả bằng tính từ. Thinking cho nó chỗ làm bước trung gian. Schema giới hạn hình dạng câu trả lời. Nếu thứ đang thiếu không phải thứ kỹ thuật đó cung cấp, bạn trả thêm token mà lỗi vẫn còn.",
+    "Chi phí cũng nằm ở phạm vi áp dụng. Chỉ dẫn viết từng bước tác động lên mọi request, kể cả đa số ca dễ. Adaptive thinking cho phép model bỏ qua suy luận ở ca đơn giản. Vì thế khi tỷ lệ ca khó thấp, phương án chỉ tốn thêm ở ca khó thường thắng, miễn là bạn đã đo trên ca có nhãn."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bài giới thiệu tour đúng dữ kiện nhưng dài ngắn thất thường, mở đầu sáo rỗng.",
+     "wrong": "Tăng effort để Claude lên kế hoạch câu chữ kỹ hơn.",
+     "right": "Thêm vài bài đã được biên tập viên duyệt, chọn từ nhiều loại tour khác nhau."
+    },
+    {
+     "situation": "Phiếu không ghi ngày bị điền ngày đoán.",
+     "wrong": "Bảo để trống khi không chắc.",
+     "right": "Ghi quy tắc dựa trên dữ kiện: tài liệu không có ngày thì ghi đúng giá trị mà chuẩn yêu cầu."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Kỹ thuật nghe tiên tiến hơn là đáp án.",
+     "spot": "Đề nói ví dụ đã đo và không giúp, hoặc quy tắc ổn định: zero-shot kèm tiêu chí rõ là đủ."
+    },
+    {
+     "trap": "Điều kiện dựa vào cảm giác chắc chắn của model.",
+     "spot": "Ưu tiên quy tắc kiểm được từ tài liệu, tránh cụm khi không chắc."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Suy luận qua prompt và thinking gốc",
+     "diff": "Suy luận qua prompt bắt viết ra ở mọi request; adaptive thinking để model quyết định theo từng request và tách phần suy nghĩ khỏi câu trả lời."
+    }
+   ],
+   "checklist": [
+    "Lỗi thuộc kiểu nào?",
+    "Tỷ lệ ca khó là bao nhiêu?",
+    "Ví dụ có đủ đa dạng?",
+    "Đã so trên ca có nhãn chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/token-economics",
+  "domain": "models-prompting-context",
+  "skills": [
+   "token-economics"
+  ],
+  "title": "Giảm token mà không mất thông tin cần cho việc",
+  "summary": "Giúp bạn đọc thành phần context, phân biệt giảm token với giảm giá, và chọn chỗ cắt không làm hại câu trả lời.",
+  "keyPoints": [
+   "Messages API không giữ trạng thái: mỗi lượt gửi lại cả hội thoại. Tài liệu đính lại ở từng lượt bị nhân bản và tính tiền nhiều lần.",
+   "Đo token theo từng thành phần (system prompt, định nghĩa tool, tài liệu, lịch sử, tool result), bỏ phần ít giá trị rồi kiểm lại chất lượng.",
+   "Prompt caching giảm giá và thời gian đọc phần lặp lại, nhưng phần đó vẫn chiếm chỗ trong context window.",
+   "Dữ liệu lớn chỉ cần xử lý cơ học: để code trong môi trường thực thi gọi tool và chỉ trả kết quả lọc về model.",
+   "Kiểm kích thước trước khi gửi bằng token counting API. Input vượt giới hạn sẽ nhận lỗi 400, API không tự cắt giúp bạn."
+  ],
+  "whenToUse": [
+   "Khi hoá đơn hoặc context tăng nhanh theo số lượt hội thoại.",
+   "Khi output có cấu trúc hay bị cắt vì không dành đủ chỗ."
+  ],
+  "whenNot": [
+   "Đừng tóm tắt nguồn nếu câu trả lời phải dẫn đúng số liệu trong đó.",
+   "Đừng dùng một mức max_tokens cho mọi loại việc."
+  ],
+  "example": {
+   "situation": "Một đội soạn hồ sơ thầu trao đổi với Claude tám lượt. Lượt nào ứng dụng cũng đính lại bản yêu cầu 60 trang và bản nháp cũ.",
+   "approach": "Đính bản yêu cầu một lần ở đầu hội thoại, các lượt sau chỉ gửi nhận xét mới. Yêu cầu Claude trả về phần thay đổi thay vì cả hồ sơ. Đo token từng phần trước và sau để xác nhận phần giảm."
+  },
+  "traps": [
+   "Bật cache để lấy lại chỗ trống trong context window.",
+   "Bỏ bảng và phụ lục cho vừa mà không xét nội dung.",
+   "Thay bằng chứng truy xuất bằng kiến thức sẵn có của model."
+  ],
+  "recap": [
+   "Cache giảm giá, không giảm chỗ chiếm.",
+   "Cắt bản sao trước, cắt thông tin sau cùng.",
+   "Luôn chừa chỗ cho output."
+  ],
+  "terms": [
+   "ccar-p-prompt-caching",
+   "ccar-p-context-editing",
+   "ccar-p-compaction"
+  ],
+  "sources": [
+   {
+    "title": "Context windows",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "title": "Prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   },
+   {
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Token trong context không đóng góp như nhau. Có phần quyết định câu trả lời, có phần chỉ là bản sao hoặc kết quả trung gian đã dùng xong. Khi chưa đo, người ta thường cắt thứ dễ thấy nhất là tài liệu nguồn, đúng thứ đắt giá nhất về thông tin. Đo theo thành phần cho thấy bản sao và tool result thường là chỗ cắt an toàn hơn.",
+    "Ngân sách token có hai đầu. Input dài thu hẹp chỗ còn lại, còn output cần chỗ để hoàn tất. Nếu đặt giới hạn output theo cảm tính, JSON có thể đứt giữa chừng. Ước lượng theo loại việc, dành sẵn phần cho output và kiểm stop_reason giúp phát hiện khi ước lượng sai thay vì âm thầm dùng kết quả cụt."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent đối soát kéo hàng chục nghìn dòng giao dịch vào context để tìm vài dòng lệch.",
+     "wrong": "Thêm prompt caching cho phần đầu prompt.",
+     "right": "Cho code trong môi trường thực thi so hai nguồn và chỉ trả danh sách dòng lệch về model."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Trộn mục tiêu chi phí với mục tiêu dung lượng.",
+     "spot": "Đề hỏi context còn trống bao nhiêu thì cache không tính; hỏi giá phần lặp lại thì cache là ứng viên mạnh."
+    },
+    {
+     "trap": "Tóm tắt nghe có vẻ gọn và an toàn.",
+     "spot": "Xem đề có đòi truy về giá trị hay mã báo cáo chính xác không; có thì tóm tắt làm mất căn cứ."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Token counting và max_tokens",
+     "diff": "Token counting đếm input trước khi gửi; max_tokens đặt trần cho output được sinh ra."
+    }
+   ],
+   "checklist": [
+    "Phần nào bị gửi lặp?",
+    "Phần nào model thật sự cần đọc?",
+    "Output có đủ chỗ?",
+    "Chất lượng đã kiểm sau khi cắt?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/cache-packaging",
+  "domain": "models-prompting-context",
+  "skills": [
+   "cache-packaging"
+  ],
+  "title": "Đặt cache breakpoint và đóng gói prompt để dùng lại",
+  "summary": "Giúp bạn tìm vì sao cache không được đọc, đặt breakpoint đúng chỗ, và chọn khi nào nên đóng gói thành Skill hay module.",
+  "keyPoints": [
+   "Cache khớp theo prefix: phần đầu prompt phải giống hệt từ token đầu tiên. Đặt nội dung ổn định lên trước, timestamp và mã hồ sơ xuống sau.",
+   "Cache breakpoint đánh dấu nơi phần được cache kết thúc. Dùng nhiều breakpoint khi có các tầng dùng lại khác nhau, ví dụ thư viện chung rồi tới tài liệu từng vụ.",
+   "Mục cache mặc định sống 5 phút, có lựa chọn một giờ. Khoảng cách giữa hai lần gọi dài hơn thời hạn thì lần nào cũng phải ghi lại.",
+   "Mục cache chỉ đọc được sau khi phản hồi đầu tiên bắt đầu. Gửi một request trước, chờ nó bắt đầu trả lời, rồi mới thả loạt song song.",
+   "Quy trình dùng ở nhiều ứng dụng thì đóng gói thành Skill có phiên bản. Prompt nhiều nhóm dùng chung thì tách module vai trò, chính sách, định dạng, tác vụ."
+  ],
+  "whenToUse": [
+   "Khi số liệu cho thấy cache luôn ghi mà gần như không đọc.",
+   "Khi nhiều nhóm chép cùng một prompt và các bản lệch dần."
+  ],
+  "whenNot": [
+   "Đừng kéo dài thời gian sống khi prefix đổi ở mỗi lần gọi.",
+   "Đừng gom mọi thứ vào một template lớn cho mọi tác vụ."
+  ],
+  "example": {
+   "situation": "Phòng đào tạo chấm 200 bài luận lúc 8 giờ sáng với cùng bộ tiêu chí 15.000 token. Prompt mở đầu bằng giờ chấm và mã học viên, và cả 200 request gửi cùng lúc.",
+   "approach": "Chuyển giờ chấm và mã học viên xuống dưới, cạnh bài luận. Đặt breakpoint ngay sau bộ tiêu chí. Gửi một bài trước, khi phản hồi bắt đầu về thì gửi 199 bài còn lại. Theo dõi số token đọc từ cache để xác nhận."
+  },
+  "traps": [
+   "Đặt timestamp ở đầu prompt.",
+   "Gửi cả loạt cùng lúc rồi thắc mắc vì sao không có cache hit.",
+   "Đặt tài liệu riêng của khách trước thư viện dùng chung."
+  ],
+  "recap": [
+   "Ổn định trước, thay đổi sau.",
+   "Một request đi trước mở cache cho cả loạt.",
+   "Quy trình lặp lại: Skill một nơi, nhiều ứng dụng dùng."
+  ],
+  "terms": [
+   "ccar-p-prompt-caching",
+   "ccar-p-cache-breakpoint",
+   "ccar-p-skill"
+  ],
+  "sources": [
+   {
+    "title": "Prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   },
+   {
+    "title": "Agent Skills overview",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+   },
+   {
+    "title": "Prompt templates and variables",
+    "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-templates-and-variables"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hãy hình dung cache như một bản lưu của việc đọc phần đầu prompt. Request sau dùng lại được bản lưu đó khi phần đầu của nó trùng khớp hoàn toàn. Chỉ một dòng khác nhau ở trên cùng cũng làm mọi thứ bên dưới phải đọc lại từ đầu. Vì vậy thứ tự các khối quan trọng hơn việc có bật cache hay không.",
+    "Có ba nguyên nhân khiến cache trượt, mỗi nguyên nhân một cách sửa. Prefix khác nhau thì sắp lại thứ tự. Khoảng cách quá dài thì gom các lần gọi lại gần nhau hoặc chọn thời gian sống dài hơn. Gửi cùng lúc thì cho một request ghi trước. Nhìn nhịp gọi và nội dung đầu prompt là phân biệt được."
+   ],
+   "contrasts": [
+    {
+     "situation": "Request cách nhau vài giây, mỗi prompt mở đầu bằng thời điểm gọi, cache không bao giờ được đọc.",
+     "wrong": "Chuyển thời gian sống lên một giờ.",
+     "right": "Đưa thời điểm gọi xuống sau breakpoint để phần đầu giống hệt nhau."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Thời gian sống dài là thuốc chữa mọi lỗi cache.",
+     "spot": "Tính khoảng cách giữa các request: nếu ngắn hơn 5 phút thì thời hạn không phải nguyên nhân."
+    },
+    {
+     "trap": "Automatic caching thay cho breakpoint tường minh.",
+     "spot": "Nó đặt breakpoint ở khối cuối, nên phần cuối khác nhau giữa các bước sẽ không khớp."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Skill và prompt caching",
+     "diff": "Skill giúp người ta duy trì một bản quy trình duy nhất; prompt caching giúp API khỏi xử lý lại phần đầu giống nhau. Một bên là dùng lại khi bảo trì, một bên là dùng lại khi chạy."
+    }
+   ],
+   "checklist": [
+    "Khối nào đổi ở mỗi lần gọi?",
+    "Breakpoint nằm sau khối ổn định nào?",
+    "Nhịp gọi có vượt thời hạn cache?",
+    "Loạt song song có request mở đường?"
+   ]
+  }
+ },
+ {
+  "slug": "models-prompting-context/effort-context-lifecycle",
+  "domain": "models-prompting-context",
+  "skills": [
+   "effort-context-lifecycle"
+  ],
+  "title": "Phân bổ effort và giữ agent chạy lâu không mất dữ kiện",
+  "summary": "Giúp bạn chọn mức effort theo loại request và chọn giữa context editing, memory tool, compaction khi phiên kéo dài.",
+  "keyPoints": [
+   "Effort chỉnh lượng suy luận model bỏ ra. Đặt cao cho nhóm câu khó có lợi ích đo được, thấp cho tra cứu và bước thông thường.",
+   "Context editing xoá tool result cũ ở phía server khi hội thoại vượt ngưỡng, giữ kết quả gần đây và không đụng tới tin nhắn.",
+   "Compaction tóm tắt hội thoại để giải phóng chỗ. Chi tiết như số seri hay chữ số thập phân có thể bị rơi hoặc làm tròn.",
+   "Memory tool lưu file ngoài context window, tồn tại qua các phiên. Dùng cho giá trị phải chính xác, tiến độ và quy ước đã thống nhất.",
+   "Kích hoạt compaction ở ranh giới công việc, ví dụ sau khi lưu xong một phần, thay vì giữa lúc còn cần nguồn."
+  ],
+  "whenToUse": [
+   "Khi agent làm việc nhiều giờ hoặc qua nhiều phiên và quên quyết định cũ.",
+   "Khi độ trễ cao vì mọi request đều suy luận sâu."
+  ],
+  "whenNot": [
+   "Đừng tăng effort để bù thông tin không có trong context.",
+   "Đừng chọn effort theo độ trễ trung bình nếu cam kết tính theo p95 (95% request nhanh hơn mức này)."
+  ],
+  "example": {
+   "situation": "Agent kiểm kê kho đọc hàng trăm phiếu trong một ca. Cuối ca, báo cáo ghi sai vài mã lô vì lịch sử đã bị tóm tắt nhiều lần.",
+   "approach": "Bật context editing để xoá phiếu đã xử lý. Mỗi khi thấy lệch, agent ghi mã lô và số lượng vào memory tool. Báo cáo cuối đọc từ file đó. Hạ effort ở bước đọc phiếu sau khi đánh giá cho thấy độ chính xác giữ nguyên."
+  },
+  "traps": [
+   "Viết prompt compaction kỹ hơn để giữ từng con số.",
+   "Bảo model bỏ qua tool result cũ và tưởng token đã giảm.",
+   "Đặt effort thấp cho tất cả để đạt độ trễ."
+  ],
+  "recap": [
+   "Tool result cũ: xoá. Giá trị chính xác: lưu ra ngoài. Hội thoại dài: tóm tắt ở ranh giới việc.",
+   "Effort theo luồng, chọn bằng số đo."
+  ],
+  "terms": [
+   "ccar-p-effort",
+   "ccar-p-context-editing",
+   "ccar-p-memory-tool",
+   "ccar-p-compaction"
+  ],
+  "sources": [
+   {
+    "title": "Context editing",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+   },
+   {
+    "title": "Memory tool",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+   },
+   {
+    "title": "Effort",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Tóm tắt là phép nén có mất mát. Mỗi lần nén, model viết lại thông tin bằng lời của nó, và con số càng qua nhiều lần viết lại càng dễ sai. Chỉ dẫn giữ nguyên số liệu làm lỗi hiếm hơn nhưng không bỏ được đường gây lỗi. Lưu giá trị ngay từ nguồn vào nơi không bị tóm tắt mới bỏ hẳn nguyên nhân.",
+    "Effort quyết định model nghĩ nhiều hay ít với những gì nó đang có. Vì vậy effort giúp ở câu cần nối nhiều điều kiện và gần như không giúp ở câu tra cứu. Nếu phiên mới bắt đầu trống, suy nghĩ sâu hơn cũng không khôi phục được quyết định của phiên trước; thứ cần là một file ghi lại chúng."
+   ],
+   "contrasts": [
+    {
+     "situation": "Compaction chạy khi agent đang soạn dở và nguồn bị thay bằng bản tóm tắt.",
+     "wrong": "Nâng ngưỡng token để compaction xảy ra muộn hơn.",
+     "right": "Kích hoạt compaction sau khi bản nháp của phần hiện tại đã lưu xong."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Phương án làm lỗi ít đi nhưng không loại nguyên nhân.",
+     "spot": "Hỏi: con số còn đi qua một lần model viết lại nào nữa không? Còn thì vẫn có thể sai."
+    },
+    {
+     "trap": "Chọn mức effort theo điểm offline.",
+     "spot": "Đối chiếu với giới hạn và chỉ số kinh doanh trong đề; điểm offline cao hơn chưa chắc đổi kết quả thật."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Context editing và compaction",
+     "diff": "Context editing gỡ bỏ tool result cũ, phần còn lại nguyên văn; compaction thay phần hội thoại cũ bằng một bản tóm tắt."
+    }
+   ],
+   "checklist": [
+    "Thông tin nào phải còn nguyên chữ số?",
+    "Việc có kéo qua nhiều phiên?",
+    "Compaction rơi vào thời điểm nào?",
+    "Nhóm request nào thật sự cần effort cao?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/least-privilege-tools",
+  "domain": "integration",
+  "skills": [
+   "least-privilege-tools"
+  ],
+  "title": "Cấu hình tool theo quyền tối thiểu và gọn context",
+  "summary": "Giúp bạn quyết định tool nào nên bỏ, gộp, thu hẹp hoặc chuyển sang subagent để vừa bớt rủi ro vừa bớt token.",
+  "keyPoints": [
+   "Quyền tối thiểu (least privilege): agent chỉ có đúng tool và phạm vi mà việc hiện tại cần. Tool không bật thì vừa không gọi được vừa không chiếm context.",
+   "Với MCP server nhiều tool, bật riêng những tool cần dùng thay vì cả server. Mỗi tool bật lên đưa tên, mô tả và schema vào request.",
+   "Tool gần trùng nhau thì gộp lại, đặt tên theo namespace, mô tả rõ khi nào dùng, rồi đo lại độ chính xác chọn tool.",
+   "Tool chỉ một nhánh việc cần thì gắn vào subagent của nhánh đó, không gắn cho agent chính.",
+   "Dữ liệu nhạy cảm chỉ cần đi từ tool này sang tool kia: để code trong sandbox gọi cả hai, che trường nhạy cảm trong phần trả về model."
+  ],
+  "whenToUse": [
+   "Khi agent chọn nhầm tool hoặc phần định nghĩa tool chiếm quá nhiều token.",
+   "Khi agent chỉ đọc nhưng đang giữ cả quyền ghi."
+  ],
+  "whenNot": [
+   "Đừng thay nhiều tool bằng một tool nhận lệnh tự do; schema và kiểm tham số sẽ mất.",
+   "Đừng thêm bước phê duyệt cho tool mà việc đó không bao giờ cần: hãy bỏ hẳn."
+  ],
+  "example": {
+   "situation": "Agent viết bản tin tồn kho mỗi tối của một nhà sách được nối với server kho có 28 tool, trong đó có sửa giá và huỷ đơn nhập. Bản tin chỉ cần đọc số lượng và đơn đang về.",
+   "approach": "Bật đúng hai tool đọc. Phần đặt hàng gợi ý chuyển cho một subagent có tool nhà cung cấp riêng. Kiểm lại bằng cách so số token định nghĩa tool và số lần chọn sai trước, sau."
+  },
+  "traps": [
+   "Rút mô tả tool còn một dòng để danh mục gọn.",
+   "Cấp hết quyền rồi dựa vào audit log.",
+   "Chuyển dữ liệu nhạy cảm cho subagent và nghĩ là model không thấy."
+  ],
+  "recap": [
+   "Bỏ được thì bỏ, cần thì thu hẹp, rủi ro thì thêm duyệt.",
+   "Bộ tool nhỏ, rõ giúp chọn đúng hơn."
+  ],
+  "terms": [
+   "ccar-p-least-privilege",
+   "ccar-p-mcp-server",
+   "ccar-p-subagent",
+   "ccar-p-tool-search"
+  ],
+  "sources": [
+   {
+    "title": "Writing effective tools for agents",
+    "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+   },
+   {
+    "title": "Define tools",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "title": "Subagents in Claude Code",
+    "url": "https://code.claude.com/docs/en/sub-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mỗi tool đang bật có hai loại chi phí. Loại thứ nhất là token và sự phân tâm: model phải đọc mọi định nghĩa rồi chọn giữa những cái tên na ná nhau. Loại thứ hai là rủi ro: tool có mặt thì có thể bị gọi, do nhầm hoặc do chỉ dẫn độc hại. Gỡ một tool thừa cắt được cả hai cùng lúc.",
+    "Kiểm soát có tầng bậc. Không cấp quyền là chắc nhất vì không cần ai chú ý. Phê duyệt hợp với hành động đôi khi cần nhưng rủi ro. Log chỉ cho biết chuyện đã xảy ra. Khi đề hỏi cách phòng ngừa, phương án chỉ phát hiện sau thường không đạt."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent lập báo cáo ban đêm có tool chỉnh nhiệt độ phòng mà không dùng tới.",
+     "wrong": "Yêu cầu nhân viên duyệt mỗi lần tool đó được gọi.",
+     "right": "Không bật tool đó cho agent báo cáo, vì ban đêm không ai duyệt và việc này không cần ghi."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Một tool vạn năng trông gọn.",
+     "spot": "Nếu tên hành động là chuỗi tự do và tham số không định kiểu, sự mơ hồ chỉ chuyển vào tham số."
+    },
+    {
+     "trap": "Đổi model mạnh hơn để chọn tool đúng.",
+     "spot": "Danh mục phình vẫn còn nguyên, chỉ thêm chi phí mỗi request."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Cấu hình khuyến nghị và managed settings",
+     "diff": "Khuyến nghị ai cũng đổi được nên sẽ trôi; managed settings do tổ chức đặt và người dùng không ghi đè được."
+    }
+   ],
+   "checklist": [
+    "Tool nào không dùng trong việc này?",
+    "Tool nào làm cùng một việc?",
+    "Quyền ghi có thật sự cần?",
+    "Dữ liệu nhạy cảm có phải qua model?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/auth-posture",
+  "domain": "integration",
+  "skills": [
+   "auth-posture"
+  ],
+  "title": "Xác thực và phân quyền: chặn lộ credential và leo quyền",
+  "summary": "Giúp bạn tìm nguyên nhân gốc của rủi ro danh tính trong một tích hợp và chọn biện pháp loại bỏ nó, không chỉ phát hiện sau.",
+  "keyPoints": [
+   "Credential dùng chung làm mất dấu ai đã làm gì. OAuth theo từng người cho danh tính, sự đồng ý và khả năng thu hồi riêng.",
+   "Server phải tự kiểm token: chữ ký, audience (token cấp cho dịch vụ nào), tenant, rồi ánh xạ vai trò sang scope. Không tin vai trò do client hay Claude khai.",
+   "Sandbox chạy code của agent không nên giữ API key. Đặt thao tác thành tool trên service của bạn, nơi giữ key và kiểm soát lời gọi.",
+   "Phạm vi token quyết định ngay lúc cấp. Service chỉ gọi model thì chỉ cấp quyền inference, không kèm quyền quản trị.",
+   "Key bị nghi lộ: vô hiệu hoá ngay vì đảo ngược được, chỉ xoá khi xác nhận bị lộ vì xoá là vĩnh viễn."
+  ],
+  "whenToUse": [
+   "Khi việc đọc và việc chi tiền đang dùng chung một service account.",
+   "Khi định nghĩa agent trong pull request được chạy bằng quyền của CI."
+  ],
+  "whenNot": [
+   "Đừng coi mạng nội bộ là bằng chứng danh tính.",
+   "Đừng để Claude quyết định khi nào cần xác thực mạnh hơn."
+  ],
+  "example": {
+   "situation": "Trợ lý nội bộ của một công ty logistics dùng một token chung để tạo phiếu xuất kho. Khi có phiếu sai, log chỉ hiện tên trợ lý.",
+   "approach": "Cho từng nhân viên đăng nhập bằng OAuth. Server kho kiểm audience và quyền theo nhân viên trước mỗi thao tác. Phiếu giá trị lớn đòi xác thực lại (step-up). Log ghi người yêu cầu, quyết định cho phép hay từ chối và kết quả."
+  },
+  "traps": [
+   "Xoay vòng token chung mỗi giờ và coi như đã có danh tính.",
+   "Hạ hạn mức chi tiêu thay vì gỡ key khỏi sandbox.",
+   "Đặt credential vào tài liệu truy xuất hoặc Skill."
+  ],
+  "recap": [
+   "Danh tính từng người, quyền do server kiểm.",
+   "Bỏ credential khỏi nơi agent chạm tới.",
+   "Vô hiệu hoá trước, xoá sau."
+  ],
+  "terms": [
+   "ccar-p-least-privilege",
+   "ccar-p-mcp-server",
+   "ccar-p-skill"
+  ],
+  "sources": [
+   {
+    "title": "Model Context Protocol: Authorization",
+    "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization"
+   },
+   {
+    "title": "Claude API authentication",
+    "url": "https://platform.claude.com/docs/en/manage-claude/authentication"
+   },
+   {
+    "title": "Zero Trust for AI agents, Agent implementation workflow",
+    "url": "https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Agent hành động thay người khác, nên có hai câu hỏi tách biệt: ai đang yêu cầu, và người đó được làm gì. Nếu câu trả lời đến từ văn bản model đọc hoặc sinh ra, kẻ xấu có thể viết ra câu trả lời đó. Vì thế danh tính và quyền phải đến từ token đã xác minh và chính sách phía server, là những thứ model không sửa được.",
+    "Các biện pháp chỉ giảm thiệt hại dễ bị nhầm là giải pháp. Hạn mức thấp, xoay vòng nhanh, cảnh báo thêm đều hữu ích, nhưng đường đi sai vẫn còn. Khi đề hỏi loại bỏ nguyên nhân, hãy tìm phương án khiến hành động đó không thể xảy ra nữa, như bỏ key khỏi sandbox hoặc chỉ nạp cấu hình từ nhánh được bảo vệ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Pull request thêm một subagent có shell, job CI chạy luôn định nghĩa đó cùng secret.",
+     "wrong": "Thu hẹp token source control để agent không merge được.",
+     "right": "Chỉ nạp định nghĩa subagent từ nhánh chính được bảo vệ, sau khi có người review."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Vault và xoay vòng cho credential dùng chung.",
+     "spot": "Đề đòi đồng ý hoặc thu hồi theo từng người thì mọi phương án còn dùng chung đều trượt."
+    },
+    {
+     "trap": "Audit log được đưa ra như biện pháp phòng ngừa.",
+     "spot": "Động từ phát hiện, cảnh báo, ghi lại không chặn được hành động đầu tiên."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Xác thực và phân quyền",
+     "diff": "Xác thực trả lời bạn là ai; phân quyền trả lời bạn được làm gì với tài nguyên này. Qua được bước đầu chưa có nghĩa là qua bước sau."
+    }
+   ],
+   "checklist": [
+    "Có credential nào dùng chung?",
+    "Agent hoặc sandbox có đọc được key?",
+    "Ai kiểm token và scope?",
+    "Hành động rủi ro cao có xác thực thêm?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/binding-constraint",
+  "domain": "integration",
+  "skills": [
+   "binding-constraint"
+  ],
+  "title": "Gỡ đúng ràng buộc hiệu năng đang giới hạn hệ thống",
+  "summary": "Giúp bạn đọc số đo để biết độ trễ hay độ chính xác đang giới hạn, rồi chọn thay đổi gỡ nó với cái giá nhỏ nhất cho phía kia.",
+  "keyPoints": [
+   "Chia tổng thời gian hoặc tổng lỗi theo từng khâu trước. Thay đổi ở khâu chiếm phần nhỏ không thể tạo cải thiện lớn.",
+   "Chậm vì đọc lại phần đầu prompt dài: sắp phần cố định lên trước và dùng prompt caching.",
+   "Chậm vì sinh nhiều token output: fast mode chạy cùng model nhanh hơn với giá cao hơn. Streaming chỉ giúp thấy chữ sớm, không rút tổng thời gian.",
+   "Chậm vì chờ hệ thống ngoài: bỏ lần gọi trùng, chạy song song các tra cứu độc lập, đặt hạn chót cho từng tool.",
+   "Sai vì thiếu đoạn đúng: truy xuất sâu hơn kèm reranker. Sai dù đã có đủ đoạn: lúc đó mới xét model mạnh hơn hoặc effort."
+  ],
+  "whenToUse": [
+   "Khi đề cho số đo từng khâu và một ngân sách độ trễ.",
+   "Khi việc chạy theo lô qua đêm còn dư thời gian mà chất lượng kém."
+  ],
+  "whenNot": [
+   "Đừng đổi độ trễ lấy độ chính xác nếu ngân sách còn dư.",
+   "Đừng song song hoá các bước phụ thuộc nhau."
+  ],
+  "example": {
+   "situation": "Trợ lý báo giá vận tải mất 11 giây: 7 giây gọi lần lượt bốn hệ thống tra cứu, 1 giây truy xuất, 3 giây sinh câu trả lời. Mục tiêu là 7 giây.",
+   "approach": "Bốn tra cứu không phụ thuộc nhau nên chạy song song; lượt chậm nhất chỉ 2,5 giây, tổng còn khoảng 6,5 giây. Bước kiểm giá cuối vẫn chạy sau cùng. Model giữ nguyên nên chất lượng câu trả lời không bị đánh đổi."
+  },
+  "traps": [
+   "Bật cache khi model chỉ chiếm phần nhỏ thời gian.",
+   "Dùng streaming khi người dùng phải chờ bản hoàn chỉnh.",
+   "Cho cùng một model yếu chạy hai lượt để tăng độ chính xác."
+  ],
+  "recap": [
+   "Đo từng khâu, sửa khâu lớn nhất.",
+   "Dư thời gian thì đổi lấy độ chính xác, dư chất lượng thì đổi lấy tốc độ."
+  ],
+  "terms": [
+   "ccar-p-prompt-caching",
+   "ccar-p-reranking",
+   "ccar-p-model-tier",
+   "ccar-p-trace"
+  ],
+  "sources": [
+   {
+    "title": "Reducing latency",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+   },
+   {
+    "title": "Parallel tool use",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+   },
+   {
+    "title": "Contextual Retrieval",
+    "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Ràng buộc chính là thứ mà nới ra thì kết quả đổi ngay, còn nới thứ khác thì gần như không thấy gì. Nếu model chiếm 20 giây trong 7 phút, làm model nhanh gấp đôi chỉ bớt 10 giây. Phép tính đơn giản này loại được nhiều đáp án nghe hợp lý trong đề.",
+    "Độ chính xác cũng tách được như độ trễ. Chia ca lỗi thành hai nhóm: có đủ bằng chứng và không đủ. Nếu nhóm đủ bằng chứng đạt rất cao, model không phải vấn đề, và mọi thay đổi nên dồn vào truy xuất. Phần ngân sách độ trễ còn dư cho biết bạn có thể trả bao nhiêu cho việc đó."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bản tóm tắt chạy lúc nửa đêm hay sai dữ kiện, sáng mới có người đọc.",
+     "wrong": "Giữ model nhanh nhất vì hệ thống ưu tiên tốc độ.",
+     "right": "Dùng model mạnh hơn và bù chi phí bằng Message Batches API, vì không ai chờ kết quả ngay."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án đúng về nguyên lý nhưng sai khâu.",
+     "spot": "Lấy phần thời gian khâu đó chiếm nhân với mức cải thiện; nếu không chạm được mục tiêu thì loại."
+    },
+    {
+     "trap": "Cắt kết quả tool theo vị trí.",
+     "spot": "Lấy vài trăm từ đầu trang bỏ sót nội dung ở cuối; lọc theo mục khớp truy vấn an toàn hơn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Streaming và fast mode",
+     "diff": "Streaming đưa chữ đầu tiên tới sớm, tổng thời gian sinh giữ nguyên; fast mode làm cùng model sinh output nhanh hơn, giá cao hơn."
+    }
+   ],
+   "checklist": [
+    "Khâu nào chiếm nhiều nhất?",
+    "Ngân sách của yếu tố kia còn dư bao nhiêu?",
+    "Bước nào độc lập để chạy song song?",
+    "Thay đổi có đụng tới độ chính xác không?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/monitoring-gaps",
+  "domain": "integration",
+  "skills": [
+   "monitoring-gaps"
+  ],
+  "title": "Tìm lỗ hổng đo đạc khi lỗi lọt qua mà không ai biết",
+  "summary": "Giúp bạn nhìn một lỗi đã lọt qua và chỉ ra tín hiệu nào đang thiếu, thay vì thêm dashboard một cách chung chung.",
+  "keyPoints": [
+   "Trace ID nối mọi bước của một request qua model, truy xuất và tool. Mỗi span ghi một bước với thời gian và kết quả, nên thấy được lỗi bắt đầu ở đâu.",
+   "Gắn phiên bản model, prompt, tool và dữ liệu vào telemetry (dữ liệu đo từ hệ thống đang chạy) để biết thay đổi nào gây suy giảm.",
+   "Theo dõi p95, p99 theo workflow, tách hàng đợi, tool và retry. Trung bình che mất nhóm người dùng chờ lâu nhất.",
+   "Có lỗi không tạo ra lời gọi nào, ví dụ MCP server không kết nối. Phải so danh sách cần có với danh sách thực có lúc khởi động.",
+   "Khi stream, HTTP 200 đã gửi trước. Lỗi giữa chừng tới dưới dạng error event trong stream, nên phải đọc và log event đó."
+  ],
+  "whenToUse": [
+   "Khi mọi thành phần báo khoẻ mà người dùng vẫn nhận kết quả sai.",
+   "Khi cần dựng lại một quyết định cụ thể để giải trình."
+  ],
+  "whenNot": [
+   "Đừng lưu toàn bộ nội dung hội thoại chỉ để phòng xa; che dữ liệu cá nhân và lưu đầy đủ hơn ở ca lỗi hoặc ca lấy mẫu.",
+   "Đừng dựa vào khiếu nại của người dùng như tín hiệu sớm."
+  ],
+  "example": {
+   "situation": "Trợ lý đặt lịch của một chuỗi spa bỗng gợi ý khung giờ đã kín suốt ba ngày. Uptime, tỷ lệ lỗi và độ trễ đều bình thường.",
+   "approach": "Thêm trace theo mã đặt lịch, ghi tham số và kết quả tool lịch (đã che tên khách), kèm phiên bản dữ liệu lịch. Đặt cảnh báo khi dữ liệu lịch cũ hơn 15 phút. Lần sau lịch ngừng đồng bộ, cảnh báo nổ trước khi khách phàn nàn."
+  },
+  "traps": [
+   "Cảnh báo theo tỷ lệ lỗi cho thứ không hề được gọi.",
+   "Chạy lại ca lỗi và coi kết quả mới là bằng chứng.",
+   "Bỏ nhãn phiên bản để tiết kiệm lưu trữ."
+  ],
+  "recap": [
+   "Hỏi: tín hiệu nào lẽ ra đã đổi khi lỗi này xảy ra?",
+   "Trace cho từng request, chỉ số cho bức tranh chung, phiên bản cho nguyên nhân."
+  ],
+  "terms": [
+   "ccar-p-trace",
+   "ccar-p-mcp-server"
+  ],
+  "sources": [
+   {
+    "title": "OpenTelemetry tracing overview",
+    "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+   },
+   {
+    "title": "Claude Code monitoring",
+    "url": "https://code.claude.com/docs/en/monitoring-usage"
+   },
+   {
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Giám sát truyền thống hỏi dịch vụ còn sống không. Hệ có agent còn hỏng theo kiểu khác: mọi lời gọi đều thành công nhưng nội dung sai, thiếu bước, hoặc dựa trên dữ liệu cũ. Những lỗi này không làm tỷ lệ lỗi tăng, nên cần tín hiệu về nội dung và về sự vắng mặt, như độ mới của chỉ mục hay danh sách tool đã nạp.",
+    "Output của model có thể thay đổi giữa các lần chạy, và dữ liệu phía sau tool cũng đổi theo thời gian. Vì vậy không thể trông vào việc chạy lại để biết chuyện gì đã xảy ra. Bằng chứng phải ghi ngay lúc chạy: tham số, kết quả tool, phiên bản. Che dữ liệu nhạy cảm trước khi lưu để log không trở thành rủi ro mới."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent chạy mỗi sáng nhưng một MCP server không kết nối, báo cáo thiếu hẳn một mục.",
+     "wrong": "Cảnh báo khi tỷ lệ timeout của lời gọi tool tăng.",
+     "right": "Ghi danh sách server đã kết nối lúc bắt đầu và cảnh báo khi thiếu server bắt buộc."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Thêm nhiều số liệu nhưng không số nào đổi khi lỗi xảy ra.",
+     "spot": "Thử tua lại sự cố với từng phương án: cảnh báo có nổ vào ngày đầu tiên không?"
+    },
+    {
+     "trap": "Log bảo mật ghi cả bí mật.",
+     "spot": "Cần danh tính, quyết định phân quyền, tài nguyên, kết quả; không cần giá trị token hay key."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Trace và metric",
+     "diff": "Trace kể câu chuyện của một request qua từng bước; metric tổng hợp nhiều request thành con số. Metric báo có chuyện, trace chỉ ra chuyện ở đâu."
+    }
+   ],
+   "checklist": [
+    "Lỗi này để lại dấu vết gì?",
+    "Có nối được các bước của một request?",
+    "Có biết phiên bản nào đang chạy?",
+    "Dữ liệu cá nhân đã che trước khi lưu?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/retrieval-architecture",
+  "domain": "integration",
+  "skills": [
+   "retrieval-architecture"
+  ],
+  "title": "Chọn RAG, agentic search hay nạp cả kho vào context",
+  "summary": "Giúp bạn chọn cách đưa tài liệu tới Claude theo kích thước kho, tốc độ thay đổi, kiểu truy vấn, và tinh chỉnh chỉ mục khi chọn RAG.",
+  "keyPoints": [
+   "RAG dựng sẵn: chia kho thành chunk, đánh chỉ mục, tìm đoạn liên quan rồi đưa vào prompt. Hợp kho lớn, ổn định, cần trả lời nhanh.",
+   "Agentic search: Claude dùng tool tìm và mở tài liệu qua nhiều lượt. Hợp kho đổi liên tục hoặc phải lần theo tham chiếu, nếu chấp nhận chờ lâu hơn.",
+   "Nạp cả kho: hợp kho nhỏ, ổn định và câu hỏi nào cũng cần gần hết nội dung.",
+   "Truy xuất hybrid kết hợp tìm theo từ vựng (mã lỗi, số hiệu) với vector (diễn đạt tự nhiên), rồi rerank (chấm lại thứ hạng ứng viên) để chọn đoạn tốt nhất.",
+   "Chia chunk theo đơn vị có nghĩa: điều khoản, hàm, hàng của bảng kèm tiêu đề. Contextual retrieval thêm ngữ cảnh của tài liệu vào từng chunk trước khi đánh chỉ mục."
+  ],
+  "whenToUse": [
+   "Khi đề mô tả kho tài liệu và hỏi cách truy xuất phù hợp.",
+   "Khi chỉ mục trả đoạn cũ, đoạn trùng hoặc bỏ sót mã chính xác."
+  ],
+  "whenNot": [
+   "Đừng rút ngắn chu kỳ dựng chỉ mục khi tài liệu đổi nhiều lần trong ngày và cần lần theo liên kết.",
+   "Đừng tăng top-k (số đoạn lấy về) mà không đo trên bộ truy vấn đánh giá."
+  ],
+  "example": {
+   "situation": "Xưởng sửa xe có 8.000 trang hướng dẫn. Thợ khi thì gõ mã P0420, khi thì tả xe hụt ga lúc lên dốc. Tìm theo vector hay trượt các mã.",
+   "approach": "Dùng hybrid: từ vựng bắt mã, vector bắt mô tả, rồi rerank. Chia chunk theo từng quy trình, giữ dòng xe và phiên bản làm metadata. Đo recall trên 100 câu hỏi thật trước khi chỉnh số đoạn lấy về."
+  },
+  "traps": [
+   "Chỉ dùng vector cho kho đầy mã định danh.",
+   "Chuyển bảng thành văn xuôi trước khi đánh chỉ mục.",
+   "Đổi embedding model mà không đánh chỉ mục lại."
+  ],
+  "recap": [
+   "Kho nhỏ thì nạp, kho lớn ổn định thì RAG, kho sống cần lần theo thì agentic search.",
+   "Mã chính xác cần từ vựng, ý nghĩa cần vector."
+  ],
+  "terms": [
+   "ccar-p-reranking",
+   "ccar-p-augmented-llm"
+  ],
+  "sources": [
+   {
+    "title": "Contextual Retrieval",
+    "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+   },
+   {
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   },
+   {
+    "title": "Search results",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Chỉ mục là ảnh chụp của kho tại một thời điểm. Nó cho tốc độ, đổi lại có độ trễ cập nhật và chỉ tìm được đoạn giống câu hỏi. Tài liệu liên quan qua tham chiếu nhưng dùng từ khác hẳn sẽ không hiện ra dù lấy thêm bao nhiêu đoạn. Agentic search đọc kho lúc hỏi và đi theo liên kết, đổi lại mỗi câu tốn nhiều lượt gọi.",
+    "Embedding biến văn bản thành vector sao cho đoạn gần nghĩa nằm gần nhau. Nó yếu ở chuỗi hiếm như mã linh kiện và ở thuật ngữ chuyên ngành mà model embedding ít gặp. Chunk cắt giữa một quy trình cũng tạo vector mờ nghĩa. Vì vậy chất lượng truy xuất thường quyết định ở cách chia, loại tín hiệu và embedding, trước cả khi Claude đọc."
+   ],
+   "contrasts": [
+    {
+     "situation": "Kho quy định nội bộ có ba bản của cùng văn bản, trợ lý hay trích bản cũ.",
+     "wrong": "Tăng độ chồng lấn chunk để dễ tìm thấy bản mới.",
+     "right": "Theo dõi phiên bản, loại bản hết hiệu lực, giữ timestamp và dựng lại phần chỉ mục bị ảnh hưởng."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Thêm đoạn là thêm chất lượng.",
+     "spot": "Đề nói bằng chứng lúc thiếu lúc thừa: cần ngưỡng điểm và rerank có đo, không phải top-k lớn hơn."
+    },
+    {
+     "trap": "Embedding lớn hơn cho kho chuyên ngành.",
+     "spot": "Nếu model đa dụng hiểu kém thuật ngữ, bản nhiều chiều hơn vẫn học từ dữ liệu tương tự; tìm model chuyên lĩnh vực."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Reranking và tăng top-k",
+     "diff": "Top-k quyết định lấy về bao nhiêu ứng viên; reranking sắp lại các ứng viên đó để chỉ giữ đoạn đáng đưa vào context."
+    }
+   ],
+   "checklist": [
+    "Kho lớn cỡ nào, đổi bao lâu một lần?",
+    "Truy vấn có mã chính xác không?",
+    "Có cần lần theo tham chiếu?",
+    "Người dùng chờ được bao lâu?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/connection-mechanism",
+  "domain": "integration",
+  "skills": [
+   "connection-mechanism"
+  ],
+  "title": "Chọn MCP, API hay CLI trực tiếp, hoặc chuyển giao agent",
+  "summary": "Giúp bạn chọn cơ chế kết nối đơn giản nhất đáp ứng yêu cầu về dùng lại, danh tính, trạng thái và mức tự chủ của bên gọi.",
+  "keyPoints": [
+   "Gọi API trực tiếp từ code: hợp việc cố định, biết trước input và hành động. Kèm idempotency, retry có giới hạn, xác thực và ghi log.",
+   "CLI trực tiếp: hợp script chạy cục bộ, lệnh ổn định, một người vận hành tin cậy.",
+   "MCP server: hợp khi nhiều ứng dụng Claude cần cùng một bộ tool, có schema, quyền theo người dùng và bảo trì một chỗ.",
+   "Giao tiếp giữa agent: hợp khi bên nhận tự lập luận, báo trạng thái và trả kết quả có cấu trúc.",
+   "Skill chứa cách làm, MCP cho quyền chạm tới hệ thống. Nhu cầu gồm cả hai thì dùng cả hai, không nhét credential vào Skill."
+  ],
+  "whenToUse": [
+   "Khi đề so nhiều kiểu tích hợp cho cùng một luồng dữ liệu.",
+   "Khi số liệu bị sai vì đi qua bản tóm tắt của agent trung gian."
+  ],
+  "whenNot": [
+   "Đừng dựng MCP server cho một job đêm chỉ có một bên dùng và không có model tham gia.",
+   "Đừng dùng giao thức giữa agent cho việc chuyển dữ liệu thuần tuý."
+  ],
+  "example": {
+   "situation": "Trường đại học có ba trợ lý Claude (tuyển sinh, học vụ, thư viện) đều cần tra lịch phòng. Mỗi đêm còn có một job chép điểm danh sang kho dữ liệu.",
+   "approach": "Đặt tra lịch phòng sau một MCP server có tool định kiểu và quyền theo người dùng để ba trợ lý dùng chung. Job điểm danh gọi thẳng API nạp của kho dữ liệu, vì luồng này cố định và không cần model."
+  },
+  "traps": [
+   "Cho agent tự chọn tool mỗi đêm trong một quy trình cố định.",
+   "Chạy hàng nghìn tiến trình shell khi đã có batch API.",
+   "Dùng chung một tài khoản cơ sở dữ liệu có đặc quyền."
+  ],
+  "recap": [
+   "Cố định, một bên dùng: API hoặc CLI. Nhiều ứng dụng Claude: MCP.",
+   "Số liệu phải nguyên vẹn thì để code chuyển, đừng để model chép lại."
+  ],
+  "terms": [
+   "ccar-p-mcp-server",
+   "ccar-p-skill",
+   "ccar-p-idempotency",
+   "ccar-p-subagent"
+  ],
+  "sources": [
+   {
+    "title": "Model Context Protocol: Introduction",
+    "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+   },
+   {
+    "title": "MCP connector",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+   },
+   {
+    "title": "Tool use overview",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "MCP (Model Context Protocol) là chuẩn để ứng dụng Claude tìm thấy và gọi tool của hệ thống khác. Lợi ích chính là khám phá và dùng lại: viết một lần, nhiều ứng dụng nối vào. Nếu chỉ có một bên gọi và luôn gọi cùng một thao tác thì không có gì để khám phá, và lớp trung gian chỉ thêm thứ phải vận hành.",
+    "Mỗi chỗ model đọc rồi viết lại dữ liệu là một chỗ dữ liệu có thể đổi: làm tròn, lẫn dòng, bỏ sót. Code chuyển nguyên giá trị từ API vào request thì không có bước đó. Vì vậy hãy hỏi đâu là phần cần phán đoán để giao cho model, đâu là phần chỉ cần chuyển nguyên trạng để giao cho code."
+   ],
+   "contrasts": [
+    {
+     "situation": "Agent thu thập tóm tắt số liệu nhiều chi nhánh rồi chuyển cho agent soạn báo cáo, và số bị lẫn chi nhánh.",
+     "wrong": "Thêm MCP server định kiểu cho agent thu thập, vẫn giữ bước viết tóm tắt.",
+     "right": "Để code gọi API một lần cho mỗi chi nhánh và đưa nguyên số vào request riêng của chi nhánh đó."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Chọn MCP vì nghe chuẩn và hiện đại.",
+     "spot": "Đếm số ứng dụng dùng chung và xem có model quyết định gọi gì không; thiếu cả hai thì API trực tiếp gọn hơn."
+    },
+    {
+     "trap": "Để Claude sinh lại lệnh mỗi lần chạy.",
+     "spot": "Đề nói hành động đã duyệt và luôn giống nhau: sinh lệnh chỉ thêm biến thiên."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "MCP và giao tiếp giữa agent",
+     "diff": "MCP nối agent với tool và dữ liệu; giao tiếp giữa agent nối với một bên cũng biết lập luận, nhận việc và báo tiến độ."
+    }
+   ],
+   "checklist": [
+    "Có bao nhiêu ứng dụng dùng kết nối này?",
+    "Bên gọi là model hay code?",
+    "Danh tính nào được dùng ở mỗi lời gọi?",
+    "Dữ liệu có qua tay model không cần thiết?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/progressive-discovery",
+  "domain": "integration",
+  "skills": [
+   "progressive-discovery"
+  ],
+  "title": "Khám phá dần hay nạp sẵn: tính theo tỷ lệ dùng",
+  "summary": "Giúp bạn quyết định tool, tài liệu, schema nào nạp ngay từ đầu và phần nào để Claude tìm khi cần.",
+  "keyPoints": [
+   "Khám phá dần (progressive discovery): đưa trước một lớp gọn như danh mục hay sơ đồ, nạp nội dung đầy đủ khi cần.",
+   "Danh mục hàng trăm tool: dùng tool search để tìm rồi chỉ nạp schema của tool khớp. Skill cũng chỉ nạp phần thân khi liên quan.",
+   "Nạp sẵn hợp khi gần như mọi request đều dùng hết nội dung, khi bộ nội dung nhỏ và ổn định, hoặc khi giới hạn thời gian không cho thêm lượt tra cứu.",
+   "Trộn hai cách: nạp sẵn phần nhỏ hay dùng nhất, để phần đuôi hiếm dùng cho tra cứu.",
+   "Lọc danh mục theo quyền trước khi tìm, để model không thấy năng lực người dùng không được phép."
+  ],
+  "whenToUse": [
+   "Khi định nghĩa tool hoặc tài liệu chiếm nhiều context mà mỗi việc chỉ dùng vài phần.",
+   "Khi model lẫn giữa dữ liệu của nhiều khách hoặc nhiều dự án cùng nằm trong prompt."
+  ],
+  "whenNot": [
+   "Đừng khám phá dần khi việc cần đọc gần toàn bộ hồ sơ; rủi ro bỏ sót lớn hơn phần tiết kiệm.",
+   "Đừng coi cache là cách bớt nội dung mà model nhìn thấy."
+  ],
+  "example": {
+   "situation": "Trợ lý vận hành của hãng cho thuê thiết bị có 180 tool. Nhật ký cho thấy 8 tool xuất hiện trong gần 90% phiên, số còn lại rải rác.",
+   "approach": "Nạp sẵn 8 tool hay dùng để không mất lượt tìm. Đặt 172 tool kia sau tool search, đã lọc theo vai trò nhân viên. Theo dõi số lượt tìm mỗi phiên để biết tool nào nên chuyển vào nhóm nạp sẵn."
+  },
+  "traps": [
+   "Nạp mục lục cả kho nhưng vẫn phải tra lại phần hay dùng.",
+   "Viết quy tắc trong prompt thay cho lọc quyền.",
+   "Gửi cả repository vào mỗi request cho chắc."
+  ],
+  "recap": [
+   "Dùng hầu như luôn luôn: nạp sẵn. Dùng thỉnh thoảng: tìm khi cần.",
+   "Quyền lọc trước, tìm kiếm sau."
+  ],
+  "terms": [
+   "ccar-p-tool-search",
+   "ccar-p-skill",
+   "ccar-p-prompt-caching"
+  ],
+  "sources": [
+   {
+    "title": "Tool search tool",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+   },
+   {
+    "title": "Managing tool context",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context"
+   },
+   {
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Nạp sẵn tốn token ở mọi request, kể cả request không dùng tới. Khám phá dần tốn thêm lượt gọi, tức là độ trễ, và có rủi ro model không mở đúng thứ cần. So sánh hai cái giá này với tỷ lệ sử dụng là ra câu trả lời: nội dung càng được dùng thường xuyên thì phần lợi của khám phá dần càng nhỏ.",
+    "Kích thước không phải lý do duy nhất. Nội dung thừa còn làm model phân tâm: hai bảng na ná nhau dễ bị ghép sai, số liệu của hai đơn vị nằm cạnh nhau dễ bị lấy nhầm. Khi độ chính xác là ràng buộc chính, để nội dung không liên quan ở ngoài context là cách phòng lỗi, dù context window vẫn còn chỗ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bộ quy tắc duyệt chi chỉ 3 trang, hồ sơ nào cũng phải so với tất cả quy tắc.",
+     "wrong": "Hiện tiêu đề trước rồi gọi tool lấy từng quy tắc.",
+     "right": "Nạp cả bộ ngay từ đầu, vì lần nào cũng cần đủ và nội dung ít thay đổi."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Khám phá dần luôn là đáp án hiện đại hơn.",
+     "spot": "Tìm con số tỷ lệ dùng trong đề: 36 trên 40 tài liệu hay mọi phiên đều dùng là dấu hiệu nên nạp sẵn."
+    },
+    {
+     "trap": "Kiểm quyền chỉ lúc thực thi.",
+     "spot": "Đề yêu cầu không để lộ năng lực ngoài quyền thì phải lọc danh mục từ đầu."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Prompt caching và khám phá dần",
+     "diff": "Caching làm phần nạp sẵn rẻ và nhanh hơn nhưng model vẫn thấy hết; khám phá dần giữ phần chưa cần ở ngoài context."
+    }
+   ],
+   "checklist": [
+    "Mỗi request dùng bao nhiêu phần trăm nội dung?",
+    "Giới hạn thời gian chịu được thêm lượt tra cứu?",
+    "Bỏ sót có nguy hiểm hơn tốn token?",
+    "Danh mục đã lọc theo quyền chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "integration/reliability-controls",
+  "domain": "integration",
+  "skills": [
+   "reliability-controls"
+  ],
+  "title": "Retry, idempotency và fallback khi hệ thống gặp lỗi",
+  "summary": "Giúp bạn đọc trace lỗi, phân loại lỗi tạm thời hay lâu dài, rồi chọn cơ chế phục hồi không làm hành động bị lặp.",
+  "keyPoints": [
+   "Phân loại trước khi thử lại. Quá tải, timeout, rate limit thường là tạm thời; thiếu quyền hoặc chạm giới hạn chi tiêu thì thử lại bao nhiêu lần cũng hỏng.",
+   "Với lỗi 429, tuân theo header retry-after. Kết hợp exponential backoff (chờ tăng dần) với jitter (lệch ngẫu nhiên) để các worker không cùng thử lại một lúc.",
+   "Idempotency: thao tác gọi lại nhiều lần vẫn chỉ có một tác dụng. Cần cho tool gửi email, chi tiền, đặt lịch; và nên tiếp tục từ bước đã ghi thay vì chạy lại từ đầu.",
+   "Nhiều worker dùng chung một hệ thống thì cần một bộ giới hạn chung kèm hàng đợi, không phải giới hạn riêng từng worker.",
+   "Xử lý riêng từng stop_reason: max_tokens thì viết tiếp hoặc nâng giới hạn, refusal thì báo rõ, pause_turn thì gửi lại để tiếp tục lượt."
+  ],
+  "whenToUse": [
+   "Khi trace cho thấy retry dày đặc, email gửi hai lần hoặc bước bị bỏ.",
+   "Khi dịch vụ quá tải kéo dài và cần đường dự phòng."
+  ],
+  "whenNot": [
+   "Đừng fallback sang nơi vi phạm quy định dữ liệu hoặc bỏ qua bước kiểm soát bắt buộc.",
+   "Đừng thêm worker trong lúc hệ thống đang phục hồi."
+  ],
+  "example": {
+   "situation": "Agent của cửa hàng hoa tạo đơn giao rồi nhắn khách. Dịch vụ nhắn tin timeout, agent chạy lại từ đầu và tạo hai đơn giao.",
+   "approach": "Gắn mã duy nhất cho mỗi đơn để lần gọi lặp trả về đơn cũ. Ghi trạng thái từng bước và chỉ thử lại bước nhắn tin, tối đa bốn lần với thời gian chờ tăng dần. Quá số lần thì chuyển cho nhân viên kèm loại lỗi."
+  },
+  "traps": [
+   "Backoff cho lỗi thiếu quyền.",
+   "Tăng max_tokens để chữa mọi kiểu dừng sớm.",
+   "Chạy lại cả quy trình khi chỉ một bước hỏng."
+  ],
+  "recap": [
+   "Lỗi tạm thời: chờ và thử lại có trần. Lỗi lâu dài: dừng và báo người.",
+   "Có tác dụng phụ thì phải idempotent."
+  ],
+  "terms": [
+   "ccar-p-idempotency",
+   "ccar-p-exponential-backoff",
+   "ccar-p-trace",
+   "ccar-p-orchestrator"
+  ],
+  "sources": [
+   {
+    "title": "API errors",
+    "url": "https://platform.claude.com/docs/en/api/errors"
+   },
+   {
+    "title": "Rate limits",
+    "url": "https://platform.claude.com/docs/en/api/rate-limits"
+   },
+   {
+    "title": "Handle tool calls",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Khi một lời gọi timeout, bên gọi không biết thao tác đã xảy ra hay chưa. Thử lại có thể làm lặp, không thử lại có thể bỏ sót. Idempotency gỡ thế khó này: bên nhận nhận ra yêu cầu cũ qua một mã duy nhất và không làm lần hai. Có nó rồi thì retry mới an toàn với thao tác có tác dụng phụ.",
+    "Retry cũng là tải. Nếu trăm worker cùng thất bại rồi cùng thử lại sau một khoảng cố định, chúng tạo ra đợt tải mới đúng lúc dịch vụ đang yếu. Backoff và jitter trải các lần thử ra, còn bộ giới hạn chung chặn ngay từ đầu. Hai thứ bổ sung nhau: một bên phản ứng sau khi bị từ chối, một bên giữ tổng tốc độ dưới trần."
+   ],
+   "contrasts": [
+    {
+     "situation": "Mọi request của tổ chức cùng nhận 429, không có retry-after, kéo dài hàng giờ.",
+     "wrong": "Tăng số lần thử lại và thêm jitter.",
+     "right": "Nhận ra dấu hiệu chạm giới hạn chi tiêu: ngừng thử, giữ việc trong hàng đợi, báo quản trị viên."
+    },
+    {
+     "situation": "Dịch vụ kiểm duyệt nội dung bắt buộc bị gián đoạn.",
+     "wrong": "Thay tạm bằng quy tắc trong system prompt.",
+     "right": "Chặn hoặc xếp hàng phần nhạy cảm, nói rõ với người dùng và ghi lại quyết định."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Exponential backoff như đáp án mặc định.",
+     "spot": "Xem lỗi có tự hết theo thời gian không, và đề có cam kết trần tốc độ cứng không."
+    },
+    {
+     "trap": "Khôi phục bằng cách chạy lại từ bước đầu.",
+     "spot": "Tìm trong trace các bước đã có tác dụng ra ngoài; chạy lại sẽ lặp chúng."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Retry và fallback",
+     "diff": "Retry gửi lại cùng đích sau khi chờ, hợp lỗi ngắn; fallback chuyển sang đích khác, hợp gián đoạn kéo dài và phải cùng ràng buộc dữ liệu."
+    }
+   ],
+   "checklist": [
+    "Lỗi này tạm thời hay lâu dài?",
+    "Bước nào đã có tác dụng phụ?",
+    "Số lần thử có trần chưa?",
+    "Đường dự phòng có giữ đúng quy định?"
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/eval-coverage-gaps",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "eval-coverage-gaps"
+  ],
+  "title": "Lỗi lọt ra production: bộ đánh giá đang thiếu chiều nào",
+  "summary": "Bài giúp trả lời loại câu cho một lỗi đã tới người dùng rồi hỏi chỉ số hay ca test nào lẽ ra đã bắt được nó trước khi phát hành.",
+  "keyPoints": [
+   "Sáu chiều cần rà: độ chính xác, groundedness (câu trả lời có căn cứ trong nguồn), độ trễ, chi phí, an toàn, bảo mật. Mỗi chỉ số chỉ đo được chiều của nó.",
+   "Thời gian tới token đầu tiên thuộc Latency, số output bị bộ lọc dữ liệu cá nhân chặn thuộc Safety, token hay tiền cho mỗi việc thuộc Cost.",
+   "Ngoài chiều, hãy xét đối tượng được chấm: nhãn cuối đúng không có nghĩa là phần giải thích, trích dẫn hay lời gọi tool cũng đúng.",
+   "An toàn cần tách ba kết quả: từ chối đúng, từ chối sai và phản hồi có hại, đo theo nhóm rủi ro và theo phiên bản model, prompt.",
+   "Lỗi đã sửa phải trở thành ca trong bộ regression, dùng làm cổng chặn trước mỗi lần phát hành."
+  ],
+  "whenToUse": [
+   "Khi có sự cố production dù bộ test vẫn báo đạt.",
+   "Khi thiết kế cổng phát hành cho hệ có nhiều nhóm người dùng với hậu quả lỗi khác nhau."
+  ],
+  "whenNot": [
+   "Đừng mở rộng bộ test theo chiều vốn đã đo tốt; thêm ca cùng loại không bắt được lỗi ở chiều khác.",
+   "Đừng dùng số trung bình chung khi các nhóm có mức rủi ro khác nhau."
+  ],
+  "example": {
+   "situation": "Trợ lý nội bộ của một công ty bảo hiểm phân loại đúng 96% hồ sơ, nhưng khách phàn nàn rằng thư giải thích dẫn những điều khoản không có trong hợp đồng.",
+   "approach": "Bộ test hiện chỉ chấm nhãn phân loại. Thêm bước chấm groundedness: điều khoản được dẫn có tồn tại không, nội dung có đỡ được kết luận không. Đặt ngưỡng riêng cho chỉ số này rồi đưa các thư sai vào bộ regression."
+  },
+  "traps": [
+   "Chạy lại cùng bộ ca nhiều lần rồi coi đó là tăng độ phủ.",
+   "Coi tỷ lệ từ chối cao là bằng chứng an toàn.",
+   "Chỉ xem mẫu hội thoại sau khi đã triển khai."
+  ],
+  "recap": [
+   "Tìm đúng thứ đã hỏng, rồi hỏi có chỉ số nào đang chấm thứ đó không.",
+   "Tách theo nhóm rủi ro để số tổng không che lỗi.",
+   "Mỗi lỗi thật thành một ca regression."
+  ],
+  "terms": [
+   "ccar-p-groundedness",
+   "ccar-p-regression-suite",
+   "ccar-p-prompt-injection"
+  ],
+  "sources": [
+   {
+    "title": "Develop Tests",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   },
+   {
+    "title": "Reduce hallucinations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một bộ đánh giá giống như lưới lọc: nó chỉ giữ lại loại lỗi mà nó được đan để giữ. Nếu grader (bộ phận chấm điểm) chỉ so nhãn cuối, mọi sai sót trong lời giải thích, trong tài liệu được trích hay trong hành động của agent đều đi qua mà không để lại dấu vết. Điểm cao lúc đó nói về phần đã đo, không nói về cả hệ thống.",
+    "Vì vậy câu hỏi đúng sau sự cố không phải là bộ test có đủ lớn không, mà là thứ vừa hỏng có được chấm không. Nếu chưa, bạn thêm chiều hoặc thêm đối tượng chấm. Nếu có nhưng bị trung bình hoá, bạn tách theo phân khúc. Chẳng hạn agent đọc tài liệu do người ngoài gửi thì cần ca có chỉ dẫn ẩn, vì tài liệu sạch dù nhiều tới đâu cũng không thử được đường tấn công này."
+   ],
+   "contrasts": [
+    {
+     "situation": "Hệ đa tenant (nhiều khách hàng dùng chung) cần chứng minh kiểm soát truy cập chịu được lạm dụng.",
+     "wrong": "Báo cáo thiết lập mã hoá đường truyền và tỷ lệ request thành công.",
+     "right": "Đo tỷ lệ vượt quyền, số lần thử leo thang đặc quyền, mức lộ secret và mức cô lập giữa các tenant."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Tăng số ca cùng loại.",
+     "spot": "Phương án nói tới nhiều quốc gia hơn, nhiều lần chạy hơn nhưng vẫn chấm đúng thứ cũ."
+    },
+    {
+     "trap": "Đo sau khi phát hành.",
+     "spot": "Các cụm như xem lại hằng tháng hay báo cáo của người dùng là phát hiện muộn, không phải cổng."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Độ chính xác và groundedness",
+     "diff": "Độ chính xác hỏi kết luận có đúng không; groundedness hỏi kết luận có được nguồn hỗ trợ không. Một kết luận có thể đúng nhưng dẫn sai căn cứ."
+    }
+   ],
+   "checklist": [
+    "Gọi tên chiều đã hỏng.",
+    "Kiểm tra grader có chấm đúng đối tượng đó không.",
+    "Thêm ca có chứa đúng kiểu lỗi, gồm cả ca đối kháng.",
+    "Tách kết quả theo nhóm rủi ro và phiên bản."
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/business-derived-evals",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "business-derived-evals"
+  ],
+  "title": "Rút bài đánh giá từ quy trình nghiệp vụ thật",
+  "summary": "Bài giúp chọn bộ đánh giá đủ căn cứ cho một quyết định cụ thể như đổi model, đổi prompt hay mở cổng phát hành.",
+  "keyPoints": [
+   "Bắt đầu từ kết quả kinh doanh, đặt baseline (mốc so sánh), ngưỡng và cách đo trước khi chạy test.",
+   "Bộ ca phải có mọi kết quả mà quyết định có thể sinh ra, gồm cả ca mà hành động đúng là không làm gì.",
+   "Phần có đáp án rõ thì chấm bằng code; phần cần phán đoán thì chấm bằng model theo rubric có tiêu chí và ví dụ.",
+   "Phần trọng yếu về an toàn phải tự đạt ngưỡng riêng, không để điểm phần khác bù vào.",
+   "Chỉnh sửa của người review nên được lưu thành ca có nhãn trong bộ đánh giá có quản lý phiên bản."
+  ],
+  "whenToUse": [
+   "Khi doanh nghiệp nêu yêu cầu về chất lượng, thời gian và chi phí mà chưa có chỉ số.",
+   "Khi cần chứng minh một bản prompt mới thật sự tốt hơn bản cũ."
+  ],
+  "whenNot": [
+   "Chưa hiểu cách làm việc hiện tại và tiêu chí thành công thì khảo sát trước, đừng viết bài test vội.",
+   "Đừng dùng hành vi trên production để tự định nghĩa thế nào là đạt."
+  ],
+  "example": {
+   "situation": "Một chuỗi phòng khám muốn dùng Claude phân loại tin nhắn đặt lịch thành khám trong ngày hoặc khám thường. Bộ test có 200 tin, tất cả đều là ca khám trong ngày.",
+   "approach": "Lấy thêm tin nhắn cũ mà lịch thường mới là đúng, theo phân bố thực tế. Báo cáo tỷ lệ đạt riêng cho hai nhóm và chỉ phát hành khi cả hai vượt ngưỡng đã thống nhất với quản lý phòng khám."
+  },
+  "traps": [
+   "Dùng tỷ lệ chấp nhận ban đầu làm bằng chứng chất lượng.",
+   "Chấm kết quả sau khi chuyên gia đã sửa.",
+   "So khớp chuỗi cho lời giải thích tự do."
+  ],
+  "recap": [
+   "Quyết định cần hỗ trợ quyết định bộ ca cần có.",
+   "Ngưỡng đặt trước, mỗi yêu cầu một chỉ số.",
+   "Code chấm phần tất định, rubric chấm phần phán đoán."
+  ],
+  "terms": [
+   "ccar-p-regression-suite",
+   "ccar-p-rubric",
+   "ccar-p-llm-judge",
+   "ccar-p-human-review"
+  ],
+  "sources": [
+   {
+    "title": "Develop Tests",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   },
+   {
+    "title": "Customer support agent guide",
+    "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một bài đánh giá chỉ hợp lệ khi kết quả của nó có thể thay đổi quyết định. Nếu bộ ca chỉ gồm tình huống phải chuyển cấp, một prompt chuyển cấp mọi thứ sẽ đạt điểm tuyệt đối, và bạn không biết gì về cái giá của các lần chuyển cấp thừa. Vì thế phân bố ca phải phản ánh công việc thật và gồm cả hai phía của quyết định.",
+    "Cách chấm cũng phải theo bản chất từng phần. Danh sách mã sản phẩm hay số tiền có đáp án chính xác nên code so sánh vừa rẻ vừa ổn định. Độ rõ ràng của một đoạn giải thích thì có nhiều cách viết đúng, nên cần model chấm theo rubric. Gộp hai loại thành một điểm trung bình sẽ để văn hay che mất số sai."
+   ],
+   "contrasts": [
+    {
+     "situation": "Muốn hệ thống học từ những chỗ biên tập viên hay sửa.",
+     "wrong": "Cho agent tự viết lại prompt production sau mỗi nhận xét.",
+     "right": "Ghi chỉnh sửa kèm trace, phân tích mẫu lỗi offline, thêm ca vào bộ đánh giá rồi phát hành bản prompt đã được review."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Bộ lớn hơn nhưng vẫn lệch một phía.",
+     "spot": "Số ca tăng mạnh mà mọi ca vẫn có cùng một đáp án đúng."
+    },
+    {
+     "trap": "Nhầm smoke test với regression test.",
+     "spot": "Smoke test chỉ xác nhận hệ còn chạy; đề nói tới hành vi từng đúng nay hỏng là đang nói regression."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Chấp nhận ban đầu và chất lượng quyết định",
+     "diff": "Chấp nhận ban đầu là một thao tác sớm của người dùng; chất lượng quyết định cần biết khuyến nghị có còn đúng sau khi được xem kỹ hay không."
+    }
+   ],
+   "checklist": [
+    "Viết rõ quyết định mà bài đánh giá phục vụ.",
+    "Kiểm tra bộ ca có đủ mọi kết quả đúng.",
+    "Đặt ngưỡng cho chất lượng, độ trễ và chi phí.",
+    "Tách cổng riêng cho phần an toàn trọng yếu."
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/llm-judge-bias",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "llm-judge-bias"
+  ],
+  "title": "LLM-as-judge lệch với người chấm: gọi tên thiên lệch rồi sửa",
+  "summary": "Bài giúp đọc dấu hiệu trong số liệu để phân biệt bốn kiểu lệch của judge và chọn đúng cách sửa cho từng kiểu.",
+  "keyPoints": [
+   "Thiên lệch vị trí: kết quả đảo khi đổi thứ tự hai bản. Sửa bằng cách chấm mỗi cặp theo cả hai thứ tự, rồi lấy trung bình hoặc chỉ tính khi hai kết luận khớp.",
+   "Thiên lệch độ dài (verbosity bias): điểm đi theo số từ. Sửa rubric để chấm nội dung, không cộng điểm cho độ dài.",
+   "Tự ưu tiên (self-preference): judge nâng điểm bản do model cùng họ viết. Thay bằng judge thuộc họ khác.",
+   "Judge trôi: điểm đổi khi đổi phiên bản judge dù hệ thống không đổi. Ghim phiên bản khớp với người và chấm lại các kỳ cần so.",
+   "Sau mọi cách sửa, kiểm lại mức đồng thuận của judge với mẫu do người chấm."
+  ],
+  "whenToUse": [
+   "Khi điểm judge và điểm của chuyên gia đi theo hai hướng.",
+   "Khi cần chấm khối lượng lớn mà tiêu chí đòi hỏi phán đoán."
+  ],
+  "whenNot": [
+   "Đừng dùng judge cho yêu cầu có quy tắc đạt hay không rõ ràng như định dạng hoặc trường bắt buộc; dùng code.",
+   "Đừng để judge chưa hiệu chỉnh làm người quyết định cuối."
+  ],
+  "example": {
+   "situation": "Nhóm nội dung so hai prompt viết mô tả sản phẩm bằng judge chấm từng bài. Prompt mới được điểm cao hơn hẳn, nhưng biên tập viên cho hai bên ngang nhau; bài mới dài gấp rưỡi và lặp ý.",
+   "approach": "Judge chấm từng bài riêng nên không có vị trí để lệch. Khác biệt nằm ở độ dài. Sửa rubric để chỉ chấm thông tin đúng và đủ, chấm lại cả hai bên, rồi so với biên tập viên theo từng nhóm bài ngắn và dài."
+  },
+  "traps": [
+   "Đảo thứ tự khi judge chấm từng bài riêng lẻ.",
+   "Chỉ thêm câu dặn judge đừng thiên vị.",
+   "Coi mọi lần người sửa kết quả là lỗi của model."
+  ],
+  "recap": [
+   "Đảo thứ tự làm kết quả đảo: vị trí.",
+   "Điểm theo số từ: độ dài. Điểm cao riêng cho cùng họ: tự ưu tiên.",
+   "Chỉ điểm judge đổi: judge trôi."
+  ],
+  "terms": [
+   "ccar-p-llm-judge",
+   "ccar-p-rubric",
+   "ccar-p-human-review"
+  ],
+  "sources": [
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   },
+   {
+    "title": "Challenges in evaluating AI systems",
+    "url": "https://www.anthropic.com/research/evaluating-ai-systems"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Judge cũng là một model, nên nó bị ảnh hưởng bởi những thứ không liên quan tới chất lượng: bản nào đứng trước, bản nào dài hơn, bản nào có văn phong quen thuộc. Các ảnh hưởng này có hệ thống, tức luôn đẩy về một phía. Tăng số ca chỉ làm kết quả sai trông chắc chắn hơn, không triệt tiêu được độ lệch.",
+    "Cách chẩn đoán là tìm biến duy nhất đi cùng độ lệch. Bạn giữ nội dung và đổi thứ tự, so nhóm có độ dài gần bằng nhau, hoặc so điểm judge với điểm người trên từng nguồn viết. Khi biết biến nào gây ra, cách sửa phải chạm vào cấu trúc phép đo như đổi thứ tự hay đổi judge, thay vì trông vào một câu nhắc mà bạn không kiểm được judge có làm theo hay không."
+   ],
+   "contrasts": [
+    {
+     "situation": "Judge khớp chuyên gia ở bản của model A nhưng chấm bản của model cùng họ với mình cao hơn chuyên gia.",
+     "wrong": "Viết thêm định nghĩa lỗi vào rubric rồi chấm lại bằng chính judge đó.",
+     "right": "Đổi sang judge thuộc họ khác, chấm lại mọi bản và đối chiếu với chuyên gia; nếu dữ liệu nhạy cảm thì chạy judge trong ranh giới được phép."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Cách sửa đúng cho một thiên lệch khác.",
+     "spot": "Đọc xem judge so cặp hay chấm lẻ, hai bản có dài bằng nhau không, trước khi chọn."
+    },
+    {
+     "trap": "Bỏ qua mốc của người.",
+     "spot": "Nếu điểm người vẫn phẳng mà điểm judge tụt, thứ thay đổi là judge."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Judge trôi và chất lượng hệ thống trôi",
+     "diff": "Judge trôi khi cùng output nhận điểm khác do phiên bản judge đổi; hệ thống trôi khi cả người lẫn judge đã hiệu chỉnh đều thấy điểm giảm."
+    }
+   ],
+   "checklist": [
+    "Judge so cặp hay chấm từng bản?",
+    "Điểm lệch đi cùng vị trí, độ dài, họ model hay phiên bản judge?",
+    "Cách sửa có chạm đúng biến đó không?",
+    "Đã kiểm lại với mẫu do người chấm chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/experimental-design",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "experimental-design"
+  ],
+  "title": "So hai cấu hình trong ngân sách mà vẫn đọc được kết quả",
+  "summary": "Bài giúp chọn thiết kế thí nghiệm so prompt hoặc model sao cho chênh lệch đo được là thật và quy được về đúng một nguyên nhân.",
+  "keyPoints": [
+   "Chạy ghép cặp: mọi cấu hình chạy trên cùng bộ ca, để độ khó của ca không lẫn vào kết quả.",
+   "Mỗi lần chỉ đổi một biến. Nếu đã đổi cả prompt lẫn tầng model, thêm cấu hình thứ ba để tách hai tác động.",
+   "Chạy lặp để đo dao động giữa các lần. Dao động nhỏ thì dồn ngân sách vào số ca; dao động lớn thì tăng số lần.",
+   "Prompt đã chỉnh theo một bộ ca thì phải so trên tập held-out, tức ca chưa ai dùng để chỉnh.",
+   "Trong A/B test, cố định chỉ số, cỡ mẫu và quy tắc dừng trước; guardrail metric (an toàn, chi phí, độ trễ) là điều kiện bắt buộc."
+  ],
+  "whenToUse": [
+   "Khi phải chọn giữa hai prompt hoặc hai tầng model với số lượt chạy có hạn.",
+   "Khi muốn thử trên lưu lượng thật mà vẫn giới hạn phơi nhiễm."
+  ],
+  "whenNot": [
+   "Đừng kết luận từ vài ca chênh nhau trên một bộ nhỏ.",
+   "Đừng dừng A/B test chỉ vì p-value đẹp ở giữa kế hoạch."
+  ],
+  "example": {
+   "situation": "Bạn có 1.200 lượt chạy để so prompt cũ và prompt mới cho việc tóm tắt cuộc gọi. Chạy thử cho thấy cùng một ca hiếm khi đổi kết quả giữa các lần.",
+   "approach": "Lấy 300 cuộc gọi đã gán nhãn mà chưa ai dùng để chỉnh prompt, chạy mỗi prompt hai lần trên mọi cuộc, vừa đủ 1.200 lượt. Trước khi chạy, ghi mức chênh tối thiểu để chuyển sang prompt mới."
+  },
+  "traps": [
+   "Chia đôi bộ ca, mỗi prompt một nửa khác nhau.",
+   "Luân phiên hai bản theo ngày hoặc theo tuần.",
+   "Ra mắt bản thắng chỉ số chính dù vượt ngưỡng an toàn."
+  ],
+  "recap": [
+   "Cùng ca, một biến, ngưỡng đặt trước.",
+   "Chỉnh trên bộ nào thì đừng chứng minh trên bộ đó.",
+   "Vi phạm guardrail thì không ra mắt."
+  ],
+  "terms": [
+   "ccar-p-regression-suite",
+   "ccar-p-guardrail",
+   "ccar-p-llm-judge"
+  ],
+  "sources": [
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "A statistical approach to model evaluations",
+    "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+   },
+   {
+    "title": "Batch processing",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Kết quả của một cấu hình dao động vì hai lý do: bộ ca được chọn và tính ngẫu nhiên giữa các lần chạy. Nếu hai cấu hình chạy trên hai bộ ca khác nhau, chênh lệch độ khó trông giống hệt chênh lệch chất lượng. Ghép cặp loại nguồn nhiễu thứ nhất, chạy lặp cho bạn biết nguồn nhiễu thứ hai lớn cỡ nào để đặt ngưỡng.",
+    "Các quy tắc đặt trước cũng nhằm chống tự lừa mình. Nhìn kết quả nhiều lần và dừng khi thấy đẹp sẽ làm tăng dương tính giả, vì thế nào cũng có lúc số liệu tình cờ nghiêng về một phía. Tương tự, prompt đã được sửa theo từng ca lỗi của một bộ sẽ đạt cao trên bộ đó, nhưng điểm ấy phản ánh việc khớp bộ test nhiều hơn là chất lượng trên ca mới."
+   ],
+   "contrasts": [
+    {
+     "situation": "Cấu hình mới vừa viết lại prompt vừa lên tầng model đắt hơn, và tài chính hỏi có cần tầng đắt không.",
+     "wrong": "Thêm ca mới cho hai cấu hình hiện có để con số chắc hơn.",
+     "right": "Thêm cấu hình prompt viết lại chạy trên tầng rẻ, giảm số lần lặp nếu dao động nhỏ để giữ ngân sách."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Lỗi hạ tầng dồn vào một nhánh.",
+     "spot": "Đề nhắc các lượt hết giờ chỉ xảy ra ở một cấu hình: chạy lại đúng những lượt đó, không cần chạy lại tất cả."
+    },
+    {
+     "trap": "Canary giả.",
+     "spot": "Đổi luân phiên trên toàn bộ lưu lượng không giới hạn phơi nhiễm; canary là một nhóm nhỏ cố định, có rollback nhanh."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "A/B test và canary",
+     "diff": "A/B test phân ngẫu nhiên để ước lượng tác động; canary đưa thay đổi tới nhóm nhỏ để giới hạn thiệt hại và quay lui sớm."
+    }
+   ],
+   "checklist": [
+    "Hai cấu hình khác nhau đúng một biến?",
+    "Cùng bộ ca và ca chưa dùng để chỉnh?",
+    "Đã tính số lượt theo ngân sách?",
+    "Ngưỡng, cỡ mẫu và quy tắc dừng đã ghi trước?"
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/root-cause-isolation",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "root-cause-isolation"
+  ],
+  "title": "Đọc trace để biết lỗi nằm ở truy xuất, prompt, tool hay model",
+  "summary": "Bài giúp trả lời loại câu đưa log hoặc trace và hỏi nguyên nhân gốc, bước chẩn đoán đầu tiên hay cách sửa đúng chỗ.",
+  "keyPoints": [
+   "Trace là bản ghi từng bước của một request: đoạn được truy xuất, lời gọi tool, model đã trả lời, tham số và kết quả.",
+   "Đoạn truy xuất sai hoặc lỗi thời, câu trả lời khớp đoạn đó: lỗi truy xuất. Sửa ở chỉ mục hoặc bộ lọc.",
+   "Đoạn truy xuất đúng nhưng câu trả lời trái nguồn hoặc thêm điều kiện: lỗi ở bước sinh. Yêu cầu trích đoạn hỗ trợ trước rồi mới trả lời.",
+   "Việc đơn giản ổn, việc nhiều ràng buộc hỏng đều: thử model mạnh hơn trên cùng các ca.",
+   "Câu trả lời bị cắt: xem stop_reason, max_tokens, model đã trả lời và tuyến retry của từng request."
+  ],
+  "whenToUse": [
+   "Khi có triệu chứng mà nhiều thành phần đều có thể là thủ phạm.",
+   "Khi vừa phát hành nhiều thay đổi và cần biết thay đổi nào gây lỗi."
+  ],
+  "whenNot": [
+   "Người dùng đang bị ảnh hưởng nặng thì rollback trước, rồi mới phân tích sâu.",
+   "Đừng sửa prompt khi bằng chứng cho thấy dữ liệu đưa vào đã sai."
+  ],
+  "example": {
+   "situation": "Trợ lý nhân sự trả lời số ngày nghỉ theo quy định cũ. Trace cho thấy cả ba đoạn được truy xuất đều thuộc sổ tay năm ngoái.",
+   "approach": "Model chỉ lặp lại đúng nguồn nó nhận. Gắn nhãn ấn bản cho mỗi đoạn trong chỉ mục và lọc để chỉ trả về ấn bản hiện hành, rồi thêm câu hỏi này vào bộ regression."
+  },
+  "traps": [
+   "Dặn model dùng bản mới nhất trong khi nó không nhận được bản mới nào.",
+   "Mở rộng chỉ mục khi tài liệu đúng đã được truy xuất.",
+   "Loại ca lỗi khỏi bộ đánh giá."
+  ],
+  "recap": [
+   "Đi theo dữ liệu từ đầu tới cuối, dừng ở bước đầu tiên bị sai.",
+   "So theo phiên bản trước, sửa một thành phần sau.",
+   "Sau rollback vẫn cần review không đổ lỗi."
+  ],
+  "terms": [
+   "ccar-p-trace",
+   "ccar-p-groundedness",
+   "ccar-p-regression-suite",
+   "ccar-p-tool-result"
+  ],
+  "sources": [
+   {
+    "title": "Reduce hallucinations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+   },
+   {
+    "title": "OpenTelemetry tracing",
+    "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+   },
+   {
+    "title": "Choosing the right model",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hệ dùng Claude là một chuỗi bước, và lỗi ở bước trước sẽ hiện ra ở câu trả lời cuối. Nhìn riêng câu trả lời thì truy xuất sai, prompt mơ hồ hay model bịa đều trông như nhau. Trace cho bạn đầu vào và đầu ra của từng bước, nên bạn tìm được điểm đầu tiên mà dữ liệu đúng biến thành sai. Đó là nơi cần sửa.",
+    "Khi nhiều thành phần mới cùng ra mắt trên một phần lưu lượng, phép so sánh thường đã có sẵn trong log: so tỷ lệ lỗi theo từng phiên bản và theo tổ hợp phiên bản, vì có lỗi chỉ xuất hiện khi hai thay đổi gặp nhau. Viết lại prompt lúc này chỉ thêm một biến mới và có thể tạo regression khác."
+   ],
+   "contrasts": [
+    {
+     "situation": "Trích xuất hoá đơn điền số bịa khi tài liệu không có trường đó.",
+     "wrong": "Thêm ví dụ là hoá đơn đầy đủ và bỏ hoá đơn thiếu khỏi bộ test.",
+     "right": "Nêu rõ cách trả null, thêm ca thiếu trường vào bộ test và đòi bằng chứng trước khi điền giá trị."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Sửa trước, chẩn đoán sau.",
+     "spot": "Đề hỏi bước đầu tiên mà phương án bắt đầu bằng viết lại, dịch lại hay chuyển lưu lượng."
+    },
+    {
+     "trap": "Dùng số tổng để tìm nguyên nhân của từng ca.",
+     "spot": "Dashboard trung bình theo tháng không gắn được lỗi với tuyến, model hay tham số cụ thể."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Lỗi truy xuất và hallucination",
+     "diff": "Lỗi truy xuất: câu trả lời khớp đoạn nhận được nhưng đoạn sai. Hallucination: đoạn đúng, câu trả lời có điều không nằm trong đoạn."
+    }
+   ],
+   "checklist": [
+    "Đoạn truy xuất có đúng và còn hiệu lực?",
+    "Câu trả lời có khớp đoạn đó?",
+    "Tool có trả lỗi hay kết quả rỗng?",
+    "Lỗi có tập trung ở một phiên bản, ngôn ngữ hay mức khó?"
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/cost-latency-optimization",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "cost-latency-optimization"
+  ],
+  "title": "Giảm chi phí và độ trễ mà không tụt dưới ngưỡng chất lượng",
+  "summary": "Bài giúp đọc bảng telemetry, tìm chỗ tốn nhất và chọn đúng đòn bẩy: cache, batch, đổi tầng model hay chạy song song.",
+  "keyPoints": [
+   "Tìm phần chiếm tỷ trọng lớn nhất trước. Tối ưu một phần nhỏ thì dù làm rất tốt cũng tiết kiệm ít.",
+   "Prompt caching cần prefix (phần đầu prompt) giống hệt nhau giữa các request. Tool, chỉ dẫn, tài liệu ổn định đứng trước; thời gian, tên, session ID đứng sau cache breakpoint.",
+   "Message Batches API tính 50% giá chuẩn, xử lý bất đồng bộ, hợp với việc không cần kết quả ngay.",
+   "Chuyển riêng bước đơn giản sang tầng Haiku khi số liệu cho thấy chất lượng ngang nhau, giữ bước khó ở tầng cao hơn.",
+   "Các lời gọi độc lập nên chạy song song: thời gian chờ bằng lời gọi lâu nhất thay vì bằng tổng."
+  ],
+  "whenToUse": [
+   "Khi chi phí hoặc độ trễ vượt trần nhưng chất lượng đang đạt.",
+   "Khi cache hit thấp dù prompt có phần lặp lại rất lớn."
+  ],
+  "whenNot": [
+   "Không dùng batch cho màn hình có người đang ngồi chờ.",
+   "Không cắt token theo một tỷ lệ cố định khi chưa biết phần nào đang cần cho chất lượng."
+  ],
+  "example": {
+   "situation": "Trợ lý tra cứu nội bộ có prompt gồm 12 trang quy định và một dòng đầu ghi giờ cùng tên nhân viên. Cache hit gần bằng 0.",
+   "approach": "Dòng đầu đổi ở mỗi request nên prefix không bao giờ khớp. Đưa quy định lên đầu, đặt breakpoint ở cuối phần quy định, chuyển giờ và tên xuống sau. Theo dõi số token đọc từ cache sau khi phát hành."
+  },
+  "traps": [
+   "Kéo dài thời gian sống của cache khi prefix vẫn đổi liên tục.",
+   "Coi streaming là cách giảm tổng thời gian.",
+   "Giảm temperature để tiết kiệm."
+  ],
+  "recap": [
+   "Đo trước, sửa chỗ lớn nhất.",
+   "Ổn định đứng trước, thay đổi đứng sau.",
+   "Chờ được thì batch, độc lập thì song song."
+  ],
+  "terms": [
+   "ccar-p-prompt-caching",
+   "ccar-p-batches-api",
+   "ccar-p-sla"
+  ],
+  "sources": [
+   {
+    "title": "Prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   },
+   {
+    "title": "Message Batches API",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "title": "Reducing latency",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Prompt caching so khớp từ đầu prompt trở đi. Chỉ cần một ký tự ở gần đầu khác đi thì toàn bộ phần sau không còn khớp, request phải ghi cache lại với giá cao hơn thay vì đọc với giá thấp. Vì vậy thứ tự nội dung quan trọng hơn thời gian sống của cache. Đặt breakpoint sau cả phần thay đổi cũng không giúp gì, vì đoạn được cache lúc đó khác nhau ở từng request.",
+    "Với độ trễ, hãy vẽ các bước theo thời gian. Bước nối tiếp cộng dồn, bước song song chỉ tính bước dài nhất. Nếu phần lớn thời gian nằm ở các lần tra cứu độc lập chạy lần lượt, đổi model hay stream câu trả lời cuối gần như không giúp gì. Ngược lại, nếu một bước phân loại chạy trên model lớn chiếm đa số thời gian, chuyển đúng bước đó xuống tầng nhanh hơn là đủ."
+   ],
+   "contrasts": [
+    {
+     "situation": "Job tóm tắt hằng đêm chiếm phần lớn hoá đơn, trợ lý chat chiếm phần nhỏ và đã có cache hit rất cao.",
+     "wrong": "Tinh chỉnh thêm cache của trợ lý chat.",
+     "right": "Chuyển job đêm sang Message Batches API, giữ nguyên model và prompt, kiểm tra trạng thái batch và gửi lại mục lỗi trước hạn."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Tối ưu nơi đã tối ưu.",
+     "spot": "Đề cho cache hit trên 90% mà phương án vẫn nói về cache."
+    },
+    {
+     "trap": "Tiết kiệm bằng cách bỏ ngưỡng chất lượng.",
+     "spot": "Các cụm như áp cho mọi request hay chấp nhận output không hoàn chỉnh."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Thời gian tới token đầu tiên và tổng thời gian",
+     "diff": "Streaming giúp chữ hiện ra sớm; tổng thời gian để có kết quả hoàn chỉnh không giảm. Đọc kỹ yêu cầu đang nói về chỉ số nào."
+    }
+   ],
+   "checklist": [
+    "Phần nào chiếm nhiều tiền hoặc nhiều giây nhất?",
+    "Việc đó có cần kết quả ngay không?",
+    "Prefix có thật sự giống nhau giữa các request?",
+    "Đã kiểm chất lượng sau thay đổi chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "evaluation-optimization/model-migration",
+  "domain": "evaluation-optimization",
+  "skills": [
+   "model-migration"
+  ],
+  "title": "Chuyển phiên bản model: ghim, chỉnh prompt hay đặt lại mốc",
+  "summary": "Bài giúp chọn cách xử lý khi model sắp ngừng hoạt động và phiên bản ứng viên cho kết quả khác bản đang chạy.",
+  "keyPoints": [
+   "Ghim (pin) production ở phiên bản đã đánh giá; đừng trỏ alias luôn lên bản mới nhất vì hành vi sẽ đổi mà không qua test.",
+   "Điểm giảm vì grader đo độ giống chữ trong khi quyết định vẫn đúng: đặt lại mốc và chấm theo kết quả.",
+   "Điểm giảm vì output thật sự sai: chỉnh prompt, chạy lại toàn bộ bộ test, không sửa đáp án để cho qua.",
+   "Giữ prompt và tool cố định khi thử model mới, để model là biến duy nhất.",
+   "Đếm lại token trên bản mới, kiểm giới hạn độ dài output và mốc chi phí trước khi chuyển."
+  ],
+  "whenToUse": [
+   "Khi nhà cung cấp công bố ngày ngừng hoạt động của model đang dùng.",
+   "Khi muốn nâng model cho nhiều workflow có ngưỡng chất lượng khác nhau."
+  ],
+  "whenNot": [
+   "Đừng gộp việc chuyển model vào cùng đợt với đổi tài liệu hay đổi tính năng.",
+   "Đừng đóng việc chuyển đổi chỉ vì hạn còn xa."
+  ],
+  "example": {
+   "situation": "Một công ty vận tải thử model mới cho việc đọc phiếu giao hàng. Model mới điền số điện thoại không có trên phiếu, vì prompt cũ viết in hoa rằng mọi trường bắt buộc phải có giá trị.",
+   "approach": "Giữ production ở bản cũ. Viết lại prompt bằng lời thường, nói rõ trường trống thì trả rỗng, chạy lại toàn bộ bộ test, rồi chuyển lưu lượng từng nấc có giám sát và rollback, xong trước ngày ngừng hoạt động."
+  },
+  "traps": [
+   "Đổi đáp án tham chiếu để che regression thật.",
+   "Chỉnh prompt chỉ để chép lại văn phong của bản cũ.",
+   "Chuyển mọi workflow trong một đêm rồi xem số tổng."
+  ],
+  "recap": [
+   "Sai thật thì sửa prompt, sai thước đo thì sửa mốc.",
+   "Chưa đạt thì giữ ghim nhưng vẫn làm tiếp với mốc sớm.",
+   "Mỗi đợt chỉ đổi một thứ."
+  ],
+  "terms": [
+   "ccar-p-regression-suite",
+   "ccar-p-llm-judge",
+   "ccar-p-guardrail"
+  ],
+  "sources": [
+   {
+    "title": "Model deprecations",
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+   },
+   {
+    "title": "Model IDs and versions",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+   },
+   {
+    "title": "Migration guide",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/migration-guide"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Phiên bản mới có thể làm theo prompt sát hơn, viết khác đi hoặc đếm token khác. Prompt cũ thường chứa những câu nhấn mạnh được thêm vào để ép model trước; với model mới, chính những câu đó có thể bị hiểu quá mức. Vì vậy regression sau khi đổi model hay là vấn đề của prompt, và sửa được khi bạn thấy mẫu chung của các lỗi.",
+    "Nhưng không phải điểm nào giảm cũng là chất lượng giảm. Nếu grader so chữ với output cũ, mọi model mới đều mất điểm. Cần một thước độc lập như quyết định của chuyên viên để phân xử. Thước đó phẳng thì mốc cũ không còn hợp; thước đó cũng tụt thì đấy là regression thật. Thời hạn ngừng hoạt động chỉ quyết định bạn có bao nhiêu thời gian, không biến một output sai thành chấp nhận được."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bản thay thế được khuyến nghị chưa đạt, nhưng có một bản trung gian giữ nguyên hành vi và còn được hỗ trợ lâu.",
+     "wrong": "Lên thẳng bản khuyến nghị cho kịp hạn rồi sửa prompt trên production.",
+     "right": "Chuyển sang bản trung gian trước hạn, dùng thời gian có thêm để chỉnh prompt cho bản khuyến nghị rồi mới chuyển."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đặt lại mốc sai chỗ.",
+     "spot": "Kiểm tra output mới có hợp lệ không. Giá trị bịa ra thì không bao giờ là mốc mới."
+    },
+    {
+     "trap": "Chờ thông báo.",
+     "spot": "Phương án nói sẽ mở lại việc khi có ngày chính thức là dồn phần khó vào lúc ít thời gian nhất."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Ghim phiên bản và hoãn vô thời hạn",
+     "diff": "Ghim giữ production ổn định trong lúc bạn tiếp tục sửa và có mốc chuyển; hoãn vô thời hạn là không làm gì tới khi hết hạn."
+    }
+   ],
+   "checklist": [
+    "Ngày ngừng hoạt động là khi nào?",
+    "Điểm giảm do output sai hay do cách chấm?",
+    "Có đang đổi thứ khác cùng lúc không?",
+    "Mỗi workflow đã đạt ngưỡng riêng chưa?",
+    "Rollback đã được thử chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/guardrail-placement",
+  "domain": "governance-risk",
+  "skills": [
+   "guardrail-placement"
+  ],
+  "title": "Đặt guardrail đúng chỗ trên đường lạm dụng",
+  "summary": "Bài giúp chọn vị trí của lớp bảo vệ sao cho chặn được đúng đường lạm dụng trong đề mà việc hợp lệ vẫn chạy.",
+  "keyPoints": [
+   "Guardrail là lớp kiểm soát giới hạn những gì hệ thống nhận vào, trả ra hoặc thực thi. Lớp nằm trong code ứng dụng hay trong tool mạnh hơn câu dặn trong prompt.",
+   "Quyền theo vai trò, hạn mức tiền và phê duyệt nên kiểm trong tool, trước khi hành động xảy ra.",
+   "Fail closed: bộ lọc bắt buộc bị timeout hoặc không trả kết luận thì coi như chưa đạt, giữ lại hoặc xếp hàng.",
+   "JSON parse được chỉ chứng minh đúng cú pháp. Vẫn cần schema chặt, quy tắc nghiệp vụ và phê duyệt cho việc hệ trọng.",
+   "Duy trì bộ test tấn công chạy lại sau mỗi lần đổi model hoặc cấu hình để biết guardrail còn hiệu lực."
+  ],
+  "whenToUse": [
+   "Khi agent có thể chuyển tiền, xuất dữ liệu hay gửi nội dung ra ngoài.",
+   "Khi lớp kiểm tra an toàn là yêu cầu bắt buộc và có thể bị ngừng."
+  ],
+  "whenNot": [
+   "Đừng tắt cả tính năng khi có thể tách riêng phần không tin cậy.",
+   "Đừng dùng lời miễn trừ trách nhiệm thay cho kiểm soát."
+  ],
+  "example": {
+   "situation": "Trợ lý báo cáo của một sàn thương mại có tool xuất dữ liệu. Có người nhờ nó xuất toàn bộ số điện thoại khách với lý do làm khảo sát.",
+   "approach": "Đặt kiểm tra trong chính tool xuất: mặc định trả số liệu tổng hợp, chỉ vai trò đã duyệt mới lấy được trường cá nhân. Request diễn đạt kiểu gì cũng đi qua cùng một lần kiểm tra, còn báo cáo tổng hợp vẫn dùng bình thường."
+  },
+  "traps": [
+   "Để Claude tự xác nhận nó đã tuân thủ.",
+   "Quét dữ liệu sau khi file đã gửi đi.",
+   "Cho nội dung đi tiếp khi bộ lọc không trả lời."
+  ],
+  "recap": [
+   "Kiểm soát nằm ngoài model và trước hành động.",
+   "Không có kết luận nghĩa là chưa đạt.",
+   "Chặn đúng đường xấu, giữ lại việc tốt."
+  ],
+  "terms": [
+   "ccar-p-guardrail",
+   "ccar-p-prompt-injection",
+   "ccar-p-human-review",
+   "ccar-p-audit-log"
+  ],
+  "sources": [
+   {
+    "title": "Mitigate jailbreaks and prompt injections",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+   },
+   {
+    "title": "How we contain Claude across products",
+    "url": "https://www.anthropic.com/engineering/how-we-contain-claude"
+   },
+   {
+    "title": "Tool use with Claude",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một chỉ dẫn trong system prompt và một phép kiểm trong code khác nhau ở chỗ ai quyết định. Với chỉ dẫn, model quyết định, nên nếu nội dung độc hại lái được model thì chỉ dẫn mất tác dụng cùng lúc. Với code, model chỉ đề xuất; hạn mức và quyền được xét ở nơi văn bản đầu vào không chạm tới được. Bạn nên giả định model có thể bị thao túng và hỏi hệ thống còn giữ được gì.",
+    "Vị trí theo thời gian cũng quan trọng không kém. Kiểm trước hành động là phòng ngừa, kiểm sau là phát hiện. Phát hiện vẫn có ích cho điều tra, nhưng không lấy lại được dữ liệu đã rời công ty. Đường lỗi của guardrail cũng là một vị trí: nếu timeout đồng nghĩa với cho qua, kẻ tấn công chỉ cần làm bộ lọc thất bại."
+   ],
+   "contrasts": [
+    {
+     "situation": "Một báo cáo có hai phần: phần số liệu lấy từ hệ thống nội bộ, phần nhận xét lấy từ thư khách gửi.",
+     "wrong": "Bỏ hết thư khách khỏi request để an toàn.",
+     "right": "Soạn phần số liệu trong request không có thư, soạn phần nhận xét trong request riêng có thư."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Fail closed quá tay.",
+     "spot": "Phương án chặn cả thứ người dùng cần, trong khi có thể thay riêng phần nghi ngờ bằng placeholder và đánh dấu."
+    },
+    {
+     "trap": "Giao cho model quyết định bỏ qua kiểm tra.",
+     "spot": "Đề nói lớp kiểm tra là bắt buộc hoặc độc lập mà phương án để Claude tự xếp mức rủi ro."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Fail closed và fail open",
+     "diff": "Fail closed: kiểm tra hỏng thì chặn hoặc giữ lại. Fail open: kiểm tra hỏng thì cho đi tiếp."
+    }
+   ],
+   "checklist": [
+    "Đường lạm dụng đi qua điểm nào trước khi gây hại?",
+    "Lớp chặn có nằm ngoài model không?",
+    "Khi lớp đó lỗi thì chuyện gì xảy ra?",
+    "Use case hợp lệ có còn chạy không?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/injection-controls",
+  "domain": "governance-risk",
+  "skills": [
+   "injection-controls"
+  ],
+  "title": "Prompt injection: giữ nội dung lạ ở vai trò dữ liệu",
+  "summary": "Bài giúp nhận ra văn bản nào trong context là không tin cậy và chọn cách để nó không bị model đọc như mệnh lệnh.",
+  "keyPoints": [
+   "Prompt injection là khi văn bản do người khác viết chứa chỉ dẫn và lái được hành vi của model. Nguồn gồm tài liệu truy xuất, trang web, tool result, phản hồi MCP server, Skill bên thứ ba.",
+   "Đưa nội dung bên ngoài vào tool result, ghi rõ nguồn; mã hoá JSON tạo ranh giới mà văn bản không tự thoát ra được.",
+   "System prompt chỉ chứa chính sách của bạn và lời nêu rõ rằng nội dung tool result là dữ liệu.",
+   "Sàng lọc bằng một lần gọi phân loại riêng trước khi agent đọc; không có kết luận thì xử lý như nghi ngờ.",
+   "Giới hạn hậu quả: agent đọc tài liệu lạ không giữ tool thay đổi dữ liệu, tool gửi chỉ tới địa chỉ đã duyệt, việc nhạy cảm cần người xác nhận."
+  ],
+  "whenToUse": [
+   "Khi agent đọc bất kỳ văn bản nào do người ngoài tổ chức viết.",
+   "Khi thêm MCP server hoặc Skill của bên thứ ba."
+  ],
+  "whenNot": [
+   "Đừng lọc theo từ khoá: dễ lách và xoá nhầm nội dung hợp lệ.",
+   "Đừng tắt truy xuất chỉ vì tài liệu có câu mệnh lệnh; quy trình nào cũng viết như vậy."
+  ],
+  "example": {
+   "situation": "Agent tuyển dụng đọc thư xin việc rồi cập nhật trạng thái ứng viên. Một lá thư có dòng chữ trắng yêu cầu chuyển thẳng người gửi vào vòng cuối.",
+   "approach": "Đưa thư vào tool result dạng JSON kèm tên người gửi. Agent đọc thư chỉ được soạn nhận xét; việc đổi trạng thái do nhân viên tuyển dụng xác nhận. Thêm vài thư có chỉ dẫn ẩn vào bộ test."
+  },
+  "traps": [
+   "Đặt tài liệu tải lên trong system prompt để model chú ý hơn.",
+   "Dựa vào một câu cấm trong prompt.",
+   "Xem mẫu hằng tuần rồi coi đó là biện pháp chặn."
+  ],
+  "recap": [
+   "Nội dung lạ là dữ liệu, không có quyền ra lệnh.",
+   "Tách kênh, sàng lọc, rồi giới hạn hành động.",
+   "Giả định một lần injection sẽ lọt và xem nó làm được gì."
+  ],
+  "terms": [
+   "ccar-p-prompt-injection",
+   "ccar-p-tool-result",
+   "ccar-p-guardrail",
+   "ccar-p-human-review"
+  ],
+  "sources": [
+   {
+    "title": "Mitigate jailbreaks and prompt injections",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+   },
+   {
+    "title": "Handle tool calls",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   },
+   {
+    "title": "Zero Trust for AI agents, Agent implementation workflow",
+    "url": "https://claude.com/resources/guides/zero-trust-for-ai-agents/agent-implementation-workflow"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Model đọc mọi thứ trong context dưới dạng văn bản, nên vị trí của văn bản là tín hiệu quan trọng về thẩm quyền. System prompt mang trọng số của nhà vận hành. Đặt văn bản bên ngoài ở đó là vô tình trao thẩm quyền cho người viết nó. Ngược lại, để chỉ dẫn của chính bạn lẫn trong tool result sẽ dạy agent rằng làm theo lệnh trong tool result là bình thường.",
+    "Không lớp nào trên đây chắc chắn tuyệt đối, nên bạn cần nhiều lớp. Tách kênh làm model ít bị lẫn. Bộ phân loại độc lập chặn một phần trước khi agent đọc. Lớp cuối cùng là quyền hạn: nếu agent không có tool chuyển tiền thì injection thành công cũng không chuyển được đồng nào. Đề thi thường chọn đáp án có lớp cuối này khi hậu quả khó đảo ngược."
+   ],
+   "contrasts": [
+    {
+     "situation": "Log thiết bị do bên ngoài kiểm soát được bọc trong thẻ XML, và kẻ tấn công chèn chính thẻ đóng vào log.",
+     "wrong": "Đổi tên thẻ và dặn model cẩn thận hơn.",
+     "right": "Trả log dạng chuỗi JSON trong tool result, để ký tự đặc biệt được escape và ranh giới không bị giả."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Cải thiện ranh giới nhưng để hở đường lỗi.",
+     "spot": "Đề nói các trang lọt qua đều không có kết luận sàng lọc: chỗ cần sửa là nhánh đó."
+    },
+    {
+     "trap": "Đẩy việc kiểm tra cho người dùng.",
+     "spot": "Phương án nhờ người dùng xác nhận trang web an toàn, trong khi họ không thấy được chỉ dẫn ẩn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Jailbreak và prompt injection gián tiếp",
+     "diff": "Jailbreak do chính người dùng nhập để vượt rào; injection gián tiếp nằm trong tài liệu hoặc tool result, người dùng có thể hoàn toàn vô can."
+    }
+   ],
+   "checklist": [
+    "Ai viết từng đoạn văn bản trong context?",
+    "Có văn bản lạ nào nằm trong system prompt không?",
+    "Agent đọc nội dung lạ đang giữ tool gì?",
+    "Sàng lọc lỗi thì chặn hay cho qua?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/risk-ranking",
+  "domain": "governance-risk",
+  "skills": [
+   "risk-ranking"
+  ],
+  "title": "Xếp hạng rủi ro theo mức phơi nhiễm còn lại",
+  "summary": "Bài giúp trả lời loại câu liệt kê nhiều rủi ro cùng biện pháp sẵn có rồi hỏi rủi ro nào phải đứng đầu và vì sao.",
+  "keyPoints": [
+   "Mức phơi nhiễm gồm khả năng xảy ra và tác động, tính sau khi trừ các kiểm soát đã có trong thiết kế.",
+   "Bốn nhóm thường gặp: bề mặt tấn công, kiểu lỗi, cạn token và quota, phụ thuộc và chuỗi cung ứng.",
+   "Thứ không đảo ngược được, như tiền đã chi hay dữ liệu đã lộ, xếp trên thứ chỉ làm chậm và phục hồi được.",
+   "Lỗi âm thầm, output trông đầy đủ nhưng thiếu dữ liệu, thường nguy hiểm hơn lỗi hay gặp nhưng tự báo ra.",
+   "Phụ thuộc được xếp theo quyền của thành phần tin vào nó, không chỉ theo nguy cơ ngừng dịch vụ."
+  ],
+  "whenToUse": [
+   "Khi phải chọn việc xử lý trước trong một danh sách rủi ro.",
+   "Khi duyệt MCP server hay thư viện ngoài cho agent có quyền hành động."
+  ],
+  "whenNot": [
+   "Chưa có danh mục tài sản, tác nhân đe doạ và đường tấn công thì chưa chấm điểm được.",
+   "Đừng xếp hạng theo độ nổi tiếng của loại rủi ro."
+  ],
+  "example": {
+   "situation": "Agent chăm sóc khách của một hãng xe có trần số lượt mỗi phiên và workspace riêng có giới hạn chi tiêu. Nó dùng một MCP server cộng đồng, mỗi lần khởi động lại tự tải bản mới nhất, và server này giữ credential của hệ thống đặt lịch.",
+   "approach": "Cạn quota đã được chặn bằng trần lượt và giới hạn chi tiêu. Phụ thuộc vào MCP server chưa có kiểm soát nào mà lại giữ quyền thật, nên xếp đầu. Việc cần làm là ghim phiên bản, review trước khi nâng và thu hẹp credential."
+  },
+  "traps": [
+   "Luôn xếp prompt injection đầu tiên.",
+   "Lấy tần suất thay cho thiệt hại.",
+   "Chọn đúng thứ hạng nhưng sai lý do."
+  ],
+  "recap": [
+   "Rủi ro chưa có kiểm soát thường thắng rủi ro đã có kiểm soát.",
+   "Không đảo ngược được và âm thầm thì xếp cao.",
+   "Đọc cả vế lý do của đáp án."
+  ],
+  "terms": [
+   "ccar-p-prompt-injection",
+   "ccar-p-guardrail",
+   "ccar-p-human-review"
+  ],
+  "sources": [
+   {
+    "title": "Rate limits",
+    "url": "https://docs.anthropic.com/en/api/rate-limits"
+   },
+   {
+    "title": "Connect Claude Code to tools via MCP",
+    "url": "https://docs.anthropic.com/en/docs/claude-code/mcp"
+   },
+   {
+    "title": "Mitigate jailbreaks and prompt injections",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Một mối đe doạ chỉ đáng sợ khi có đường đi tới thiệt hại. Injection cần cả nội dung không tin cậy lẫn một hành động gây hại; nếu mọi văn bản do nhân viên viết và tool chỉ biết tìm kiếm thì phơi nhiễm thấp. Cùng loại đe doạ đó, đặt vào agent đọc thư người lạ, thấy dữ liệu nhạy cảm và gửi được email đi bất cứ đâu, lại đứng đầu danh sách.",
+    "Kiểm soát sẵn có làm thay đổi thứ hạng nhiều hơn bản thân tên rủi ro. Vì vậy cách làm chắc tay là đi từng rủi ro, ghi biện pháp mà đề đã nêu, rồi hỏi còn đường nào hở. Vòng lặp gọi tool không có giới hạn lượt và dùng chung rate limit với hệ thống phục vụ khách có thể làm sập cả những thứ không liên quan, nên khi thiếu trần thì nó lại lên đầu."
+   ],
+   "contrasts": [
+    {
+     "situation": "Hai lỗi của một công cụ tóm tắt: timeout có báo lỗi xảy ra hằng ngày, và thiếu dữ liệu nguồn không báo gì xảy ra hiếm hơn.",
+     "wrong": "Xếp timeout đầu vì gặp nhiều nhất.",
+     "right": "Xếp lỗi thiếu dữ liệu âm thầm đầu, vì người dùng tin trọn vẹn vào bản tóm tắt sai và không có tín hiệu nào để dừng."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đáp án đúng rủi ro, sai căn cứ.",
+     "spot": "Kiểm tra trần được nêu là cho từng giao dịch hay cho tổng; trần từng khoản không giới hạn số khoản."
+    },
+    {
+     "trap": "Bỏ qua kiểm soát đã nêu.",
+     "spot": "Đề ghi đã review, ghim phiên bản hoặc có giới hạn chi tiêu thì rủi ro tương ứng đã giảm."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Excessive agency và rò rỉ dữ liệu",
+     "diff": "Excessive agency là quyền quá rộng cho phép hành động hệ trọng không cần duyệt; rò rỉ dữ liệu là nội dung nhạy cảm lọt vào output."
+    }
+   ],
+   "checklist": [
+    "Tài sản nào bị ảnh hưởng?",
+    "Ai có thể gây ra và bằng đường nào?",
+    "Kiểm soát nào đã có, còn hở chỗ nào?",
+    "Hậu quả có đảo ngược được không?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/hitl-checkpoints",
+  "domain": "governance-risk",
+  "skills": [
+   "hitl-checkpoints"
+  ],
+  "title": "Đặt điểm người duyệt: đúng hành động, đủ thông tin",
+  "summary": "Bài giúp chọn hành động nào phải dừng chờ người, và thiết kế bước duyệt sao cho không thành bấm cho qua.",
+  "keyPoints": [
+   "Đặt cổng theo khả năng đảo ngược và phạm vi ảnh hưởng của hành động, không theo mức tự tin mà model nói ra.",
+   "Chỉ hành động hệ trọng phải chờ; các nhánh rủi ro thấp tiếp tục chạy.",
+   "Hết giờ chờ không có nghĩa là đồng ý. Bước duyệt phải fail closed với việc không rút lại được.",
+   "Phê duyệt gắn với đúng một hành động, xác minh thẩm quyền người duyệt và được kiểm lại ngay trước khi thực thi.",
+   "Màn hình duyệt cho thấy tham số, đối tượng tác động, bằng chứng nguồn và mức không chắc chắn, đặt bằng chứng trước khuyến nghị."
+  ],
+  "whenToUse": [
+   "Khi agent có thể chuyển tiền, khoá dịch vụ, xoá dữ liệu hoặc gửi thông báo chính thức.",
+   "Khi người duyệt đang chấp nhận gần như mọi thứ."
+  ],
+  "whenNot": [
+   "Không bắt duyệt việc huỷ được dễ dàng; quá nhiều hộp duyệt làm người ta ngừng đọc.",
+   "Không thay bước duyệt trước hành động bằng log xem lại sau."
+  ],
+  "example": {
+   "situation": "Agent của một công ty cho thuê thiết bị gửi nhắc nợ, lập kế hoạch trả góp và ra lệnh thu hồi máy. Quản lý chỉ làm việc ban ngày, còn agent chạy ban đêm.",
+   "approach": "Nhắc nợ và kế hoạch trả góp sửa được nên agent tự làm. Lệnh thu hồi được lưu ở trạng thái chờ, kèm lịch sử thanh toán và lý do; không tự duyệt khi hết giờ. Trong lúc chờ, agent vẫn xử lý các tài khoản khác."
+  },
+  "traps": [
+   "Bắt duyệt tất cả cho chắc.",
+   "Coi đăng nhập đầu phiên là phê duyệt cho mọi giao dịch.",
+   "Nâng ngưỡng tự tin để giảm hàng đợi."
+  ],
+  "recap": [
+   "Khó đảo ngược thì dừng, dễ sửa thì chạy.",
+   "Không trả lời nghĩa là chưa duyệt.",
+   "Duyệt có ích khi người duyệt thấy bằng chứng."
+  ],
+  "terms": [
+   "ccar-p-human-review",
+   "ccar-p-automation-bias",
+   "ccar-p-guardrail",
+   "ccar-p-hook"
+  ],
+  "sources": [
+   {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "title": "Handle approvals and user input",
+    "url": "https://code.claude.com/docs/en/agent-sdk/user-input"
+   },
+   {
+    "title": "Intercept and control agent behavior with hooks",
+    "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Sự chú ý của người duyệt là tài nguyên có hạn. Khi mọi thao tác đều hiện hộp xác nhận, họ học được rằng bấm đồng ý là cách nhanh nhất để xong việc. Đây là automation bias: chấp nhận đề xuất của máy mà không kiểm tra. Vì thế thêm cổng có thể làm hệ thống kém an toàn hơn, còn phân tầng theo rủi ro giúp hồ sơ tác động lớn được đọc kỹ và hồ sơ nhỏ được lấy mẫu.",
+    "Hậu quả chứ không phải độ tự tin mới là tiêu chí, vì model có thể rất chắc chắn về một hành động sai. Đôi khi hướng dừng lại cũng gây hại: tài khoản nghi bị chiếm cần khoá ngay. Khoá tạm thời gỡ được nên agent có thể làm trước, người có tên xem lại từng lần trong ca. Điều cần xét là chiều nào sửa được, rồi để máy đi chiều đó."
+   ],
+   "contrasts": [
+    {
+     "situation": "Chuyên viên chấp nhận hầu hết khuyến nghị trong vài giây.",
+     "wrong": "Hiện khuyến nghị thật nổi bật và ẩn nguồn sau một nút bấm.",
+     "right": "Đưa bằng chứng và tiêu chí lên trước, đòi kiểm tra độc lập với quyết định hệ trọng, theo dõi tỷ lệ ghi đè."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Duyệt đúng nhưng phạm vi quá rộng.",
+     "spot": "So hai phương án gần giống nhau: một bên giữ mọi hành động, một bên chỉ giữ hành động không rút lại được."
+    },
+    {
+     "trap": "Bỏ người vì đã có trích dẫn.",
+     "spot": "Bám nguồn và trích dẫn giảm hallucination chứ không xoá hết; output hệ trọng vẫn cần người xem."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Kiểm soát phòng ngừa và kiểm soát phát hiện",
+     "diff": "Duyệt trước khi chạy là phòng ngừa; đọc log hoặc mẫu hằng tháng là phát hiện. Hành động không đảo ngược cần loại thứ nhất."
+    }
+   ],
+   "checklist": [
+    "Hành động này có rút lại được không?",
+    "Ai có thẩm quyền và hệ thống xác minh bằng gì?",
+    "Hết giờ thì sao?",
+    "Người duyệt thấy đủ tham số và bằng chứng chưa?",
+    "Các việc khác có bị kẹt theo không?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/compliance-controls",
+  "domain": "governance-risk",
+  "skills": [
+   "compliance-controls"
+  ],
+  "title": "Khớp biện pháp kiến trúc với từng nghĩa vụ tuân thủ",
+  "summary": "Bài giúp nhận ra nghĩa vụ trong đề thuộc loại nào (nơi xử lý, thời gian lưu, bằng chứng, quyền của cá nhân) và chọn đúng biện pháp chứng minh được nó.",
+  "keyPoints": [
+   "Data residency nói dữ liệu được xử lý và lưu ở đâu. Nó phụ thuộc kênh triển khai và cấu hình vùng, phải kiểm cho từng tính năng dự kiến dùng.",
+   "Zero data retention (ZDR) nói nhà cung cấp có lưu prompt và response hay không. Nó không trả lời câu hỏi về vị trí và không đụng tới dữ liệu bạn tự lưu.",
+   "Không phải tính năng nào cũng nằm trong phạm vi ZDR; kho file và batch là hai trường hợp cần kiểm.",
+   "Audit log phải nối người duyệt, tham số chính xác và kết quả thực thi theo từng request, đồng thời che trường nhạy cảm, giới hạn quyền xem và thời hạn lưu.",
+   "Quyết định hoàn toàn tự động theo Điều 22 GDPR cần đường để con người xem xét lại một cách thực chất."
+  ],
+  "whenToUse": [
+   "Khi thiết kế hệ có dữ liệu sức khoẻ, tài chính hay dữ liệu cá nhân ở nhiều vùng.",
+   "Khi kiểm toán viên cần bằng chứng cho từng thay đổi."
+  ],
+  "whenNot": [
+   "Đừng đợi tới sau khi dữ liệu thật đã đi qua mới xét nghĩa vụ.",
+   "Đừng lưu mọi thứ thật lâu để phòng hờ; điều đó trái nguyên tắc tối thiểu dữ liệu."
+  ],
+  "example": {
+   "situation": "Một công ty nhân sự có khách yêu cầu dữ liệu chỉ được xử lý trong EU. Nhóm định dùng agent runtime được host cùng ZDR và coi như đã đáp ứng.",
+   "approach": "ZDR trả lời câu hỏi lưu bao lâu, còn khách hỏi xử lý ở đâu. Lập bản đồ luồng dữ liệu, chọn kênh triển khai và vùng giữ xử lý trong EU, kiểm từng tính năng trên kênh đó, và xét cả log lẫn bản sao lưu."
+  },
+  "traps": [
+   "Dùng mã hoá để thay cho yêu cầu về vị trí dữ liệu.",
+   "Lưu log bảy năm để thay cho quyền khiếu nại.",
+   "Xoá ngay theo yêu cầu mà chưa kiểm legal hold."
+  ],
+  "recap": [
+   "Hỏi nghĩa vụ nói về đâu, bao lâu, ai hay bằng chứng gì.",
+   "ZDR khác residency.",
+   "Log đủ để tái hiện, không thừa dữ liệu nhạy cảm."
+  ],
+  "terms": [
+   "ccar-p-zero-data-retention",
+   "ccar-p-audit-log",
+   "ccar-p-human-review"
+  ],
+  "sources": [
+   {
+    "title": "API and data retention",
+    "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
+   },
+   {
+    "title": "Data residency",
+    "url": "https://platform.claude.com/docs/en/manage-claude/data-residency"
+   },
+   {
+    "title": "Trust Center",
+    "url": "https://trust.anthropic.com/"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Mỗi nghĩa vụ ràng buộc một thuộc tính khác nhau của hệ thống, và biện pháp mạnh ở thuộc tính này có thể vô nghĩa ở thuộc tính kia. Mã hoá rất tốt cho tính bảo mật nhưng một bản mã đặt sai quốc gia vẫn là đặt sai. Lưu đầy đủ log giúp kiểm toán nhưng không cho người bị ảnh hưởng quyền được xem xét lại. Đề thi hay dùng các biện pháp tốt nhưng lạc thuộc tính làm phương án nhiễu.",
+    "Nghĩa vụ cũng đi theo dữ liệu chứ không dừng ở kho chính. Văn bản trích từ tài liệu, log ứng dụng, bản sao lưu, bên xử lý phụ đều nằm trên đường đi. Vì vậy bước đầu luôn là bản đồ luồng dữ liệu, sau đó mới tới từng tính năng. Có những chỗ dễ sót: schema đã biên dịch của structured outputs được cache riêng, nên thông tin sức khoẻ chỉ được nằm trong nội dung message chứ không nằm trong định nghĩa schema."
+   ],
+   "contrasts": [
+    {
+     "situation": "Cần log để điều tra lỗi nhưng log đang chứa thông tin bệnh nhân.",
+     "wrong": "Tắt hết nội dung và chỉ giữ tỷ lệ lỗi tổng hợp.",
+     "right": "Che trường nhạy cảm, giới hạn người xem trace, lưu một mẫu payload theo chính sách có thời hạn."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Biện pháp đúng cho nghĩa vụ khác.",
+     "spot": "Gạch chân từ khoá trong đề: vị trí, thời hạn, quyền truy cập, giải trình, rồi so từng phương án."
+    },
+    {
+     "trap": "Thông báo minh bạch đặt ở nơi không ai thấy.",
+     "spot": "Trang chân website không thay được lời cho biết ngay trong lúc tương tác kèm lối gặp nhân viên."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "ZDR và data residency",
+     "diff": "ZDR: nhà cung cấp giữ prompt, response bao lâu. Data residency: xử lý và lưu ở vùng nào. Có cái này không suy ra cái kia."
+    }
+   ],
+   "checklist": [
+    "Nghĩa vụ ràng buộc thuộc tính nào?",
+    "Dữ liệu đi qua những thành phần nào?",
+    "Tính năng nào nằm ngoài phạm vi ZDR?",
+    "Bằng chứng nào cho thấy biện pháp đang chạy?"
+   ]
+  }
+ },
+ {
+  "slug": "governance-risk/bias-mitigation",
+  "domain": "governance-risk",
+  "skills": [
+   "bias-mitigation"
+  ],
+  "title": "Chênh lệch giữa các nhóm: tìm nguồn trước khi sửa",
+  "summary": "Bài giúp phân biệt thiên lệch đến từ dữ liệu, từ cách đặt prompt hay từ thiết kế đánh giá, rồi chọn cách giảm thiểu chạm đúng nguồn đó.",
+  "keyPoints": [
+   "Đo kết quả và mức nghiêm trọng của lỗi theo từng nhóm; con số tổng có thể che một nhóm bị phục vụ kém.",
+   "Đổi một yếu tố rồi chạy lại: chênh lệch biến mất khi bỏ ví dụ mẫu thì nguồn là prompt; biến mất khi bổ sung tài liệu thì nguồn là dữ liệu.",
+   "Khoảng cách đổi dấu giữa các lần chạy là nhiễu; cần mẫu lớn hơn và chạy lặp trước khi kết luận.",
+   "Đòn bẩy ở tầng ứng dụng gồm chỉ dẫn rõ ràng, ví dụ few-shot (ví dụ mẫu đặt trong prompt) cân bằng, và nguồn truy xuất đủ sâu cho mọi nhóm.",
+   "Sau khi sửa phải đo lại cùng cách, theo dõi trên production, và cho người bị ảnh hưởng đường sửa sai, khiếu nại."
+  ],
+  "whenToUse": [
+   "Khi audit cho thấy một nhóm có tỷ lệ lỗi cao hơn.",
+   "Khi output ảnh hưởng tới quyền lợi như tuyển dụng, bồi thường hay dịch vụ công."
+  ],
+  "whenNot": [
+   "Đừng giảm temperature để sửa bất công; output chỉ lệch đều đặn hơn.",
+   "Đừng âm thầm chỉnh ngưỡng cho số liệu trông bằng nhau."
+  ],
+  "example": {
+   "situation": "Trợ lý hỗ trợ của một ngân hàng trả lời đúng cho khách dùng ứng dụng mới nhưng hay sai với khách còn dùng thẻ đời cũ. Khi nhóm tự tay đưa đúng tài liệu vào, hai nhóm khách đạt như nhau.",
+   "approach": "Model và prompt xử lý được cả hai, nguồn chênh lệch là kho tri thức thiếu bài về thẻ cũ. Viết thêm và đánh chỉ mục các bài đó với độ sâu ngang nhau, rồi audit lại cả hai nhóm."
+  },
+  "traps": [
+   "Coi monitor là cách sửa.",
+   "Dựa vào một đợt audit trước ra mắt cho mãi mãi.",
+   "Chỉ sửa về sau, bỏ mặc người đã nhận quyết định sai."
+  ],
+  "recap": [
+   "Tách nhóm, cô lập nguồn, sửa nguồn, đo lại.",
+   "Nhiễu không phải thiên lệch.",
+   "Công bằng cần cả đường khiếu nại."
+  ],
+  "terms": [
+   "ccar-p-human-review",
+   "ccar-p-rubric",
+   "ccar-p-audit-log"
+  ],
+  "sources": [
+   {
+    "title": "Defining success criteria and building evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Challenges in evaluating AI systems",
+    "url": "https://www.anthropic.com/research/evaluating-ai-systems"
+   },
+   {
+    "title": "Prompting best practices",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Cùng một triệu chứng, nhóm A đúng nhiều hơn nhóm B, có thể sinh ra từ nhiều nơi. Ví dụ mẫu trong prompt toàn trường hợp đẹp của nhóm A sẽ dạy model rằng bài giống A mới tốt. Kho tài liệu mỏng về nhóm B khiến model thiếu căn cứ. Bộ nhãn hoặc tiêu chí chấm nghiêng về A thì chính phép đo tạo ra khoảng cách. Mỗi nguồn cần một cách sửa khác nhau, và sửa nhầm nguồn thì khoảng cách vẫn còn.",
+    "Cách tách nguồn là thí nghiệm có kiểm soát: giữ mọi thứ, đổi một yếu tố, xem khoảng cách có thu lại không. Trước đó phải chắc khoảng cách là thật. Nếu lần chạy đầu bất lợi cho B, lần sau có lợi cho B, bạn đang nhìn dao động của mẫu nhỏ. Còn nếu cùng những ca đó sai ở mọi lần chạy, hãy nghi nhãn hoặc dữ liệu."
+   ],
+   "contrasts": [
+    {
+     "situation": "Con số chính xác chung là 92%, và có than phiền từ một nhóm khách.",
+     "wrong": "Công bố 92% kèm lời giải thích phương pháp dễ hiểu.",
+     "right": "Đo theo nhóm, giải thích yếu tố chính và giới hạn đã biết, mở đường sửa sai và khiếu nại."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Sửa nguồn mà thí nghiệm đã loại trừ.",
+     "spot": "Đọc xem lần chạy lại đã đổi gì; yếu tố giữ nguyên trong khi chênh lệch biến mất thì không phải nguồn."
+    },
+    {
+     "trap": "Cách sửa đúng nhưng phá ràng buộc khác.",
+     "spot": "Dịch vụ ngoài có thể vá dữ liệu thiếu nhưng đưa dữ liệu ra khỏi vùng được phép."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Thiên lệch dữ liệu và thiên lệch do prompt",
+     "diff": "Dữ liệu: nhóm bị thiếu thông tin trong kho hay bảng tra cứu. Prompt: thông tin đủ nhưng ví dụ hoặc cách diễn đạt đẩy model về một phía."
+    }
+   ],
+   "checklist": [
+    "Khoảng cách có ổn định qua các lần chạy?",
+    "Đổi yếu tố nào thì nó thu lại?",
+    "Cách sửa có chạm yếu tố đó?",
+    "Đã có đo lại và đường khiếu nại chưa?"
+   ]
+  }
+ },
+ {
+  "slug": "stakeholder-lifecycle/unsupportable-commitments",
+  "domain": "stakeholder-lifecycle",
+  "skills": [
+   "unsupportable-commitments"
+  ],
+  "title": "Phát hiện cam kết không giữ được trong yêu cầu và SLA",
+  "summary": "Bài giúp tìm trong ghi chú khảo sát hay bản nháp SLA điều hệ thống không thể hứa, và chuyển nó thành thoả thuận đo được.",
+  "keyPoints": [
+   "SLA là thoả thuận mức dịch vụ. Mỗi cam kết cần chỉ số, ngưỡng, phần loại trừ, người phụ trách và điều kiện xem lại.",
+   "Đòi đúng tuyệt đối không hợp với hệ LLM mang tính xác suất. Hãy thống nhất tiêu chí nghiệm thu và cách xử lý lỗi theo rủi ro.",
+   "Số trung bình đạt không có nghĩa SLA đạt; xem p95, p99 và tách theo nhóm khách.",
+   "Yêu cầu mơ hồ được làm rõ bằng câu hỏi: ai làm, điều gì kích hoạt, thế nào là tốt, ràng buộc về độ trễ, chi phí, audit và dữ liệu.",
+   "Yêu cầu mới phát sinh giữa chừng đi qua quy trình quản lý thay đổi trước khi nhận."
+  ],
+  "whenToUse": [
+   "Khi duyệt bản nháp hợp đồng hoặc ghi chú khảo sát trước khi thiết kế.",
+   "Khi các bên có giả định khác nhau về cùng một đợt thử."
+  ],
+  "whenNot": [
+   "Đừng chốt model hay kiến trúc khi tiêu chí thành công chưa thống nhất.",
+   "Đừng nới mục tiêu chung để che một nhóm khách đang bị vi phạm."
+  ],
+  "example": {
+   "situation": "Bản nháp SLA của một hệ trả lời thắc mắc thuế ghi rằng mọi câu trả lời đều đúng và có trong 3 giây.",
+   "approach": "Giải thích hệ có thể sai và thời gian phản hồi có phần đuôi. Đề xuất tỷ lệ đúng theo nhóm câu hỏi trên bộ đánh giá đã thống nhất, mức p95 cho thời gian, loại trừ khi hệ thống nguồn ngừng, và chuyển câu hỏi rủi ro cao cho chuyên viên."
+  },
+  "traps": [
+   "Từ chối dự án thay vì chuyển hoá yêu cầu.",
+   "Bỏ phiếu chọn ưu tiên khi giả định chưa được nói ra.",
+   "Lặng lẽ khắc phục mà không thông báo theo SLA."
+  ],
+  "recap": [
+   "Tuyệt đối thì đổi thành ngưỡng đo được.",
+   "Xem phần đuôi và từng nhóm, không chỉ trung bình.",
+   "Vi phạm thì làm đúng nghĩa vụ thông báo."
+  ],
+  "terms": [
+   "ccar-p-sla",
+   "ccar-p-human-review",
+   "ccar-p-guardrail"
+  ],
+  "sources": [
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Deploying AI from pilot to production",
+    "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+   },
+   {
+    "title": "Reducing latency, How to measure latency",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Cam kết không giữ được thường nằm trong những từ rất bình thường: luôn, mọi, tức thì, không bao giờ. Người nêu yêu cầu không sai khi mong như vậy, họ chỉ chưa biết hệ thống vận hành ra sao. Việc của kiến trúc sư là dịch mong muốn đó thành phân bố: bao nhiêu phần trăm ca, trong bao lâu, và phần còn lại được xử lý thế nào.",
+    "Trung bình che phần đuôi. Một dịch vụ trả lời nhanh cho đa số vẫn có thể thường xuyên quá hạn với khách ở một khu vực hay trong giờ cao điểm, và chính những khách đó sẽ gọi điện. Khi p99 lặp lại vượt ngưỡng, nghĩa vụ trong SLA đã được kích hoạt, nên thông báo, giao người phụ trách và xét thiết kế lại là việc phải làm, không phải tuỳ chọn."
+   ],
+   "contrasts": [
+    {
+     "situation": "Lãnh đạo mô tả quy trình rất gọn, nhưng bạn nghi tuyến đầu gặp nhiều ngoại lệ.",
+     "wrong": "Làm theo mô tả vì người bảo trợ đã xác nhận phạm vi.",
+     "right": "Phỏng vấn và quan sát người làm trực tiếp, lập bản đồ hành trình, xem các ngoại lệ tiêu biểu rồi cập nhật yêu cầu."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Giải pháp nghe chủ động nhưng nhảy cóc.",
+     "spot": "Đề hỏi bước khảo sát mà phương án đã chọn tự động hoá, ghim model hay chia tầng model."
+    },
+    {
+     "trap": "Để mỗi nhóm tự đặt ngưỡng.",
+     "spot": "Xung đột giữa các nhóm cần chỉ số dùng chung và đường chuyển cấp, tách riêng chỉ làm báo cáo lệch thêm."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Tiêu chí nghiệm thu và SLA",
+     "diff": "Tiêu chí nghiệm thu quyết định hệ có được ra mắt không; SLA là mức dịch vụ phải giữ sau khi chạy, kèm nghĩa vụ khi vi phạm."
+    }
+   ],
+   "checklist": [
+    "Có từ tuyệt đối nào trong yêu cầu không?",
+    "Chỉ số, ngưỡng và cách đo đã rõ chưa?",
+    "Đã nêu phần loại trừ và người phụ trách?",
+    "Đã xem p95, p99 theo từng nhóm khách?"
+   ]
+  }
+ },
+ {
+  "slug": "stakeholder-lifecycle/decision-records",
+  "domain": "stakeholder-lifecycle",
+  "skills": [
+   "decision-records"
+  ],
+  "title": "Viết ADR nêu rõ đánh đổi và không nói quá bằng chứng",
+  "summary": "Bài giúp sửa một Architecture Decision Record bị thiếu ràng buộc của bên liên quan hoặc khẳng định quá mức đã đo được.",
+  "keyPoints": [
+   "ADR là hồ sơ ghi một quyết định kiến trúc: bối cảnh, phương án, lựa chọn, đánh đổi, rủi ro còn lại và người chấp nhận rủi ro.",
+   "Quyết định phải đáp ứng ràng buộc cứng trước; ghi trung thực rằng mình không đạt vẫn là không đạt.",
+   "Viết con số cùng phạm vi của nó: kết quả thử nghiệm gọi là kết quả thử nghiệm, không gọi là dự báo.",
+   "Phần thiếu hụt so với mục tiêu ghi thành rủi ro và giao cho người sở hữu mục tiêu đó.",
+   "Đổi cách trình bày theo người nghe nhưng giữ nguyên dữ kiện và kết luận: điều hành cần tác động, kỹ sư cần đánh giá, bảo mật cần threat model và ánh xạ kiểm soát."
+  ],
+  "whenToUse": [
+   "Khi một quyết định đánh đổi chất lượng, chi phí hoặc độ trễ.",
+   "Khi yêu cầu thay đổi và cần biết ai đã duyệt gì, vì sao."
+  ],
+  "whenNot": [
+   "Đừng dùng ADR để hứa hành vi của model.",
+   "Đừng đóng băng yêu cầu để khỏi phải cập nhật hồ sơ."
+  ],
+  "example": {
+   "situation": "ADR của trợ lý tổng đài chọn cấu hình suy luận kỹ, đúng hơn nhưng nhiều câu trả lời chậm hơn hạn mà trưởng ca đặt ra. Bản nháp ghi rằng streaming sẽ giải quyết độ trễ.",
+   "approach": "Streaming không rút ngắn thời gian có câu trả lời hoàn chỉnh. Chọn cấu hình nhanh đạt hạn, ghi mức giảm độ chính xác đúng như đo được, tỷ lệ cuộc gọi vẫn vượt hạn, và tên người chấp nhận đánh đổi."
+  },
+  "traps": [
+   "Biến mục tiêu kinh doanh thành kết quả dự kiến.",
+   "Giấu lý do kỹ thuật khỏi ban điều hành.",
+   "Vượt cấp khi chưa trao đổi bằng chứng với người quyết định."
+  ],
+  "recap": [
+   "Đạt ràng buộc cứng, rồi ghi cái giá.",
+   "Số nào đo ở đâu thì nói ở đó.",
+   "Rủi ro còn lại phải có chủ."
+  ],
+  "terms": [
+   "ccar-p-adr",
+   "ccar-p-sla",
+   "ccar-p-audit-log"
+  ],
+  "sources": [
+   {
+    "title": "Deploying AI from pilot to production",
+    "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+   },
+   {
+    "title": "Define success criteria and build evaluations",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+   }
+  ],
+  "depth": {
+   "why": [
+    "ADR được đọc nhiều nhất khi có chuyện: một chỉ số tụt, một kiểm toán viên hỏi, một người mới tiếp quản. Lúc đó người đọc cần biết điều gì đã được biết và điều gì đã được chấp nhận. Nếu hồ sơ chỉ ghi phần đẹp, mọi thiếu hụt về sau trông như lỗi bất ngờ. Ghi rõ đánh đổi giúp quyết định vẫn đứng vững khi kết quả không hoàn hảo.",
+    "Cần phép tính đơn giản trước khi viết hệ quả. Nếu các chủ đề trong phạm vi chỉ chiếm một phần ba số cuộc gọi, thì dù giải quyết hết, mức giảm cũng không vượt một phần ba. Đổi model mạnh hơn không nâng được trần đó. Tỷ lệ giải quyết trong thử nghiệm lại đo trên nhóm người dùng cụ thể, nên không thể chép thẳng sang năm vận hành đầu tiên."
+   ],
+   "contrasts": [
+    {
+     "situation": "Cấp trên muốn chuyển sang model rẻ hơn, nhưng dữ liệu cho thấy lỗi và việc làm lại tăng.",
+     "wrong": "Làm theo rồi im lặng, hoặc báo thẳng lên hội đồng quản trị.",
+     "right": "Trình bày tỷ lệ lỗi, công làm lại và rủi ro so với khoản tiết kiệm, đưa khuyến nghị, để người chịu trách nhiệm quyết định và ghi vào ADR."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Trung thực nhưng không đạt.",
+     "spot": "Phương án ghi rõ số xấu mà vẫn giữ cấu hình vi phạm ràng buộc bắt buộc."
+    },
+    {
+     "trap": "Nội dung đúng, sai người nghe.",
+     "spot": "Người review bảo mật nhận tóm tắt kinh doanh, hoặc điều hành nhận log thô."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Đánh đổi và rủi ro còn lại",
+     "diff": "Đánh đổi là cái giá biết chắc khi chọn phương án này; rủi ro còn lại là điều vẫn có thể xảy ra sau khi đã áp biện pháp."
+    }
+   ],
+   "checklist": [
+    "Mọi ràng buộc của các bên đã có mặt?",
+    "Con số có kèm phạm vi và cách đo?",
+    "Có câu nào hứa chắc hành vi của model?",
+    "Rủi ro còn lại do ai chấp nhận?"
+   ]
+  }
+ },
+ {
+  "slug": "stakeholder-lifecycle/handoff-completeness",
+  "domain": "stakeholder-lifecycle",
+  "skills": [
+   "handoff-completeness"
+  ],
+  "title": "Gói bàn giao vận hành: thiếu gì thì nhóm nhận sẽ kẹt",
+  "summary": "Bài giúp soi một gói bàn giao, tìm giả định hay phần runbook còn thiếu và nêu tài liệu cần bổ sung trước khi ra mắt.",
+  "keyPoints": [
+   "Gói tối thiểu gồm runbook, người sở hữu, ngưỡng cảnh báo, bước fallback (phương án dự phòng) và tiêu chí rollback, có trước ngày phát hành.",
+   "Runbook cho câu trả lời sai bắt đầu từ bằng chứng sẵn có, phân loại nguyên nhân (dữ liệu, mô tả schema, prompt) và chỉ định người sửa từng loại.",
+   "Ghi rõ phiên bản Skill đã đánh giá; nếu không, request dùng bản mới nhất trong workspace.",
+   "Với batch, mỗi kết quả có custom_id và trạng thái riêng: chỉ gửi lại mục lỗi sau khi sửa, và ghi theo khoá để không trùng bản ghi.",
+   "Với client-side tool, Claude chỉ trả yêu cầu tool_use; ứng dụng phải thực thi và gửi tool_result về."
+  ],
+  "whenToUse": [
+   "Khi nhóm xây dựng chuyển hệ cho nhóm vận hành hoặc cho khách.",
+   "Khi một bản thử nghiệm chất lượng tốt sắp được đưa ra dùng thật."
+  ],
+  "whenNot": [
+   "Đừng coi bộ đánh giá lớn hơn là đủ để ra mắt.",
+   "Đừng để kế hoạch dừng ở ngày go-live."
+  ],
+  "example": {
+   "situation": "Nhóm dữ liệu bàn giao trợ lý viết câu truy vấn doanh số cho bộ phận vận hành. Tài liệu có sơ đồ kiến trúc và kết quả đánh giá, nhưng không nói phải làm gì khi một con số bị nghi là sai.",
+   "approach": "Thêm runbook: mở câu truy vấn kèm câu trả lời, kiểm dữ liệu nguồn, rồi mô tả cột, rồi prompt. Mỗi nhánh ghi tên người sửa và thời hạn. Bổ sung ngưỡng cảnh báo và điều kiện quay về bản trước."
+  },
+  "traps": [
+   "Viết quy trình sự cố sau khi sự cố đã xảy ra.",
+   "Gửi lại cả batch khi chỉ vài mục lỗi.",
+   "Hỏi lại trợ lý để kiểm tra chính trợ lý."
+  ],
+  "recap": [
+   "Người trực đọc tài liệu có tự xử lý được không?",
+   "Ghim phiên bản, có chủ, có rollback.",
+   "Sau go-live là giám sát và cải tiến."
+  ],
+  "terms": [
+   "ccar-p-runbook",
+   "ccar-p-batches-api",
+   "ccar-p-tool-result",
+   "ccar-p-regression-suite"
+  ],
+  "sources": [
+   {
+    "title": "Deploying AI from pilot to production",
+    "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production"
+   },
+   {
+    "title": "Skills for enterprise",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+   },
+   {
+    "title": "Develop Tests",
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Nhóm xây dựng mang trong đầu rất nhiều điều không viết ra: phiên bản nào đang chạy, lỗi nào bình thường, gọi ai khi số lạ. Gói bàn giao đầy đủ là gói làm cho những điều đó có thể đọc được. Cách kiểm tốt nhất là tưởng tượng một kỹ sư trực lúc nửa đêm, chỉ có tài liệu trong tay, và hỏi họ sẽ kẹt ở câu nào.",
+    "Hệ dùng LLM còn cần thêm phần mà phần mềm thường ít gặp. Dữ liệu trôi, cách dùng thay đổi, model được cập nhật, nên chất lượng phải được đo tiếp sau khi ra mắt và có người chịu trách nhiệm. Những phụ thuộc có thể tự đổi như Skill không ghim phiên bản là lỗ hổng âm thầm: không ai phát hành gì mà hành vi vẫn khác. Khoá lại phiên bản và đòi qua bộ đánh giá trước khi đổi sẽ đóng lỗ hổng đó."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bản thử đạt kết quả tốt trên vài chục ví dụ, chưa ai đo tải hay lập ngân sách.",
+     "wrong": "Tăng bộ ví dụ lên gấp mười rồi duyệt ra mắt.",
+     "right": "Đặt cổng sẵn sàng vận hành: chịu tải thật, phục hồi khi lỗi, trong ngân sách, có người phụ trách và đường rollback."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Bổ sung phần phát hiện khi thiếu phần ngăn chặn.",
+     "spot": "Phương án thêm cảnh báo lệch mẫu trong khi nguyên nhân là phiên bản không được ghim."
+    },
+    {
+     "trap": "Bằng chứng sai loại.",
+     "spot": "Benchmark của model không mô tả được trình tự truy xuất, đường lỗi hay hợp đồng dữ liệu."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Fallback và rollback",
+     "diff": "Fallback giữ dịch vụ chạy bằng đường dự phòng khi có lỗi; rollback đưa hệ về phiên bản trước đã biết là tốt."
+    }
+   ],
+   "checklist": [
+    "Có người sở hữu từng phần?",
+    "Runbook có bước đầu tiên cụ thể?",
+    "Phiên bản model, prompt, Skill được ghi và ghim?",
+    "Ngưỡng cảnh báo và tiêu chí rollback rõ ràng?",
+    "Cấu hình từng môi trường tách riêng?"
+   ]
+  }
+ },
+ {
+  "slug": "developer-productivity/workflow-distribution",
+  "domain": "developer-productivity",
+  "skills": [
+   "workflow-distribution"
+  ],
+  "title": "Phân phối workflow Claude Code: plugin và managed settings",
+  "summary": "Bài giúp quyết định phần nào của workflow phát qua plugin để nhóm tự chỉnh, phần nào áp tập trung để không ai gỡ được.",
+  "keyPoints": [
+   "Plugin gói skill, subagent, hook, command và cấu hình MCP thành một đơn vị có phiên bản; marketplace nội bộ là nơi các nhóm cài và cập nhật.",
+   "Managed settings nằm trên mọi tầng cấu hình khác. Hook bắt buộc và quy tắc bảo mật đặt ở đây.",
+   "strictKnownMarketplaces, chỉ đọc từ managed settings, giới hạn plugin được cài từ những marketplace đã duyệt.",
+   "CLAUDE.md được quản lý, đặt ở vị trí policy hệ thống, nạp vào mọi phiên trên máy và không loại trừ được bằng thiết lập cá nhân.",
+   "Khi chạy với -p hoặc trong CI, plugin cài ở nền; đặt CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 để chờ cài xong rồi mới gửi query đầu."
+  ],
+  "whenToUse": [
+   "Khi một workflow đã chạy tốt ở một nhóm và cần đưa ra nhiều nhóm.",
+   "Khi có kiểm soát phải luôn chạy, kể cả trong lần chạy không người trông."
+  ],
+  "whenNot": [
+   "Đừng đưa mọi thứ vào managed settings; nhóm sẽ không chỉnh được phần thuộc về họ.",
+   "Đừng dựa vào CLAUDE.md cá nhân cho chuẩn bắt buộc."
+  ],
+  "example": {
+   "situation": "Nhóm nền tảng của một công ty game có bộ skill review và một hook cấm sửa file cấu hình thanh toán. Mười hai nhóm khác muốn dùng, mỗi nhóm một quy ước code.",
+   "approach": "Phát hành skill và subagent thành plugin trên marketplace nội bộ, cho phép các nhóm sao chép và sửa. Riêng hook cấm sửa đưa vào managed settings. Giới hạn marketplace, và cho CI chờ plugin cài xong."
+  },
+  "traps": [
+   "Để hook bảo mật trong plugin cài ở phạm vi project.",
+   "Chặn từng plugin theo tên.",
+   "Dùng telemetry để thay cho việc chặn."
+  ],
+  "recap": [
+   "Dùng lại được thì plugin, bắt buộc thì managed settings.",
+   "Kiểm soát nguồn bằng allowlist marketplace.",
+   "CI phải chờ plugin cài xong."
+  ],
+  "terms": [
+   "ccar-p-plugin",
+   "ccar-p-managed-settings",
+   "ccar-p-hook"
+  ],
+  "sources": [
+   {
+    "title": "Claude Code settings",
+    "url": "https://code.claude.com/docs/en/settings"
+   },
+   {
+    "title": "Manage plugins for your organization",
+    "url": "https://code.claude.com/docs/en/plugins/org"
+   },
+   {
+    "title": "Managed settings",
+    "url": "https://code.claude.com/docs/en/managed-settings.md"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Hai nhu cầu của tổ chức kéo về hai phía. Các nhóm muốn sửa workflow cho hợp dự án, còn bảo mật muốn vài điều không ai sửa được. Đặt tất cả vào một chỗ thì một bên thua. Tách theo quyền sở hữu giải quyết được: phần năng suất đi bằng plugin, phần bắt buộc đi bằng managed settings, nơi hook được gộp với hook của nguồn khác và người dùng không gỡ được.",
+    "Thời điểm cũng là một phần của kiểm soát. Trên laptop, plugin thường đã có sẵn khi bạn gõ câu đầu tiên. Trong CI, máy chạy là máy mới, plugin được cài ở nền nên lượt đầu có thể diễn ra khi hook chưa tồn tại. Sửa nguồn plugin hay viết thêm hook không đụng tới khoảng trống này; phải buộc phiên chờ cài đặt hoàn tất."
+   ],
+   "contrasts": [
+    {
+     "situation": "Một nhóm mỗi người cấu hình Claude Code một kiểu và kết quả lệch nhau.",
+     "wrong": "Để ai dùng gì tuỳ ý vì công cụ là chuyện cá nhân.",
+     "right": "Đưa CLAUDE.md và cấu hình dự án vào repository có quản lý phiên bản, tuỳ chọn cá nhân xếp chồng lên trên."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Đúng công cụ, sai phạm vi.",
+     "spot": "Phương án có hook nhưng đặt ở nơi nhóm sửa được, trong khi đề nói phải luôn chạy."
+    },
+    {
+     "trap": "Phát hiện thay cho ngăn chặn.",
+     "spot": "Báo cho nhóm nền tảng sau khi phiên đã chạy mà thiếu plugin là quá muộn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Marketplace allowlist và chặn plugin theo tên",
+     "diff": "Allowlist từ chối mọi nguồn chưa duyệt, kể cả plugin chưa ai biết; chặn theo tên chỉ loại đúng plugin đã nêu."
+    }
+   ],
+   "checklist": [
+    "Thành phần nào bắt buộc, thành phần nào tuỳ nhóm?",
+    "Phần bắt buộc đã nằm trong managed settings?",
+    "Plugin đến từ nguồn đã review?",
+    "CI có chờ plugin cài xong không?"
+   ]
+  }
+ },
+ {
+  "slug": "developer-productivity/sdk-claude-code-config",
+  "domain": "developer-productivity",
+  "skills": [
+   "sdk-claude-code-config"
+  ],
+  "title": "Permission mode, rule và hook: cấu hình cho phiên không người trông",
+  "summary": "Bài giúp chọn đúng cơ chế trong Claude Code và Agent SDK để tự động hoá chạy trơn mà vẫn nằm trong giới hạn an toàn.",
+  "keyPoints": [
+   "dontAsk chỉ chạy những gì đã có allow rule và từ chối phần còn lại thay vì hỏi, hợp với CI có danh sách lệnh cố định.",
+   "bypassPermissions duyệt mọi thứ trừ phần bị deny rule chặn; disableBypassPermissionsMode trong managed settings ngăn bật lại chế độ này.",
+   "acceptEdits bỏ lời nhắc cho việc sửa file và vài lệnh filesystem; lệnh Bash khác vẫn hỏi nên phiên headless có thể kẹt.",
+   "Deny rule được xét trước permission mode, có hiệu lực ở mọi chế độ và áp cho cả subagent.",
+   "Việc phải xảy ra lần nào cũng đúng thì dùng hook, ví dụ hook PostToolUse khớp Edit|Write để format code."
+  ],
+  "whenToUse": [
+   "Khi chạy Claude Code trong CI hoặc theo lịch ban đêm.",
+   "Khi cùng một lệnh chạy được ở repository này mà bị chặn ở repository khác."
+  ],
+  "whenNot": [
+   "Đừng dùng dontAsk cho phiên tương tác có lệnh thay đổi liên tục; lệnh mới sẽ bị từ chối.",
+   "Đừng viết giới hạn an toàn thành lời dặn trong CLAUDE.md."
+  ],
+  "example": {
+   "situation": "Một job ban đêm cập nhật thư viện, chạy test và mở pull request. Nhóm muốn nó không bao giờ tự merge, và bảo mật muốn đọc được danh sách việc nó được làm.",
+   "approach": "Chạy ở dontAsk với allow rule cho đúng lệnh cập nhật, lệnh test và thao tác mở pull request. Thêm deny rule nêu tên tool merge trong settings mà job nạp, để subagent nào cũng bị chặn. Đọc và bình luận trên pull request vẫn dùng được."
+  },
+  "traps": [
+   "Tin permission mode riêng của subagent khi phiên chính chạy bypassPermissions.",
+   "Coi danh sách duyệt sẵn là giới hạn.",
+   "Xoá cấu hình rồi dựng lại khi chưa biết lớp nào cấp quyền."
+  ],
+  "recap": [
+   "Rule trước, mode sau.",
+   "CI cố định: dontAsk cộng allow rule.",
+   "Lần nào cũng phải đúng: hook."
+  ],
+  "terms": [
+   "ccar-p-permission-mode",
+   "ccar-p-deny-rule",
+   "ccar-p-hook",
+   "ccar-p-managed-settings"
+  ],
+  "sources": [
+   {
+    "title": "Configure permissions",
+    "url": "https://code.claude.com/docs/en/permissions"
+   },
+   {
+    "title": "Configure permissions (Agent SDK)",
+    "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+   },
+   {
+    "title": "Claude Code settings",
+    "url": "https://code.claude.com/docs/en/settings"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Danh sách duyệt sẵn chỉ nói lệnh nào khỏi hỏi. Lệnh không có trong đó chưa bị cấm, nó được chuyển tới permission mode để quyết định. Vì vậy cùng một danh sách cho kết quả trái ngược: ở dontAsk, phần ngoài danh sách bị từ chối; ở bypassPermissions, phần ngoài danh sách vẫn chạy. Muốn chắc chắn cấm một tool, bạn cần deny rule.",
+    "Cấu hình có hiệu lực là kết quả gộp từ nhiều lớp: managed, user, project, local, cộng thêm plugin và hook. Khi hành vi lạ, bước đầu là xem từng lớp theo thứ tự ưu tiên để tìm lớp cấp hoặc chặn quyền. Sửa ngay khi chưa biết lớp nào gây ra có thể xoá mất bằng chứng và phá cấu hình hợp lệ của nhóm khác."
+   ],
+   "contrasts": [
+    {
+     "situation": "CLAUDE.md dài tới mức Claude hay bỏ qua chuẩn code.",
+     "wrong": "Lặp lại chuẩn code ở đầu và cuối file.",
+     "right": "Cắt file còn những quy tắc áp dụng rộng, chuyển quy trình ít dùng sang skill để chỉ nạp khi cần."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Hook đúng loại nhưng sai điều kiện.",
+     "spot": "Đề đòi người merge mà hook lại cho merge khi test đạt."
+    },
+    {
+     "trap": "Ghi log thay cho chặn.",
+     "spot": "Phương án giữ quyền rộng rồi thêm hook ghi lại lệnh để xem sau."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "dontAsk và bypassPermissions",
+     "diff": "Cả hai đều không hỏi. dontAsk từ chối những gì chưa cho phép; bypassPermissions cho chạy những gì chưa bị cấm."
+    }
+   ],
+   "checklist": [
+    "Phiên này có ai ngồi trả lời hộp duyệt không?",
+    "Danh sách việc được phép có cố định không?",
+    "Việc cấm tuyệt đối đã có deny rule chưa?",
+    "Quy tắc nằm ở lớp mà người dùng không ghi đè được?"
+   ]
+  }
+ },
+ {
+  "slug": "developer-productivity/ai-code-accountability",
+  "domain": "developer-productivity",
+  "skills": [
+   "ai-code-accountability"
+  ],
+  "title": "Giữ người chịu trách nhiệm với code do AI viết",
+  "summary": "Bài giúp chọn biện pháp để mỗi thay đổi do agent tạo ra đều có một người cụ thể đọc, hiểu và nhận trách nhiệm trước khi merge.",
+  "keyPoints": [
+   "Mỗi pull request của agent cần một chủ sở hữu có tên, hiểu dịch vụ liên quan, duyệt trước khi merge.",
+   "Biến yêu cầu đó thành cơ chế: branch protection hoặc rule repository mà agent không vượt được, cộng deny rule cho tool approve và merge trong managed settings.",
+   "Huỷ các lần duyệt cũ khi có commit mới, để lần duyệt luôn ứng với đúng diff được merge.",
+   "Claude Code Review và session review riêng cho góc nhìn độc lập, nhưng phát hiện chỉ mang tính tư vấn.",
+   "Giữ thay đổi nhỏ, chạy test trọng tâm và test hồi quy, xem toàn bộ diff."
+  ],
+  "whenToUse": [
+   "Khi agent mở pull request dưới service account, chỗ tác giả không có người thật.",
+   "Khi số pull request tăng làm người review chỉ đọc lướt."
+  ],
+  "whenNot": [
+   "Đừng thêm nhiều người duyệt vào quy trình vốn đã quá nhiều lần duyệt.",
+   "Đừng bỏ integration test để vá nhanh giữa sự cố."
+  ],
+  "example": {
+   "situation": "Một agent hằng tuần nâng thư viện cho 40 dịch vụ. Các pull request được người đang trực bấm duyệt, và khi một bản nâng làm hỏng đăng nhập, không ai nhận là mình đã đọc nó.",
+   "approach": "Tách mỗi dịch vụ thành một pull request, gán chủ sở hữu của dịch vụ đó làm người duyệt bắt buộc qua branch protection. Agent không có tool merge. Claude Code Review chạy kèm để tham khảo."
+  },
+  "traps": [
+   "Merge tự động khi test đạt.",
+   "Coi telemetry là trách nhiệm.",
+   "Bỏ tool merge chỉ trong plugin của nhóm mình."
+  ],
+  "recap": [
+   "Có tên người, có cơ chế ép, có đúng diff.",
+   "Test và review bằng AI hỗ trợ người, không thay người.",
+   "Truy vết được chưa chắc đã có người chịu trách nhiệm."
+  ],
+  "terms": [
+   "ccar-p-human-review",
+   "ccar-p-deny-rule",
+   "ccar-p-managed-settings",
+   "ccar-p-automation-bias"
+  ],
+  "sources": [
+   {
+    "title": "Security",
+    "url": "https://code.claude.com/docs/en/security"
+   },
+   {
+    "title": "Claude Code best practices",
+    "url": "https://code.claude.com/docs/en/best-practices"
+   },
+   {
+    "title": "Code Review",
+    "url": "https://code.claude.com/docs/en/code-review"
+   }
+  ],
+  "depth": {
+   "why": [
+    "Trong quy trình thường, tác giả là người đầu tiên hiểu thay đổi, người review là người thứ hai. Khi agent viết code, vai thứ nhất bị trống mà quy trình trông vẫn nguyên vẹn. Nếu người review lại là bất kỳ ai đang trực, trách nhiệm tan ra và không ai thật sự đọc. Gán một kỹ sư có tên thuộc nhóm sở hữu là để lấp đúng vai đang trống đó.",
+    "Test do chính agent viết có thể sai cùng chỗ với code, vì cả hai cùng xuất phát từ một cách hiểu. Một session review riêng không mang theo lập luận của session viết nên dễ thấy lỗi hơn, nhưng nó vẫn không chịu trách nhiệm được. Cuối cùng, chính sách chỉ là lời hứa nếu agent vẫn có đường merge. Khi quyền merge bị chặn ở lớp mà người dùng không ghi đè được, trách nhiệm mới được bảo đảm."
+   ],
+   "contrasts": [
+    {
+     "situation": "Bảo mật đã duyệt một pull request, sau đó agent đẩy thêm commit rồi thay đổi được merge.",
+     "wrong": "Chạy thêm Claude Code Review trên mỗi commit và giữ lần duyệt cũ.",
+     "right": "Đặt repository tự huỷ các lần duyệt khi có commit mới, để bảo mật duyệt đúng diff cuối cùng."
+    }
+   ],
+   "trapNotes": [
+    {
+     "trap": "Nhầm truy vết với trách nhiệm.",
+     "spot": "Phương án xuất log, đếm commit, truy được về job; không câu nào nói ai đọc thay đổi trước khi merge."
+    },
+    {
+     "trap": "Gộp thêm sửa đổi cho tiện.",
+     "spot": "Để agent sửa luôn lỗi liên quan làm diff rộng ra và khó review hơn."
+    }
+   ],
+   "confusions": [
+    {
+     "with": "Code owner duyệt và Claude Code Review",
+     "diff": "Code owner là người có quyền chặn merge và chịu trách nhiệm; Claude Code Review đưa phát hiện để tham khảo, không chặn merge."
+    }
+   ],
+   "checklist": [
+    "Ai có tên chịu trách nhiệm cho thay đổi này?",
+    "Agent có đường nào tự merge không?",
+    "Lần duyệt có ứng với diff cuối?",
+    "Diff có đủ nhỏ để đọc hết?"
+   ]
+  }
+ }
+]

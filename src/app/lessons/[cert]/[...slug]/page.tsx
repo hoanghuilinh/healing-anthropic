@@ -8,7 +8,7 @@ import { SectionTitle } from "@/components/PageHeader.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardContent } from "@/components/ui/card.tsx";
 import { CERTS, certSlug, getCert } from "@/data/certs.ts";
-import { GLOSSARY } from "@/data/glossary.ts";
+import { termsFor } from "@/data/glossary.ts";
 import { getLesson, lessonsFor, readingMinutes } from "@/data/lessons/index.ts";
 import { QUESTIONS } from "@/data/questions/index.ts";
 
@@ -36,7 +36,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const d = lesson.depth;
   const domain = cert.domains.find((d) => d.id === lesson.domain);
   const questions = QUESTIONS[cert.code].filter((q) => q.lessonRef === lesson.slug);
-  const terms = GLOSSARY.filter((t) => lesson.terms.includes(t.id));
+  const terms = termsFor(cert.code).filter((t) => lesson.terms.includes(t.id));
   const inDomain = certLessons.filter((l) => l.domain === lesson.domain);
   const i = certLessons.indexOf(lesson);
   const prev = certLessons[i - 1];

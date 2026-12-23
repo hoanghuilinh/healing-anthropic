@@ -1,0 +1,801 @@
+{
+ "terms": [
+  {
+   "id": "ccar-f-stop-reason",
+   "term": "stop_reason",
+   "aliases": [
+    "stop reason",
+    "stop reasons"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Trường trong response của Messages API cho biết vì sao Claude dừng, ví dụ tool_use (muốn gọi tool) hay end_turn (đã xong). Vòng lặp agent dựa vào đây để đi tiếp hoặc dừng.",
+   "example": {
+    "en": "The loop continues while stop_reason is \"tool_use\".",
+    "vi": "Vòng lặp tiếp tục khi stop_reason là \"tool_use\"."
+   },
+   "sources": [
+    {
+     "title": "Stop reasons and fallback",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-tool-result",
+   "term": "tool result",
+   "aliases": [
+    "tool results",
+    "tool_result"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Kết quả chạy tool mà ứng dụng gửi lại cho Claude, gắn với lời gọi bằng tool_use_id. Claude đọc nó để chọn bước tiếp theo.",
+   "example": {
+    "en": "Append the tool result to the conversation history.",
+    "vi": "Thêm tool result vào lịch sử hội thoại."
+   },
+   "sources": [
+    {
+     "title": "Handle tool calls",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-coordinator",
+   "term": "coordinator",
+   "aliases": [
+    "coordinators",
+    "coordinator agent"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Agent ở trung tâm của hệ nhiều agent: chia việc, giao cho subagent, gom kết quả và lấp khoảng trống.",
+   "example": {
+    "en": "The coordinator delegates research to three subagents.",
+    "vi": "Coordinator giao việc nghiên cứu cho ba subagent."
+   },
+   "sources": [
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-subagent",
+   "term": "subagent",
+   "aliases": [
+    "subagents"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Agent phụ có context window riêng, nhận một phần việc và trả báo cáo cuối về agent gọi nó. Subagent thường không tự thấy lịch sử của agent cha.",
+   "example": {
+    "en": "Each subagent starts with a fresh context.",
+    "vi": "Mỗi subagent bắt đầu với một context mới."
+   },
+   "sources": [
+    {
+     "title": "Subagents in the SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-agent-definition",
+   "term": "AgentDefinition",
+   "aliases": [
+    "AgentDefinitions"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Cấu hình trong Agent SDK khai báo một loại subagent: mô tả, prompt riêng, danh sách tool và model.",
+   "example": {
+    "en": "Set the tools field in the AgentDefinition to limit access.",
+    "vi": "Đặt trường tools trong AgentDefinition để giới hạn quyền."
+   },
+   "sources": [
+    {
+     "title": "Subagents in the SDK",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-pretooluse",
+   "term": "PreToolUse",
+   "aliases": [
+    "PreToolUse hook"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Hook chạy trước khi tool thực thi. Nó có thể từ chối lời gọi (deny) hoặc sửa input.",
+   "example": {
+    "en": "A PreToolUse hook denies refunds above the limit.",
+    "vi": "Hook PreToolUse từ chối các khoản hoàn tiền vượt hạn mức."
+   },
+   "sources": [
+    {
+     "title": "Agent SDK Hooks",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-posttooluse",
+   "term": "PostToolUse",
+   "aliases": [
+    "PostToolUse hook"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Hook chạy sau khi tool trả về và trước khi Claude thấy kết quả. Hợp để chuẩn hóa, che dữ liệu hoặc chạy formatter, không ngăn được hành động đã xảy ra.",
+   "example": {
+    "en": "A PostToolUse hook converts timestamps to ISO 8601.",
+    "vi": "Hook PostToolUse chuyển timestamp sang ISO 8601."
+   },
+   "sources": [
+    {
+     "title": "Agent SDK Hooks",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-prompt-chaining",
+   "term": "prompt chaining",
+   "aliases": [
+    "prompt chain",
+    "prompt chains"
+   ],
+   "domain": "agentic-architecture",
+   "vi": "Chia việc thành chuỗi lời gọi cố định, output của bước trước là input của bước sau. Hợp với quy trình biết trước các bước.",
+   "example": {
+    "en": "Use prompt chaining for a review with a fixed order.",
+    "vi": "Dùng prompt chaining cho quy trình review có thứ tự cố định."
+   },
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-fork-session",
+   "term": "fork_session",
+   "domain": "agentic-architecture",
+   "vi": "Tùy chọn của Agent SDK để tạo phiên mới từ bản sao lịch sử của một phiên. Phiên gốc giữ nguyên, nhưng file trên đĩa không được sao chép.",
+   "example": {
+    "en": "Use fork_session to explore two approaches from the same analysis.",
+    "vi": "Dùng fork_session để thử hai hướng từ cùng một phân tích."
+   },
+   "sources": [
+    {
+     "title": "Session management",
+     "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-tool-description",
+   "term": "tool description",
+   "aliases": [
+    "tool descriptions"
+   ],
+   "domain": "tool-design-mcp",
+   "vi": "Phần chữ mô tả tool làm gì, nhận gì, khi nào nên dùng. Đây là tín hiệu chính để Claude chọn tool.",
+   "example": {
+    "en": "Rewrite each tool description to state when to use it.",
+    "vi": "Viết lại từng mô tả tool để nêu rõ khi nào dùng nó."
+   },
+   "sources": [
+    {
+     "title": "Define tools",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-is-error",
+   "term": "isError",
+   "aliases": [
+    "is_error"
+   ],
+   "domain": "tool-design-mcp",
+   "vi": "Cờ trong kết quả tool báo rằng việc thực thi thất bại. MCP viết là isError, Messages API viết là is_error.",
+   "example": {
+    "en": "Return isError true with a clear explanation.",
+    "vi": "Trả isError true kèm lời giải thích rõ ràng."
+   },
+   "sources": [
+    {
+     "title": "MCP specification: Tools",
+     "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-tool-choice",
+   "term": "tool_choice",
+   "domain": "tool-design-mcp",
+   "vi": "Tham số của request quyết định Claude được tự chọn (auto), phải gọi một tool bất kỳ (any), hay phải gọi đúng một tool đã nêu tên (tool).",
+   "example": {
+    "en": "Set tool_choice to \"any\" to require a tool call.",
+    "vi": "Đặt tool_choice là \"any\" để bắt buộc có lời gọi tool."
+   },
+   "sources": [
+    {
+     "title": "Define tools",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-mcp-server",
+   "term": "MCP server",
+   "aliases": [
+    "MCP servers"
+   ],
+   "domain": "tool-design-mcp",
+   "vi": "Chương trình đưa tool và dữ liệu của một hệ thống bên ngoài tới Claude qua giao thức MCP (Model Context Protocol).",
+   "example": {
+    "en": "Share the MCP server through the project's .mcp.json file.",
+    "vi": "Chia sẻ MCP server qua file .mcp.json của project."
+   },
+   "sources": [
+    {
+     "title": "Connect Claude Code to tools via MCP",
+     "url": "https://code.claude.com/docs/en/mcp"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-mcp-resource",
+   "term": "MCP resource",
+   "aliases": [
+    "MCP resources"
+   ],
+   "domain": "tool-design-mcp",
+   "vi": "Nội dung có địa chỉ mà MCP server đưa ra để đọc, như cây tài liệu hay schema. Nó giúp agent biết có gì mà không phải dò bằng tool.",
+   "example": {
+    "en": "Expose the documentation tree as an MCP resource.",
+    "vi": "Đưa cây tài liệu ra dưới dạng MCP resource."
+   },
+   "sources": [
+    {
+     "title": "Model Context Protocol: Resources",
+     "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/resources"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-grep",
+   "term": "Grep",
+   "caseSensitive": true,
+   "domain": "tool-design-mcp",
+   "vi": "Tool sẵn có của Claude Code để tìm chuỗi hoặc regex trong nội dung file. Nó bỏ qua file bị .gitignore.",
+   "example": {
+    "en": "Use Grep to find every caller of the function.",
+    "vi": "Dùng Grep để tìm mọi nơi gọi hàm đó."
+   },
+   "sources": [
+    {
+     "title": "Claude Code: Tools reference",
+     "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-glob",
+   "term": "Glob",
+   "caseSensitive": true,
+   "domain": "tool-design-mcp",
+   "vi": "Tool sẵn có của Claude Code để tìm file theo mẫu đường dẫn, ví dụ **/*.test.tsx. Nó không tìm trong nội dung file.",
+   "example": {
+    "en": "Use Glob to list all test files.",
+    "vi": "Dùng Glob để liệt kê mọi file test."
+   },
+   "sources": [
+    {
+     "title": "Claude Code: Tools reference",
+     "url": "https://code.claude.com/docs/en/tools-reference"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-claude-md",
+   "term": "CLAUDE.md",
+   "caseSensitive": true,
+   "domain": "claude-code-config",
+   "vi": "File chỉ dẫn mà Claude Code nạp vào context của phiên. Có bản cho project (commit chung) và bản cá nhân. Đây là hướng dẫn, không phải cơ chế chặn.",
+   "example": {
+    "en": "Put shared coding standards in the project CLAUDE.md.",
+    "vi": "Đặt chuẩn code chung trong CLAUDE.md của project."
+   },
+   "sources": [
+    {
+     "title": "Manage Claude's memory",
+     "url": "https://code.claude.com/docs/en/memory"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-rules-dir",
+   "term": ".claude/rules/",
+   "aliases": [
+    ".claude/rules"
+   ],
+   "domain": "claude-code-config",
+   "vi": "Thư mục chứa các file quy ước chia theo chủ đề. File có frontmatter paths chỉ được nạp khi Claude đọc, ghi hoặc sửa file khớp glob.",
+   "example": {
+    "en": "Create a file in .claude/rules/ with a paths pattern for tests.",
+    "vi": "Tạo một file trong .claude/rules/ có mẫu paths cho file test."
+   },
+   "sources": [
+    {
+     "title": "Path-specific rules",
+     "url": "https://code.claude.com/docs/en/memory"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-skill",
+   "term": "skill",
+   "aliases": [
+    "skills"
+   ],
+   "domain": "claude-code-config",
+   "vi": "Workflow đóng gói trong thư mục có file SKILL.md. Claude chỉ thấy tên và mô tả cho tới khi skill được gọi, nên ít tốn context.",
+   "example": {
+    "en": "Move the release checklist into a skill.",
+    "vi": "Chuyển checklist phát hành vào một skill."
+   },
+   "sources": [
+    {
+     "title": "Extend Claude with skills",
+     "url": "https://code.claude.com/docs/en/skills"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-context-fork",
+   "term": "context: fork",
+   "domain": "claude-code-config",
+   "vi": "Thiết lập trong frontmatter của skill để skill chạy trong subagent riêng. Phần khám phá dài nằm lại ở đó, chỉ kết quả cuối về phiên chính.",
+   "example": {
+    "en": "Add context: fork to keep verbose output out of the main session.",
+    "vi": "Thêm context: fork để output dài không vào phiên chính."
+   },
+   "sources": [
+    {
+     "title": "Extend Claude with skills",
+     "url": "https://code.claude.com/docs/en/skills"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-plan-mode",
+   "term": "plan mode",
+   "domain": "claude-code-config",
+   "vi": "Chế độ của Claude Code để đọc code và đề xuất kế hoạch mà chưa sửa file. Hợp với thay đổi lớn hoặc có nhiều hướng làm.",
+   "example": {
+    "en": "Start in plan mode before a large refactor.",
+    "vi": "Bắt đầu bằng plan mode trước một đợt tái cấu trúc lớn."
+   },
+   "sources": [
+    {
+     "title": "Permission modes",
+     "url": "https://code.claude.com/docs/en/permission-modes"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-json-schema",
+   "term": "--json-schema",
+   "domain": "claude-code-config",
+   "vi": "Cờ của Claude Code để ràng buộc câu trả lời theo một schema khi chạy với -p và --output-format json. Dữ liệu nằm ở trường structured_output.",
+   "example": {
+    "en": "Pass --json-schema so the CI script can parse the findings.",
+    "vi": "Truyền --json-schema để script CI parse được các phát hiện."
+   },
+   "sources": [
+    {
+     "title": "Run Claude Code programmatically",
+     "url": "https://code.claude.com/docs/en/headless"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-few-shot",
+   "term": "few-shot",
+   "aliases": [
+    "few-shot examples",
+    "few-shot example"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Cách đưa vài ví dụ input và output mẫu vào prompt để model làm theo. Hợp nhất khi lời dặn đã rõ mà kết quả vẫn không đều.",
+   "example": {
+    "en": "Add three few-shot examples that cover the ambiguous cases.",
+    "vi": "Thêm ba ví dụ few-shot cho các trường hợp mơ hồ."
+   },
+   "sources": [
+    {
+     "title": "Claude prompting best practices",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-false-positive",
+   "term": "false positive",
+   "aliases": [
+    "false positives"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Trường hợp công cụ báo có lỗi nhưng thật ra không phải lỗi. Báo sai nhiều khiến người dùng bỏ qua cả cảnh báo đúng.",
+   "example": {
+    "en": "Most style findings were false positives.",
+    "vi": "Phần lớn phát hiện về văn phong là báo sai."
+   },
+   "sources": [
+    {
+     "title": "Claude Code: Code Review",
+     "url": "https://code.claude.com/docs/en/code-review"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-severity",
+   "term": "severity",
+   "aliases": [
+    "severity level",
+    "severity levels"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Mức nghiêm trọng của một phát hiện, ví dụ critical hay medium. Muốn nhãn ổn định thì mỗi mức cần định nghĩa và ví dụ cụ thể.",
+   "example": {
+    "en": "Define each severity level with a code example.",
+    "vi": "Định nghĩa từng mức nghiêm trọng kèm một ví dụ code."
+   },
+   "sources": [
+    {
+     "title": "Claude Code: Code Review",
+     "url": "https://code.claude.com/docs/en/code-review"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-structured-output",
+   "term": "structured output",
+   "aliases": [
+    "structured outputs"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Output theo một cấu trúc định trước, thường là JSON, để code đọc thẳng được. Đúng cấu trúc chưa có nghĩa là đúng nội dung.",
+   "example": {
+    "en": "The pipeline reads structured output from Claude.",
+    "vi": "Pipeline đọc output có cấu trúc từ Claude."
+   },
+   "sources": [
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-json-schema-2",
+   "term": "JSON schema",
+   "aliases": [
+    "JSON schemas"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Bản mô tả hình dạng của dữ liệu JSON: có trường nào, kiểu gì, trường nào bắt buộc.",
+   "example": {
+    "en": "The JSON schema marks the invoice number as required.",
+    "vi": "JSON schema đánh dấu số hoá đơn là bắt buộc."
+   },
+   "sources": [
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-nullable",
+   "term": "nullable",
+   "domain": "prompt-structured-output",
+   "vi": "Trường được phép nhận giá trị null. Nhờ vậy model có cách hợp lệ để nói tài liệu không có thông tin, thay vì bịa.",
+   "example": {
+    "en": "Make the end date nullable.",
+    "vi": "Cho phép ngày kết thúc nhận null."
+   },
+   "sources": [
+    {
+     "title": "Structured outputs",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-strict-mode",
+   "term": "strict: true",
+   "aliases": [
+    "strict mode",
+    "strict tool use",
+    "strict schema"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Thiết lập trên định nghĩa tool, bảo đảm input của tool luôn khớp schema: đủ trường bắt buộc, đúng kiểu. Không kiểm tra giá trị có đúng nghĩa không.",
+   "example": {
+    "en": "With strict: true, required fields are always present.",
+    "vi": "Với strict: true, các trường bắt buộc luôn có mặt."
+   },
+   "sources": [
+    {
+     "title": "Strict tool use",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-validation-error",
+   "term": "validation error",
+   "aliases": [
+    "validation errors"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Thông báo cho biết output sai quy tắc ở đâu, ví dụ sai kiểu hay tổng không khớp. Gửi kèm khi retry để model sửa đúng chỗ.",
+   "example": {
+    "en": "Send the validation error back with the source document.",
+    "vi": "Gửi lại lỗi kiểm tra cùng tài liệu gốc."
+   },
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-message-batches-api",
+   "term": "Message Batches API",
+   "aliases": [
+    "Batches API"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "API gửi nhiều request một lần để xử lý bất đồng bộ, giảm 50% chi phí. Có thể mất tới 24 giờ nên không hợp việc có người chờ.",
+   "example": {
+    "en": "Run the nightly report through the Message Batches API.",
+    "vi": "Chạy báo cáo hằng đêm qua Message Batches API."
+   },
+   "sources": [
+    {
+     "title": "Message Batches API guide",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-custom-id",
+   "term": "custom_id",
+   "aliases": [
+    "custom_ids"
+   ],
+   "domain": "prompt-structured-output",
+   "vi": "Mã do bạn đặt cho từng request trong lô, duy nhất trong lô đó. Dùng để ghép kết quả với đầu vào vì kết quả có thể về không theo thứ tự.",
+   "example": {
+    "en": "Match each result to its document by custom_id.",
+    "vi": "Ghép mỗi kết quả với tài liệu của nó bằng custom_id."
+   },
+   "sources": [
+    {
+     "title": "Batch results reference",
+     "url": "https://platform.claude.com/docs/en/api/messages/batches/results"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-context-window",
+   "term": "context window",
+   "aliases": [
+    "context windows"
+   ],
+   "domain": "context-reliability",
+   "vi": "Lượng nội dung tối đa model xử lý được trong một lần, gồm chỉ dẫn, lịch sử, tài liệu và kết quả tool.",
+   "example": {
+    "en": "Long tool results fill the context window quickly.",
+    "vi": "Tool result dài làm đầy context window rất nhanh."
+   },
+   "sources": [
+    {
+     "title": "Context windows",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-compact",
+   "term": "/compact",
+   "domain": "context-reliability",
+   "vi": "Lệnh của Claude Code thay lịch sử dài bằng một bản tóm tắt để giải phóng context. Bản tóm tắt có thể mất chi tiết, nên số liệu quan trọng cần ghi ra file.",
+   "example": {
+    "en": "Run /compact before starting the next phase.",
+    "vi": "Chạy /compact trước khi sang giai đoạn tiếp theo."
+   },
+   "sources": [
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-manifest",
+   "term": "manifest",
+   "aliases": [
+    "manifests"
+   ],
+   "domain": "context-reliability",
+   "vi": "File ghi trạng thái từng phần việc, ví dụ module nào đã xong. Khi sập, coordinator đọc file này để làm tiếp thay vì chạy lại từ đầu.",
+   "example": {
+    "en": "The coordinator loads the manifest after a restart.",
+    "vi": "Coordinator nạp manifest sau khi khởi động lại."
+   },
+   "sources": [
+    {
+     "title": "Effective context engineering for AI agents",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-escalation",
+   "term": "escalation",
+   "aliases": [
+    "escalate",
+    "escalates",
+    "escalate_to_human"
+   ],
+   "domain": "context-reliability",
+   "vi": "Chuyển ca cho người xử lý. Nên làm khi khách yêu cầu rõ, chính sách không trả lời được, hoặc agent không thể tiến triển.",
+   "example": {
+    "en": "An explicit request for a person triggers escalation.",
+    "vi": "Khách yêu cầu rõ được gặp người thì chuyển cấp."
+   },
+   "sources": [
+    {
+     "title": "Customer support agent guide",
+     "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-handoff",
+   "term": "handoff",
+   "aliases": [
+    "handoffs",
+    "hand off"
+   ],
+   "domain": "context-reliability",
+   "vi": "Bàn giao việc cho người hoặc agent khác, kèm tóm tắt đủ để làm tiếp ngay: vấn đề, điều đã xác minh, việc đã làm, bước tiếp theo.",
+   "example": {
+    "en": "The handoff includes the case ID and verified amounts.",
+    "vi": "Phần bàn giao gồm mã vụ việc và số tiền đã xác minh."
+   },
+   "sources": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-confidence-score",
+   "term": "confidence score",
+   "aliases": [
+    "confidence scores"
+   ],
+   "domain": "context-reliability",
+   "vi": "Điểm thể hiện mức chắc chắn của một kết quả. Điểm do model tự chấm chỉ dùng được để đặt ngưỡng sau khi đối chiếu với dữ liệu có nhãn.",
+   "example": {
+    "en": "Calibrate confidence scores on labeled data first.",
+    "vi": "Hãy hiệu chỉnh điểm tin cậy trên dữ liệu có nhãn trước."
+   },
+   "sources": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "ccar-f-citation",
+   "term": "citation",
+   "aliases": [
+    "citations"
+   ],
+   "domain": "context-reliability",
+   "vi": "Trích dẫn chỉ rõ nhận định lấy từ nguồn nào, để người đọc kiểm lại được. Nên gắn với từng nhận định, không gom chung ở cuối.",
+   "example": {
+    "en": "Every claim keeps its citation in the final report.",
+    "vi": "Mỗi nhận định giữ trích dẫn của nó trong báo cáo cuối."
+   },
+   "sources": [
+    {
+     "title": "Citations",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "ccar-f-pretooluse",
+   "b": "ccar-f-posttooluse",
+   "vi": "PreToolUse chạy trước nên chặn được hành động. PostToolUse chạy sau nên chỉ sửa được kết quả hoặc làm việc tiếp theo."
+  },
+  {
+   "a": "ccar-f-grep",
+   "b": "ccar-f-glob",
+   "vi": "Grep tìm trong nội dung file. Glob tìm theo tên và đường dẫn file."
+  },
+  {
+   "a": "ccar-f-coordinator",
+   "b": "ccar-f-subagent",
+   "vi": "Coordinator chia việc và gom kết quả. Subagent làm một phần việc trong context riêng rồi báo về."
+  },
+  {
+   "a": "ccar-f-claude-md",
+   "b": "ccar-f-skill",
+   "vi": "CLAUDE.md nạp đầy đủ ở mọi phiên, hợp với chuẩn luôn cần. Skill chỉ nạp đầy đủ khi được gọi, hợp với quy trình theo việc."
+  },
+  {
+   "a": "ccar-f-fork-session",
+   "b": "ccar-f-context-fork",
+   "vi": "fork_session tách một phiên mới có bản sao lịch sử. context: fork chạy một skill trong subagent tách riêng."
+  },
+  {
+   "a": "ccar-f-mcp-server",
+   "b": "ccar-f-mcp-resource",
+   "vi": "MCP server là chương trình kết nối. MCP resource là nội dung đọc được mà server đó đưa ra."
+  },
+  {
+   "a": "ccar-f-claude-md",
+   "b": "ccar-f-rules-dir",
+   "vi": "CLAUDE.md ở gốc luôn được nạp. File trong .claude/rules/ có paths chỉ nạp khi Claude chạm file khớp mẫu."
+  },
+  {
+   "a": "ccar-f-few-shot",
+   "b": "ccar-f-json-schema-2",
+   "vi": "JSON schema ép hình dạng của output; few-shot cho thấy cách điền nội dung đúng vào hình dạng đó."
+  },
+  {
+   "a": "ccar-f-strict-mode",
+   "b": "ccar-f-nullable",
+   "vi": "strict buộc output khớp schema; nullable là phần của schema cho phép trả null. Bật strict mà trường thiếu dữ liệu không nullable thì model dễ bịa."
+  },
+  {
+   "a": "ccar-f-strict-mode",
+   "b": "ccar-f-tool-choice",
+   "vi": "strict lo input của tool có khớp schema không; tool_choice lo Claude có phải gọi tool không."
+  },
+  {
+   "a": "ccar-f-validation-error",
+   "b": "ccar-f-is-error",
+   "vi": "validation error là lỗi do code của bạn tìm thấy trong output của Claude; is_error là cờ báo cho Claude biết tool chạy lỗi."
+  },
+  {
+   "a": "ccar-f-escalation",
+   "b": "ccar-f-handoff",
+   "vi": "Escalation là quyết định chuyển ca cho người; handoff là việc bàn giao kèm thông tin để người nhận làm tiếp."
+  },
+  {
+   "a": "ccar-f-compact",
+   "b": "ccar-f-manifest",
+   "vi": "/compact tóm tắt hội thoại ngay trong context, có thể mất chi tiết; manifest là file trên đĩa ghi trạng thái, còn nguyên sau khi sập."
+  },
+  {
+   "a": "ccar-f-confidence-score",
+   "b": "ccar-f-severity",
+   "vi": "Confidence cho biết phát hiện có chắc đúng không; severity cho biết nếu đúng thì nghiêm trọng tới đâu."
+  }
+ ]
+}

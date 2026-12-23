@@ -25,7 +25,8 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
 - **Mở:** `status: "active"` cho cả 5. Trang chủ từng chứng chỉ ở `/home/<mã>` (CCAO-F là `/`, xem `navHref`). Mỗi chứng chỉ nhớ bộ đề đang chọn riêng (`questionSet` của CCAO-F, `questionSet:<MÃ>` của chứng chỉ khác).
 - **Đề gốc:** CCDV-F 9 đề, CCAR-P 9 đề, CCAR-F 6 đề (60 câu mỗi đề), ghép câu Udemy với ngân hàng NxSkillUp bằng `npm run udemy:exam-sets`. CCDV-P chưa mua khoá Udemy nên chỉ có "Tất cả bộ đề" và Đề ngẫu nhiên.
 - **Cập nhật nội dung:** 153 câu tác giả đã sửa trên Udemy (nhất là câu Kane chọn 2 đổi thành chọn 1) thay theo bản mới, giữ id; 16 câu mới (ccdv-f-1129…1130, ccar-p-1557…1570). Câu ngoài đề gốc vẫn giữ trong "Tất cả bộ đề", chưa đối chiếu được với bản Udemy mới.
-- **Chưa có:** bài học, thuật ngữ, flashcard và việc thực hành của 4 chứng chỉ mới (trang hiện "Sắp có", lộ trình tự bỏ các việc này).
+- **Bài học, thuật ngữ, flashcard, việc thực hành của 4 chứng chỉ mới:** 118 bài (CCDV-F 24, CCDV-P 25, CCAR-F 30, CCAR-P 39, mỗi kỹ năng một bài), 161 thuật ngữ (39, 42, 39, 41). Căn cứ là mô tả kỹ năng và lời giải trong ngân hàng đề; đã đối chiếu khoảng 20 con số dễ đổi với tài liệu chính thức ngày 2026-12-22, phần còn lại chưa đối chiếu từng câu.
+- **Vercel:** lần gộp #221 bị từ chối vì "Deployment rate limited, retry in 24 hours"; PR #222 chờ gộp khoảng 10:50 sáng 23/12 (giờ Việt Nam) để kích hoạt lại. Từ nay gộp vào `main` mỗi ngày một lần (xem `CLAUDE.md`).
 
 ## 1a000000. Phiên 2026-12-21 (cloud): CCAO-F chuyển sang bộ Udemy
 

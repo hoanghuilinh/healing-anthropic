@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { GLOSSARY_RE, termForMatch } from "@/data/glossary.ts";
+import { termMatcher } from "@/data/glossary.ts";
+import type { CertCode } from "@/lib/types.ts";
 import { TermPopover } from "./TermPopover.tsx";
 
 export interface Mark {
@@ -14,12 +15,13 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * Hiển thị chuỗi tiếng Anh: gạch chân các cụm từ khoá tín hiệu (marks) và gắn
  * nghĩa tiếng Việt (Popover) cho thuật ngữ trong bảng thuật ngữ (lần xuất hiện đầu tiên
  * của mỗi thuật ngữ trong đoạn). Link sang trang Thuật ngữ nằm ở phần kết quả của câu
- * (Popover có thể nằm trong ô đáp án nên không chứa link).
+ * (Popover có thể nằm trong ô đáp án nên không chứa link). Bỏ trống `cert` thì không gắn popup.
  */
-export function RichText({ text, marks = [], glossary = true }: { text: string; marks?: Mark[]; glossary?: boolean }) {
+export function RichText({ text, marks = [], cert }: { text: string; marks?: Mark[]; cert?: CertCode }) {
+  const terms = cert ? termMatcher(cert) : null;
   const markLookup = new Map(marks.map((m) => [m.phrase.toLowerCase(), m.n]));
   const markSrc = [...markLookup.keys()].sort((a, b) => b.length - a.length).map(escape);
-  const parts = [...(markSrc.length ? [`(?<![\\w-])(?:${markSrc.join("|")})(?![\\w-])`] : []), ...(glossary ? [GLOSSARY_RE.source] : [])];
+  const parts = [...(markSrc.length ? [`(?<![\\w-])(?:${markSrc.join("|")})(?![\\w-])`] : []), ...(terms ? [terms.source] : [])];
   if (!parts.length) return <>{text}</>;
   // Từ khoá xếp trước để thắng thuật ngữ trùng vị trí.
   const re = new RegExp(parts.join("|"), "gi");
@@ -46,7 +48,7 @@ export function RichText({ text, marks = [], glossary = true }: { text: string; 
       last = i + word.length;
       continue;
     }
-    const t = termForMatch(word);
+    const t = terms?.match(word);
     if (!t || seen.has(t.id)) continue;
     seen.add(t.id);
     if (i > last) out.push(text.slice(last, i));

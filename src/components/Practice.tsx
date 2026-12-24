@@ -348,49 +348,52 @@ export function Practice({
             <nav
               aria-label="Chuyển câu"
               className={cn(
-                "grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-t px-6 py-3",
+                "shrink-0 border-t py-3",
                 focus && answeredNow && (justAnswered.correct ? "border-success bg-success/10" : "border-destructive bg-destructive/10"),
               )}
             >
-              <div className="flex items-center gap-4">
-                <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)}>
-                  <ChevronLeft data-icon="inline-start" aria-hidden />
-                  Câu trước
-                </Button>
-                {focus && answeredNow && (
-                  <p
-                    className={cn(
-                      "m-0 flex items-center gap-2 font-semibold",
-                      justAnswered.correct ? "text-success" : "text-destructive",
-                    )}
-                  >
-                    {justAnswered.correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
-                    {justAnswered.correct ? "Chính xác!" : `Chưa đúng. Đáp án: ${[...q.answer].sort().join(", ")}`}
-                  </p>
-                )}
-              </div>
-              <p className="m-0 flex flex-col items-center text-sm font-medium tabular-nums">
-                {meta && `Câu ${index + 1}/${questions.length}`}
-                {study && <span className="text-xs font-normal text-muted-foreground">Đang hiện đáp án, không tính là đã làm</span>}
-              </p>
-              <div className="flex items-center justify-end gap-2">
-                <div ref={setActionSlot} className="contents" />
-                {study && meta && index === questions.length - 1 ? (
-                  <Button size="lg" onClick={startDoing}>
-                    Ẩn đáp án, tự làm từ câu 1
+              {/* Nút thẳng hàng với nội dung, không dạt ra mép màn hình rộng. */}
+              <div className={cn("grid grid-cols-[1fr_auto_1fr] items-center gap-2", focus ? "mx-auto max-w-5xl px-6" : "px-8")}>
+                <div className="flex items-center gap-4">
+                  <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, false)}>
+                    <ChevronLeft data-icon="inline-start" aria-hidden />
+                    Câu trước
                   </Button>
-                ) : (
-                  // Chưa trả lời thì "Câu tiếp" là bỏ qua (nút phụ); trả lời xong hoặc đang xem đáp án mới là hành động chính.
-                  <Button
-                    variant={answeredNow || study ? "default" : "outline"}
-                    size="lg"
-                    disabled={index >= questions.length - 1}
-                    onClick={() => goTo(index + 1, false)}
-                  >
-                    Câu tiếp
-                    <ChevronRight data-icon="inline-end" aria-hidden />
-                  </Button>
-                )}
+                  {focus && answeredNow && (
+                    <p
+                      className={cn(
+                        "m-0 flex items-center gap-2 font-semibold",
+                        justAnswered.correct ? "text-success" : "text-destructive",
+                      )}
+                    >
+                      {justAnswered.correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+                      {justAnswered.correct ? "Chính xác!" : `Chưa đúng. Đáp án: ${[...q.answer].sort().join(", ")}`}
+                    </p>
+                  )}
+                </div>
+                <p className="m-0 flex flex-col items-center text-sm font-medium tabular-nums">
+                  {meta && `Câu ${index + 1}/${questions.length}`}
+                  {study && <span className="text-xs font-normal text-muted-foreground">Đang hiện đáp án, không tính là đã làm</span>}
+                </p>
+                <div className="flex items-center justify-end gap-2">
+                  <div ref={setActionSlot} className="contents" />
+                  {study && meta && index === questions.length - 1 ? (
+                    <Button size="lg" onClick={startDoing}>
+                      Ẩn đáp án, tự làm từ câu 1
+                    </Button>
+                  ) : (
+                    // Chưa trả lời thì "Câu tiếp" là bỏ qua (nút phụ); trả lời xong hoặc đang xem đáp án mới là hành động chính.
+                    <Button
+                      variant={answeredNow || study ? "default" : "outline"}
+                      size="lg"
+                      disabled={index >= questions.length - 1}
+                      onClick={() => goTo(index + 1, false)}
+                    >
+                      Câu tiếp
+                      <ChevronRight data-icon="inline-end" aria-hidden />
+                    </Button>
+                  )}
+                </div>
               </div>
             </nav>
           </div>
@@ -524,7 +527,9 @@ export function Practice({
               aria-label="Chuyển câu"
               className={cn(
                 "flex justify-between gap-2",
-                columns && "sticky bottom-0 z-10 -mx-6 mt-auto -mb-4 border-t bg-background/80 px-6 py-3 backdrop-blur",
+                // Nền và đường kẻ tràn hết vùng nội dung (AppShell cắt phần thừa), nút vẫn thẳng hàng với thẻ câu hỏi.
+                columns &&
+                  "sticky bottom-0 z-10 mt-auto -mb-4 py-3 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-t before:border-border before:bg-background/80 before:backdrop-blur",
               )}
             >
               <Button variant="outline" size="lg" disabled={index === 0} onClick={() => goTo(index - 1, columns)}>

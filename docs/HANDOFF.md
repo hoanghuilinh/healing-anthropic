@@ -19,6 +19,12 @@ Dành cho một phiên Claude Code mới (máy khác hoặc tài khoản khác),
 - Bốn chứng chỉ còn lại (CCAR-F, CCAR-P, CCDV-F, CCDV-P) đã mở từ 2026-12-22, dùng chung mọi tính năng (mục 1a0000000).
 - **Giao diện (2026-12-06):** toàn bộ trang đã làm lại bằng shadcn/ui + Tailwind (preset `b1HXwyDE8`, icon Lucide, chế độ tối). Quy tắc bắt buộc ở `docs/ui-rules.md`; không còn `legacy.css`. Đã gộp vào `main`.
 
+## 1a00000000. Phiên 2026-12-24 (cloud): Luyện tập có chế độ Xem đáp án
+
+- **Yêu cầu của Linh:** người học muốn xem câu hỏi kèm đáp án để học trước, rồi mới chủ động ẩn đáp án để luyện.
+- **Đã làm:** nút đổi "Xem đáp án / Tự làm" cạnh thẻ câu hỏi, cho cả 5 chứng chỉ (`PracticeModeToggle`, prop `study` của `QuestionCard`, khoá `practice:mode`). Xem đáp án không ghi lần trả lời.
+- **Bố cục Luyện tập:** Linh chốt dùng cả 3 bản thử cùng bố cục cũ, người học tự chọn (Cơ bản, Hai cột, Phòng thi, Tập trung). Chi tiết ở `docs/ui-rules.md` mục 6 "Luyện tập". Góp ý sau này cho Luyện tập phải sửa và kiểm ở cả 4 bố cục.
+
 ## 1a0000000. Phiên 2026-12-22 (cloud): mở cả 5 chứng chỉ
 
 - **Yêu cầu của Linh:** làm nốt 4 chứng chỉ, tính năng đồng bộ giữa các chứng chỉ (góp ý CCAO-F thì các chứng chỉ khác cũng đổi theo).

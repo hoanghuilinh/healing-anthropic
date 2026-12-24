@@ -39,6 +39,7 @@ export function QuestionList({
   last,
   onPick,
   onReset,
+  size = "sm",
 }: {
   ids: string[];
   index: number;
@@ -46,6 +47,8 @@ export function QuestionList({
   onPick: (index: number) => void;
   /** Bấm "Làm lại từ đầu" (nơi gọi hỏi xác nhận). */
   onReset: () => void;
+  /** `default` khi nút nằm chung hàng với các ô chọn (cùng chiều cao). */
+  size?: "sm" | "default";
 }) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
@@ -91,7 +94,7 @@ export function QuestionList({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm" className="tabular-nums" aria-label={`Câu ${index + 1} trên ${ids.length}, mở danh sách câu`}>
+        <Button variant="outline" size={size} className="tabular-nums" aria-label={`Câu ${index + 1} trên ${ids.length}, mở danh sách câu`}>
           <Grid3x3 data-icon="inline-start" aria-hidden />
           Câu {index + 1}/{ids.length}
         </Button>

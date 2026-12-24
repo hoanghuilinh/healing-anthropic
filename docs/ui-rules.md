@@ -168,12 +168,19 @@ Khung do `src/components/AppShell.tsx` dựng (shadcn `Sidebar`, `collapsible="i
 - **Thanh "Đang theo lộ trình"** (`PlanBar`, trong `AppShell`, trên nội dung trang): hiện khi người học bấm một việc ở trang Lộ trình hoặc thẻ Hôm nay (ghi vào sessionStorage `acp:plan-trail`, chỉ trong tab đang mở). Gồm icon `Route`, việc đang làm và chặng, nút `ghost` "Quay lại lộ trình" và nút icon `X` (có `aria-label`, Tooltip) để ẩn. Không hiện ở Trang chủ, Lộ trình, Thống kê và khi đang làm bài thi (chế độ tập trung).
 - **Luyện tập** (`Practice`):
   - Nhận bộ lọc qua URL: `?domain=`, `?lesson=` (bài học), `?skill=` (kỹ năng, từ Thống kê và Lộ trình). Đang lọc theo bài học hoặc kỹ năng thì có dải `rounded-2xl bg-muted/50` nói đang luyện bao nhiêu câu của bài hay kỹ năng nào, kèm nút `ghost` "Luyện tất cả câu".
-  - Dòng trên thanh tiến độ: nút `outline` `size="sm"` "Câu 200/810" (icon `Grid3x3`) mở **danh sách câu** (`Sheet`, `QuestionList`); bên phải là tiến độ thật của bộ lọc "Đã làm 200/810" (tính từ các lần trả lời đã lưu, không về 0 khi tải lại trang; không ghi phần trăm đúng vì đoán được câu đang làm đúng hay sai, xem ở Thống kê). `Progress` thể hiện số câu đã làm, không phải vị trí câu đang xem.
+  - Dòng trên thanh tiến độ: nút `outline` `size="sm"` "Câu 200/810" (icon `Grid3x3`) mở **danh sách câu** (`Sheet`, `QuestionList`); cạnh nút là tiến độ thật của bộ lọc "Đã làm 200/810" (tính từ các lần trả lời đã lưu, không về 0 khi tải lại trang; không ghi phần trăm đúng vì đoán được câu đang làm đúng hay sai, xem ở Thống kê). `Progress` thể hiện số câu đã làm, không phải vị trí câu đang xem.
+  - **Chế độ Xem đáp án / Tự làm** (`PracticeModeToggle`, Linh yêu cầu 2026-12-24): `ToggleGroup` `size="sm"` bên phải dòng trên thanh tiến độ (dưới `sm` xuống hàng riêng, rộng hết), nhớ ở khoá `practice:mode`, mặc định Tự làm. Xem đáp án: thẻ câu hiện sẵn đáp án đúng, vì sao đúng / sai và phần giải thích ("Đáp án: B"), không cho chọn, không ghi lần trả lời nên không đổi Đã làm, Thống kê, Ôn câu sai; có dòng caption nói rõ. Đổi về Tự làm thì ẩn đáp án ngay ở câu đang xem. Câu cuối có nút "Ẩn đáp án, tự làm từ câu 1". Không áp dụng cho Thi thử và Ôn câu sai.
+  - **Bố cục** (`PracticeLayoutPicker`, Linh chốt 2026-12-24): nút `outline` "Bố cục: <tên>" (icon `LayoutPanelLeft`) ở bên phải thanh trên cùng, đặt vào `TOPBAR_SLOT` bằng portal nên luôn ở một chỗ. Bấm mở `Popover` có 4 thẻ hình thu nhỏ (`RadioGroup`), chọn là đổi ngay, giữ câu đang xem và phần giải thích vừa mở. Nhớ ở khoá `practice:layout`, dùng chung mọi chứng chỉ, mặc định Cơ bản. Chỉ có từ `xl`; hẹp hơn luôn là Cơ bản. Không áp dụng cho Thi thử và Ôn câu sai.
+    - **Cơ bản** (`basic`): tiêu đề, thanh công cụ, thẻ câu hỏi một cột, cuộn cả trang.
+    - **Hai cột** (`columns`, `data-wide`, `max-w-6xl`): công cụ một hàng, thẻ có đề và giải thích bên trái, đáp án bên phải; hàng chuyển câu dính đáy.
+    - **Phòng thi** (`exam`, `data-frame`): khung vừa màn hình, đề và đáp án cuộn riêng, bảng bên phải (`PracticePanel`) có bộ lọc, chế độ và danh sách câu. Lưới "Tất cả" chỉ phân biệt đã làm / chưa làm để không lộ đáp án.
+    - **Tập trung** (`focus`, `data-frame`): một câu giữa màn hình, đáp án lưới 2 cột, giải thích mở ở cột phải, thanh dưới đổi màu và ghi kết quả, danh sách câu trong `Popover`.
+    - Phòng thi và Tập trung thu thanh bên về icon (`useFocusMode`). **Tính năng mới của Luyện tập phải có ở cả 4 bố cục.** Trong một hàng công cụ mọi control cao bằng nhau (`size` mặc định; Cơ bản dùng `sm` ở dòng tiến độ).
   - Danh sách câu: chú thích màu kèm số câu (Chưa làm, Đúng, Sai; không có "Đang xem" vì ô đang xem đã có vòng đen), `ToggleGroup` lọc Tất cả / Chưa làm / Sai / Đúng, ô `Input` "Tới câu số", lưới ô số chia nhóm 50 câu, nút chính "Tới câu chưa làm tiếp theo", nút `outline` "Làm lại từ đầu" (icon `RotateCcw`, chỉ hiện khi đã làm ít nhất một câu; đã làm hết thì thành nút chính). Bấm một ô thì nhảy tới câu đó và đóng Sheet; mở Sheet thì cuộn và focus ô đang xem.
   - Ô số: chưa làm `border`; đúng `border-success bg-success/10 text-success`; sai `border-destructive bg-destructive/10 text-destructive`; đang xem thêm `ring-2 ring-foreground ring-offset-2` (trung tính, không dùng `primary`: xem mục 2), `aria-current`. Mỗi ô có `aria-label` nói rõ trạng thái ("Câu 12, sai"), không chỉ dựa vào màu. Trạng thái lấy theo lần trả lời gần nhất của câu (mọi chế độ).
   - Vị trí câu đang xem được nhớ theo từng bộ lọc (chứng chỉ, bộ đề, domain hoặc bài học), lưu bằng mã câu ở khoá `practice:pos`, đồng bộ qua tài khoản như tiến độ khác. Mở lại ở giữa danh sách thì hiện dòng "Tiếp tục từ câu N" kèm nút `ghost` "Về câu 1" (chỉ chuyển câu, không xoá trạng thái).
   - **Làm lại từ đầu:** hỏi xác nhận bằng `AlertDialog`, rồi các câu của bộ lọc đang luyện về chưa làm và tới câu 1. Chỉ ghi mốc thời gian theo từng câu (khoá `practice:reset`), không xoá lịch sử trả lời, nên Thống kê, Lộ trình, Ôn câu sai giữ nguyên. Đã làm hết bộ lọc thì dưới hàng nút chuyển câu có dải "Bạn đã làm hết N câu" kèm nút này.
-  - Trước khi kiểm tra, thẻ câu hỏi không hiện kết quả lần làm trước (đúng / sai, đáp án đã chọn) vì làm lộ đáp án (Linh chốt 2026-12-22). Trạng thái từng câu chỉ xem trong danh sách câu, khi người học tự mở.
+  - Ở chế độ Tự làm, trước khi kiểm tra, thẻ câu hỏi không hiện kết quả lần làm trước (đúng / sai, đáp án đã chọn) vì làm lộ đáp án (Linh chốt 2026-12-22). Trạng thái từng câu chỉ xem trong danh sách câu, khi người học tự mở.
 - **Lộ trình** (`Roadmap`, `src/lib/plan.ts`): lộ trình ôn theo 4 giai đoạn, tự đánh dấu hoàn thành từ dữ liệu đã có (bài đã đọc, câu đã làm, điểm thi thử), người học không tự tick.
   - Thiết lập (`PlanSetup`): 3 câu hỏi bấm chọn, không bắt gõ: ngày thi (`Input type="date"` hoặc "Chưa có ngày"), số phút mỗi ngày (`ToggleGroup` 15 / 30 / 60), đã dùng Claude chưa (`ToggleGroup`). Nút chính "Tạo lộ trình", nút `ghost` "Bỏ qua, tự học". Lưu ở khoá `plan:<MÃ>` (đồng bộ qua tài khoản); đổi lại bằng nút `outline` "Đổi thiết lập" (mở `Dialog`).
   - Giai đoạn: 1 Nền tảng (mỗi domain một chặng: đọc bài học của domain, 20 câu gần nhất của domain đúng từ 70%; người đã dùng Claude thường xuyên thì đọc bài là tuỳ chọn), 2 Luyện sâu (làm hết ngân hàng câu, `DEEP_COVERAGE` trong `src/lib/plan.ts`; không còn domain dưới 70%), 3 Thi thử (chứng chỉ có đề gốc: mỗi đề gốc có một lần Đề đầy đủ từ 70%, việc kế tiếp là "Thi đề <tên>" dẫn tới `/exam/<mã>?set=<đề>`; chưa có đề gốc: 2 đề đầy đủ liên tiếp từ 70%), 4 Nước rút (7 ngày cuối trước ngày thi).
@@ -235,6 +242,7 @@ Bàn phím:
 | Đúng (sau kiểm tra) | `border-success bg-success/10`, icon `Check` `text-success`, chữ ẩn "Đáp án đúng" |
 | Chọn sai | `border-destructive bg-destructive/10`, icon `X` `text-destructive`, chữ ẩn "Bạn chọn, sai" |
 | Đáp án đúng bị bỏ sót | `border-success border-dashed` |
+| Đáp án đúng ở chế độ Xem đáp án | như Đúng, chữ ẩn "Đáp án đúng"; đáp án còn lại giữ chữ rõ, không mờ |
 | Khoá (đã kiểm tra, thi đã nộp) | không hover, `cursor-default`; đáp án không liên quan `opacity-70` |
 | Disabled | `opacity-50 cursor-not-allowed` |
 
@@ -273,6 +281,7 @@ Ký hiệu A/B/C/D: ô tròn `size-6 rounded-full border text-xs font-medium`, �
 | Chế độ Luyện tập / Theo domain | `ListChecks` / `LayoutGrid` |
 | Chế độ Ôn câu sai, làm lại từ đầu | `RotateCcw` |
 | Thuật ngữ / Thống kê | `BookA` / `ChartColumn` |
+| Bố cục Luyện tập | `LayoutPanelLeft` |
 | Danh sách câu (Luyện tập), danh sách thẻ (Flashcard) | `Grid3x3` |
 | Xáo thẻ | `Shuffle` |
 | Lộ trình | `Route` |

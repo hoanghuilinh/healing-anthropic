@@ -19,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { BrandLogo } from "./BrandLogo.tsx";
 import { AppSidebar } from "./AppSidebar.tsx";
 import { FocusContext } from "./FocusMode.tsx";
+import { TOPBAR_SLOT } from "./topbarSlot.ts";
 import { PlanBar } from "./PlanBar.tsx";
 
 /** Cookie do SidebarProvider ghi mỗi khi người dùng thu / mở thanh bên. */
@@ -26,7 +27,8 @@ const SIDEBAR_COOKIE = "sidebar_state";
 
 /**
  * Khung trang: thanh bên bên trái, thanh trên cùng (nút thu / mở, vị trí trang), nội dung và chân trang.
- * Nội dung mọi trang cùng một độ rộng (`max-w-4xl`, căn giữa vùng còn lại) nên chuyển trang không bị co dãn.
+ * Nội dung mọi trang cùng một độ rộng (`max-w-4xl`, căn giữa vùng còn lại) nên chuyển trang không bị co dãn;
+ * trừ Luyện tập khi người học chọn bố cục rộng: `data-wide` (hai cột) hoặc `data-frame` (khung cố định vừa màn hình).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   // Lựa chọn thu / mở của người dùng (nhớ qua cookie). Đọc sau khi hydrate để HTML tĩnh không phụ thuộc cookie.
@@ -55,9 +57,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <FocusContext.Provider value={setFocus}>
       <SidebarProvider open={focus ? focusOpen : userOpen} onOpenChange={focus ? setFocusOpen : setUserOpen}>
         <AppSidebar />
-        <SidebarInset className="min-w-0">
+        <SidebarInset className="min-w-0 has-data-frame:h-dvh has-data-frame:overflow-hidden">
           <TopBar />
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 has-data-wide:max-w-6xl has-data-wide:gap-4 has-data-wide:py-4 sm:px-6 sm:py-8 sm:has-data-wide:py-4 has-data-frame:min-h-0 has-data-frame:max-w-none has-data-frame:gap-0 has-data-frame:p-0 sm:has-data-frame:p-0">
             {/* Đang làm bài thi (chế độ tập trung) thì ẩn để không phân tán. */}
             {!focus && <PlanBar section={section} cert={cert} />}
             {children}
@@ -122,6 +124,7 @@ function TopBar() {
           )}
         </BreadcrumbList>
       </Breadcrumb>
+      <div id={TOPBAR_SLOT} className="ml-auto flex shrink-0 items-center gap-2" />
     </header>
   );
 }

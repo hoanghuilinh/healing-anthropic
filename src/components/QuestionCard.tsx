@@ -46,7 +46,7 @@ function idTitle(q: Question): string {
 const POSITION_LABELS = ["A", "B", "C", "D", "E", "F"] as const;
 const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
-export type OptionState = "idle" | "picked" | "correct" | "missed" | "wrong" | "dim";
+export type OptionState = "idle" | "picked" | "correct" | "missed" | "wrong" | "dim" | "answer" | "read";
 
 export function QuestionCard({
   q,
@@ -54,6 +54,7 @@ export function QuestionCard({
   lang,
   onAnswered,
   review,
+  study = false,
   order,
 }: {
   q: Question;
@@ -62,6 +63,8 @@ export function QuestionCard({
   onAnswered?: (correct: boolean, picked: OptionKey[]) => void;
   /** Chế độ xem lại (sau khi thi): hiện sẵn lựa chọn đã nộp và toàn bộ giải thích. */
   review?: OptionKey[];
+  /** Chế độ Xem đáp án của Luyện tập: hiện sẵn đáp án đúng và giải thích, không chấm, không ghi lần trả lời. */
+  study?: boolean;
   /**
    * Thứ tự hiển thị đáp án (Thi thử xáo đáp án). Khi có, chữ cái hiển thị theo vị trí
    * (A, B, C…) thay vì mã gốc; dữ liệu chấm điểm vẫn dùng mã gốc.
@@ -69,8 +72,8 @@ export function QuestionCard({
   order?: OptionKey[];
 }) {
   const uid = useId();
-  const [picked, setPicked] = useState<OptionKey[]>(review ?? []);
-  const [checked, setChecked] = useState(review !== undefined);
+  const [picked, setPicked] = useState<OptionKey[]>(study ? q.answer : (review ?? []));
+  const [checked, setChecked] = useState(study || review !== undefined);
   const [hint, setHint] = useState(false);
   /** Đang di chuyển bằng phím mũi tên: chỉ đổi lựa chọn, chưa kiểm tra. */
   const arrowKey = useRef(false);
@@ -98,6 +101,8 @@ export function QuestionCard({
 
   const stateOf = (key: OptionKey): OptionState => {
     const isPicked = picked.includes(key);
+    // Xem đáp án: đáp án sai cũng để đọc nên không làm mờ.
+    if (study) return isPicked ? "answer" : "read";
     if (!checked) return isPicked ? "picked" : "idle";
     if (q.answer.includes(key)) return isPicked ? "correct" : "missed";
     return isPicked ? "wrong" : "dim";
@@ -208,14 +213,21 @@ export function QuestionCard({
 
         {checked && (
           <section aria-live="polite" className="flex flex-col gap-4 rounded-2xl bg-muted/50 p-4 text-sm">
-            <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
-              {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
-              {correct
-                ? "Chính xác!"
-                : picked.length === 0
-                  ? `Bỏ trống. Đáp án: ${answerLabels}`
-                  : `Chưa đúng. Đáp án: ${answerLabels}`}
-            </p>
+            {study ? (
+              <p className="m-0 flex items-center gap-2 text-base font-semibold text-success">
+                <CircleCheck className="size-5" aria-hidden />
+                Đáp án: {answerLabels}
+              </p>
+            ) : (
+              <p className={cn("m-0 flex items-center gap-2 text-base font-semibold", correct ? "text-success" : "text-destructive")}>
+                {correct ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+                {correct
+                  ? "Chính xác!"
+                  : picked.length === 0
+                    ? `Bỏ trống. Đáp án: ${answerLabels}`
+                    : `Chưa đúng. Đáp án: ${answerLabels}`}
+              </p>
+            )}
 
             <dl className="m-0 grid gap-x-4 gap-y-3 sm:grid-cols-[8rem_1fr]">
               {q.asks && (
@@ -323,10 +335,10 @@ export function QuestionCard({
             <div className="flex flex-wrap gap-2">
               {/* Chứng chỉ chưa có bài học thì câu để lessonRef rỗng: không có nút học lại. */}
               {q.lessonRef && (
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" className="max-w-full" asChild>
                   <Link href={`/lessons/${q.cert.toLowerCase()}/${q.lessonRef}`}>
                     <BookOpen data-icon="inline-start" aria-hidden />
-                    Học lại bài: {lessonMeta(q.lessonRef)?.title ?? q.lessonRef}
+                    <span className="truncate">Học lại bài: {lessonMeta(q.lessonRef)?.title ?? q.lessonRef}</span>
                   </Link>
                 </Button>
               )}
@@ -351,6 +363,8 @@ const CARD_STATE: Record<OptionState, string> = {
   missed: "border-dashed border-success",
   wrong: "border-destructive bg-destructive/10",
   dim: "opacity-70",
+  answer: "border-success bg-success/10",
+  read: "",
 };
 
 const LETTER_STATE: Record<OptionState, string> = {
@@ -360,12 +374,15 @@ const LETTER_STATE: Record<OptionState, string> = {
   missed: "border-success text-success",
   wrong: "border-destructive text-destructive",
   dim: "border-border text-muted-foreground",
+  answer: "border-success bg-success text-success-foreground",
+  read: "border-border text-muted-foreground",
 };
 
 const STATE_TEXT: Partial<Record<OptionState, string>> = {
   correct: "Bạn chọn, đúng",
   missed: "Đáp án đúng, bạn chưa chọn",
   wrong: "Bạn chọn, sai",
+  answer: "Đáp án đúng",
 };
 
 /** Cỡ chữ bản chính và bản phụ (nhỏ hơn một bậc, chữ phụ) theo thang chữ ở docs/ui-rules.md mục 3. */
@@ -518,7 +535,7 @@ export function OptionCard({
         {letter}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">{children}</span>
-      {(state === "correct" || state === "missed") && <Check className="size-4 shrink-0 text-success" aria-hidden />}
+      {(state === "correct" || state === "missed" || state === "answer") && <Check className="size-4 shrink-0 text-success" aria-hidden />}
       {state === "wrong" && <X className="size-4 shrink-0 text-destructive" aria-hidden />}
       {stateText && <span className="sr-only">{stateText}</span>}
     </label>

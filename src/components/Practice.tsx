@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import { LangToggle } from "./LangToggle.tsx";
+import { PracticeModeToggle, type PracticeMode } from "./PracticeModeToggle.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 
 const NO_ATTEMPTS: Attempt[] = [];
@@ -45,6 +46,9 @@ export function Practice({
 }) {
   const router = useRouter();
   const [lang, setLang] = useStoredState<LangMode>("lang", "bilingual");
+  // Xem đáp án (học trước) hay Tự làm; nhớ trên máy, dùng chung cho mọi chứng chỉ.
+  const [mode, setMode] = useStoredState<PracticeMode>("practice:mode", "do");
+  const study = mode === "study";
   // Lọc theo bộ đề (lưu trên máy, dùng chung với Thi thử).
   const [qset, setQset] = useQuestionSet(cert.code);
   const allQuestions = useMemo(() => filterBySet(certQuestions, qset), [certQuestions, qset]);
@@ -132,7 +136,7 @@ export function Practice({
     <div className="flex flex-col gap-6">
       <PageHeader
         title={`Luyện tập ${cert.code}`}
-        description="Làm từng câu, xem giải thích ngay sau khi chọn. Tiến độ lưu trên máy này, đăng nhập để đồng bộ giữa các máy."
+        description="Xem đáp án để học trước, rồi tự làm từng câu. Tiến độ lưu trên máy, đăng nhập để đồng bộ."
         when="mỗi ngày, theo chặng trong Lộ trình; lọc theo domain để luyện chỗ còn yếu."
       />
 
@@ -205,12 +209,20 @@ export function Practice({
         <>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />
-              <span className="text-xs text-muted-foreground tabular-nums">
-                Đã làm {answered.length}/{questions.length}
-              </span>
+              <div className="flex items-center gap-3">
+                <QuestionList ids={ids} index={index} last={last} onPick={(i) => goTo(i)} onReset={() => setConfirmReset(true)} />
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  Đã làm {answered.length}/{questions.length}
+                </span>
+              </div>
+              <PracticeModeToggle value={mode} onChange={setMode} />
             </div>
             <Progress value={(answered.length / questions.length) * 100} aria-label="Số câu đã làm trong bộ lọc" />
+            {study && (
+              <p className="m-0 text-xs text-muted-foreground">
+                Đang hiện sẵn đáp án, không tính là đã làm. Học xong, chọn Tự làm để ẩn đáp án và luyện tập.
+              </p>
+            )}
           </div>
 
           {resumed && (
@@ -225,8 +237,10 @@ export function Practice({
           {q ? (
             <QuestionCard
               // Làm lại từ đầu thì dựng lại thẻ để câu về trạng thái chưa trả lời.
-              key={`${q.id}:${resets[q.id] ?? 0}`}
+              // Đổi chế độ cũng dựng lại: về Tự làm thì đáp án được ẩn.
+              key={`${q.id}:${resets[q.id] ?? 0}:${mode}`}
               q={q}
+              study={study}
               domain={cert.domains.find((d) => d.id === q.domain)}
               lang={lang}
               onAnswered={(correct, picked) => {
@@ -252,7 +266,23 @@ export function Practice({
             </Button>
           </nav>
 
-          {answered.length === questions.length && (
+          {study && index === questions.length - 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm">
+              <p className="m-0 tabular-nums">Đây là câu cuối trong {questions.length} câu. Giờ thử tự làm lại nhé.</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setMode("do");
+                  goTo(0);
+                }}
+              >
+                Ẩn đáp án, tự làm từ câu 1
+              </Button>
+            </div>
+          )}
+
+          {!study && answered.length === questions.length && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm">
               <p className="m-0 tabular-nums">Bạn đã làm hết {questions.length} câu.</p>
               <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>
